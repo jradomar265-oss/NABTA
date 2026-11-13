@@ -1,4 +1,5 @@
 import { xpForQuestions } from "@/lib/learning/xp";
+import { resolveProgression } from "./progression";
 import type { QuestStatus, WorldQuest } from "@/features/student-world/types";
 
 /**
@@ -39,27 +40,21 @@ export type BuildWorldQuestsInput = {
 };
 
 export function buildWorldQuests({ assignments, locationOrder = [] }: BuildWorldQuestsInput): WorldQuest[] {
-  // One open quest per classroom: the first assignment the student has not studied yet.
-  const nextAvailable = new Set<string>();
-  const classroomWithOpenQuest = new Set<string>();
-  for (const assignment of assignments) {
-    if (classroomWithOpenQuest.has(assignment.classroomId)) continue;
-    if (!assignment.studied) {
-      nextAvailable.add(assignment.id);
-      classroomWithOpenQuest.add(assignment.classroomId);
-    }
-  }
+  // Strict single-lane progression, globally across classrooms. The rules live in
+  // ./progression so they can be tested without a server or a database.
+  const { statuses } = resolveProgression(
+    assignments.map((assignment) => ({
+      id: assignment.id,
+      completed: assignment.completed,
+      studied: assignment.studied,
+      hasPublishedAssessment: assignment.questions > 0,
+    })),
+  );
 
   const usesLocations = locationOrder.length > 0;
 
   return assignments.map((assignment, index) => {
-    const status: QuestStatus = assignment.completed
-      ? "completed"
-      : assignment.studied
-        ? "studied"
-        : nextAvailable.has(assignment.id)
-          ? "available"
-          : "locked";
+    const status: QuestStatus = statuses.get(assignment.id) ?? "locked";
 
     const questions = assignment.questions;
     const reward = questions > 0 ? xpForQuestions(questions, questions) : 0;

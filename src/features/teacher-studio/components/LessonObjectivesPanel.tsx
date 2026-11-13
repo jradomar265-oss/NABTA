@@ -99,7 +99,7 @@ export function LessonObjectivesPanel({
                   <textarea className="mt-1 min-h-16 w-full rounded-lg border border-[#d5dfd4] px-2 py-1.5 text-sm font-normal" defaultValue={objective.statement} maxLength={500} name="statement" required />
                 </label>
                 <label className="block text-xs font-semibold text-[#496451]">
-                  Skills <span className="font-normal text-[#7b8c81]">(comma separated, max 6)</span>
+                  Skills <span className="font-normal text-ink-soft">(comma separated, max 6)</span>
                   <input className="mt-1 min-h-11 w-full rounded-lg border border-[#d5dfd4] px-2 text-sm font-normal" defaultValue={objective.skills.join(", ")} maxLength={300} name="skills" />
                 </label>
                 <div className="flex flex-wrap items-center gap-3">

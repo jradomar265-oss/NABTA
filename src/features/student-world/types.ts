@@ -42,7 +42,7 @@ export type WorldLayout = {
  * comes from a persisted `lesson_study_progress` row, and `completed` means the
  * student has submitted the published challenge for that lesson.
  */
-export type QuestStatus = "locked" | "available" | "studied" | "completed";
+export type QuestStatus = "locked" | "available" | "studied" | "waiting" | "completed";
 
 export type WorldQuest = {
   id: string;

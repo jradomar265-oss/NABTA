@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { submitChallenge } from "@/app/actions/challenges";
 import { askCompanion } from "@/app/actions/companion";
 import { markLessonStudiedFromForm } from "@/app/actions/learning";
+import { Icon } from "@/components/ui/icon";
+import { LessonText } from "@/features/learning-path/components/lesson-text";
+import { CompanionJump } from "@/features/learning-path/components/companion-jump";
+import { ScrollToHash } from "@/features/learning-path/components/scroll-to-hash";
 import { requireRole } from "@/lib/auth/require-role";
+import { decideLessonAccess } from "@/lib/world/progression";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveCompanion } from "@/lib/ai";
 import { xpForQuestions } from "@/lib/learning/xp";
@@ -45,6 +50,53 @@ export default async function QuestPage({ params, searchParams }: { params: Para
     .eq("id", assignmentId)
     .maybeSingle();
   if (!assignment) notFound();
+
+  // Sequential progression guard. Lessons unlock strictly in assignment order, so a
+  // direct URL to a future lesson is redirected rather than merely hidden. Completed
+  // lessons stay reviewable.
+  {
+    const { data: progressRows } = await supabase
+      .from("lesson_assignments")
+      .select("id, lesson_id, assigned_at")
+      .order("assigned_at", { ascending: true });
+
+    const { data: mySubmissions } = await supabase
+      .from("submissions")
+      .select("assessment_id")
+      .eq("student_id", user.id);
+
+    const submitted = new Set(((mySubmissions ?? []) as { assessment_id: string }[]).map((row) => row.assessment_id));
+
+    const { data: publishedRows } = await supabase
+      .from("assessments")
+      .select("id, lesson_id")
+      .eq("status", "published");
+
+    const completedLessons = new Set(
+      ((publishedRows ?? []) as { id: string; lesson_id: string }[])
+        .filter((row) => submitted.has(row.id))
+        .map((row) => row.lesson_id),
+    );
+
+    const sequence = (progressRows ?? []) as { id: string; lesson_id: string }[];
+    const publishedLessons = new Set(
+      ((publishedRows ?? []) as { id: string; lesson_id: string }[]).map((row) => row.lesson_id),
+    );
+
+    const decision = decideLessonAccess(
+      sequence.map((row) => ({
+        id: row.id,
+        completed: completedLessons.has(row.lesson_id),
+        // Study state does not affect access: available, studied and waiting are all
+        // open. Only completion gates the lessons that follow.
+        studied: false,
+        hasPublishedAssessment: publishedLessons.has(row.lesson_id),
+      })),
+      assignment.id,
+    );
+
+    if (!decision.allowed) redirect(`/student/quest/${decision.redirectTo}`);
+  }
 
   const lesson = firstRow<LessonRow>(assignment.lessons as LessonRow | LessonRow[] | null);
   const classroom = firstRow<{ name: string }>(assignment.classrooms as { name: string } | { name: string }[] | null);
@@ -126,71 +178,116 @@ export default async function QuestPage({ params, searchParams }: { params: Para
   const challenge = assessments.find((assessment) => assessment.kind === "challenge");
   const challengeSubmitted = challenge ? latestByAssessment.has(challenge.id) : false;
 
-  return <section className="max-w-3xl">
-    <Link className="text-sm font-semibold text-[#1f674a] underline" href="/student">← Back to my world</Link>
-    <p className="mt-4 text-sm font-bold uppercase tracking-wide text-[#b65e35]">{classroom?.name ?? "Class lesson"}</p>
-    <h1 className="mt-2 text-3xl font-bold">{lesson?.title ?? "Quest"}</h1>
+  return <section className="mx-auto w-full">
+    <header className="space-y-3">
+    <Link className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink-soft hover:border-plant-300" href="/student">Back to Learn</Link>
+    <p className="t-micro text-plant-600">{classroom?.name ?? "Class lesson"}</p>
+    <h1 className="mt-2 t-page">{lesson?.title ?? "Quest"}</h1>
 
-    {query.error && <p className="mt-4 rounded-lg bg-[#fff1e9] px-4 py-3 text-sm text-[#9a4324]" role="alert">{query.error}</p>}
+    {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
     {query.submitted && (
-      <p className="mt-4 rounded-lg bg-[#edf3e9] px-4 py-3 text-sm font-semibold text-[#3f6249]" role="status">
+      <p className="mt-4 rounded-lg bg-fresh-50 px-4 py-3 text-sm font-semibold text-fresh-600" role="status">
         Your answers were graded on the server. XP is awarded once per activity.
       </p>
     )}
 
-    {objectiveRows && objectiveRows.length > 0 && (
-      <div className="mt-5 rounded-2xl border border-[#dce4d8] bg-white p-5">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-[#b65e35]">What you are learning</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#496451]">
-          {(objectiveRows as { statement: string }[]).map((objective) => <li key={objective.statement}>{objective.statement}</li>)}
-        </ul>
-      </div>
-    )}
+    </header>
 
-    <article className="mt-5 rounded-2xl border border-[#dce4d8] bg-white p-6">
-      <h2 className="text-lg font-bold">The lesson</h2>
-      <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#496451]">{lesson?.content}</p>
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,680px)_21rem] lg:items-start lg:justify-center">
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+      {objectiveRows && objectiveRows.length > 0 && (
+        <div className="rounded-2xl border border-line bg-surface p-5">
+          <h2 className="t-micro text-plant-600">What you are learning</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-ink-soft">
+            {(objectiveRows as { statement: string }[]).map((objective) => <li key={objective.statement}>{objective.statement}</li>)}
+          </ul>
+        </div>
+      )}
+
+        <div className="rounded-2xl border border-line bg-surface p-5">
+          <h2 className="t-micro text-plant-600">Your progress</h2>
+          <ul className="mt-3 space-y-2">
+            <li className={studied ? "flex items-center gap-2.5 rounded-xl border border-leaf-100 bg-leaf-50 px-3 py-2.5 text-[13px] font-semibold text-leaf-700" : "flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-3 py-2.5 text-[13px] font-semibold text-ink-muted"}>
+              <span aria-hidden="true" className={studied ? "grid size-5 shrink-0 place-items-center rounded-full bg-leaf-600 text-white" : "size-2.5 shrink-0 rounded-full border-2 border-line-strong"}>
+                {studied ? <Icon name="check" size={16} /> : null}
+              </span>
+              {studied ? "Lesson studied" : "Lesson not studied yet"}
+            </li>
+            <li className={challengeSubmitted ? "flex items-center gap-2.5 rounded-xl border border-leaf-100 bg-leaf-50 px-3 py-2.5 text-[13px] font-semibold text-leaf-700" : "flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-3 py-2.5 text-[13px] font-semibold text-ink-muted"}>
+              <span aria-hidden="true" className={challengeSubmitted ? "grid size-5 shrink-0 place-items-center rounded-full bg-leaf-600 text-white" : "size-2.5 shrink-0 rounded-full border-2 border-line-strong"}>
+                {challengeSubmitted ? <Icon name="check" size={16} /> : null}
+              </span>
+              {challengeSubmitted ? "Challenge submitted" : "Challenge not submitted"}
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
+
+    <article className="rounded-2xl border border-lime-400/40 bg-surface p-6 shadow-[0_1px_2px_rgba(20,35,27,.04)]">
+      <h2 className="t-section">The lesson</h2>
+      <LessonText className="mt-4" content={lesson?.content ?? ""} />
       {!studied && !challengeSubmitted && (
         <form action={markLessonStudiedFromForm} className="mt-5">
           <input name="assignmentId" type="hidden" value={assignment.id} />
-          <button className="min-h-10 rounded-lg border border-[#1f674a] px-4 text-sm font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
+          <button className="press min-h-11 rounded-xl border border-brand-600 px-4 text-sm font-bold text-brand-700 hover:bg-fresh-50" type="submit">
             Mark this lesson studied
           </button>
         </form>
       )}
-      {studied && !challengeSubmitted && <p className="mt-4 text-xs font-semibold text-[#3f6249]">Studied ✓</p>}
+      {studied && !challengeSubmitted && <p className="mt-4 text-xs font-semibold text-fresh-600">Studied ✓</p>}
     </article>
 
     {/* Learning Companion — grounded in this lesson, never in the answer key */}
-    <section className="mt-5 rounded-2xl border border-[#d6e0d4] bg-[#f7faf4] p-6">
+    <CompanionJump />
+    <ScrollToHash id="ask" />
+      <section className="relative scroll-mt-6 overflow-hidden rounded-2xl border border-line bg-surface p-6" id="ask">
+        <svg aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 hidden sm:block" fill="none" height="240" viewBox="0 0 240 240" width="240">
+          <circle cx="120" cy="120" fill="none" r="114" stroke="var(--color-mint-100)" strokeWidth="22" />
+          <circle cx="120" cy="120" fill="none" r="70" stroke="var(--color-mint-100)" strokeWidth="22" />
+        </svg>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">Ask NABTA about this lesson</h2>
-        <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${companionSetup.isMock ? "bg-[#fff7e6] text-[#8a5a13]" : "bg-[#e7f3e7] text-[#2f6e48]"}`}>
+        <div className="relative flex flex-col items-center text-center">
+          <span aria-hidden="true" className="grid size-24 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--color-lime-400)_0%,var(--color-lime-600)_62%,#8fce2d_100%)] shadow-[0_18px_40px_-18px_rgba(143,206,45,.85)]">
+            <span className="grid size-14 place-items-center rounded-full bg-white/85 text-forest-900"><Icon name="spark" size={28} /></span>
+          </span>
+          <h2 className="t-page mt-4 max-w-[18ch] text-balance">How can NABTA help you today?</h2>
+          <p className="t-body mt-1.5 max-w-[44ch]">It explains this lesson and gives hints. It will not tell you the answer to a challenge question, and your teacher can see these questions.</p>
+          {objectiveRows && objectiveRows.length > 0 ? (
+            <ul aria-label="This lesson covers" className="mt-4 flex flex-wrap justify-center gap-1.5">
+              {(objectiveRows as { statement: string }[]).slice(0, 3).map((objective) => (
+                <li className="max-w-[15rem] truncate rounded-full border border-line bg-canvas px-3 py-1 text-[11px] font-semibold text-ink-soft" key={objective.statement}>
+                  {objective.statement}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${companionSetup.isMock ? "bg-amber-50 text-amber-700" : "bg-fresh-50 text-fresh-600"}`}>
           {companionSetup.isMock ? "Mock companion" : "Live AI"}
         </span>
       </div>
-      <p className="mt-1 text-xs leading-5 text-[#62776d]">
-        It explains this lesson and gives hints. It will not tell you the answer to a challenge question, and your teacher can see these questions.
-      </p>
+      
 
-      {query.askError && <p className="mt-3 rounded-lg bg-[#fff1e9] px-3 py-2 text-xs text-[#9a4324]" role="alert">{query.askError}</p>}
+      {query.askError && <p className="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{query.askError}</p>}
 
       <form action={askCompanion} className="mt-4">
         <input name="assignmentId" type="hidden" value={assignment.id} />
-        <label className="block text-sm font-semibold text-[#29483c]">
+        <label className="block text-sm font-semibold text-ink">
           Your question
-          <textarea className="mt-1 min-h-20 w-full rounded-lg border border-[#d5dfd4] bg-white px-3 py-2 text-sm font-normal" maxLength={600} name="question" placeholder="Why does the denominator not get added?" required />
+          <textarea className="mt-1 min-h-20 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-normal" maxLength={600} name="question" placeholder="Why does the denominator not get added?" required />
         </label>
-        <button className="mt-3 min-h-10 rounded-lg bg-[#1f674a] px-4 text-sm font-bold text-white hover:bg-[#174f39]" type="submit">Ask</button>
+        <button className="press mt-3 min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700" type="submit">Ask</button>
       </form>
 
       {companionTurns.length > 0 && (
         <ol className="mt-4 space-y-3">
           {companionTurns.map((turn) => (
-            <li className={`rounded-xl border bg-white p-3 ${turn.refused ? "border-[#efdcc9] bg-[#fffdf8]" : "border-[#e3eadf]"}`} key={`${turn.created_at}-${turn.question}`}>
-              <p className="text-sm font-semibold text-[#29483c]">{turn.question}</p>
-              <p className="mt-1 text-sm leading-6 text-[#496451]">{turn.answer}</p>
-              {turn.refused && <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-[#8a5a13]">Outside this lesson</p>}
+            <li className={`rounded-xl border bg-surface p-3 ${turn.refused ? "border-amber-100 bg-surface" : "border-line"}`} key={`${turn.created_at}-${turn.question}`}>
+              <p className="text-sm font-semibold text-ink">{turn.question}</p>
+              <LessonText className="mt-1.5 text-sm leading-6 text-ink-soft" content={turn.answer} />
+              {turn.refused && <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-amber-700">Outside this lesson</p>}
             </li>
           ))}
         </ol>
@@ -198,7 +295,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
     </section>
 
     {assessments.length === 0 && (
-      <p className="mt-5 rounded-2xl border border-dashed border-[#cfdacd] p-6 text-sm leading-6 text-[#62776d]">
+      <p className="mt-5 rounded-lg border border-dashed border-line-strong p-6 text-sm leading-6 text-ink-muted">
         Your teacher has not published an activity for this lesson yet. Studying it still moves your path forward.
       </p>
     )}
@@ -212,31 +309,31 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
       if (items.length === 0) return null;
 
-      return <section className="mt-5 rounded-2xl border border-[#dce4d8] bg-white p-6" key={assessment.id}>
+      return <section className="rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(20,35,27,.04)]" key={assessment.id}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold">{label.heading || assessment.title}</h2>
-          <p className="text-xs font-semibold text-[#62776d]">
+          <h2 className="t-section">{label.heading || assessment.title}</h2>
+          <p className="text-xs font-semibold text-ink-muted">
             {items.length} questions{assessment.kind === "challenge" ? ` · up to ${maxXp} XP` : ""}
           </p>
         </div>
 
         {!submission && (
           <>
-            <p className="mt-1 text-xs leading-5 text-[#62776d]">{label.hint}</p>
+            <p className="mt-1 text-xs leading-5 text-ink-muted">{label.hint}</p>
             <form action={submitChallenge} className="mt-4">
               <input name="assignmentId" type="hidden" value={assignment.id} />
               <input name="assessmentId" type="hidden" value={assessment.id} />
-              <ol className="space-y-5">
+              <ol className="mt-5 space-y-6">
                 {items.map((question, index) => (
-                  <li key={question.id}>
+                  <li className="border-t border-line pt-6 first:border-t-0 first:pt-0" key={question.id}>
                     <fieldset>
-                      <legend className="text-sm font-semibold text-[#29483c]">
-                        <span className="mr-2 rounded bg-[#eef2ea] px-1.5 py-0.5 text-[11px] font-bold text-[#496451]">Q{index + 1}</span>
-                        {question.prompt}
+                      <legend className="flex items-start gap-2.5 text-[15px] font-semibold leading-6 text-ink">
+                        <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-lime-50 text-[11px] font-extrabold text-forest-800">{index + 1}</span>
+                        <span>{question.prompt}</span>
                       </legend>
-                      <div className="mt-2 space-y-2">
+                      <div className="mt-3 space-y-2">
                         {question.options.map((option, optionIndex) => (
-                          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#e3eadf] px-3 py-2 text-sm has-[:checked]:border-[#1f674a] has-[:checked]:bg-[#edf3e9]" key={`${question.id}-${optionIndex}`}>
+                          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm has-[:checked]:border-plant-600 has-[:checked]:bg-lime-50 has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-plant-600)]" key={`${question.id}-${optionIndex}`}>
                             <input className="size-4" name={`choice_${question.id}`} required type="radio" value={optionIndex} />
                             <span>{option}</span>
                           </label>
@@ -246,35 +343,35 @@ export default async function QuestPage({ params, searchParams }: { params: Para
                   </li>
                 ))}
               </ol>
-              <button className="mt-6 min-h-11 rounded-lg bg-[#1f674a] px-5 text-sm font-bold text-white hover:bg-[#174f39]" type="submit">Submit answers</button>
+              <button className="press mt-6 min-h-12 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white hover:bg-brand-700" type="submit">Submit answers</button>
             </form>
           </>
         )}
 
         {submission && (
           <>
-            <p className="mt-1 text-sm font-bold text-[#1f674a]">
+            <p className="mt-1 text-sm font-bold text-brand-700">
               {submission.score} / {submission.total} correct{submission.xp_awarded > 0 ? ` · ${submission.xp_awarded} XP` : ""}
             </p>
-            <p className="text-xs text-[#62776d]">Submitted {new Date(submission.submitted_at).toLocaleString()}</p>
+            <p className="text-xs text-ink-muted">Submitted {new Date(submission.submitted_at).toLocaleString()}</p>
             <ol className="mt-4 space-y-4">
               {items.map((question, index) => {
                 const answer = answers?.get(question.id);
-                return <li className="rounded-xl border border-[#e3eadf] p-4" key={question.id}>
+                return <li className="rounded-xl border border-line p-4" key={question.id}>
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-[#29483c]">
-                      <span className="mr-2 rounded bg-[#eef2ea] px-1.5 py-0.5 text-[11px] font-bold text-[#496451]">Q{index + 1}</span>
+                    <p className="text-sm font-semibold text-ink">
+                      <span className="mr-2 rounded bg-surface-muted px-1.5 py-0.5 text-[11px] font-bold text-ink-soft">Q{index + 1}</span>
                       {question.prompt}
                     </p>
-                    <span className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-bold uppercase ${answer?.is_correct ? "bg-[#e7f3e7] text-[#2f6e48]" : "bg-[#fff1e9] text-[#9a4324]"}`}>
+                    <span className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-bold uppercase ${answer?.is_correct ? "bg-fresh-50 text-fresh-600" : "bg-danger-50 text-danger-700"}`}>
                       {answer?.is_correct ? "Correct" : "Not yet"}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-[#496451]">Your answer: <span className="font-semibold">{answer ? question.options[answer.choice_index] : "—"}</span></p>
+                  <p className="mt-2 text-sm text-ink-soft">Your answer: <span className="font-semibold">{answer ? question.options[answer.choice_index] : "—"}</span></p>
                   {answer && !answer.is_correct && (
-                    <p className="mt-1 text-sm text-[#496451]">Correct answer: <span className="font-semibold">{question.options[answer.correct_index] ?? "—"}</span></p>
+                    <p className="mt-1 text-sm text-ink-soft">Correct answer: <span className="font-semibold">{question.options[answer.correct_index] ?? "—"}</span></p>
                   )}
-                  {answer?.explanation && <p className="mt-2 rounded-lg bg-[#f6f8f2] px-3 py-2 text-sm leading-6 text-[#62776d]">{answer.explanation}</p>}
+                  {answer?.explanation && <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-sm leading-6 text-ink-muted">{answer.explanation}</p>}
                 </li>;
               })}
             </ol>
@@ -282,5 +379,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
         )}
       </section>;
     })}
+    </div>
+    </div>
   </section>;
 }

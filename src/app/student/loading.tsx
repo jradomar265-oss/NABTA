@@ -1,0 +1,23 @@
+import { Skeleton } from "@/components/ui";
+
+/** Route-level loading state for the student workspace. */
+export default function StudentLoading() {
+  return (
+    <div aria-busy="true" aria-live="polite" className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="space-y-3">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-9 w-56" />
+          <Skeleton className="h-4 w-80" />
+        </div>
+        <Skeleton className="h-16 w-72 rounded-xl" />
+      </div>
+      <Skeleton className="h-56 w-full rounded-2xl" />
+      <div className="space-y-3 border-t border-line pt-5">
+        <Skeleton className="h-4 w-32" />
+        {[0, 1, 2].map((row) => <Skeleton className="mx-auto h-20 w-full max-w-md rounded-xl" key={row} />)}
+      </div>
+      <span className="sr-only">Loading your learning workspace</span>
+    </div>
+  );
+}
