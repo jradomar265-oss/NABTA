@@ -258,3 +258,12 @@ body {
 .radius-card {
   border-radius: var(--radius-xl);
 }
+
+/* ------------------------------------------------- accent hit areas (WCAG 2.5.8) */
+/* Native checkboxes/radios render ~13px; give them the 24px minimum target. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--color-plant-600, #227a55);
+}

@@ -52,7 +52,7 @@ export function LessonObjectivesPanel({
         </div>
         <form action={analyzeLesson}>
           <input name="lessonId" type="hidden" value={lessonId} />
-          <button className="min-h-10 rounded-lg bg-[#1f674a] px-4 text-sm font-bold text-white hover:bg-[#174f39]" type="submit">
+          <button className="min-h-11 rounded-lg bg-[#1f674a] px-4 text-sm font-bold text-white hover:bg-[#174f39]" type="submit">
             {objectives.length === 0 ? "Analyse lesson" : "Re-analyse lesson"}
           </button>
         </form>
@@ -100,14 +100,14 @@ export function LessonObjectivesPanel({
                 </label>
                 <label className="block text-xs font-semibold text-[#496451]">
                   Skills <span className="font-normal text-[#7b8c81]">(comma separated, max 6)</span>
-                  <input className="mt-1 min-h-9 w-full rounded-lg border border-[#d5dfd4] px-2 text-sm font-normal" defaultValue={objective.skills.join(", ")} maxLength={300} name="skills" />
+                  <input className="mt-1 min-h-11 w-full rounded-lg border border-[#d5dfd4] px-2 text-sm font-normal" defaultValue={objective.skills.join(", ")} maxLength={300} name="skills" />
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="flex items-center gap-2 text-xs font-semibold text-[#29483c]">
                     <input defaultChecked={objective.approved} name="approved" type="checkbox" />
                     Approved for students
                   </label>
-                  <button className="min-h-9 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
+                  <button className="min-h-11 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
                     Save
                   </button>
                 </div>
@@ -115,7 +115,7 @@ export function LessonObjectivesPanel({
 
               <form action={deleteObjective} className="mt-2">
                 <input name="objectiveId" type="hidden" value={objective.id} />
-                <button className="text-xs font-semibold text-[#9a4324] underline" type="submit">
+                <button className="inline-flex min-h-11 items-center text-xs font-semibold text-[#9a4324] underline" type="submit">
                   Remove this objective
                 </button>
               </form>
@@ -125,7 +125,7 @@ export function LessonObjectivesPanel({
           {approved < objectives.length && (
             <form action={approveLessonObjectives}>
               <input name="lessonId" type="hidden" value={lessonId} />
-              <button className="min-h-9 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
+              <button className="min-h-11 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
                 Approve all {objectives.length} objectives
               </button>
             </form>
@@ -137,9 +137,9 @@ export function LessonObjectivesPanel({
         <input name="lessonId" type="hidden" value={lessonId} />
         <label className="block text-xs font-semibold text-[#496451]">
           Add your own objective
-          <input className="mt-1 min-h-9 w-full rounded-lg border border-[#d5dfd4] px-2 text-sm font-normal" maxLength={500} name="statement" placeholder="Students can explain why 1/2 equals 2/4." required />
+          <input className="mt-1 min-h-11 w-full rounded-lg border border-[#d5dfd4] px-2 text-sm font-normal" maxLength={500} name="statement" placeholder="Students can explain why 1/2 equals 2/4." required />
         </label>
-        <button className="min-h-9 rounded-lg border border-[#b9c8b7] px-3 text-xs font-bold text-[#29483c] hover:bg-[#f1f5ec]" type="submit">
+        <button className="min-h-11 rounded-lg border border-[#b9c8b7] px-3 text-xs font-bold text-[#29483c] hover:bg-[#f1f5ec]" type="submit">
           Add draft
         </button>
       </form>

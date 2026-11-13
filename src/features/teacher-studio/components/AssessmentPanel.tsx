@@ -71,7 +71,7 @@ export function AssessmentPanel({
         <form action={generateChallenges}>
           <input name="lessonId" type="hidden" value={lessonId} />
           <button
-            className="min-h-10 rounded-lg bg-[#1f674a] px-4 text-sm font-bold text-white hover:bg-[#174f39] disabled:opacity-60"
+            className="min-h-11 rounded-lg bg-[#1f674a] px-4 text-sm font-bold text-white hover:bg-[#174f39] disabled:opacity-60"
             disabled={approvedObjectiveCount === 0}
             title={approvedObjectiveCount === 0 ? "Approve a learning objective first" : undefined}
             type="submit"
@@ -101,7 +101,7 @@ export function AssessmentPanel({
             {assessment.status === "draft" && (
               <form action={approveAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <button className="min-h-9 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
+                <button className="min-h-11 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">
                   Approve this challenge set
                 </button>
               </form>
@@ -109,7 +109,7 @@ export function AssessmentPanel({
             {assessment.status === "approved" && (
               <form action={publishAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <button className="min-h-9 rounded-lg bg-[#1f674a] px-3 text-xs font-bold text-white hover:bg-[#174f39]" type="submit">
+                <button className="min-h-11 rounded-lg bg-[#1f674a] px-3 text-xs font-bold text-white hover:bg-[#174f39]" type="submit">
                   Publish to students
                 </button>
               </form>
@@ -117,7 +117,7 @@ export function AssessmentPanel({
             {assessment.status === "published" && (
               <form action={unpublishAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <button className="min-h-9 rounded-lg border border-[#9a4324] px-3 text-xs font-bold text-[#9a4324] hover:bg-[#fff1e9]" type="submit">
+                <button className="min-h-11 rounded-lg border border-[#9a4324] px-3 text-xs font-bold text-[#9a4324] hover:bg-[#fff1e9]" type="submit">
                   Unpublish
                 </button>
               </form>
@@ -148,7 +148,7 @@ export function AssessmentPanel({
 
                 <form action={deleteQuestion} className="mt-2">
                   <input name="questionId" type="hidden" value={question.id} />
-                  <button className="text-xs font-semibold text-[#9a4324] underline" type="submit">
+                  <button className="inline-flex min-h-11 items-center text-xs font-semibold text-[#9a4324] underline" type="submit">
                     Remove this question
                   </button>
                 </form>
