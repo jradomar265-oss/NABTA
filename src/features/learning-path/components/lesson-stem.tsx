@@ -223,7 +223,7 @@ export function KnowledgeStem({ quests, activeId }: { quests: WorldQuest[]; acti
                   Continued
                 </span>
               ) : null}
-              <span className="t-meta shrink-0 text-[11px]">
+              <span className="shrink-0 text-[11px] text-ink-soft">
                 {section.items.filter((item) => item.quest.status === "completed").length} of {section.items.length}
               </span>
             </div>

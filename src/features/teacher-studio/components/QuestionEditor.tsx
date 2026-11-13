@@ -69,7 +69,7 @@ export function QuestionEditor({
 
       <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
         <label className="block text-xs font-semibold text-[#496451]">
-          Options <span className="font-normal text-[#7b8c81]">(one per line)</span>
+          Options <span className="font-normal text-ink-soft">(one per line)</span>
           <textarea
             className="mt-1 min-h-24 w-full rounded-lg border border-[#d5dfd4] px-2 py-1.5 font-mono text-sm font-normal"
             name="options"
@@ -131,7 +131,7 @@ export function QuestionEditor({
       )}
 
       <label className="block text-xs font-semibold text-[#496451]">
-        Explanation <span className="font-normal text-[#7b8c81]">(shown to the student only after they answer)</span>
+        Explanation <span className="font-normal text-ink-soft">(shown to the student only after they answer)</span>
         <textarea
           className="mt-1 min-h-12 w-full rounded-lg border border-[#d5dfd4] px-2 py-1.5 text-sm font-normal"
           defaultValue={explanation}

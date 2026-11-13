@@ -133,7 +133,7 @@ export function AssessmentPanel({
                     {question.kind === "true_false" ? "True / false" : "Multiple choice"}
                   </span>
                   {question.objectiveId && objectiveStatements.get(question.objectiveId) && (
-                    <span className="text-[11px] text-[#6a7d72]">→ {objectiveStatements.get(question.objectiveId)}</span>
+                    <span className="text-[11px] text-ink-soft">→ {objectiveStatements.get(question.objectiveId)}</span>
                   )}
                 </div>
 

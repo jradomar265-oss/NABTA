@@ -89,7 +89,7 @@ export function LessonObjectivesPanel({
               </div>
 
               {objective.evidence && (
-                <p className="mt-2 border-l-2 border-[#dce4d8] pl-2 text-xs italic leading-5 text-[#6a7d72]">“{objective.evidence}”</p>
+                <p className="mt-2 border-l-2 border-[#dce4d8] pl-2 text-xs italic leading-5 text-ink-soft">“{objective.evidence}”</p>
               )}
 
               <form action={updateObjective} className="mt-2 space-y-2">
