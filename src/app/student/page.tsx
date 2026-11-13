@@ -318,7 +318,7 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
               <h3 className="t-micro">Level {level}</h3>
               <p className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">{xp} <span className="text-[12px] font-bold text-ink-muted">XP</span></p>
               <div className="mt-2.5"><ProgressBar label="" tone="brand" value={pct} /></div>
-              <p className="mt-1.5 text-[11px] text-ink-muted">{completedCount} of {quests.length} lessons complete</p>
+              <p className="mt-1.5 text-[11px] text-ink-soft">{completedCount} of {quests.length} lessons complete</p>
             </div>
 
             <div>
