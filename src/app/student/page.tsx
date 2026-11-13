@@ -239,10 +239,10 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
                 <div className="flex items-start gap-3.5">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-forest-900"><Icon name="book" size={20} /></span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-forest-900/70">{activeQuest.classroomName}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-forest-900/85">{activeQuest.classroomName}</p>
                     <h2 className="mt-1 text-[19px] font-extrabold leading-tight tracking-[-0.025em] text-forest-900 sm:text-[21px]" id="focus-title">{activeQuest.title}</h2>
                     {activeQuest.objective ? <p className="mt-1.5 max-w-[46ch] text-[12.5px] leading-5 text-forest-900/80 sm:text-[13px]">{activeQuest.objective}</p> : null}
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-forest-900/75">
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-forest-900/85">
                       <span>{activeQuest.challengeQuestions > 0 ? `${activeQuest.challengeQuestions} questions` : "Lesson"}</span>
                       {activeQuest.challengeMaxXp > 0 ? <span className="text-forest-900/80">{activeQuest.challengeMaxXp} XP</span> : null}
                       <span>
