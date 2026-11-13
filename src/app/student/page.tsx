@@ -1,8 +1,10 @@
 import { joinClassroom, saveStudentOnboarding } from "@/app/actions/learning";
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { StudentWorld } from "@/features/student-world/components/StudentWorld";
 import { buildWorldQuests } from "@/lib/world/loader";
+import { KnowledgeStem } from "@/features/learning-path/components/lesson-stem";
+import { Icon } from "@/components/ui/icon";
+import { Alert, Avatar, Button, Card, Field, Input, ProgressBar } from "@/components/ui";
 
 type SearchParams = Promise<{ error?: string; notice?: string }>;
 type Membership = { classroom_id: string; classrooms: { name: string } | null };
@@ -14,9 +16,6 @@ type AssignmentRow = {
   lessons: LessonRow | LessonRow[] | null;
   classrooms: { name: string } | null | { name: string }[];
 };
-
-/** How many quest medallions the authored region has room for. */
-const QUEST_SLOTS = 6;
 
 /** Supabase embeds arrive as an object or a one-element array; normalise. */
 function firstRow<T>(value: T | T[] | null): T | null {
@@ -44,12 +43,9 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
   const { data: studyRows } = user && supabase
     ? await supabase.from("lesson_study_progress").select("assignment_id").eq("student_id", user.id)
     : { data: [] };
-  // Only teacher-approved objectives are visible here; RLS enforces the same rule.
   const { data: objectiveRows } = user && supabase
     ? await supabase.from("lesson_objectives").select("id, lesson_id, statement").eq("approved", true).order("position", { ascending: true })
     : { data: [] };
-  // Only published challenges count here; targeted practice and follow-up checks are
-  // separate assessments with their own kind (Stage 8).
   const { data: assessmentRows } = user && supabase
     ? await supabase.from("assessments").select("id, lesson_id").eq("status", "published").eq("kind", "challenge")
     : { data: [] };
@@ -63,7 +59,6 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
     ? await supabase.from("achievements").select("code, earned_at").eq("student_id", user.id).order("earned_at", { ascending: true })
     : { data: [] };
 
-  // Their own answers, per objective. Facts only: no model is involved in this summary.
   const submissionIds = ((submissionRows ?? []) as { id: string }[]).map((row) => row.id);
   const { data: ownAnswerRows } = submissionIds.length && supabase
     ? await supabase.from("student_answers").select("question_id, is_correct").in("submission_id", submissionIds)
@@ -87,7 +82,7 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
   const objectiveSummary = Array.from(objectiveProgress.entries())
     .map(([objectiveId, counts]) => ({ statement: statementByObjectiveId.get(objectiveId) ?? "", ...counts }))
     .filter((entry) => entry.statement && entry.total > 0)
-    .slice(0, 6);
+    .slice(0, 4);
 
   const challengeCountByLesson = new Map<string, number>();
   {
@@ -100,7 +95,6 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
     }
   }
 
-  // A lesson is completed once the student has a graded submission for its challenge.
   const completedLessonIds = new Set<string>();
   {
     const submittedAssessments = new Set(((submissionRows ?? []) as { assessment_id: string }[]).map((row) => row.assessment_id));
@@ -124,9 +118,6 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
     objective: approvedObjectiveByLesson.get(assignment.lesson_id) ?? "",
   }));
 
-  // World slots come from world_locations.sort_order. The whole progression derivation
-  // now lives in the loader, so the page only supplies facts. A failed or empty
-  // locations query degrades to array order rather than an empty world.
   const { data: locationRows } = supabase
     ? await supabase.from("world_locations").select("sort_order").order("sort_order", { ascending: true })
     : { data: null };
@@ -149,84 +140,276 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
   const isOnboarded = Boolean(student?.onboarding_completed);
   const level = student?.level ?? 1;
   const xp = student?.xp ?? 0;
-  const placeable = quests.slice(0, QUEST_SLOTS);
-  const unplaced = quests.length - placeable.length;
+  const displayName = student?.display_name ?? profile.display_name;
+  const completedCount = quests.filter((quest) => quest.status === "completed").length;
+  const activeQuest =
+      quests.find((quest) => quest.status === "studied") ??
+      quests.find((quest) => quest.status === "available") ??
+      quests.find((quest) => quest.status === "waiting");
+  const achievements = (achievementRows ?? []) as { code: string; earned_at: string }[];
+  const pct = quests.length ? Math.round((completedCount / quests.length) * 100) : 0;
 
-  return <section className="max-w-5xl">
-    <p className="text-sm font-bold uppercase tracking-wide text-[#b65e35]">My learning world</p>
-    <h1 className="mt-3 text-4xl font-bold">Welcome{isOnboarded ? ` back, ${student?.display_name ?? profile.display_name}` : " to NABTA"}.</h1>
-    <p className="mt-4 max-w-2xl text-base leading-7 text-[#62776d]">Your path grows from the lessons your teacher assigns — not from time spent clicking around.</p>
-    {params.error && <p className="mt-6 rounded-lg bg-[#fff1e9] px-4 py-3 text-sm text-[#9a4324]" role="alert">{params.error}</p>}
-    {params.notice && <p className="mt-6 rounded-lg bg-[#edf3e9] px-4 py-3 text-sm text-[#496451]" role="status">{params.notice === "class-joined" ? "Class joined. Your assigned lessons will appear below." : "Your learning profile is saved."}</p>}
-    {!isOnboarded
-      ? <form action={saveStudentOnboarding} className="mt-8 max-w-xl rounded-2xl border border-[#dce4d8] bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-bold">Set up your learner profile</h2>
-        <p className="mt-2 text-sm leading-6 text-[#62776d]">Choose a saved learner marker before entering your world.</p>
-        <label className="mt-5 block text-sm font-semibold">What should we call you?
-          <input className="mt-2 min-h-11 w-full rounded-lg border border-[#d5dfd4] px-3 font-normal" defaultValue={profile.display_name} maxLength={80} name="displayName" required />
-        </label>
-        <fieldset className="mt-5">
-          <legend className="text-sm font-semibold">Choose a marker</legend>
-          <div className="mt-3 flex gap-3">
-            {[{ value: "sprout", label: "Sprout", icon: "♣" }, { value: "sun", label: "Sun", icon: "☀" }, { value: "leaf", label: "Leaf", icon: "◆" }].map((avatar) => (
-              <label className="cursor-pointer rounded-lg border border-[#d5dfd4] px-4 py-3 text-center has-[:checked]:border-[#1f674a] has-[:checked]:bg-[#edf3e9]" key={avatar.value}>
-                <input className="sr-only" defaultChecked={avatar.value === "sprout"} name="avatarKey" type="radio" value={avatar.value} />
-                <span aria-hidden="true" className="block text-xl">{avatar.icon}</span>
-                <span className="mt-1 block text-xs font-bold">{avatar.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button className="mt-6 min-h-11 rounded-lg bg-[#1f674a] px-5 text-sm font-bold text-white hover:bg-[#174f39]" type="submit">Enter my learning space</button>
-      </form>
-      : <>
-        <StudentWorld displayName={student?.display_name ?? profile.display_name} fullBleed level={level} quests={placeable} xp={xp} />
-        <ProgressSummary
-          achievements={(achievementRows ?? []) as { code: string; earned_at: string }[]}
-          completed={quests.filter((quest) => quest.status === "completed").length}
-          level={level}
-          objectiveSummary={objectiveSummary}
-          studied={quests.filter((quest) => quest.status === "studied" || quest.status === "completed").length}
-          total={quests.length}
-          xp={xp}
-        />
-        {unplaced > 0 && <p className="mt-4 rounded-xl border border-dashed border-[#cfdacd] px-4 py-3 text-sm text-[#62776d]">{unplaced} more assigned lesson{unplaced === 1 ? "" : "s"} {unplaced === 1 ? "does" : "do"} not fit the current region’s {QUEST_SLOTS} quest landmarks yet; {unplaced === 1 ? "it stays" : "they stay"} reachable from the quest list under the map.</p>}
-      </>}
-    <div className="mt-10 grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
-      <aside className="rounded-2xl border border-[#dce4d8] bg-white p-6">
-        <h2 className="text-lg font-bold">Your classes</h2>
-        {memberships && memberships.length > 0
-          ? <ul className="mt-4 space-y-2 text-sm text-[#496451]">{(memberships as Membership[]).map((membership) => <li className="rounded-lg bg-[#f3f6ef] px-3 py-2" key={membership.classroom_id}>{membership.classrooms?.name}</li>)}</ul>
-          : <>
-            <p className="mt-2 text-sm leading-6 text-[#62776d]">Join your teacher’s class to receive lessons.</p>
-            <form action={joinClassroom} className="mt-4">
-              <label className="text-sm font-semibold">Class code
-                <input className="mt-2 min-h-11 w-full rounded-lg border border-[#d5dfd4] px-3 uppercase" maxLength={6} name="code" placeholder="ABC123" required />
-              </label>
-              <button className="mt-3 min-h-10 rounded-lg border border-[#1f674a] px-4 text-sm font-bold text-[#1f674a] hover:bg-[#edf3e9]" type="submit">Join class</button>
-            </form>
-          </>}
-      </aside>
-      <div>
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-2xl font-bold">Your lessons</h2>
-          <span className="text-sm text-[#62776d]">{assignments.length} assigned</span>
+  return (
+    <div className="space-y-8">
+      {/* ---------- header ---------- */}
+      <header>
+        {/* quiet line — deliberately small so the headline below owns the page */}
+        <div className="flex min-w-0 items-center gap-2">
+          <Avatar className="shadow-[0_0_0_2px_var(--color-lime-600)]" name={displayName} size={30} tone="lime" />
+          <p className="truncate text-[12.5px] font-semibold text-ink-muted">Hello, {displayName}</p>
+          <Icon className="shrink-0 text-ink-muted" name="chevron" size={16} />
         </div>
-        {assignments.length > 0
-          ? <div className="mt-4 space-y-4">
-            {assignments.map((assignment) => (
-              <article className="rounded-2xl border border-[#dce4d8] bg-white p-6" key={assignment.id}>
-                <p className="text-xs font-bold uppercase tracking-wide text-[#b65e35]">{assignment.classroom?.name ?? "Class lesson"}</p>
-                <h3 className="mt-2 text-xl font-bold">{assignment.lesson?.title}</h3>
-                {assignment.lesson?.learning_objective && <p className="mt-2 text-sm font-semibold text-[#496451]">Goal: {assignment.lesson.learning_objective}</p>}
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#62776d]">{assignment.lesson?.content}</p>
-              </article>
-            ))}
-          </div>
-          : <div className="mt-4 rounded-2xl border border-dashed border-[#cfdacd] p-6 text-sm leading-6 text-[#62776d]">No lessons assigned yet. Once your teacher assigns a lesson it appears on your path as a quest.</div>}
-      </div>
+
+        <div className="relative mt-5 w-fit max-w-full">
+          {/* soft green glow marking the headline — decorative only */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-8 -end-6 size-16 rounded-full bg-[radial-gradient(circle_at_38%_32%,#f2ffc9_0%,var(--color-lime-400)_36%,var(--color-lime-600)_66%,rgba(143,206,45,0)_82%)] opacity-90 shadow-[0_0_34px_10px_rgba(199,240,74,.45)] sm:-top-12 sm:-end-10 sm:size-24"
+          />
+          <h1 className="max-w-[13ch] text-balance text-[36px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink sm:text-[54px] lg:text-[62px]">
+            What are we growing today?
+          </h1>
+        </div>
+
+        <p className="mt-4 max-w-[46ch] text-[13.5px] leading-6 text-ink-muted">
+          {quests.length === 0
+            ? "Nothing is assigned yet — your first lesson will appear here."
+            : activeQuest
+              ? `You are building ${quests.length === 1 ? "one lesson" : `${quests.length} lessons`}. Pick up where you left off.`
+              : "Every assigned lesson is complete."}
+        </p>
+
+        <nav aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
+          <a className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-500 px-4 text-[13px] font-extrabold text-forest-900 hover:bg-lime-600" href={activeQuest ? `/student/quest/${activeQuest.id}#ask` : "#stem"}>
+            <Icon name="ask" size={16} />
+            Ask NABTA
+          </a>
+          <a aria-label="Lesson material" className="press grid size-11 place-items-center rounded-full border border-line bg-surface text-forest-800 hover:border-lime-500" href="#material">
+            <Icon name="layers" size={20} />
+          </a>
+          <a aria-label="Your stem" className="press grid size-11 place-items-center rounded-full border border-line bg-surface text-forest-800 hover:border-lime-500" href="#stem">
+            <Icon name="progress" size={20} />
+          </a>
+        </nav>
+      </header>
+
+      {params.error ? <Alert tone="error">{params.error}</Alert> : null}
+      {params.notice ? (
+        <Alert tone="success">{params.notice === "class-joined" ? "Class joined. Your lessons are on your stem." : "Your learning profile is saved."}</Alert>
+      ) : null}
+
+      {!isOnboarded ? (
+        <Card className="max-w-xl p-6">
+          <h2 className="t-section">Set up your learner profile</h2>
+          <p className="t-body mt-1.5">Choose a learner marker and the name your teacher will see.</p>
+          <form action={saveStudentOnboarding} className="mt-5 space-y-5">
+            <Field htmlFor="displayName" label="What should we call you?">
+              <Input defaultValue={profile.display_name} id="displayName" maxLength={80} name="displayName" required />
+            </Field>
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink">Choose a marker</legend>
+              <div className="mt-2 flex flex-wrap gap-3">
+                {[
+                  { value: "sprout", label: "Sprout", icon: "leaf" as const },
+                  { value: "sun", label: "Sun", icon: "star" as const },
+                  { value: "stone", label: "Stone", icon: "layers" as const },
+                ].map((avatar) => (
+                  <label className="cursor-pointer rounded-xl border border-line-strong px-4 py-3 text-center has-[:checked]:border-plant-600 has-[:checked]:bg-plant-50" key={avatar.value}>
+                    <input className="sr-only" defaultChecked={avatar.value === "sprout"} name="avatarKey" type="radio" value={avatar.value} />
+                    <Icon className="mx-auto text-plant-700" name={avatar.icon} size={24} />
+                    <span className="mt-1 block text-xs font-bold text-ink">{avatar.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Button size="lg" type="submit">Enter my learning space</Button>
+          </form>
+        </Card>
+      ) : (
+        <>
+          {/* ---------- focus band: the one action that matters ---------- */}
+          {activeQuest ? (
+            <><section aria-label="Continue learning" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,var(--color-lime-500)_0%,var(--color-lime-600)_100%)] xl:grid xl:grid-cols-[minmax(0,30rem)_1fr] xl:gap-8">
+              <svg aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 hidden sm:block xl:static xl:col-start-2 xl:row-start-1 xl:block xl:h-auto xl:w-full xl:max-w-[22rem] xl:justify-self-end xl:self-center" fill="none" height="300" viewBox="0 0 240 240" width="300">
+                <circle cx="170" cy="170" r="150" stroke="rgba(20,53,42,.10)" strokeWidth="30" />
+                <circle cx="170" cy="170" r="100" stroke="rgba(20,53,42,.09)" strokeWidth="30" />
+                <circle cx="170" cy="170" r="52" stroke="rgba(20,53,42,.07)" strokeWidth="30" />
+              </svg>
+              <div className="relative max-w-[54ch] p-6 sm:p-8 xl:col-start-1 xl:row-start-1 xl:max-w-none">
+                <div className="flex items-start gap-3.5">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-forest-900"><Icon name="book" size={20} /></span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-forest-900/70">{activeQuest.classroomName}</p>
+                    <h2 className="mt-1 text-[19px] font-extrabold leading-tight tracking-[-0.025em] text-forest-900 sm:text-[21px]" id="focus-title">{activeQuest.title}</h2>
+                    {activeQuest.objective ? <p className="mt-1.5 max-w-[46ch] text-[12.5px] leading-5 text-forest-900/80 sm:text-[13px]">{activeQuest.objective}</p> : null}
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-forest-900/75">
+                      <span>{activeQuest.challengeQuestions > 0 ? `${activeQuest.challengeQuestions} questions` : "Lesson"}</span>
+                      {activeQuest.challengeMaxXp > 0 ? <span className="text-forest-900/80">{activeQuest.challengeMaxXp} XP</span> : null}
+                      <span>
+                        {activeQuest.status === "studied"
+                          ? "In progress"
+                          : activeQuest.status === "waiting"
+                            ? "Waiting for your teacher"
+                            : "Ready to start"}
+                      </span>
+                    </div>
+                    {activeQuest.status === "waiting" ? (
+                      <span
+                        aria-disabled="true"
+                        className="mt-5 inline-flex min-h-11 cursor-not-allowed items-center gap-1.5 rounded-full bg-white/70 px-5 text-[13px] font-extrabold text-forest-900/50"
+                      >
+                        Not available yet
+                      </span>
+                    ) : (
+                      <a className="press mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-[13px] font-extrabold text-forest-900 hover:bg-forest-900 hover:text-white" href={`/student/quest/${activeQuest.id}`}>
+                        {activeQuest.status === "studied" ? "Continue lesson" : "Start lesson"}
+                        <Icon name="chevron" size={16} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <nav aria-label="Jump to section" className="grid grid-cols-3 gap-2.5">
+              <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/70 bg-surface px-2 py-3 text-center shadow-soft hover:border-lime-500" href="#stem">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800"><Icon name="progress" size={20} /></span>
+                <span className="min-w-0">
+                  <span className="block text-[11.5px] font-bold leading-tight">Your stem</span>
+                  <span className="block text-[11px] text-ink-muted">{completedCount} of {quests.length} complete</span>
+                </span>
+              </a>
+              <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center hover:border-lime-500" href="#material">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-water-50 text-water-700"><Icon name="layers" size={20} /></span>
+                <span className="min-w-0">
+                  <span className="block text-[11.5px] font-bold leading-tight">Material</span>
+                  <span className="block text-[10px] text-ink-muted">{assignments.length} to read</span>
+                </span>
+              </a>
+              <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center hover:border-lime-500" href="#profile">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-100 text-gold-700"><Icon name="trophy" size={20} /></span>
+                <span className="min-w-0">
+                  <span className="block text-[11.5px] font-bold leading-tight">Achievements</span>
+                  <span className="block text-[10px] text-ink-muted">{achievements.length} earned</span>
+                </span>
+              </a>
+            </nav></>
+          ) : (
+            <section className="rounded-2xl border border-leaf-100 bg-leaf-50 p-7">
+              <h2 className="t-section text-leaf-700">Every assigned lesson is complete</h2>
+              <p className="t-body mt-1.5 max-w-[52ch]">Well done. New lessons from your teacher will appear on your stem.</p>
+            </section>
+          )}
+
+          {/* ---------- stem ---------- */}
+          <section aria-labelledby="stem-title" id="stem" className="mx-auto max-w-3xl scroll-mt-6">
+            <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+              <h2 className="t-section" id="stem-title">Your stem</h2>
+              <p className="t-meta">{completedCount} of {quests.length} complete</p>
+            </div>
+            {quests.length > 0 ? <KnowledgeStem activeId={activeQuest?.id} quests={quests} /> : <EmptyStem />}
+          </section>
+
+          {/* ---------- supporting ---------- */}
+          <section aria-labelledby="support-title" className="scroll-mt-6 grid gap-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4" id="profile">
+            <h2 className="sr-only" id="support-title">Supporting information</h2>
+
+            <div>
+              <h3 className="t-micro">Level {level}</h3>
+              <p className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">{xp} <span className="text-[12px] font-bold text-ink-muted">XP</span></p>
+              <div className="mt-2.5"><ProgressBar label="" tone="brand" value={pct} /></div>
+              <p className="mt-1.5 text-[11px] text-ink-muted">{completedCount} of {quests.length} lessons complete</p>
+            </div>
+
+            <div>
+              <h3 className="t-micro">Achievements</h3>
+              {achievements.length > 0 ? (
+                <ul className="mt-3 space-y-3">
+                  {achievements.map((achievement) => {
+                    const meta = ACHIEVEMENTS[achievement.code] ?? { title: achievement.code, description: "" };
+                    return (
+                      <li className="flex items-start gap-2.5" key={achievement.code}>
+                        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-700"><Icon name="trophy" size={16} /></span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-ink">{meta.title}</p>
+                          <p className="text-xs text-ink-muted">{meta.description}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : <p className="mt-3 text-sm text-ink-muted">No badges yet — complete a challenge to earn one.</p>}
+            </div>
+
+            <div>
+              <h3 className="t-micro">What your answers show</h3>
+              {objectiveSummary.length > 0 ? (
+                <ul className="mt-3 space-y-2.5">
+                  {objectiveSummary.map((entry) => (
+                    <li key={entry.statement}>
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 text-xs leading-5 text-ink-soft">{entry.statement}</span>
+                        <span className="shrink-0 text-xs font-bold tabular-nums text-ink">{entry.correct}/{entry.total}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="mt-3 text-sm text-ink-muted">Answer a challenge and your evidence appears here.</p>}
+            </div>
+
+            <div>
+              <h3 className="t-micro">Your classes</h3>
+              {memberships && memberships.length > 0 ? (
+                <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
+                  {(memberships as Membership[]).map((membership) => (
+                    <li className="truncate" key={membership.classroom_id}>{membership.classrooms?.name}</li>
+                  ))}
+                </ul>
+              ) : (
+                <form action={joinClassroom} className="mt-3 space-y-3">
+                  <Field htmlFor="classCode" label="Join a class">
+                    <Input className="uppercase" id="classCode" maxLength={6} name="code" placeholder="ABC123" required />
+                  </Field>
+                  <Button size="sm" type="submit" variant="secondary">Join class</Button>
+                </form>
+              )}
+            </div>
+          </section>
+
+          {/* ---------- lesson material (secondary) ---------- */}
+          {assignments.length > 0 ? (
+            <details className="group rounded-xl border border-line bg-surface" id="material">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-ink">
+                Lesson material
+                <span className="t-meta font-normal">{assignments.length} {assignments.length === 1 ? "lesson" : "lessons"}</span>
+              </summary>
+              <div className="space-y-5 border-t border-line px-5 py-5">
+                {assignments.map((assignment) => (
+                  <div key={assignment.id}>
+                    <p className="t-micro text-plant-600">{assignment.classroom?.name ?? "Class lesson"}</p>
+                    <h4 className="t-section mt-1">{assignment.lesson?.title}</h4>
+                    {assignment.lesson?.content ? (
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-soft">{assignment.lesson.content}</p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </details>
+          ) : null}
+        </>
+      )}
     </div>
-  </section>;
+  );
+}
+
+function EmptyStem() {
+  return (
+    <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-12 text-center">
+      <span className="grid size-12 place-items-center rounded-full bg-plant-50 text-plant-600"><Icon name="path" size={24} /></span>
+      <h3 className="t-section mt-4">Your stem is waiting</h3>
+      <p className="t-body mt-1.5 max-w-sm">When your teacher assigns a lesson it becomes the first node on your stem.</p>
+    </div>
+  );
 }
 
 const ACHIEVEMENTS: Record<string, { title: string; description: string }> = {
@@ -234,82 +417,3 @@ const ACHIEVEMENTS: Record<string, { title: string; description: string }> = {
   perfect_score: { title: "Perfect Score", description: "Every answer correct on a challenge." },
   steady_learner: { title: "Steady Learner", description: "Completed three different challenges." },
 };
-
-/** Student Home summary: real counts and server-recorded achievements only. */
-function ProgressSummary({
-  level,
-  xp,
-  studied,
-  completed,
-  total,
-  achievements,
-  objectiveSummary,
-}: {
-  level: number;
-  xp: number;
-  studied: number;
-  completed: number;
-  total: number;
-  achievements: { code: string; earned_at: string }[];
-  objectiveSummary: { statement: string; correct: number; total: number }[];
-}) {
-  const intoLevel = Math.max(0, xp) % 100;
-  return <div className="mt-4 grid gap-4 lg:grid-cols-2">
-    <section className="rounded-2xl border border-[#dce4d8] bg-white p-5">
-      <h2 className="text-sm font-bold uppercase tracking-wide text-[#b65e35]">Your progress</h2>
-      <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-        <div className="rounded-lg bg-[#f3f6ef] px-2 py-3">
-          <p className="text-xl font-bold text-[#29483c]">{level}</p>
-          <p className="text-[11px] font-semibold text-[#6a7d72]">Level</p>
-        </div>
-        <div className="rounded-lg bg-[#f3f6ef] px-2 py-3">
-          <p className="text-xl font-bold text-[#29483c]">{xp}</p>
-          <p className="text-[11px] font-semibold text-[#6a7d72]">Total XP</p>
-        </div>
-        <div className="rounded-lg bg-[#f3f6ef] px-2 py-3">
-          <p className="text-xl font-bold text-[#29483c]">{completed}</p>
-          <p className="text-[11px] font-semibold text-[#6a7d72]">Challenges done</p>
-        </div>
-      </div>
-      <div className="mt-3">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[#6a7d72]">
-          <span>{intoLevel} / 100 XP to level {level + 1}</span>
-          <span>{studied} of {total} lessons started</span>
-        </div>
-        <span className="mt-1 block h-2 w-full overflow-hidden rounded-full bg-[#e8eee3]">
-          <span className="block h-full rounded-full bg-[#7cbf5a]" style={{ width: `${intoLevel}%` }} />
-        </span>
-      </div>
-      <p className="mt-3 text-xs leading-5 text-[#62776d]">XP is awarded once per challenge and is calculated on the server. Understanding earns more than speed.</p>
-      {objectiveSummary.length > 0 && (
-        <div className="mt-4 border-t border-[#eef2ea] pt-3">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-[#6a7d72]">What your answers show</h3>
-          <ul className="mt-2 space-y-1 text-xs text-[#496451]">
-            {objectiveSummary.map((entry) => (
-              <li className="flex items-start justify-between gap-3" key={entry.statement}>
-                <span>{entry.statement}</span>
-                <span className="shrink-0 font-bold text-[#29483c]">{entry.correct}/{entry.total}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[11px] leading-4 text-[#7b8c81]">Counted from your own submitted answers. A few answers describe practice, not ability.</p>
-        </div>
-      )}
-    </section>
-
-    <section className="rounded-2xl border border-[#dce4d8] bg-white p-5">
-      <h2 className="text-sm font-bold uppercase tracking-wide text-[#b65e35]">Achievements</h2>
-      {achievements.length === 0
-        ? <p className="mt-3 text-sm text-[#62776d]">Nothing yet. Complete a challenge to earn your first badge.</p>
-        : <ul className="mt-3 space-y-2">
-          {achievements.map((achievement) => {
-            const meta = ACHIEVEMENTS[achievement.code] ?? { title: achievement.code, description: "" };
-            return <li className="rounded-lg border border-[#e3eadf] px-3 py-2" key={achievement.code}>
-              <p className="text-sm font-bold text-[#29483c]">{meta.title}</p>
-              <p className="text-xs text-[#6a7d72]">{meta.description}</p>
-            </li>;
-          })}
-        </ul>}
-    </section>
-  </div>;
-}

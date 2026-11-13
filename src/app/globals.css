@@ -1,18 +1,260 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f7f8f2;
-  --foreground: #18372e;
+/*
+ * NABTA design tokens — Phase 1
+ * Tailwind v4 `@theme` namespace: --color-*, --radius-*, --shadow-*, --font-*.
+ * Logical-property utilities (ps/pe/ms/me/start/end/text-start) are used across
+ * the UI so layouts survive dir="rtl" without a rewrite.
+ */
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /*
+   * Plant & Growth generation — the approved NABTA identity.
+   *
+   * These families are ADDITIVE: the legacy families below (brand / fresh / amber /
+   * turquoise) keep their exact values so the quest page and both teacher pages
+   * render identically. Only the Student Home consumes the plant/forest/leaf/
+   * mint/water/gold families. The legacy families are retired in the unified pass.
+   */
+  /* Stage B — lime action family (student surface only) */
+  --color-lime-50: #edf8d9;
+  --color-lime-400: #d4f56b;
+  --color-lime-500: #c7f04a;
+  --color-lime-600: #b3e63c;
+
+  --color-plant-50: #edf7f1;
+  --color-plant-100: #d6ede0;
+  --color-plant-200: #aedcc5;
+  --color-plant-300: #7fc6a5;
+  --color-plant-400: #52b087;
+  --color-plant-500: #2e9166;
+  --color-plant-600: #227a55;
+  --color-plant-700: #1a5f43;
+  --color-plant-800: #144a35;
+  --color-plant-900: #0f3627;
+
+  --color-forest-600: #1c5744;
+  --color-forest-700: #154234;
+  --color-forest-800: #0f2e24;
+  --color-forest-900: #0a1f18;
+
+  --color-leaf-50: #eaf6e6;
+  --color-leaf-100: #d3edcb;
+  --color-leaf-300: #86cb6b;
+  --color-leaf-500: #57a845;
+  --color-leaf-600: #3f9a4e;
+  --color-leaf-700: #2f7a3a;
+
+  --color-mint-50: #f4f9f5;
+  --color-mint-100: #e6f2ea;
+  --color-mint-200: #d3e8dc;
+
+  --color-water-50: #e8f3f5;
+  --color-water-600: #14606f;
+  --color-water-700: #0f4a56;
+
+  --color-gold-50: #fbf4e2;
+  --color-gold-100: #f7ebc8;
+  --color-gold-300: #e3c574;
+  --color-gold-500: #c89a2b;
+  --color-gold-700: #8a6a12;
+
+  /* brand — deep green */
+  --color-brand-50: #edf7f1;
+  --color-brand-100: #d6ede0;
+  --color-brand-200: #aedcc5;
+  --color-brand-300: #7fc6a5;
+  --color-brand-400: #52b087;
+  --color-brand-500: #2e9166;
+  --color-brand-600: #227a55;
+  --color-brand-700: #1a5f43;
+  --color-brand-800: #144a35;
+  --color-brand-900: #0f3627;
+
+  /* fresh — progress and success */
+  --color-fresh-50: #eaf6e6;
+  --color-fresh-100: #d3edcb;
+  --color-fresh-200: #bfe69a;
+  --color-fresh-300: #9ed86b;
+  --color-fresh-400: #7fc844;
+  --color-fresh-500: #57a845;
+  --color-fresh-600: #3f9a4e;
+
+  /* amber — XP and rewards (restrained) */
+  --color-amber-50: #fbf4e2;
+  --color-amber-100: #f7ebc8;
+  --color-amber-300: #e3c574;
+  --color-amber-500: #c89a2b;
+  --color-amber-700: #8a6a12;
+
+  /* turquoise — selection */
+  --color-turquoise-50: #e8f3f5;
+  --color-turquoise-100: #d3e8ec;
+  --color-turquoise-300: #7ac4ce;
+  --color-turquoise-500: #2c8b99;
+  --color-turquoise-700: #14606f;
+
+  /* neutrals */
+  --color-canvas: #fbfaf6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1efe8;
+  --color-line: #e3dfd4;
+  --color-line-strong: #cfcabd;
+  --color-ink: #141c18;
+  --color-ink-soft: #3e4a44;
+  --color-ink-muted: #66736d;
+
+  /* semantic */
+  --color-danger-50: #fdecea;
+  --color-danger-500: #c0392b;
+  --color-danger-700: #8e2b20;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-soft: 0 1px 2px rgb(20 40 31 / 0.05), 0 8px 24px -12px rgb(20 40 31 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(20 40 31 / 0.06), 0 18px 40px -20px rgb(20 40 31 / 0.28);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  /* Horizontal direction multiplier used by the Knowledge Stem zigzag. */
+  --dir: 1;
+}
+
+/* Direction-dependent icons mirror through one rule, never per-icon patches. */
+html[dir="rtl"] {
+  --dir: -1;
+}
+
+html[dir="rtl"] [data-dir] {
+  transform: scaleX(-1);
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible, consistent focus ring for keyboard users. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-turquoise-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Student surfaces follow the lime/plant identity; the rule above still styles the teacher workspace. */
+[data-surface="student"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--color-plant-600);
+}
+
+  /* Teacher surfaces share the same plant focus treatment; the student rule above is untouched. */
+  [data-surface="teacher"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--color-plant-600);
+  }
+
+  /* The landing page is its own surface: share the same plant focus ring. */
+  [data-surface="landing"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--color-plant-600);
+  }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Semantic type scale — six roles, no ad-hoc sizes.
+ * Usage: <h1 class="t-page">, <h2 class="t-section">, <p class="t-body">, etc.
+ */
+@layer components {
+  .t-display {
+    font-size: 1.875rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .t-page {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+  .t-section {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .t-body {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    font-weight: 400;
+    color: var(--color-ink-soft);
+  }
+  .t-meta {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+  .t-micro {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  /* Press feedback: a 1px settle, disabled when motion is reduced. */
+  .press {
+    transition:
+      transform 120ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+  .press:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
+@media (min-width: 640px) {
+  .t-display { font-size: 2.25rem; }
+}
+
+/* ------------------------------------------------ Brainly-direction surfaces */
+/* Soft stage gradient for landing + student surfaces. Falls back to solid tokens. */
+.surface-gradient {
+  background-image: linear-gradient(
+    168deg,
+    var(--color-lime-50, #edf8d9) 0%,
+    var(--color-mint-50, #f4f9f5) 42%,
+    var(--color-canvas, #fbfaf6) 100%
+  );
+}
+
+/* The one card radius used by presentation and playful surfaces. */
+.radius-card {
+  border-radius: var(--radius-xl);
 }
