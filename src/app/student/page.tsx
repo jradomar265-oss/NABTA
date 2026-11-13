@@ -276,21 +276,21 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800"><Icon name="progress" size={20} /></span>
                 <span className="min-w-0">
                   <span className="block text-[11.5px] font-bold leading-tight">Your stem</span>
-                  <span className="block text-[11px] text-ink-muted">{completedCount} of {quests.length} complete</span>
+                  <span className="block text-[11px] text-ink-soft">{completedCount} of {quests.length} complete</span>
                 </span>
               </a>
               <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center hover:border-lime-500" href="#material">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-water-50 text-water-700"><Icon name="layers" size={20} /></span>
                 <span className="min-w-0">
                   <span className="block text-[11.5px] font-bold leading-tight">Material</span>
-                  <span className="block text-[10px] text-ink-muted">{assignments.length} to read</span>
+                  <span className="block text-[10px] text-ink-soft">{assignments.length} to read</span>
                 </span>
               </a>
               <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center hover:border-lime-500" href="#profile">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-100 text-gold-700"><Icon name="trophy" size={20} /></span>
                 <span className="min-w-0">
                   <span className="block text-[11.5px] font-bold leading-tight">Achievements</span>
-                  <span className="block text-[10px] text-ink-muted">{achievements.length} earned</span>
+                  <span className="block text-[10px] text-ink-soft">{achievements.length} earned</span>
                 </span>
               </a>
             </nav></>
