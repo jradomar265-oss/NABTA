@@ -14,7 +14,7 @@ export function SignInForm({ configured }: { configured: boolean }) {
         Email address
         <input
           autoComplete="username"
-          className="mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-white px-4 font-normal outline-none transition focus:border-[#1f674a] focus:ring-4 focus:ring-[#1f674a]/10"
+          className="nb-input mt-2 font-normal"
           name="email"
           required
           type="email"
@@ -24,7 +24,7 @@ export function SignInForm({ configured }: { configured: boolean }) {
         Password
         <input
           autoComplete="current-password"
-          className="mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-white px-4 font-normal outline-none transition focus:border-[#1f674a] focus:ring-4 focus:ring-[#1f674a]/10"
+          className="nb-input mt-2 font-normal"
           name="password"
           required
           type="password"

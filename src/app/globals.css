@@ -118,6 +118,16 @@
 
   --shadow-soft: 0 1px 2px rgb(20 40 31 / 0.05), 0 8px 24px -12px rgb(20 40 31 / 0.18);
   --shadow-lift: 0 2px 4px rgb(20 40 31 / 0.06), 0 18px 40px -20px rgb(20 40 31 / 0.28);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-forest: var(--forest);
+  --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-lime-soft: var(--lime-soft);
+  --color-mint: var(--mint);
+  --color-lavender: var(--lavender);
+  --color-sky: var(--sky);
+  --color-peach: var(--peach);
 }
 
 :root {
@@ -267,3 +277,90 @@ input[type="radio"] {
   height: 1.5rem;
   accent-color: var(--color-plant-600, #227a55);
 }
+
+
+/* ---------------------------------------------------------- NABTA v2 surface layer
+ * Additive on purpose: the existing token scales above stay in place so every current
+ * screen keeps its styling. New screens use the nb-* primitives and the flat palette. */
+:root {
+  --ink: #1b2620;
+  --muted: #65746a;
+  --forest: #1f2c25;
+  --lime: #b9f36d;
+  --lime-deep: #96dc4f;
+  --lime-soft: #e3f8c6;
+  --mint: #edf4e4;
+  --lavender: #ece8fb;
+  --sky: #dcecf2;
+  --peach: #fbe7dc;
+}
+
+.nb-card {
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 0.86);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 12px 32px -22px rgb(31 44 37 / 0.35);
+  backdrop-filter: blur(14px);
+}
+.nb-hero {
+  border-radius: 1.75rem;
+  background: linear-gradient(135deg, #c9f58a 0%, #a9e86a 55%, #93da5a 100%);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow: 0 18px 36px -24px rgb(86 140 36 / 0.7);
+  color: var(--ink);
+}
+.nb-tile {
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 10px 24px -20px rgb(31 44 37 / 0.45);
+}
+.nb-icon-btn {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border-radius: 9999px; background: rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: 0 8px 18px -14px rgb(31 44 37 / 0.5); color: var(--ink);
+  transition: transform .15s ease, background-color .15s ease;
+}
+.nb-icon-btn:hover { background: #fff; }
+.nb-icon-btn:active { transform: scale(.95); }
+.nb-icon-btn[data-accent="lime"] { background: var(--lime); border-color: var(--lime-deep); }
+.nb-btn {
+  display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center;
+  gap: .5rem; border-radius: 9999px; padding: 0 1.25rem;
+  font-size: .875rem; font-weight: 700;
+  transition: transform .15s ease, background-color .15s ease, opacity .15s ease;
+}
+.nb-btn:active { transform: scale(.98); }
+.nb-btn:disabled { cursor: not-allowed; opacity: .55; }
+.nb-btn-dark { background: var(--forest); color: #fff; }
+.nb-btn-dark:hover { background: #000; }
+.nb-btn-light { background: #fff; color: var(--ink); box-shadow: 0 8px 18px -14px rgb(31 44 37 / .6); }
+.nb-btn-light:hover { background: #f7fbf2; }
+.nb-btn-lime { background: var(--lime); color: var(--ink); }
+.nb-btn-lime:hover { background: var(--lime-deep); }
+.nb-btn-ghost { background: rgb(255 255 255 / .6); color: var(--ink); border: 1px solid rgb(31 44 37 / .12); }
+.nb-input {
+  width: 100%; min-height: 3rem; border-radius: 1rem;
+  border: 1px solid rgb(31 44 37 / .1); background: rgb(255 255 255 / .9);
+  padding: .5rem 1rem; font-size: .9375rem; outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.nb-input:focus { border-color: var(--lime-deep); box-shadow: 0 0 0 4px rgb(150 220 79 / .28); }
+.nb-chip {
+  display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px;
+  background: rgb(255 255 255 / .9); border: 1px solid rgb(255 255 255 / .95);
+  padding: .4rem .8rem; font-size: .8125rem; font-weight: 600; white-space: nowrap;
+}
+.nb-nav {
+  display: flex; align-items: center; gap: .25rem; border-radius: 9999px;
+  background: rgb(255 255 255 / .85); border: 1px solid rgb(255 255 255 / .95);
+  padding: .35rem; box-shadow: 0 18px 40px -18px rgb(31 44 37 / .55); backdrop-filter: blur(18px);
+}
+.nb-nav a {
+  display: inline-flex; height: 2.75rem; min-width: 2.75rem; align-items: center;
+  justify-content: center; gap: .5rem; border-radius: 9999px; padding: 0 .8rem;
+  font-size: .875rem; font-weight: 700; color: var(--ink);
+}
+.nb-nav a:hover { background: rgb(31 44 37 / .06); }
+.nb-nav a[aria-current="page"] { background: var(--forest); color: #fff; padding: 0 1.1rem; }
