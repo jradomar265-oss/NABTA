@@ -23,10 +23,10 @@ type NavItem = {
  * than invented routes — the same pattern the student shell uses.
  */
 const TEACHER_NAV: NavItem[] = [
-  { key: "studio", href: "/teacher", label: "Studio", icon: "home" },
-  { key: "analytics", href: "/teacher/analytics", label: "Analytics", icon: "progress" },
-  { key: "classes", href: "/teacher#classes", label: "Classes", icon: "profile", section: "classes" },
-  { key: "library", href: "/teacher#library", label: "Library", icon: "book", section: "library" },
+  { key: "studio", href: "/teacher", label: "Overview", icon: "home" },
+  { key: "analytics", href: "/teacher/analytics", label: "Learning analytics", icon: "progress" },
+  { key: "classes", href: "/teacher#classes", label: "My classrooms", icon: "profile", section: "classes" },
+  { key: "library", href: "/teacher#library", label: "Lessons", icon: "book", section: "library" },
 ];
 
 const SECTION_IDS = ["classes", "library"] as const;
