@@ -167,3 +167,12 @@ Git: commits recorded in `FINAL_VISUAL_QA.md`. Nothing pushed or deployed.
 Live: `#ask` present at 390/768/1440; 0 overflow; 0 sub-44 targets on all measured routes.
 **Classroom detail:** captured.
 Reference-vs-live comparisons: not produced.
+
+
+---
+
+## Sprint 7 — 2026-11-14
+
+- **Teacher "missing zones" resolved as a harness artefact**: live presence-gated check shows `#library` and `#classes` both present, headings in reference order, no error, 0 overflow, 0 sub-44 targets. **No product code changed.**
+- Audit docs written: `sprint7/VISUAL_GAP_AUDIT.md` (10-point gap table per page), `sprint7/FINAL_COMPARISON.md` (checklist-based scoring, no invented percentages).
+- Remaining gaps are genuine design work and were **not implemented**: teacher top toolbar, 4-card KPI row, tall rail feature card; quest companion chat panel, assessment surface + progress; reference comparison images.
