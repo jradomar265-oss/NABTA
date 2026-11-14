@@ -145,3 +145,13 @@ Commits made on `ui/brainly-v2` after the visual work; no push, no deploy. See f
 - **Open regression:** 91 sub-44 px targets reported at 768 px on /teacher after the swap — unresolved.
 - Student Quest three-zone structure and Classroom Detail capture: **not delivered**.
 - Nothing in backend / DB / RLS / auth / AI was touched.
+
+
+---
+
+## Sprint 5 (partial) — 2026-11-14
+
+- **768px regression: resolved as a measurement artefact, not a product defect.** Settled render reports 0 sub-44 targets and exactly one `#library` / one `#classes`; the harness now has a stability gate. No product code was changed to make the number pass.
+- Verification: 0 overflow and 0 undersized targets on every measured route at 390/768/1440.
+- Classroom detail: not captured.
+- Student Quest three-zone reconstruction: **not delivered**.

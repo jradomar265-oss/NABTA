@@ -1,0 +1,108 @@
+{
+  "classroomHref": null,
+  "teacher-studio": {
+    "390": {
+      "controls": 85,
+      "under44": 0,
+      "dupLib": 1,
+      "dupCls": 1,
+      "overflowX": 0,
+      "examples": []
+    },
+    "768": {
+      "controls": 85,
+      "under44": 0,
+      "dupLib": 1,
+      "dupCls": 1,
+      "overflowX": 0,
+      "examples": []
+    },
+    "1440": {
+      "controls": 85,
+      "under44": 0,
+      "dupLib": 1,
+      "dupCls": 1,
+      "overflowX": 0,
+      "examples": []
+    }
+  },
+  "teacher-analytics": {
+    "390": {
+      "controls": 10,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    },
+    "768": {
+      "controls": 10,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    },
+    "1440": {
+      "controls": 10,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    }
+  },
+  "questHref": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98#ask",
+  "student-home": {
+    "390": {
+      "controls": 6,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    },
+    "768": {
+      "controls": 6,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    },
+    "1440": {
+      "controls": 6,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    }
+  },
+  "student-quest": {
+    "390": {
+      "controls": 6,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    },
+    "768": {
+      "controls": 6,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    },
+    "1440": {
+      "controls": 6,
+      "under44": 0,
+      "dupLib": 0,
+      "dupCls": 0,
+      "overflowX": 0,
+      "examples": []
+    }
+  }
+}
