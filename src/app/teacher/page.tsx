@@ -137,7 +137,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     {params.error && <p className="mt-6 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}{params.detail && <span className="mt-1 block text-xs opacity-80">{params.detail}</span>}</p>}
     {notice && <p className="mt-6 rounded-lg bg-leaf-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{notice}</p>}
 
-    <dl className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="mt-8 grid gap-3 rounded-2xl border border-line bg-surface p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-4">
       <div className="rounded-2xl border border-line bg-surface p-4">
         <dt className="t-micro">Classes</dt>
         <dd className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">{classCount}</dd>
@@ -171,14 +171,14 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
 
     <div className="mt-10 grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
       <div className="scroll-mt-6" id="classes">
-        <h2 className="text-2xl font-bold">Classes</h2>
+        <h2 className="t-section">Classes</h2>
         {classrooms && classrooms.length > 0
-          ? <div className="mt-4 space-y-3">{(classrooms as Classroom[]).map((classroom) => <article className="rounded-xl border border-line bg-white p-5" key={classroom.id}><h3 className="font-bold">{classroom.name}</h3><p className="mt-2 text-sm text-ink-muted">Join code: <code className="rounded bg-mint-50 px-2 py-1 font-bold text-forest-800">{classroom.join_code}</code></p><p className="mt-3 text-sm text-ink-muted">{classroom.classroom_memberships?.[0]?.count ?? 0} students joined</p><Link className="press mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-plant-700 underline" href={`/teacher/classrooms/${classroom.id}`}>Class analytics<Icon name="arrow-right" size={16} /></Link></article>)}</div>
+          ? <div className="mt-4 space-y-3">{(classrooms as Classroom[]).map((classroom) => <article className="rounded-2xl border border-line bg-surface p-5 shadow-soft transition hover:border-lime-400/70" key={classroom.id}><h3 className="font-bold">{classroom.name}</h3><p className="mt-2 text-sm text-ink-muted">Join code: <code className="rounded bg-mint-50 px-2 py-1 font-bold text-forest-800">{classroom.join_code}</code></p><p className="mt-3 text-sm text-ink-muted">{classroom.classroom_memberships?.[0]?.count ?? 0} students joined</p><Link className="press mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-lime-50 px-3 text-sm font-bold text-forest-800 hover:bg-lime-100" href={`/teacher/classrooms/${classroom.id}`}>Class analytics<Icon name="arrow-right" size={16} /></Link></article>)}</div>
           : <p className="mt-4 rounded-xl border border-dashed border-line-strong p-5 text-sm text-ink-muted">Create your first class to generate a student join code.</p>}
       </div>
 
       <div className="scroll-mt-6" id="library">
-        <h2 className="text-2xl font-bold">Lesson library</h2>
+        <h2 className="t-section">Lesson library</h2>
         {lessons && lessons.length > 0
           ? <div className="mt-4 space-y-4">
             {(lessons as Lesson[]).map((lesson) => {

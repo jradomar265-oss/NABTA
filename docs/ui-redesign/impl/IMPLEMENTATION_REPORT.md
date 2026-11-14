@@ -86,3 +86,24 @@ src/app/login/sign-in-form.tsx                                     tokens + lime
 | Hero/nav/panel theme markers in DOM | `lime: true` on all captured routes |
 
 Git: commits recorded in `FINAL_VISUAL_QA.md`. Nothing pushed or deployed.
+
+
+---
+
+## Sprint 2 — Layout-level transformation (2026-11-14)
+
+**Scope:** page composition, not theme. Evidence: `docs/ui-redesign/impl/sprint2/` (18 live captures, 390/768/1440).
+
+| Route | Comp work | Status |
+|---|---|---|
+| `/student/quest/[id]` | gradient stage applied to the quest surface; objective/progress aside converted into a **lime-tinted sticky panel**; token shadow replacing bespoke shadow; accent text moved to forest | PARTIAL (theme + aside layout; skeleton already two-column) |
+| `/teacher` | KPI strip wrapped in a **surface card** with padding + shadow; section headings moved to `t-section`; classroom cards upgraded to `rounded-2xl` surface + shadow + **lime hover border**; classroom action link converted to a **lime chip** | PARTIAL (composition refined, not rebuilt) |
+| `/teacher/classrooms/[id]` | **reachable and captured** — the link always existed; the earlier capture failed because the script read links *after* navigating away | VERIFIED (uncaptured before) |
+| `/teacher/analytics` | inherits shell identity | PARTIAL |
+| `/`, `/login`, `/student` | unchanged this sprint (theme applied previously) | UNCHANGED |
+
+**Root cause corrected:** classroom detail was never unreachable; it was a **capture-script ordering bug** (links read after navigation). No product blocker existed.
+
+**Verification:** 0 horizontal overflow and 0 sub-44px targets at all three widths on all seven captured routes; `tsc` PASS; `lint` PASS; production build PASS (dev server stopped first).
+
+**Honest limitation:** the sprint delivered *composition and hierarchy* improvements on the two priority routes, not full layout rebuilds against the approved board. Quest and Teacher structures remain the pre-existing two-column skeletons, now themed and card-consistent.

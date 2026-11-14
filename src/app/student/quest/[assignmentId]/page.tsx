@@ -178,10 +178,10 @@ export default async function QuestPage({ params, searchParams }: { params: Para
   const challenge = assessments.find((assessment) => assessment.kind === "challenge");
   const challengeSubmitted = challenge ? latestByAssessment.has(challenge.id) : false;
 
-  return <section className="mx-auto w-full">
+  return <section className="surface-gradient mx-auto w-full">
     <header className="space-y-3">
     <Link className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink-soft hover:border-plant-300" href="/student">Back to Learn</Link>
-    <p className="t-micro text-plant-600">{classroom?.name ?? "Class lesson"}</p>
+    <p className="t-micro text-forest-800">{classroom?.name ?? "Class lesson"}</p>
     <h1 className="mt-2 t-page">{lesson?.title ?? "Quest"}</h1>
 
     {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
@@ -194,10 +194,10 @@ export default async function QuestPage({ params, searchParams }: { params: Para
     </header>
 
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,680px)_21rem] lg:items-start lg:justify-center">
-      <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+      <aside className="min-w-0 space-y-4 rounded-2xl border border-lime-400/50 bg-lime-50/50 p-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
       {objectiveRows && objectiveRows.length > 0 && (
         <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="t-micro text-plant-600">What you are learning</h2>
+          <h2 className="t-micro text-forest-800">What you are learning</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-ink-soft">
             {(objectiveRows as { statement: string }[]).map((objective) => <li key={objective.statement}>{objective.statement}</li>)}
           </ul>
@@ -205,7 +205,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
       )}
 
         <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="t-micro text-plant-600">Your progress</h2>
+          <h2 className="t-micro text-forest-800">Your progress</h2>
           <ul className="mt-3 space-y-2">
             <li className={studied ? "flex items-center gap-2.5 rounded-xl border border-leaf-100 bg-leaf-50 px-3 py-2.5 text-[13px] font-semibold text-leaf-700" : "flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-3 py-2.5 text-[13px] font-semibold text-ink-muted"}>
               <span aria-hidden="true" className={studied ? "grid size-5 shrink-0 place-items-center rounded-full bg-leaf-600 text-white" : "size-2.5 shrink-0 rounded-full border-2 border-line-strong"}>
@@ -225,7 +225,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
       <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
 
-    <article className="rounded-2xl border border-lime-400/40 bg-surface p-6 shadow-[0_1px_2px_rgba(20,35,27,.04)]">
+    <article className="rounded-2xl border border-lime-400/40 bg-surface p-6 shadow-soft">
       <h2 className="t-section">The lesson</h2>
       <LessonText className="mt-4" content={lesson?.content ?? ""} />
       {!studied && !challengeSubmitted && (
@@ -309,7 +309,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
       if (items.length === 0) return null;
 
-      return <section className="rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(20,35,27,.04)]" key={assessment.id}>
+      return <section className="rounded-2xl border border-line bg-surface p-6 shadow-soft" key={assessment.id}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="t-section">{label.heading || assessment.title}</h2>
           <p className="text-xs font-semibold text-ink-muted">

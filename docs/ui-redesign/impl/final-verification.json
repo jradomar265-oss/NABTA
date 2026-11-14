@@ -1,0 +1,60 @@
+{
+  "teacherLogin": "/teacher",
+  "teacher": {
+    "390": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "768": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "1024": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "1440": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "audit": {
+      "nodes": 454,
+      "fails": 0,
+      "samples": []
+    }
+  },
+  "teacherLogout": "/login",
+  "studentLogin": "/student",
+  "student": {
+    "390": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "768": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "1024": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "1440": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0
+    },
+    "audit": {
+      "nodes": 34,
+      "fails": 0,
+      "samples": []
+    }
+  },
+  "studentLogout": "/login"
+}

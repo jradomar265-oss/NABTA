@@ -1,0 +1,101 @@
+{
+  "student": {
+    "/student": {
+      "widths": {
+        "390": {
+          "path": "/student",
+          "overflowX": 0,
+          "h1": "What are we growing today?",
+          "focusables": 14,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 0
+        },
+        "768": {
+          "path": "/student",
+          "overflowX": 0,
+          "h1": "What are we growing today?",
+          "focusables": 14,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 0
+        },
+        "1024": {
+          "path": "/student",
+          "overflowX": 0,
+          "h1": "We could not find that page",
+          "focusables": 1,
+          "unlabelledButtons": 0,
+          "navCurrent": 0,
+          "targetsUnder44": 0
+        },
+        "1440": {
+          "path": "/student",
+          "overflowX": 0,
+          "h1": "What are we growing today?",
+          "focusables": 14,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 0
+        }
+      }
+    },
+    "tabOrder": [
+      "A NABTA home outline:yes",
+      "A Home outline:yes",
+      "A Learn outline:yes",
+      "A Ask outline:yes",
+      "A Profile outline:yes",
+      "BUTTON Sign out outline:yes",
+      "A Ask NABTA outline:yes",
+      "A Lesson material outline:yes"
+    ],
+    "contrast": "{\"checked\":74,\"min\":4.49,\"fails\":[{\"sel\":\"span\",\"txt\":\"0 of 1\",\"ratio\":4.49},{\"sel\":\"span\",\"txt\":\"1 of 1\",\"ratio\":4.49},{\"sel\":\"span\",\"txt\":\"1 of 1\",\"ratio\":4.49}]}"
+  },
+  "teacher": {
+    "/teacher": {
+      "widths": {
+        "390": {
+          "path": "/teacher",
+          "overflowX": 0,
+          "h1": "Plan learning with clarity.",
+          "focusables": 101,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 52
+        },
+        "768": {
+          "path": "/teacher",
+          "overflowX": 0,
+          "h1": "Plan learning with clarity.",
+          "focusables": 101,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 52
+        },
+        "1024": {
+          "path": "/teacher",
+          "overflowX": 0,
+          "h1": "Plan learning with clarity.",
+          "focusables": 101,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 52
+        },
+        "1440": {
+          "path": "/teacher",
+          "overflowX": 0,
+          "h1": "Plan learning with clarity.",
+          "focusables": 101,
+          "unlabelledButtons": 0,
+          "navCurrent": 2,
+          "targetsUnder44": 52
+        }
+      }
+    }
+  },
+  "studentLogin": "/student",
+  "studentSignOut": "clicked",
+  "afterSignOut": "/login",
+  "teacherLogin": "/teacher"
+}

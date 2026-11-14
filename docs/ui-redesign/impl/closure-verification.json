@@ -1,0 +1,38 @@
+{
+  "teacherLogin": "/teacher",
+  "teacher": {
+    "390": {
+      "path": "/teacher",
+      "h1": "Plan learning with clarity.",
+      "overflowX": 0,
+      "under44": 0,
+      "under24": 0
+    },
+    "768": {
+      "path": "/teacher",
+      "h1": "Plan learning with clarity.",
+      "overflowX": 0,
+      "under44": 0,
+      "under24": 0
+    },
+    "1024": {
+      "path": "/teacher",
+      "h1": "Plan learning with clarity.",
+      "overflowX": 0,
+      "under44": 0,
+      "under24": 0
+    },
+    "1440": {
+      "path": "/teacher",
+      "h1": "Plan learning with clarity.",
+      "overflowX": 0,
+      "under44": 0,
+      "under24": 0
+    }
+  },
+  "teacherContrast": "{\"n\":333,\"min\":3.55,\"fails\":[{\"t\":\"(comma separated, ma\",\"r\":3.55},{\"t\":\"“Energy is lost at e\",\"r\":4.38},{\"t\":\"(comma separated, ma\",\"r\":3.55},{\"t\":\"“return nutrients to\",\"r\":4.38},{\"t\":\"(comma separated, ma\",\"r\":3.55}]}",
+  "teacherLogout": "/login",
+  "studentLogin": "/student",
+  "studentContrast": "{\"n\":78,\"min\":4.49,\"fails\":[{\"t\":\"0 of 1\",\"r\":4.49},{\"t\":\"1 of 1\",\"r\":4.49},{\"t\":\"1 of 1\",\"r\":4.49}]}",
+  "studentLogout": "/login"
+}

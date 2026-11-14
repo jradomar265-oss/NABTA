@@ -1,0 +1,122 @@
+{
+  "01-landing": {
+    "390": {
+      "path": "/",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "768": {
+      "path": "/",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "1440": {
+      "path": "/",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    }
+  },
+  "02-login": {
+    "390": {
+      "path": "/login",
+      "overflowX": 0,
+      "grad": false,
+      "lime": true
+    },
+    "768": {
+      "path": "/login",
+      "overflowX": 0,
+      "grad": false,
+      "lime": true
+    },
+    "1440": {
+      "path": "/login",
+      "overflowX": 0,
+      "grad": false,
+      "lime": true
+    }
+  },
+  "03-student-home": {
+    "390": {
+      "path": "/student",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "768": {
+      "path": "/student",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "1440": {
+      "path": "/student",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    }
+  },
+  "04-student-quest": {
+    "390": {
+      "path": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "768": {
+      "path": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "1440": {
+      "path": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    }
+  },
+  "05-teacher-studio": {
+    "390": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "768": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "1440": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    }
+  },
+  "06-teacher-analytics": {
+    "390": {
+      "path": "/teacher/analytics",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "768": {
+      "path": "/teacher/analytics",
+      "overflowX": 0,
+      "grad": true,
+      "lime": true
+    },
+    "1440": {
+      "path": "/teacher/analytics",
+      "overflowX": 0,
+      "grad": false,
+      "lime": true
+    }
+  }
+}
