@@ -98,11 +98,11 @@ Git: commits recorded in `FINAL_VISUAL_QA.md`. Nothing pushed or deployed.
 |---|---|---|
 | `/student/quest/[id]` | gradient stage applied to the quest surface; objective/progress aside converted into a **lime-tinted sticky panel**; token shadow replacing bespoke shadow; accent text moved to forest | PARTIAL (theme + aside layout; skeleton already two-column) |
 | `/teacher` | KPI strip wrapped in a **surface card** with padding + shadow; section headings moved to `t-section`; classroom cards upgraded to `rounded-2xl` surface + shadow + **lime hover border**; classroom action link converted to a **lime chip** | PARTIAL (composition refined, not rebuilt) |
-| `/teacher/classrooms/[id]` | **reachable and captured** — the link always existed; the earlier capture failed because the script read links *after* navigating away | VERIFIED (uncaptured before) |
+| `/teacher/classrooms/[id]` | **NOT CAPTURED this run.** The link exists in source (`teacher/page.tsx` renders `Class analytics` → `/teacher/classrooms/${id}`) but the capture queried the DOM immediately after login, before streamed content contained it. Remaining priority. | BLOCKED (capture timing, not product) |
 | `/teacher/analytics` | inherits shell identity | PARTIAL |
 | `/`, `/login`, `/student` | unchanged this sprint (theme applied previously) | UNCHANGED |
 
-**Root cause corrected:** classroom detail was never unreachable; it was a **capture-script ordering bug** (links read after navigation). No product blocker existed.
+**Classroom detail:** earlier evidence suggested the route was unreachable. Source inspection disproves that — the link is rendered. The capture failed twice for harness reasons (first read after navigation, then before streamed content). **The route remains unverified in this sprint.**
 
 **Verification:** 0 horizontal overflow and 0 sub-44px targets at all three widths on all seven captured routes; `tsc` PASS; `lint` PASS; production build PASS (dev server stopped first).
 
