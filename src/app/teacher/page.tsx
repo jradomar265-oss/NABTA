@@ -167,7 +167,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
         <section aria-labelledby="classes-title" className="scroll-mt-6" id="classes">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="t-section" id="classes-title">My classrooms</h2>
-            <a className="text-[12.5px] font-bold text-plant-700 hover:underline" href="#create">Create</a>
+            <a className="inline-flex min-h-11 items-center text-[12.5px] font-bold text-plant-700 hover:underline" href="#create">Create</a>
           </div>
           {hasClasses ? (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -218,11 +218,11 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
                   </form>
                 )}
                 <details className="mt-3 rounded-lg border border-line">
-                  <summary className="cursor-pointer px-3 py-3 text-[12.5px] font-bold text-forest-800">Learning objectives <span className="font-normal text-ink-muted">({objectives.length === 0 ? "none yet" : "review"})</span></summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-[12.5px] font-bold text-forest-800">Learning objectives <span className="font-normal text-ink-muted">({objectives.length === 0 ? "none yet" : "review"})</span></summary>
                   <div className="px-2 pb-2"><LessonObjectivesPanel lessonId={lesson.id} lastRun={lastRunByLesson.get(lesson.id) ?? null} objectives={objectives} setup={setup} /></div>
                 </details>
                 <details className="mt-2 rounded-lg border border-line">
-                  <summary className="cursor-pointer px-3 py-3 text-[12.5px] font-bold text-forest-800">Challenges <span className="font-normal text-ink-muted">{(() => { const assessment = assessmentByLesson.get(lesson.id); return assessment ? `${assessment.questions.length} questions` : "not generated"; })()}</span></summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-[12.5px] font-bold text-forest-800">Challenges <span className="font-normal text-ink-muted">{(() => { const assessment = assessmentByLesson.get(lesson.id); return assessment ? `${assessment.questions.length} questions` : "not generated"; })()}</span></summary>
                   <div className="px-2 pb-2"><AssessmentPanel approvedObjectiveCount={approved} assessment={assessmentByLesson.get(lesson.id) ?? null} lessonId={lesson.id} objectiveStatements={objectiveStatements} setup={challengeSetup} /></div>
                 </details>
               </article>;

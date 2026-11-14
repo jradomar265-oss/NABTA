@@ -228,8 +228,26 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
         studentCount={students.length}
       />
 
-      <section className="mt-5 rounded-2xl border border-line bg-surface p-6">
-        <h2 className="text-lg font-bold">Assigned lessons</h2>
+      <nav aria-label="Classroom sections" className="sticky top-[4.5rem] z-20 mt-4 rounded-full border border-line bg-white/95 px-1.5 py-1.5 shadow-soft backdrop-blur">
+        <ul className="flex items-center gap-1 overflow-x-auto">
+          {[
+            { href: "#overview", label: "Overview" },
+            { href: "#lessons", label: "Lessons" },
+            { href: "#evidence", label: "Evidence" },
+            { href: "#analysis", label: "Analysis" },
+            { href: "#interventions", label: "Practice" },
+          ].map((item) => (
+            <li className="shrink-0" key={item.href}>
+              <a className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[12.5px] font-bold text-ink-soft hover:bg-mint-50 hover:text-forest-800" href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+
+      <section className="mt-5 scroll-mt-28 rounded-2xl border border-line bg-white p-6 shadow-soft" id="lessons">
+        <p className="t-micro">Section 1</p>
+        <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">Assigned lessons</h2>
         <p className="mt-1 text-xs leading-5 text-ink-muted">
           Each lesson shows its objective and challenge state, plus the next step for this class.
         </p>
@@ -238,8 +256,9 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
         </div>
       </section>
 
-      <section className="mt-5 rounded-2xl border border-line bg-surface p-6">
-        <h2 className="text-lg font-bold">Objectives &amp; evidence</h2>
+      <section className="mt-5 scroll-mt-28 rounded-2xl border border-line bg-white p-6 shadow-soft" id="evidence">
+        <p className="t-micro">Section 2</p>
+        <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">Objectives &amp; evidence</h2>
         <p className="mt-1 text-xs leading-5 text-ink-muted">
           Accuracy appears only once an objective has three or more recorded answers. Detailed per-student
           performance lives in analytics.
@@ -251,8 +270,8 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
       {/* INTERPRETATION — clearly separated */}
       {/* GENERATION — the one place that runs the analysis on recorded answers */}
-      <section className="mt-5 rounded-2xl border border-line bg-surface p-6">
-        <h2 className="text-lg font-bold">Generate learning analysis</h2>
+      <section className="mt-5 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="analysis">
+        <h2 className="text-base font-extrabold tracking-[-0.01em]">Generate learning analysis</h2>
         <p className="mt-1 max-w-[72ch] text-xs leading-5 text-ink-muted">
           Runs on the answers already recorded for this class and writes observations about them. It never changes
           grades, XP or assignments. Objectives and challenges are generated from each lesson card above.
@@ -273,8 +292,8 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
           </p>
         </div>
       </section>
-      <section className="mt-5 rounded-2xl border border-line bg-surface p-6">
-        <h2 className="text-lg font-bold">Interpretation</h2>
+      <section className="mt-3 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="interpretation">
+        <h2 className="text-base font-extrabold tracking-[-0.01em]">Interpretation</h2>
         <p className="mt-1 text-xs leading-5 text-ink-muted">
           Generated observations about the recorded answers. They are hypotheses about this class, not measurements.
         </p>
@@ -346,8 +365,8 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
 
       {/* INTERVENTIONS — teacher approval is mandatory before students see anything */}
-      <section className="mt-5 rounded-2xl border border-line bg-surface p-6">
-        <h2 className="text-lg font-bold">Targeted practice</h2>
+      <section className="mt-3 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="interventions">
+        <h2 className="text-base font-extrabold tracking-[-0.01em]">Targeted practice</h2>
         <p className="mt-1 text-xs text-ink-muted">
           Practice is generated for one objective, then a separate follow-up check measures movement. Nothing is visible to students until you
           approve the intervention and assign it.
