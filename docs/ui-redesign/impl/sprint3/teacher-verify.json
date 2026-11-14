@@ -1,0 +1,23 @@
+{
+  "390": {
+    "path": "/teacher",
+    "overflowX": 0,
+    "railBg": "rgb(15, 46, 36)",
+    "railVisible": false,
+    "under44": 0
+  },
+  "768": {
+    "path": "/teacher",
+    "overflowX": 0,
+    "railBg": "rgb(15, 46, 36)",
+    "railVisible": false,
+    "under44": 0
+  },
+  "1440": {
+    "path": "/teacher",
+    "overflowX": 0,
+    "railBg": "rgb(15, 46, 36)",
+    "railVisible": true,
+    "under44": 0
+  }
+}

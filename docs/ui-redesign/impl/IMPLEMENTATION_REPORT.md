@@ -107,3 +107,33 @@ Git: commits recorded in `FINAL_VISUAL_QA.md`. Nothing pushed or deployed.
 **Verification:** 0 horizontal overflow and 0 sub-44px targets at all three widths on all seven captured routes; `tsc` PASS; `lint` PASS; production build PASS (dev server stopped first).
 
 **Honest limitation:** the sprint delivered *composition and hierarchy* improvements on the two priority routes, not full layout rebuilds against the approved board. Quest and Teacher structures remain the pre-existing two-column skeletons, now themed and card-consistent.
+
+
+---
+
+## Sprint 3 — Reference-driven reconstruction (2026-11-14)
+
+**Reference mapping**
+- Reference image 1 (mobile: dashboard / AI chat / profile) → **student surfaces** (mobile-first).
+- Reference image 2 (desktop: dark sidebar, search toolbar, KPI row, chart card + right rail) → **teacher workspace**.
+
+**Implemented this sprint**
+
+| Element | Reference | Implementation | Evidence |
+|---|---|---|---|
+| Teacher desktop rail | dark forest sidebar, lime active item, light text | rail now `bg-forest-800` + lime active pill + white/75 nav labels | DOM: rail background `rgb(15, 46, 36)`, visible at 1440 |
+| Teacher content proportions | wide main column + narrower rail column | `max-w-[1180px]`, grid `1.35fr 1fr` | capture |
+| Teacher KPI area | white cards on soft canvas | KPI strip in a surface card (previous sprint) | capture |
+
+**Verification (live, authenticated)**
+- `/teacher` 1440: rail visible, background forest-800, 0 overflow, 0 targets <44 px
+- `/teacher` 768 / 390: rail hidden (mobile top bar), 0 overflow, 0 targets <44 px
+- `tsc` PASS · `lint` PASS · `npm run build` PASS (dev server stopped first)
+
+**Not implemented — stated plainly**
+- Student quest was **not** reconstructed against reference image 1; only the prior lime-aside theme applies.
+- Classroom detail remains **uncaptured** (harness query-before-stream bug; fix specified but not yet executed).
+- Analytics, student home, landing, login were **not** rebuilt to match references.
+- The teacher page retains its previous section order; only the rail, width and column ratio were reconstructed.
+
+**Conclusion:** this sprint delivered the single most reference-defining change on the teacher workspace (dark forest rail + proportions). It did **not** achieve full reference matching on any route, and the sprint is therefore incomplete against the stated acceptance criteria.

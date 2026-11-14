@@ -126,7 +126,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     (row) => row.status === "draft" || row.status === "approved",
   ).length;
 
-  return <section className="max-w-6xl">
+  return <section className="max-w-[1180px]">
     <p className="t-micro text-plant-600">Teacher studio</p>
     <h1 className="mt-3 text-balance text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[42px]">
       Plan learning with clarity.
@@ -169,7 +169,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
       </section>
     ) : null}
 
-    <div className="mt-10 grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
+    <div className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
       <div className="scroll-mt-6" id="classes">
         <h2 className="t-section">Classes</h2>
         {classrooms && classrooms.length > 0

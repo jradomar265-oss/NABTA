@@ -99,7 +99,7 @@ export function WorkspaceShell({
   return (
     <div className="surface-gradient min-h-screen text-ink" data-surface="teacher">
       {/* ---------- desktop rail ---------- */}
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-line bg-surface lg:flex">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-forest-700 bg-forest-800 lg:flex">
         <div className="flex items-center gap-2.5 px-5 py-5">
           <Link aria-label="NABTA home" className="grid size-11 place-items-center rounded-lg" href="/">
             <span className="grid size-9 place-items-center rounded-lg bg-plant-600 text-white">
@@ -107,8 +107,8 @@ export function WorkspaceShell({
             </span>
           </Link>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-extrabold tracking-[-0.02em] text-forest-800">NABTA</p>
-            <p className="truncate text-[11px] text-ink-muted">{title}</p>
+            <p className="truncate text-[15px] font-extrabold tracking-[-0.02em] text-white">NABTA</p>
+            <p className="truncate text-[11px] text-white/55">{title}</p>
           </div>
         </div>
 
@@ -120,24 +120,24 @@ export function WorkspaceShell({
                 aria-current={active ? "location" : undefined}
                 className={
                   active
-                    ? "press flex min-h-11 items-center gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm font-semibold text-forest-800"
-                    : "press flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-mint-50"
+                    ? "press flex min-h-11 items-center gap-3 rounded-lg bg-lime-500 px-3 py-2 text-sm font-bold text-forest-900"
+                    : "press flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white"
                 }
                 href={item.href}
                 key={item.key}
               >
-                <Icon className={active ? "text-plant-600" : "text-ink-muted"} name={item.icon} size={20} />
+                <Icon className={active ? "text-forest-900" : "text-white/60"} name={item.icon} size={20} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-line px-3 py-4">
-          <p className="px-2 pb-2 text-[11px] font-semibold text-ink-muted">{displayName}</p>
+        <div className="border-t border-white/10 px-3 py-4">
+          <p className="px-2 pb-2 text-[11px] font-semibold text-white/55">{displayName}</p>
           <form action={signOut}>
             <button
-              className="press min-h-11 w-full rounded-lg border border-line-strong px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-mint-50"
+              className="press min-h-11 w-full rounded-lg border border-white/25 px-3 py-2 text-sm font-semibold text-white/85 hover:bg-white/10"
               type="submit"
             >
               Sign out
