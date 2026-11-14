@@ -193,7 +193,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
     </header>
 
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,680px)_21rem] lg:items-start lg:justify-center">
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,660px)_23rem] lg:items-start lg:justify-center">
       <aside className="min-w-0 space-y-4 rounded-2xl border border-lime-400/50 bg-lime-50/50 p-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
       {objectiveRows && objectiveRows.length > 0 && (
         <div className="rounded-2xl border border-line bg-surface p-5">
@@ -221,27 +221,9 @@ export default async function QuestPage({ params, searchParams }: { params: Para
             </li>
           </ul>
         </div>
-      </aside>
+      
 
-      <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
-
-    <article className="rounded-2xl border border-lime-400/40 bg-surface p-6 shadow-soft">
-      <h2 className="t-section">The lesson</h2>
-      <LessonText className="mt-4" content={lesson?.content ?? ""} />
-      {!studied && !challengeSubmitted && (
-        <form action={markLessonStudiedFromForm} className="mt-5">
-          <input name="assignmentId" type="hidden" value={assignment.id} />
-          <button className="press min-h-11 rounded-xl border border-brand-600 px-4 text-sm font-bold text-brand-700 hover:bg-fresh-50" type="submit">
-            Mark this lesson studied
-          </button>
-        </form>
-      )}
-      {studied && !challengeSubmitted && <p className="mt-4 text-xs font-semibold text-fresh-600">Studied ✓</p>}
-    </article>
-
-    {/* Learning Companion — grounded in this lesson, never in the answer key */}
-    <CompanionJump />
-    <ScrollToHash id="ask" />
+          <ScrollToHash id="ask" />
       <section className="relative scroll-mt-6 overflow-hidden rounded-2xl border border-line bg-surface p-6" id="ask">
         <svg aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 hidden sm:block" fill="none" height="240" viewBox="0 0 240 240" width="240">
           <circle cx="120" cy="120" fill="none" r="114" stroke="var(--color-mint-100)" strokeWidth="22" />
@@ -293,6 +275,27 @@ export default async function QuestPage({ params, searchParams }: { params: Para
         </ol>
       )}
     </section>
+        </aside>
+
+      <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
+
+    <article className="rounded-2xl border border-lime-400/40 bg-surface p-6 shadow-soft">
+      <h2 className="t-section">The lesson</h2>
+      <LessonText className="mt-4" content={lesson?.content ?? ""} />
+      {!studied && !challengeSubmitted && (
+        <form action={markLessonStudiedFromForm} className="mt-5">
+          <input name="assignmentId" type="hidden" value={assignment.id} />
+          <button className="press min-h-11 rounded-xl border border-brand-600 px-4 text-sm font-bold text-brand-700 hover:bg-fresh-50" type="submit">
+            Mark this lesson studied
+          </button>
+        </form>
+      )}
+      {studied && !challengeSubmitted && <p className="mt-4 text-xs font-semibold text-fresh-600">Studied ✓</p>}
+    </article>
+
+    {/* Learning Companion — grounded in this lesson, never in the answer key */}
+    <CompanionJump />
+    
 
     {assessments.length === 0 && (
       <p className="mt-5 rounded-lg border border-dashed border-line-strong p-6 text-sm leading-6 text-ink-muted">

@@ -1,0 +1,197 @@
+{
+  "classroomLinkFound": true,
+  "classroomHref": "/teacher/classrooms/a0000000-0000-4000-8000-000000000001",
+  "teacher-classroom": {
+    "390": {
+      "path": "/teacher/classrooms/a0000000-0000-4000-8000-000000000001",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#classrooms",
+          "found": false
+        },
+        {
+          "s": "[data-testid]",
+          "found": false
+        }
+      ]
+    },
+    "768": {
+      "path": "/teacher/classrooms/a0000000-0000-4000-8000-000000000001",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#classrooms",
+          "found": false
+        },
+        {
+          "s": "[data-testid]",
+          "found": false
+        }
+      ]
+    },
+    "1440": {
+      "path": "/teacher/classrooms/a0000000-0000-4000-8000-000000000001",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#classrooms",
+          "found": false
+        },
+        {
+          "s": "[data-testid]",
+          "found": false
+        }
+      ]
+    }
+  },
+  "teacher-studio": {
+    "390": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#library",
+          "found": false
+        },
+        {
+          "s": "#classes",
+          "found": false
+        }
+      ]
+    },
+    "768": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#library",
+          "found": false
+        },
+        {
+          "s": "#classes",
+          "found": false
+        }
+      ]
+    },
+    "1440": {
+      "path": "/teacher",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#library",
+          "found": false
+        },
+        {
+          "s": "#classes",
+          "found": false
+        }
+      ]
+    }
+  },
+  "teacher-analytics": {
+    "390": {
+      "path": "/teacher/analytics",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": []
+    },
+    "768": {
+      "path": "/teacher/analytics",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": []
+    },
+    "1440": {
+      "path": "/teacher/analytics",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": []
+    }
+  },
+  "student-quest": {
+    "390": {
+      "path": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#ask",
+          "found": true
+        },
+        {
+          "s": "main",
+          "found": true
+        },
+        {
+          "s": "aside",
+          "found": true
+        }
+      ]
+    },
+    "768": {
+      "path": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#ask",
+          "found": true
+        },
+        {
+          "s": "main",
+          "found": true
+        },
+        {
+          "s": "aside",
+          "found": true
+        }
+      ]
+    },
+    "1440": {
+      "path": "/student/quest/ecfa9d9e-e684-4cb6-be80-22b717179f98",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": [
+        {
+          "s": "#ask",
+          "found": true
+        },
+        {
+          "s": "main",
+          "found": true
+        },
+        {
+          "s": "aside",
+          "found": true
+        }
+      ]
+    }
+  },
+  "student-home": {
+    "390": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": []
+    },
+    "768": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": []
+    },
+    "1440": {
+      "path": "/student",
+      "overflowX": 0,
+      "under44": 0,
+      "zones": []
+    }
+  }
+}

@@ -157,3 +157,13 @@ Git: commits recorded in `FINAL_VISUAL_QA.md`. Nothing pushed or deployed.
 - Verification: 0 overflow and 0 undersized targets on every measured route at 390/768/1440.
 - Classroom detail: not captured.
 - Student Quest three-zone reconstruction: **not delivered**.
+
+
+---
+
+## Sprint 6 — 2026-11-14
+
+**Student Quest structurally reconstructed into three zones:** Lesson and Assessment in the wide main column; the **AI Companion moved out of the main column into the right rail** as its own card (DOM relocation, not CSS). Grid `[660px_23rem]`.
+Live: `#ask` present at 390/768/1440; 0 overflow; 0 sub-44 targets on all measured routes.
+**Classroom detail:** captured.
+Reference-vs-live comparisons: not produced.
