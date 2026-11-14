@@ -56,10 +56,10 @@ export function QuestionEditor({
     <form action={updateQuestion} className="mt-2 space-y-2">
       <input name="questionId" type="hidden" value={questionId} />
 
-      <label className="block text-xs font-semibold text-[#496451]">
+      <label className="block text-xs font-semibold text-ink-soft">
         Question
         <textarea
-          className="mt-1 min-h-14 w-full rounded-lg border border-[#d5dfd4] px-2 py-1.5 text-sm font-normal"
+          className="mt-1 min-h-14 w-full rounded-lg border border-line px-2 py-1.5 text-sm font-normal"
           defaultValue={prompt}
           maxLength={600}
           name="prompt"
@@ -68,10 +68,10 @@ export function QuestionEditor({
       </label>
 
       <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
-        <label className="block text-xs font-semibold text-[#496451]">
+        <label className="block text-xs font-semibold text-ink-soft">
           Options <span className="font-normal text-ink-soft">(one per line)</span>
           <textarea
-            className="mt-1 min-h-24 w-full rounded-lg border border-[#d5dfd4] px-2 py-1.5 font-mono text-sm font-normal"
+            className="mt-1 min-h-24 w-full rounded-lg border border-line px-2 py-1.5 font-mono text-sm font-normal"
             name="options"
             onChange={(event) => setOptionText(event.target.value)}
             required
@@ -80,10 +80,10 @@ export function QuestionEditor({
         </label>
 
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-[#496451]">
+          <label className="block text-xs font-semibold text-ink-soft">
             Format
             <select
-              className="mt-1 min-h-11 w-full rounded-lg border border-[#d5dfd4] bg-white px-2 text-sm font-normal"
+              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white px-2 text-sm font-normal"
               defaultValue={kind}
               name="kind"
             >
@@ -92,10 +92,10 @@ export function QuestionEditor({
             </select>
           </label>
 
-          <label className="block text-xs font-semibold text-[#496451]">
+          <label className="block text-xs font-semibold text-ink-soft">
             Correct answer
             <select
-              className="mt-1 min-h-11 w-full rounded-lg border border-[#d5dfd4] bg-white px-2 text-sm font-normal"
+              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white px-2 text-sm font-normal"
               disabled={lines.length === 0}
               name="correctIndex"
               onChange={(event) => setSelected(Number(event.target.value))}
@@ -114,26 +114,26 @@ export function QuestionEditor({
       </div>
 
       {listChanged && (
-        <p className="rounded-lg bg-[#fff7e6] px-3 py-2 text-xs leading-5 text-[#8a5a13]">
+        <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">
           You changed the options. The saved answer key refers to a position, so check the
           correct answer above before saving.
         </p>
       )}
       {duplicates.length > 0 && (
-        <p className="rounded-lg bg-[#fff1e9] px-3 py-2 text-xs leading-5 text-[#9a4324]" role="alert">
+        <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft" role="alert">
           Duplicate option{duplicates.length === 1 ? "" : "s"}: {duplicates.join(", ")}. Options must be distinct.
         </p>
       )}
       {tooFewOptions && (
-        <p className="rounded-lg bg-[#fff1e9] px-3 py-2 text-xs leading-5 text-[#9a4324]" role="alert">
+        <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft" role="alert">
           A question needs at least two options.
         </p>
       )}
 
-      <label className="block text-xs font-semibold text-[#496451]">
+      <label className="block text-xs font-semibold text-ink-soft">
         Explanation <span className="font-normal text-ink-soft">(shown to the student only after they answer)</span>
         <textarea
-          className="mt-1 min-h-12 w-full rounded-lg border border-[#d5dfd4] px-2 py-1.5 text-sm font-normal"
+          className="mt-1 min-h-12 w-full rounded-lg border border-line px-2 py-1.5 text-sm font-normal"
           defaultValue={explanation}
           maxLength={600}
           name="explanation"
@@ -142,7 +142,7 @@ export function QuestionEditor({
       </label>
 
       <button
-        className="min-h-11 rounded-lg border border-[#1f674a] px-3 text-xs font-bold text-[#1f674a] hover:bg-[#edf3e9] disabled:opacity-50"
+        className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted disabled:opacity-50"
         disabled={blocked}
         type="submit"
       >

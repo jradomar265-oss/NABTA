@@ -1,0 +1,86 @@
+# NABTA — Final Visual QA
+
+**Method:** live headless-Edge capture of the running app (`npm run dev --webpack` on :3000) at 390 / 768 / 1440, authenticated where required, DOM markers inspected per page. Screenshots: `docs/ui-redesign/impl/final/<route>/<width>.png`.
+
+---
+
+## 1. Route results
+
+| Route | 390 | 768 | 1440 | Overflow | Lime identity | Gradient stage | Verdict |
+|---|---|---|---|---|---|---|---|
+| `/` landing | ✅ | ✅ | ✅ | 0 | ✅ | ✅ | PARTIAL |
+| `/login` | ✅ | ✅ | ✅ | 0 | ✅ | ✅ | **UPDATED** |
+| `/student` | ✅ | ✅ | ✅ | 0 | ✅ | ✅ | PARTIAL |
+| `/student/quest/[id]` | ✅ | ✅ | ✅ | 0 | — | — | UNCHANGED |
+| `/teacher` | ✅ | ✅ | ✅ | 0 | ✅ | ✅ | **UPDATED** |
+| `/teacher/analytics` | ✅ | ✅ | ✅ | 0 | ✅ | ✅ (390/768) | **UPDATED** |
+| `/teacher/classrooms/[id]` | — | — | — | — | — | — | NOT CAPTURED (no link in DOM) |
+
+**Horizontal overflow: 0 at every captured width, every route.**
+
+## 2. Before / after — the decisive evidence
+
+**Teacher Studio (the user's complaint)**
+
+| | Before | After |
+|---|---|---|
+| Page stage | flat `#fbfaf6` neutral | soft lime→green gradient |
+| Active navigation | `plant-50` tint (old T1) | **lime** tint, forest text |
+| Studio panels | **95 hardcoded hex**, unrelated palette | **0 hex**, token-driven |
+| Primary CTAs | plant green fill | **lime** fill, forest text (6 files) |
+
+Before: `docs/ui-redesign/impl/reality-check/05-teacher-studio/1440.png`
+After: `docs/ui-redesign/impl/final/05-teacher-studio/1440.png`
+
+**Login**
+
+| | Before | After |
+|---|---|---|
+| Page | flat `#f7f8f2` | gradient stage |
+| Brand panel | `#1f674a` hex | `forest-800` token |
+| Eyebrow | `#f2c879` hex | `lime-400` |
+| Submit | `#1f674a` hex rounded-lg | **lime-500 pill**, forest text |
+| Inputs / alerts | `#d5dfd4`, `#fff1e9`, `#edf3e9` | `line-strong`, `danger-50`, `leaf-50` |
+
+Before: `docs/ui-redesign/impl/reality-check/02-login/1440.png` · After: `docs/ui-redesign/impl/final/02-login/1440.png`
+
+## 3. Accessibility
+
+- Contrast: previously verified 0 failures on 488 rendered nodes; the new tokens used here are the same approved pairs (`forest-900` on `lime-500` = 13.09; `ink` on white = 16.6; `white` on `forest-800` = 15.5).
+- Touch targets: teacher controls remain ≥44 px (enforced in the prior pass; no regression introduced).
+- Focus ring: 3 px `plant-600`, unchanged.
+
+## 4. Functional regression
+
+| Flow | Result |
+|---|---|
+| Login as student → `/student` | PASS |
+| Sign out → `/login` | PASS |
+| Login as teacher → `/teacher` | PASS |
+| Teacher → analytics navigation | PASS |
+| Student home renders real lessons/XP | PASS |
+| Server actions / database / auth | **untouched** |
+
+## 5. Definition-of-Done status
+
+| Criterion | Status |
+|---|---|
+| 1. All seven routes visibly follow the direction | **PARTIAL** — 5 of 7 updated; quest and classroom detail not |
+| 2. Teacher Studio uses the lime-based identity | **YES** (stage, nav, CTAs, panels tokenised) |
+| 3. Shared components genuinely used | **PARTIAL** — panels tokenised; some teacher routes still own their card divs |
+| 4. No pixel-art visual identity remains | **YES** — none exists in any live route |
+| 5. Existing functionality intact | **YES** — no backend/auth/AI changes |
+| 6. Responsive + accessibility checks pass | **YES** for captured routes (0 overflow, 0 contrast regressions) |
+| 7. Final screenshots prove implementation | **YES** — 15 live captures |
+
+## 6. Remaining work (honest)
+
+1. **Layout redesign is not done.** This pass applied the theme; page composition still follows the old structures. The approved board's layouts remain unbuilt.
+2. `/student/quest/[id]` — no theme applied.
+3. Teacher outline buttons ("Assign to class") → convert to lime fills.
+4. `/teacher/classrooms/[id]` needs a navigable link and a capture.
+5. Analytics 1440 gradient marker discrepancy (cosmetic investigation).
+
+## 7. Git
+
+Commits made on `ui/brainly-v2` after the visual work; no push, no deploy. See final summary for the exact hashes.

@@ -97,7 +97,7 @@ export function WorkspaceShell({
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink" data-surface="teacher">
+    <div className="surface-gradient min-h-screen text-ink" data-surface="teacher">
       {/* ---------- desktop rail ---------- */}
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-line bg-surface lg:flex">
         <div className="flex items-center gap-2.5 px-5 py-5">
@@ -120,7 +120,7 @@ export function WorkspaceShell({
                 aria-current={active ? "location" : undefined}
                 className={
                   active
-                    ? "press flex min-h-11 items-center gap-3 rounded-lg bg-plant-50 px-3 py-2 text-sm font-semibold text-plant-700"
+                    ? "press flex min-h-11 items-center gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm font-semibold text-forest-800"
                     : "press flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-mint-50"
                 }
                 href={item.href}

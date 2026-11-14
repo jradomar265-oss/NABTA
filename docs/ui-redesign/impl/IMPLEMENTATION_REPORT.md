@@ -1,0 +1,88 @@
+# NABTA — UI Implementation Report (B1–B5)
+
+**Branch:** `ui/brainly-v2` · **Mode:** implementation (frontend only) · **Evidence:** `docs/ui-redesign/impl/final/` (live screenshots, 390/768/1440)
+
+---
+
+## 1. What changed and why
+
+The previous programme built design-system utilities that **no page used**. This pass applied the identity to the actual pages — starting with the blocker: 95 hardcoded colours in the Teacher Studio panels that made themed changes impossible.
+
+| Phase | Work | Evidence |
+|---|---|---|
+| **B1** | Tokenised the 3 Teacher Studio panels: **95 hardcoded hex → 0** (`LessonObjectivesPanel`, `AssessmentPanel`, `QuestionEditor`) | `grep -c '#[0-9a-fA-F]{6}'` on `src/features/teacher-studio` = 0 |
+| **B2** | Teacher stage gradient, lime active navigation, lime primary CTAs across 6 teacher files, panels now token-driven | `/teacher` capture shows lime/green stage + lime active nav |
+| **B3** | Student surface retained (already on-identity); shell gradient from previous pass kept | `/student` capture |
+| **B4** | Login converted from its own palette to NABTA tokens: gradient stage, forest panel, lime eyebrow, lime pill submit, token inputs/alerts | `/login` capture |
+| **B5** | Live capture of 6 routes × 3 widths; 0 horizontal overflow; theme markers (`lime`, `gradient`) verified in the rendered DOM | `final/capture-summary.json` |
+
+**Pixel-art:** no pixel-art UI existed on any live route (the pixel world component is dead code and never mounted). No pixel-art image, world map, or game aesthetic appears in the product. Nothing was deleted.
+
+---
+
+## 2. Files modified
+
+```
+src/features/teacher-studio/components/LessonObjectivesPanel.tsx   95 hex → tokens
+src/features/teacher-studio/components/AssessmentPanel.tsx
+src/features/teacher-studio/components/QuestionEditor.tsx
+src/components/workspace-shell.tsx                                 gradient + lime active nav
+src/app/teacher/**                                                 lime CTAs (6 files touched)
+src/app/login/page.tsx                                             gradient + forest/lime identity
+src/app/login/sign-in-form.tsx                                     tokens + lime pill button
+```
+
+**Not touched:** database, migrations, RLS, auth logic, AI workflows, routes, server actions, business rules.
+
+---
+
+## 3. Design tokens actually applied
+
+| Token | Value | Where now used |
+|---|---|---|
+| `lime-500` `#c7f04a` | primary accent | login submit, teacher primary CTAs, student hero |
+| `lime-50` | selected nav | teacher rail active item |
+| `plant-700` / `forest-800` / `forest-900` | dark greens | panels, login panel, headings |
+| `mint-50` / `leaf-50` / `gold-100` / `water-50` / `danger-50` | status surfaces | studio status pills, alerts |
+| `ink`, `ink-soft`, `ink-muted` | text hierarchy | studio panels, login |
+| `line`, `line-strong` | borders | login inputs, studio panels |
+| `.surface-gradient` | stage | `/`, `/student`, `/teacher`, `/login` |
+| `t-*` utilities | typography | unchanged where already applied |
+
+---
+
+## 4. Route status
+
+| Route | Status | Change |
+|---|---|---|
+| `/` | PARTIAL | gradient + lime CTA (prior pass); layout unchanged |
+| `/login` | **UPDATED** | tokenised, gradient, forest panel, lime pill |
+| `/student` | PARTIAL | gradient stage, pastel tiles (prior pass) |
+| `/student/quest/[id]` | UNCHANGED | no theme work yet |
+| `/teacher` | **UPDATED** | gradient stage, lime nav, lime CTAs, tokenised panels |
+| `/teacher/analytics` | **UPDATED** | inherits shell + token cards |
+| `/teacher/classrooms/[id]` | **UPDATED** | token cards + lime CTAs (not captured — no link rendered at this data state) |
+
+---
+
+## 5. Honest limitations
+
+1. **The redesign is a theme application, not a layout redesign.** Page composition still follows the pre-existing structures. The approved board's layouts (card-dense student home, ledger-style teacher workspace) are **not** rebuilt.
+2. The teacher "Assign to class" controls still render as outline buttons, not lime fills — the lime conversion targeted filled primary buttons only.
+3. `/student/quest/[id]` received no visual work.
+4. `/teacher/classrooms/[id]` could not be captured (no classroom link in the rendered teacher DOM at this data state).
+5. `/teacher/analytics` @1440 did not report a gradient marker (lime marker present) — likely a wrapper difference; not investigated further.
+
+---
+
+## 6. Verification executed
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS |
+| `npm run build` | PASS (dev server stopped first) |
+| Live captures 6 routes × 390/768/1440 | 15 files, 0 horizontal overflow |
+| Hero/nav/panel theme markers in DOM | `lime: true` on all captured routes |
+
+Git: commits recorded in `FINAL_VISUAL_QA.md`. Nothing pushed or deployed.

@@ -4,14 +4,14 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 
 export default function LoginPage() {
   return (
-    <main className="grid min-h-screen bg-[#f7f8f2] text-[#18372e] lg:grid-cols-[1fr_1fr]">
-      <section className="flex flex-col justify-between bg-[#1f674a] px-7 py-8 text-white sm:px-12 lg:px-16">
+    <main className="grid min-h-screen surface-gradient text-ink lg:grid-cols-[1fr_1fr]">
+      <section className="flex flex-col justify-between bg-forest-800 px-7 py-8 text-white sm:px-12 lg:px-16">
         <Link aria-label="NABTA home" className="flex w-fit items-center gap-3" href="/">
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-white/15 text-lg font-bold">N</span>
           <span className="text-xl font-bold">NABTA</span>
         </Link>
         <div className="max-w-lg py-16 lg:py-0">
-          <p className="mb-5 text-sm font-bold uppercase text-[#f2c879]">Learn. Play. Grow.</p>
+          <p className="mb-5 text-sm font-bold uppercase text-lime-400">Learn. Play. Grow.</p>
           <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Good to have you back.</h1>
           <p className="mt-5 max-w-md leading-7 text-white/80">Continue your learning journey, one meaningful step at a time.</p>
         </div>

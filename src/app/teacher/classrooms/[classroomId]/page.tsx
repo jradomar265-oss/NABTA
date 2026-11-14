@@ -261,7 +261,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
           <form action={generateLearningAnalysis}>
             <input name="classroomId" type="hidden" value={classroom.id as string} />
             <button
-              className="press inline-flex min-h-11 items-center rounded-lg bg-plant-600 px-4 text-[13px] font-bold text-white hover:bg-plant-700"
+              className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-4 text-[13px] font-bold text-forest-900 hover:bg-lime-600"
               type="submit"
             >
               {latest ? "Re-run analysis" : "Generate analysis"}
@@ -400,7 +400,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
                     <form action={assignIntervention}>
                       <input name="interventionId" type="hidden" value={intervention.id} />
                       <input name="classroomId" type="hidden" value={classroomId} />
-                      <button className="press inline-flex min-h-11 items-center rounded-lg bg-plant-600 px-3 text-[12px] font-bold text-white hover:bg-plant-700" type="submit">Assign to class</button>
+                      <button className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3 text-[12px] font-bold text-forest-900 hover:bg-lime-600" type="submit">Assign to class</button>
                     </form>
                   )}
                   {intervention.status === "assigned" && <span className="text-xs text-ink-muted">Students can see the practice and follow-up.</span>}

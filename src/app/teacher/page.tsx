@@ -259,7 +259,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
           <label className="mt-4 block text-sm font-semibold">Curriculum <span className="font-normal text-ink-muted">(optional)</span>
             <input className="mt-2 min-h-11 w-full rounded-lg border border-line-strong px-3 font-normal" maxLength={80} name="curriculum" placeholder="UAE MOE" />
           </label>
-          <button className="mt-5 min-h-11 rounded-lg bg-plant-600 px-5 text-sm font-bold text-white hover:bg-plant-700" type="submit">Create class</button>
+          <button className="mt-5 min-h-11 rounded-lg bg-lime-500 px-5 text-sm font-bold text-forest-900 hover:bg-lime-600" type="submit">Create class</button>
         </form>
         <form action={createLesson} className="rounded-2xl border border-line bg-white p-6">
           <h2 className="text-xl font-bold">Create a lesson</h2>
@@ -272,7 +272,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
           <label className="mt-4 block text-sm font-semibold">Lesson content
             <textarea className="mt-2 min-h-32 w-full rounded-lg border border-line-strong px-3 py-2 font-normal" maxLength={20000} name="content" placeholder="Paste the lesson material here…" required />
           </label>
-          <button className="mt-5 min-h-11 rounded-lg bg-plant-600 px-5 text-sm font-bold text-white hover:bg-plant-700" type="submit">Save lesson</button>
+          <button className="mt-5 min-h-11 rounded-lg bg-lime-500 px-5 text-sm font-bold text-forest-900 hover:bg-lime-600" type="submit">Save lesson</button>
         </form>
       </div>
       </div>
