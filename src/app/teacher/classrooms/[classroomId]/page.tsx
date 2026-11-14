@@ -220,6 +220,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
       {query.notice === "analysis-saved" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Analysis saved. The numbers below were computed from stored answers; the observations are interpretations.</p>}
 
+      <div className="scroll-mt-28" id="overview">
       <ClassroomSnapshot
         completion={completion}
         lessonCount={lessons.length}
@@ -227,6 +228,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
         objectiveTotal={objectives.length}
         studentCount={students.length}
       />
+      </div>
 
       <nav aria-label="Classroom sections" className="sticky top-[4.5rem] z-20 mt-4 rounded-full border border-line bg-white/95 px-1.5 py-1.5 shadow-soft backdrop-blur">
         <ul className="flex items-center gap-1 overflow-x-auto">

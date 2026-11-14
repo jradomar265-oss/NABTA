@@ -167,7 +167,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
         <section aria-labelledby="classes-title" className="scroll-mt-6" id="classes">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="t-section" id="classes-title">My classrooms</h2>
-            <a className="inline-flex min-h-11 items-center text-[12.5px] font-bold text-plant-700 hover:underline" href="#create">Create</a>
+            <a className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[12.5px] font-bold text-plant-700 hover:underline" href="#create">Create</a>
           </div>
           {hasClasses ? (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">

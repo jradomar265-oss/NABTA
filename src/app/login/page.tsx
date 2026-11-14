@@ -7,7 +7,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-screen place-items-center px-5 py-10">
       <div className="w-full max-w-md">
-        <Link aria-label="NABTA home" className="mx-auto flex w-fit items-center gap-3" href="/">
+        <Link aria-label="NABTA home" className="mx-auto flex min-h-11 w-fit items-center gap-3" href="/">
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-lime text-lg font-extrabold">N</span>
           <span className="text-xl font-extrabold tracking-tight">NABTA</span>
         </Link>

@@ -103,7 +103,7 @@ export function LessonObjectivesPanel({
                   <input className="mt-1 min-h-11 w-full rounded-lg border border-line px-2 text-sm font-normal" defaultValue={objective.skills.join(", ")} maxLength={300} name="skills" />
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-ink-soft">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink-soft min-h-11">
                     <input defaultChecked={objective.approved} name="approved" type="checkbox" />
                     Approved for students
                   </label>
