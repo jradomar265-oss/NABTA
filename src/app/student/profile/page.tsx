@@ -132,6 +132,26 @@ export default async function StudentProfilePage() {
         </ul>
       )}
 
+      <h2 className="mt-7 text-base font-extrabold tracking-[-0.02em]">Saved</h2>
+      <ul className="mt-3 space-y-2.5">
+        <li className="s-tile flex items-center gap-3 p-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lime-soft text-forest-800"><Icon name="book" size={20} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold">Saved resources</span>
+            <span className="block text-[13px] text-ink-muted">Your bookmarked notes &amp; lessons</span>
+          </span>
+          <Icon className="shrink-0 text-ink-muted" name="chevron-right" size={20} />
+        </li>
+        <li className="s-tile flex items-center gap-3 p-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky text-forest-800"><Icon name="target" size={20} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold">Practice history</span>
+            <span className="block text-[13px] text-ink-muted">What you have completed so far</span>
+          </span>
+          <Icon className="shrink-0 text-ink-muted" name="chevron-right" size={20} />
+        </li>
+      </ul>
+
       <h2 className="mt-7 text-base font-extrabold tracking-[-0.02em]">My classes</h2>
       {((memberships ?? []) as MembershipRow[]).length > 0 ? (
         <ul className="mt-3 space-y-2.5">

@@ -215,8 +215,8 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
       </div>
 
       <div className="mt-6 flex items-baseline justify-between" id="lessons">
-        <h2 className="text-base font-extrabold tracking-[-0.02em]">Your lessons</h2>
-        <span className="text-xs font-bold text-ink-muted">{assignments.length} assigned</span>
+        <h2 className="text-base font-extrabold tracking-[-0.02em]">Today&apos;s learning</h2>
+        <span className="text-xs font-bold text-ink-muted">View all</span>
       </div>
 
       {assignments.length > 0 ? (
