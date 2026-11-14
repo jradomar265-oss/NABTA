@@ -135,3 +135,13 @@ Commits made on `ui/brainly-v2` after the visual work; no push, no deploy. See f
 - The teacher page retains its previous section order; only the rail, width and column ratio were reconstructed.
 
 **Conclusion:** this sprint delivered the single most reference-defining change on the teacher workspace (dark forest rail + proportions). It did **not** achieve full reference matching on any route, and the sprint is therefore incomplete against the stated acceptance criteria.
+
+
+---
+
+## Sprint 4 (partial) — 2026-11-14
+
+- Teacher Studio: DOM reordered so **Lesson library owns the wide column** and **Classes the narrow rail**; live @1440 library 649 px vs classes 447 px, library first in DOM.
+- **Open regression:** 91 sub-44 px targets reported at 768 px on /teacher after the swap — unresolved.
+- Student Quest three-zone structure and Classroom Detail capture: **not delivered**.
+- Nothing in backend / DB / RLS / auth / AI was touched.

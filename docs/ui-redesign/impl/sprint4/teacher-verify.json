@@ -1,0 +1,29 @@
+{
+  "390": {
+    "path": "/teacher",
+    "overflowX": 0,
+    "first": "library",
+    "libW": 358,
+    "clsW": 358,
+    "grid": "358px",
+    "under44": 0
+  },
+  "768": {
+    "path": "/teacher",
+    "overflowX": 0,
+    "first": "library",
+    "libW": 752,
+    "clsW": 752,
+    "grid": "none",
+    "under44": 91
+  },
+  "1440": {
+    "path": "/teacher",
+    "overflowX": 0,
+    "first": "library",
+    "libW": 649,
+    "clsW": 447,
+    "grid": "648.641px 447.359px",
+    "under44": 0
+  }
+}
