@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { StudentShell } from "@/components/shells/student-shell";
+import { StudentNav } from "@/components/student-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +28,9 @@ export default async function StudentLayout({ children }: { children: ReactNode 
   const askHref = current ? `/student/quest/${current.id}#ask` : undefined;
 
   return (
-    <StudentShell askHref={askHref} displayName={data?.display_name ?? profile.display_name} level={data?.level ?? 1} xp={data?.xp ?? 0}>
-      {children}
-    </StudentShell>
+    <div className="s-shell" data-surface="student">
+      <main className="s-wrap">{children}</main>
+      <StudentNav />
+    </div>
   );
 }

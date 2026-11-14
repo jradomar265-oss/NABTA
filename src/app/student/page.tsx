@@ -149,266 +149,138 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
   const achievements = (achievementRows ?? []) as { code: string; earned_at: string }[];
   const pct = quests.length ? Math.round((completedCount / quests.length) * 100) : 0;
 
+  const nextQuest = quests.find((q) => q.status === "available") ?? quests.find((q) => q.status === "studied") ?? null;
+
   return (
-    <div className="space-y-8">
-      {/* ---------- header ---------- */}
-      <header>
-        {/* quiet line — deliberately small so the headline below owns the page */}
-        <div className="flex min-w-0 items-center gap-2">
-          <Avatar className="shadow-[0_0_0_2px_var(--color-lime-600)]" name={displayName} size={30} tone="lime" />
-          <p className="truncate text-[12.5px] font-semibold text-ink-muted">Hello, {displayName}</p>
-          <Icon className="shrink-0 text-ink-muted" name="chevron" size={16} />
+    <section>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 rounded-full border border-white bg-white/90 py-1 pl-1 pr-4 shadow-sm">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-lime-soft text-sm font-extrabold text-forest ring-2 ring-white">
+            {displayName.trim().charAt(0).toUpperCase() || "N"}
+          </span>
+          <span className="text-sm font-semibold tracking-[-0.01em]">Hello, {displayName}</span>
+          <Icon className="text-ink-muted" name="chevron" size={16} />
         </div>
-
-        <div className="relative mt-5 w-fit max-w-full">
-          {/* soft green glow marking the headline — decorative only */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-8 -end-6 size-16 rounded-full bg-[radial-gradient(circle_at_38%_32%,#f2ffc9_0%,var(--color-lime-400)_36%,var(--color-lime-600)_66%,rgba(143,206,45,0)_82%)] opacity-90 shadow-[0_0_34px_10px_rgba(199,240,74,.45)] sm:-top-12 sm:-end-10 sm:size-24"
-          />
-          <h1 className="max-w-[13ch] text-balance text-[36px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink sm:text-[54px] lg:text-[62px]">
-            What are we growing today?
-          </h1>
+        <div className="flex items-center gap-2">
+          <a aria-label="Ask the study buddy" className="grid size-11 place-items-center rounded-full bg-lime-500 text-forest-900" href="/student/buddy">
+            <Icon name="spark" size={20} />
+          </a>
+          <a aria-label="Menu" className="grid size-11 place-items-center rounded-full border border-line bg-white text-ink-soft" href="/student/profile">
+            <Icon name="more" size={20} />
+          </a>
         </div>
+      </div>
 
-        <p className="mt-4 max-w-[46ch] text-[13.5px] leading-6 text-ink-muted">
-          {quests.length === 0
-            ? "Nothing is assigned yet — your first lesson will appear here."
-            : activeQuest
-              ? `You are building ${quests.length === 1 ? "one lesson" : `${quests.length} lessons`}. Pick up where you left off.`
-              : "Every assigned lesson is complete."}
-        </p>
+      <h1 className="s-title mt-6">Ready to grow<br /><em>something</em> today?</h1>
 
-        <nav aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
-          <a className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-500 px-4 text-[13px] font-extrabold text-forest-900 hover:bg-lime-600" href={activeQuest ? `/student/quest/${activeQuest.id}#ask` : "#stem"}>
-            <Icon name="ask" size={16} />
-            Ask NABTA
-          </a>
-          <a aria-label="Lesson material" className="press grid size-11 place-items-center rounded-full border border-line bg-surface text-forest-800 hover:border-lime-500" href="#material">
-            <Icon name="layers" size={20} />
-          </a>
-          <a aria-label="Your stem" className="press grid size-11 place-items-center rounded-full border border-line bg-surface text-forest-800 hover:border-lime-500" href="#stem">
-            <Icon name="progress" size={20} />
-          </a>
-        </nav>
-      </header>
+      {params.error ? <p className="mt-4 rounded-2xl bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}</p> : null}
+      {params.notice ? <p className="mt-4 rounded-2xl bg-lime-50 px-4 py-3 text-sm font-semibold text-forest-800" role="status">{params.notice === "class-joined" ? "Class joined. Your assigned lessons will appear below." : "Your learning profile is saved."}</p> : null}
 
-      {params.error ? <Alert tone="error">{params.error}</Alert> : null}
-      {params.notice ? (
-        <Alert tone="success">{params.notice === "class-joined" ? "Class joined. Your lessons are on your stem." : "Your learning profile is saved."}</Alert>
+      <div className="mt-5 flex items-center gap-2">
+        <a className="flex h-12 flex-1 items-center rounded-full border border-line bg-white px-5 text-[15px] font-medium text-ink-muted" href="/student/buddy">Ask a question</a>
+        <a aria-label="Lesson material" className="grid size-12 place-items-center rounded-full border border-line bg-white text-ink-soft" href="/student#lessons"><Icon name="layers" size={20} /></a>
+        <a aria-label="Study buddy" className="grid size-12 place-items-center rounded-full border border-line bg-white text-ink-soft" href="/student/buddy"><Icon name="ask" size={20} /></a>
+      </div>
+
+      {nextQuest ? (
+        <div className="s-hero mt-5 p-5">
+          <div className="relative flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-forest-800 ring-1 ring-lime-500/60"><Icon name="play" size={20} /></span>
+            <div className="min-w-0">
+              <p className="text-lg font-extrabold leading-tight tracking-[-0.02em]">Continue your quest</p>
+              <p className="mt-1 max-w-[26ch] text-sm font-semibold leading-5 text-forest-800/75">
+                {nextQuest.title}{nextQuest.challengeQuestions > 0 ? " · up to " + nextQuest.challengeMaxXp + " XP" : ""}
+              </p>
+            </div>
+          </div>
+          <a className="relative mt-4 flex min-h-11 w-full items-center justify-center rounded-full bg-white text-sm font-extrabold text-forest-800 shadow-soft" href={"/student/quest/" + nextQuest.id}>
+            Open quest
+          </a>
+        </div>
       ) : null}
 
-      {!isOnboarded ? (
-        <Card className="max-w-xl p-6">
-          <h2 className="t-section">Set up your learner profile</h2>
-          <p className="t-body mt-1.5">Choose a learner marker and the name your teacher will see.</p>
-          <form action={saveStudentOnboarding} className="mt-5 space-y-5">
-            <Field htmlFor="displayName" label="What should we call you?">
-              <Input defaultValue={profile.display_name} id="displayName" maxLength={80} name="displayName" required />
-            </Field>
-            <fieldset>
-              <legend className="text-sm font-semibold text-ink">Choose a marker</legend>
-              <div className="mt-2 flex flex-wrap gap-3">
-                {[
-                  { value: "sprout", label: "Sprout", icon: "leaf" as const },
-                  { value: "sun", label: "Sun", icon: "star" as const },
-                  { value: "stone", label: "Stone", icon: "layers" as const },
-                ].map((avatar) => (
-                  <label className="cursor-pointer rounded-xl border border-line-strong px-4 py-3 text-center has-[:checked]:border-plant-600 has-[:checked]:bg-plant-50" key={avatar.value}>
-                    <input className="sr-only" defaultChecked={avatar.value === "sprout"} name="avatarKey" type="radio" value={avatar.value} />
-                    <Icon className="mx-auto text-plant-700" name={avatar.icon} size={24} />
-                    <span className="mt-1 block text-xs font-bold text-ink">{avatar.label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <Button size="lg" type="submit">Enter my learning space</Button>
-          </form>
-        </Card>
+      <div className="mt-4 grid grid-cols-3 gap-2.5">
+        <a className="s-tile flex flex-col items-center gap-2 px-2 py-4 text-center" href="/student#lessons">
+          <span className="grid size-10 place-items-center rounded-full bg-lavender text-forest-800"><Icon name="book" size={20} /></span>
+          <span className="text-xs font-bold">Lessons</span>
+        </a>
+        <a className="s-tile flex flex-col items-center gap-2 bg-lime-soft px-2 py-4 text-center" href="/student/buddy">
+          <span className="grid size-10 place-items-center rounded-full bg-white text-forest-800"><Icon name="spark" size={20} /></span>
+          <span className="text-xs font-bold">Ask buddy</span>
+        </a>
+        <a className="s-tile flex flex-col items-center gap-2 px-2 py-4 text-center" href="/student/profile">
+          <span className="grid size-10 place-items-center rounded-full bg-sky text-forest-800"><Icon name="trophy" size={20} /></span>
+          <span className="text-xs font-bold">Progress</span>
+        </a>
+      </div>
+
+      <div className="mt-6 flex items-baseline justify-between" id="lessons">
+        <h2 className="text-base font-extrabold tracking-[-0.02em]">Your lessons</h2>
+        <span className="text-xs font-bold text-ink-muted">{assignments.length} assigned</span>
+      </div>
+
+      {assignments.length > 0 ? (
+        <ul className="mt-3 space-y-2.5">
+          {assignments.map((assignment) => {
+            const quest = quests.find((candidate) => candidate.id === assignment.id);
+            const status = quest?.status ?? "waiting";
+            const label = status === "completed" ? "Completed" : status === "studied" ? "Studied" : status === "locked" ? "Locked" : status === "waiting" ? "Waiting for your teacher" : "Ready to study";
+            const tint = status === "completed" ? "bg-lavender text-forest-800" : status === "studied" ? "bg-sky text-forest-800" : status === "locked" || status === "waiting" ? "bg-mint text-ink-muted" : "bg-lime-soft text-forest-800";
+            const locked = status === "locked";
+            const row = (
+              <>
+                <span className={"grid size-11 shrink-0 place-items-center rounded-xl " + tint}><Icon name={status === "completed" ? "check" : "book"} size={20} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-bold tracking-[-0.01em]">{assignment.lesson?.title ?? "Lesson"}</span>
+                  <span className="block truncate text-[13px] text-ink-muted">{assignment.classroom?.name ?? "Class lesson"} · {label}</span>
+                </span>
+                {!locked ? <Icon className="shrink-0 text-ink-muted" name="chevron" size={20} /> : null}
+              </>
+            );
+            return (
+              <li key={assignment.id}>
+                {locked ? (
+                  <div aria-disabled="true" className="s-tile flex items-center gap-3 p-3 opacity-70">{row}</div>
+                ) : (
+                  <a className="s-tile flex items-center gap-3 p-3" href={"/student/quest/" + assignment.id}>{row}</a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       ) : (
-        <>
-          {/* ---------- focus band: the one action that matters ---------- */}
-          {activeQuest ? (
-            <><section aria-label="Continue learning" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,var(--color-lime-500)_0%,var(--color-lime-600)_100%)] xl:grid xl:grid-cols-[minmax(0,30rem)_1fr] xl:gap-8">
-              <svg aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 hidden sm:block xl:static xl:col-start-2 xl:row-start-1 xl:block xl:h-auto xl:w-full xl:max-w-[22rem] xl:justify-self-end xl:self-center" fill="none" height="300" viewBox="0 0 240 240" width="300">
-                <circle cx="170" cy="170" r="150" stroke="rgba(20,53,42,.10)" strokeWidth="30" />
-                <circle cx="170" cy="170" r="100" stroke="rgba(20,53,42,.09)" strokeWidth="30" />
-                <circle cx="170" cy="170" r="52" stroke="rgba(20,53,42,.07)" strokeWidth="30" />
-              </svg>
-              <div className="relative max-w-[54ch] p-6 sm:p-8 xl:col-start-1 xl:row-start-1 xl:max-w-none">
-                <div className="flex items-start gap-3.5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-forest-900"><Icon name="book" size={20} /></span>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-forest-900/85">{activeQuest.classroomName}</p>
-                    <h2 className="mt-1 text-[19px] font-extrabold leading-tight tracking-[-0.025em] text-forest-900 sm:text-[21px]" id="focus-title">{activeQuest.title}</h2>
-                    {activeQuest.objective ? <p className="mt-1.5 max-w-[46ch] text-[12.5px] leading-5 text-forest-900/80 sm:text-[13px]">{activeQuest.objective}</p> : null}
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-forest-900/85">
-                      <span>{activeQuest.challengeQuestions > 0 ? `${activeQuest.challengeQuestions} questions` : "Lesson"}</span>
-                      {activeQuest.challengeMaxXp > 0 ? <span className="text-forest-900/80">{activeQuest.challengeMaxXp} XP</span> : null}
-                      <span>
-                        {activeQuest.status === "studied"
-                          ? "In progress"
-                          : activeQuest.status === "waiting"
-                            ? "Waiting for your teacher"
-                            : "Ready to start"}
-                      </span>
-                    </div>
-                    {activeQuest.status === "waiting" ? (
-                      <span
-                        aria-disabled="true"
-                        className="mt-5 inline-flex min-h-11 cursor-not-allowed items-center gap-1.5 rounded-full bg-white/70 px-5 text-[13px] font-extrabold text-forest-900/50"
-                      >
-                        Not available yet
-                      </span>
-                    ) : (
-                      <a className="press mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-[13px] font-extrabold text-forest-900 hover:bg-forest-900 hover:text-white" href={`/student/quest/${activeQuest.id}`}>
-                        {activeQuest.status === "studied" ? "Continue lesson" : "Start lesson"}
-                        <Icon name="chevron" size={16} />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <nav aria-label="Jump to section" className="grid grid-cols-3 gap-2.5">
-              <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/70 bg-surface px-2 py-3 text-center shadow-soft hover:border-lime-500" href="#stem">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800"><Icon name="progress" size={20} /></span>
-                <span className="min-w-0">
-                  <span className="block text-[11.5px] font-bold leading-tight">Your stem</span>
-                  <span className="block text-[11px] text-ink-soft">{completedCount} of {quests.length} complete</span>
-                </span>
-              </a>
-              <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center hover:border-lime-500" href="#material">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-water-50 text-water-700"><Icon name="layers" size={20} /></span>
-                <span className="min-w-0">
-                  <span className="block text-[11.5px] font-bold leading-tight">Material</span>
-                  <span className="block text-[10px] text-ink-soft">{assignments.length} to read</span>
-                </span>
-              </a>
-              <a className="press flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center hover:border-lime-500" href="#profile">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-100 text-gold-700"><Icon name="trophy" size={20} /></span>
-                <span className="min-w-0">
-                  <span className="block text-[11.5px] font-bold leading-tight">Achievements</span>
-                  <span className="block text-[10px] text-ink-soft">{achievements.length} earned</span>
-                </span>
-              </a>
-            </nav></>
-          ) : (
-            <section className="rounded-2xl border border-leaf-100 bg-leaf-50 p-7">
-              <h2 className="t-section text-leaf-700">Every assigned lesson is complete</h2>
-              <p className="t-body mt-1.5 max-w-[52ch]">Well done. New lessons from your teacher will appear on your stem.</p>
-            </section>
-          )}
-
-          {/* ---------- stem ---------- */}
-          <section aria-labelledby="stem-title" id="stem" className="mx-auto max-w-3xl scroll-mt-6">
-            <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
-              <h2 className="t-section" id="stem-title">Your stem</h2>
-              <p className="t-meta">{completedCount} of {quests.length} complete</p>
-            </div>
-            {quests.length > 0 ? <KnowledgeStem activeId={activeQuest?.id} quests={quests} /> : <EmptyStem />}
-          </section>
-
-          {/* ---------- supporting ---------- */}
-          <section aria-labelledby="support-title" className="scroll-mt-6 grid gap-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4" id="profile">
-            <h2 className="sr-only" id="support-title">Supporting information</h2>
-
-            <div>
-              <h3 className="t-micro">Level {level}</h3>
-              <p className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">{xp} <span className="text-[12px] font-bold text-ink-muted">XP</span></p>
-              <div className="mt-2.5"><ProgressBar label="" tone="brand" value={pct} /></div>
-              <p className="mt-1.5 text-[11px] text-ink-soft">{completedCount} of {quests.length} lessons complete</p>
-            </div>
-
-            <div>
-              <h3 className="t-micro">Achievements</h3>
-              {achievements.length > 0 ? (
-                <ul className="mt-3 space-y-3">
-                  {achievements.map((achievement) => {
-                    const meta = ACHIEVEMENTS[achievement.code] ?? { title: achievement.code, description: "" };
-                    return (
-                      <li className="flex items-start gap-2.5" key={achievement.code}>
-                        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-700"><Icon name="trophy" size={16} /></span>
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-ink">{meta.title}</p>
-                          <p className="text-xs text-ink-muted">{meta.description}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : <p className="mt-3 text-sm text-ink-muted">No badges yet — complete a challenge to earn one.</p>}
-            </div>
-
-            <div>
-              <h3 className="t-micro">What your answers show</h3>
-              {objectiveSummary.length > 0 ? (
-                <ul className="mt-3 space-y-2.5">
-                  {objectiveSummary.map((entry) => (
-                    <li key={entry.statement}>
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="min-w-0 text-xs leading-5 text-ink-soft">{entry.statement}</span>
-                        <span className="shrink-0 text-xs font-bold tabular-nums text-ink">{entry.correct}/{entry.total}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="mt-3 text-sm text-ink-muted">Answer a challenge and your evidence appears here.</p>}
-            </div>
-
-            <div>
-              <h3 className="t-micro">Your classes</h3>
-              {memberships && memberships.length > 0 ? (
-                <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
-                  {(memberships as Membership[]).map((membership) => (
-                    <li className="truncate" key={membership.classroom_id}>{membership.classrooms?.name}</li>
-                  ))}
-                </ul>
-              ) : (
-                <form action={joinClassroom} className="mt-3 space-y-3">
-                  <Field htmlFor="classCode" label="Join a class">
-                    <Input className="uppercase" id="classCode" maxLength={6} name="code" placeholder="ABC123" required />
-                  </Field>
-                  <Button size="sm" type="submit" variant="secondary">Join class</Button>
-                </form>
-              )}
-            </div>
-          </section>
-
-          {/* ---------- lesson material (secondary) ---------- */}
-          {assignments.length > 0 ? (
-            <details className="group rounded-xl border border-line bg-surface" id="material">
-              <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-ink">
-                Lesson material
-                <span className="t-meta font-normal">{assignments.length} {assignments.length === 1 ? "lesson" : "lessons"}</span>
-              </summary>
-              <div className="space-y-5 border-t border-line px-5 py-5">
-                {assignments.map((assignment) => (
-                  <div key={assignment.id}>
-                    <p className="t-micro text-plant-600">{assignment.classroom?.name ?? "Class lesson"}</p>
-                    <h4 className="t-section mt-1">{assignment.lesson?.title}</h4>
-                    {assignment.lesson?.content ? (
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-soft">{assignment.lesson.content}</p>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            </details>
-          ) : null}
-        </>
+        <div className="nb-card mt-3 p-5">
+          <p className="text-sm leading-6 text-ink-muted">No lessons assigned yet. Once your teacher assigns a lesson it appears here.</p>
+          <form action={joinClassroom} className="mt-3 flex gap-2">
+            <label className="sr-only" htmlFor="class-code">Class code</label>
+            <input className="min-h-11 flex-1 rounded-2xl border border-line-strong px-3 uppercase" id="class-code" maxLength={6} name="code" placeholder="ABC123" required />
+            <button className="min-h-11 shrink-0 rounded-full bg-lime-500 px-4 text-sm font-bold text-forest-900" type="submit">Join</button>
+          </form>
+        </div>
       )}
-    </div>
-  );
-}
 
-function EmptyStem() {
-  return (
-    <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-plant-50 text-plant-600"><Icon name="path" size={24} /></span>
-      <h3 className="t-section mt-4">Your stem is waiting</h3>
-      <p className="t-body mt-1.5 max-w-sm">When your teacher assigns a lesson it becomes the first node on your stem.</p>
-    </div>
+      {!isOnboarded ? (
+        <form action={saveStudentOnboarding} className="nb-card mt-5 p-5">
+          <h2 className="text-base font-extrabold">Finish your profile</h2>
+          <label className="mt-3 block text-sm font-semibold">What should we call you?
+            <input className="mt-2 min-h-11 w-full rounded-2xl border border-line-strong px-3 font-normal" defaultValue={profile.display_name} maxLength={80} name="displayName" required />
+          </label>
+          <fieldset className="mt-4">
+            <legend className="text-sm font-semibold">Choose a marker</legend>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {[{ v: "sprout", t: "bg-lime-soft" }, { v: "sun", t: "bg-peach" }, { v: "leaf", t: "bg-sky" }].map((marker) => (
+                <label className="s-tile cursor-pointer py-3 text-center" key={marker.v}>
+                  <input className="sr-only" defaultChecked={marker.v === "sprout"} name="avatarKey" type="radio" value={marker.v} />
+                  <span className={"mx-auto block size-8 rounded-full ring-2 ring-white " + marker.t} aria-hidden="true" />
+                  <span className="mt-1 block text-[11px] font-bold capitalize">{marker.v}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button className="mt-4 min-h-11 w-full rounded-full bg-lime-500 text-sm font-bold text-forest-900" type="submit">Enter my learning space</button>
+        </form>
+      ) : null}
+    </section>
   );
 }
 
