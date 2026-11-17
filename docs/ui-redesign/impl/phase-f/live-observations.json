@@ -1,0 +1,1650 @@
+{
+  "startedAt": "2026-11-17T05:23:38.022Z",
+  "base": "http://localhost:3001",
+  "pages": [
+    {
+      "identity": "teacher",
+      "login": {
+        "loginStartHref": "http://localhost:3001/login",
+        "fill": "clicked",
+        "redirected": true,
+        "href": "http://localhost:3001/teacher",
+        "consoleErrors": []
+      },
+      "studio": {
+        "label": "teacher-studio",
+        "href": "http://localhost:3001/teacher",
+        "title": "NABTA | Learn. Play. Grow.",
+        "text": "NABTA\n\nTeacher workspace\n\nOverview\nLearning analytics\nMy classrooms\nLessons\n\nMs. Layla\n\nSign out\n\nTEACHER STUDIO\n\nPlan learning with clarity.\n\nCreate classes, save lesson material, approve the objectives students will see, then read the evidence.\n\nGo to my classes\nCLASSES\n1\n\nyou teach\n\nSTUDENTS\n2\n\nplaces joined\n\nAWAITING REVIEW\n3\n\nno approved objectives\n\nCHALLENGES\n0\n\ndraft or approved\n\nMy classrooms\nCreate\nGrade 8 Science — Ecosystems\n93F616\n2 joined\nOpen analytics\nLesson library\n3 lessons\nProducers and consumers\n\nNote: obj\n\nProducers make their own food using sunlight. Consumers eat other organisms to get energy.\n\n0/0 APPROVED\nPUBLISHED\nAssign to class\nAssign to…\nGrade 8 Science — Ecosystems\nAssign\nLearning objectives\n(none yet)\nChallenges\n2 questions\nEnergy pyramids\n\nNote: obj\n\nAn energy pyramid shows how much energy is passed from one level to the next.\n\n0/0 APPROVED\nAssign to class\nAssign to…\nGrade 8 Science — Ecosystems\nAssign\nLearning objectives\n(none yet)\nChallenges\nnot generated\nFood chains and energy transfer\n\nNote: Explain how energy moves through a food chain.\n\nProducers capture energy. Consumers transfer it. Decomposers recycle nutrients.\n\n0/0 APPROVED\nPUBLISHED\nAssign to class\nAssign to…\nGrade 8 Science — Ecosystems\nAssign\nLearning objectives\n(none yet)\nChallenges\n0 questions\nNEEDS ATTENTION\n3\n3 lessons still need approved objectives\nQUICK ACTIONS\nCreate a class or lesson\nClass analytics\nTHE FLOW\n1. Save a lesson\n2. Approve its objectives\n3. Generate, approve and publish a challenge\n4. Assign the lesson to a class\n5. Read the evidence in the classroom page\nCreate a class or a lesson",
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Plan learning with clarity."
+          },
+          {
+            "tag": "H2",
+            "text": "My classrooms"
+          },
+          {
+            "tag": "H3",
+            "text": "Grade 8 Science — Ecosystems"
+          },
+          {
+            "tag": "H2",
+            "text": "Lesson library"
+          },
+          {
+            "tag": "H3",
+            "text": "Producers and consumers"
+          },
+          {
+            "tag": "H3",
+            "text": "Energy pyramids"
+          },
+          {
+            "tag": "H3",
+            "text": "Food chains and energy transfer"
+          },
+          {
+            "tag": "H2",
+            "text": "NEEDS ATTENTION"
+          },
+          {
+            "tag": "H2",
+            "text": "QUICK ACTIONS"
+          },
+          {
+            "tag": "H2",
+            "text": "THE FLOW"
+          },
+          {
+            "tag": "H2",
+            "text": ""
+          },
+          {
+            "tag": "H2",
+            "text": ""
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Sign out",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Sign out",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Assign",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": true,
+            "aria": null,
+            "title": "Approve a learning objective first"
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Assign",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": true,
+            "aria": null,
+            "title": "Approve a learning objective first"
+          },
+          {
+            "text": "Assign",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": true,
+            "aria": null,
+            "title": "Approve a learning objective first"
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          }
+        ],
+        "links": [
+          {
+            "text": "",
+            "href": "/",
+            "aria": "NABTA home"
+          },
+          {
+            "text": "Overview",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Learning analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "My classrooms",
+            "href": "/teacher#classes",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "/teacher#library",
+            "aria": null
+          },
+          {
+            "text": "NABTA",
+            "href": "/",
+            "aria": "NABTA home"
+          },
+          {
+            "text": "Go to my classes",
+            "href": "#classes",
+            "aria": null
+          },
+          {
+            "text": "Create",
+            "href": "#create",
+            "aria": null
+          },
+          {
+            "text": "Open analytics",
+            "href": "/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+            "aria": null
+          },
+          {
+            "text": "Create a class or lesson",
+            "href": "#create",
+            "aria": null
+          },
+          {
+            "text": "Class analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "Overview",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Learning analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "My classrooms",
+            "href": "/teacher#classes",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "/teacher#library",
+            "aria": null
+          }
+        ],
+        "tables": [],
+        "details": [
+          {
+            "summary": "Learning objectives (none yet)",
+            "open": false
+          },
+          {
+            "summary": "Challenges 2 questions",
+            "open": false
+          },
+          {
+            "summary": "Learning objectives (none yet)",
+            "open": false
+          },
+          {
+            "summary": "Challenges not generated",
+            "open": false
+          },
+          {
+            "summary": "Learning objectives (none yet)",
+            "open": false
+          },
+          {
+            "summary": "Challenges 0 questions",
+            "open": false
+          },
+          {
+            "summary": "Create a class or a lesson",
+            "open": false
+          }
+        ],
+        "chips": [
+          "PUBLISHED",
+          "PUBLISHED"
+        ],
+        "docResponses": [
+          {
+            "url": "http://localhost:3001/teacher",
+            "status": 200,
+            "mime": "text/html"
+          }
+        ],
+        "docRequests": [
+          "http://localhost:3001/teacher"
+        ],
+        "consoleErrors": []
+      },
+      "classroomLinks": [
+        {
+          "href": "/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+          "note": "Grade 8 Science — Ecosystems\n93F616\n2 joined\nOpen analytics"
+        }
+      ],
+      "classroomHref": "/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+      "classroomPageHref": "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+      "classroomPage": {
+        "label": "teacher-classroom",
+        "href": "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+        "title": "NABTA | Learn. Play. Grow.",
+        "text": "NABTA\nMs. Layla\nSign out\nBack to studio\n\nCLASSROOM\n\nGrade 8 Science — Ecosystems\nGrade 8 · Science\nJoin code\n93F616\nCopy\n2 students\n3 assigned lessons\nOpen analytics\nSTUDENTS\n2\n\nEnrolled in this classroom.\n\nASSIGNED LESSONS\n3\n\nLessons this class can study.\n\nCHALLENGE COMPLETION\n75%\n\nPublished challenges completed by currently enrolled students (3 of 4).\n\nOBJECTIVES NEEDING EVIDENCE\n0 / 0\n\nApproved objectives with fewer than 3 answers.\n\nCompetitions\nOne published challenge per competition · XP and marks from the closed snapshot\nOverview\nLessons\nEvidence\nAnalysis\nPractice\n\nSECTION 1\n\nAssigned lessons\n\nEach lesson shows its objective and challenge state, plus the next step for this class.\n\nFood chains and energy transfer\n\nNo objectives drafted yet · Challenge published\n\nView in studio\n\nProducers and consumers\n\nNo objectives drafted yet · Challenge published\n\nView in studio\n\nEnergy pyramids\n\nNo objectives drafted yet · No challenge yet\n\nDraft objectives\n\nSECTION 2\n\nObjectives & evidence\n\nAccuracy appears only once an objective has three or more recorded answers. Detailed per-student performance lives in analytics.\n\nNo approved objectives yet. Draft and approve objectives for the assigned lessons first.\n\nGenerate learning analysis\n\nRuns on the answers already recorded for this class and writes observations about them. It never changes grades, XP or assignments. Objectives and challenges are generated from each lesson card above.\n\nGenerate analysis\n\n2 answers on record · not run yet\n\nInterpretation\n\nGenerated observations about the recorded answers. They are hypotheses about this class, not measurements.\n\nMOCK MODE · No AI provider is configured, so results come from fixed rules over the lesson text rather than from a model.\n\nNo interpretation yet. The measured numbers above are complete without one.\n\nTargeted practice\n\nPractice is generated for one objective, then a separate follow-up check measures movement. Nothing is visible to students until you approve the intervention and assign it.\n\nNo objective is currently flagged for practice. Generate a learning analysis after more answers arrive.\n\nDetailed before-and-after evidence for practice and follow-up lives in Teacher Analytics.\n\nOpen Teacher Analytics\nOverview\nLearning analytics\nMy classrooms\nLessons",
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Grade 8 Science — Ecosystems"
+          },
+          {
+            "tag": "H2",
+            "text": "Assigned lessons"
+          },
+          {
+            "tag": "H2",
+            "text": "Objectives & evidence"
+          },
+          {
+            "tag": "H2",
+            "text": "Generate learning analysis"
+          },
+          {
+            "tag": "H2",
+            "text": "Interpretation"
+          },
+          {
+            "tag": "H2",
+            "text": "Targeted practice"
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Sign out",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Sign out",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Copy",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Draft objectives",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Generate analysis",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          }
+        ],
+        "links": [
+          {
+            "text": "",
+            "href": "/",
+            "aria": "NABTA home"
+          },
+          {
+            "text": "Overview",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Learning analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "My classrooms",
+            "href": "/teacher#classes",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "/teacher#library",
+            "aria": null
+          },
+          {
+            "text": "NABTA",
+            "href": "/",
+            "aria": "NABTA home"
+          },
+          {
+            "text": "Back to studio",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Open analytics",
+            "href": "/teacher/analytics?classroom=7e000000-0000-4000-8000-000000000010",
+            "aria": null
+          },
+          {
+            "text": "Competitions",
+            "href": "/teacher/classrooms/7e000000-0000-4000-8000-000000000010/competitions",
+            "aria": null
+          },
+          {
+            "text": "Overview",
+            "href": "#overview",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "#lessons",
+            "aria": null
+          },
+          {
+            "text": "Evidence",
+            "href": "#evidence",
+            "aria": null
+          },
+          {
+            "text": "Analysis",
+            "href": "#analysis",
+            "aria": null
+          },
+          {
+            "text": "Practice",
+            "href": "#interventions",
+            "aria": null
+          },
+          {
+            "text": "View in studio",
+            "href": "/teacher#library",
+            "aria": null
+          },
+          {
+            "text": "View in studio",
+            "href": "/teacher#library",
+            "aria": null
+          },
+          {
+            "text": "Open Teacher Analytics",
+            "href": "/teacher/analytics?classroom=7e000000-0000-4000-8000-000000000010",
+            "aria": null
+          },
+          {
+            "text": "Overview",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Learning analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "My classrooms",
+            "href": "/teacher#classes",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "/teacher#library",
+            "aria": null
+          }
+        ],
+        "tables": [],
+        "details": [],
+        "chips": [
+          "One published challenge per competition · XP and marks from the closed snapshot"
+        ],
+        "docResponses": [
+          {
+            "url": "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+            "status": 200,
+            "mime": "text/html"
+          }
+        ],
+        "docRequests": [
+          "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010"
+        ],
+        "consoleErrors": []
+      },
+      "competitionsHref": "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010/competitions",
+      "competitions": {
+        "label": "teacher-competitions",
+        "href": "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010/competitions",
+        "title": "NABTA | Learn. Play. Grow.",
+        "text": "NABTA\nMs. Layla\nSign out\n← Back to Grade 8 Science — Ecosystems\n\nCLASS COMPETITIONS\n\nCompetitions\n\nA competition is one published challenge from a lesson assigned to this class. Students submit through the normal challenge flow; XP and marks are awarded from the closed result snapshot only.\n\nSTUDENTS\n\n2\n\nNew competition\n1 competition\nCLOSED\nup to 25 XP · 10 marks · top 3\nEcosystem sprint A\n\n15 Nov, 11:33 AM → 15 Nov, 01:38 PM\n\nrevision 2\n\nResults · 2 participants\n\nRewards unlocked\n\n#\tSTUDENT\tSCORE\tMARKS\tAPPROVE\n1\tAminaWINNER\t9/10 · 90.0%\t10\tapproved\n2\tOmarWINNER\t6/10 · 60.0%\t—\t\nApprove\nAward competition XP\nRecalculate results\n\nAWARDS\n\nparticipation XP · 5\nwinner XP · 25\nparticipation XP · 5\nwinner XP · 25\nmarks · 10\n\nRecalculating builds a new audited revision and requires every active award to be voided first.\n\nOverview\nLearning analytics\nMy classrooms\nLessons",
+        "headings": [
+          {
+            "tag": "H1",
+            "text": "Competitions"
+          },
+          {
+            "tag": "H2",
+            "text": "1 competition"
+          },
+          {
+            "tag": "H3",
+            "text": "Ecosystem sprint A"
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Sign out",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Sign out",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Approve",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "Award competition XP",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          },
+          {
+            "text": "",
+            "disabled": false,
+            "aria": null,
+            "title": null
+          }
+        ],
+        "links": [
+          {
+            "text": "",
+            "href": "/",
+            "aria": "NABTA home"
+          },
+          {
+            "text": "Overview",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Learning analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "My classrooms",
+            "href": "/teacher#classes",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "/teacher#library",
+            "aria": null
+          },
+          {
+            "text": "NABTA",
+            "href": "/",
+            "aria": "NABTA home"
+          },
+          {
+            "text": "← Back to Grade 8 Science — Ecosystems",
+            "href": "/teacher/classrooms/7e000000-0000-4000-8000-000000000010",
+            "aria": null
+          },
+          {
+            "text": "Overview",
+            "href": "/teacher",
+            "aria": null
+          },
+          {
+            "text": "Learning analytics",
+            "href": "/teacher/analytics",
+            "aria": null
+          },
+          {
+            "text": "My classrooms",
+            "href": "/teacher#classes",
+            "aria": null
+          },
+          {
+            "text": "Lessons",
+            "href": "/teacher#library",
+            "aria": null
+          }
+        ],
+        "tables": [
+          [
+            [
+              "#",
+              "STUDENT",
+              "SCORE",
+              "MARKS",
+              "APPROVE"
+            ],
+            [
+              "1",
+              "AminaWINNER",
+              "9/10 · 90.0%",
+              "10",
+              "approved"
+            ],
+            [
+              "2",
+              "OmarWINNER",
+              "6/10 · 60.0%",
+              "—",
+              "Approve"
+            ]
+          ]
+        ],
+        "details": [
+          {
+            "summary": "New competition",
+            "open": false
+          },
+          {
+            "summary": "Recalculate results",
+            "open": false
+          }
+        ],
+        "chips": [
+          "CLOSED",
+          "revision 2",
+          "WINNER",
+          "WINNER"
+        ],
+        "docResponses": [
+          {
+            "url": "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010/competitions",
+            "status": 200,
+            "mime": "text/html"
+          }
+        ],
+        "docRequests": [
+          "http://localhost:3001/teacher/classrooms/7e000000-0000-4000-8000-000000000010/competitions"
+        ],
+        "consoleErrors": []
+      },
+      "competitionsShots": [
+        {
+          "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\teacher-competitions-1440.png",
+          "width": 1440,
+          "height": 1000,
+          "bytes": 211209
+        },
+        {
+          "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\teacher-competitions-390.png",
+          "width": 390,
+          "height": 1265,
+          "bytes": 144514
+        }
+      ]
+    },
+    {
+      "identity": "amina",
+      "login": {
+        "loginStartHref": "http://localhost:3001/login",
+        "fill": "clicked",
+        "redirected": true,
+        "href": "http://localhost:3001/student",
+        "consoleErrors": []
+      },
+      "routes": {
+        "competitions": {
+          "href": "http://localhost:3001/student/competitions",
+          "data": {
+            "label": "amina-competitions",
+            "href": "http://localhost:3001/student/competitions",
+            "title": "NABTA | Learn. Play. Grow.",
+            "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nCLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\n0 open now\n1 total\nCOMPLETED\nGrade 8 Science — Ecosystems\nEcosystem sprint A\n\nCLOSED\n\nSun, 15 Nov, 01:38 PM\n\nscored 2 days ago\n\nWinner +25 XP\nTaking part +5 XP\nUp to 10 marks\nTop 3\nYOUR SUBMISSION\n9 / 10 correct · Sun, 15 Nov, 11:52 AM\nYOUR RESULT\nWinner · 9/10 · 90%\nYOUR REWARDS\n+30 XP · 10 marks\n\nRewards: Participation XP 5 · Winner XP 25 · Marks 10. Competition XP is separate from your normal challenge XP.\n\nSigned in as Amina. You only ever see your own results and rewards.",
+            "headings": [
+              {
+                "tag": "H1",
+                "text": "Competitions"
+              },
+              {
+                "tag": "H2",
+                "text": "Ecosystem sprint A"
+              }
+            ],
+            "buttons": [],
+            "links": [
+              {
+                "text": "N NABTA",
+                "href": "/",
+                "aria": null
+              },
+              {
+                "text": "Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "Buddy",
+                "href": "/student/buddy",
+                "aria": null
+              },
+              {
+                "text": "Competitions",
+                "href": "/student/competitions",
+                "aria": null
+              },
+              {
+                "text": "Leaderboards",
+                "href": "/student/leaderboards",
+                "aria": null
+              },
+              {
+                "text": "Shop",
+                "href": "/student/shop",
+                "aria": null
+              },
+              {
+                "text": "Profile",
+                "href": "/student/profile",
+                "aria": null
+              },
+              {
+                "text": "",
+                "href": "/student",
+                "aria": "Home"
+              },
+              {
+                "text": "",
+                "href": "/student/buddy",
+                "aria": "Buddy"
+              },
+              {
+                "text": "",
+                "href": "/student/leaderboards",
+                "aria": "Ranks"
+              },
+              {
+                "text": "",
+                "href": "/student/profile",
+                "aria": "Profile"
+              }
+            ],
+            "tables": [],
+            "details": [],
+            "chips": [
+              "0 open now",
+              "COMPLETED",
+              "Winner +25 XP"
+            ],
+            "docResponses": [
+              {
+                "url": "http://localhost:3001/student/competitions",
+                "status": 200,
+                "mime": "text/html"
+              }
+            ],
+            "docRequests": [
+              "http://localhost:3001/student/competitions"
+            ],
+            "consoleErrors": []
+          },
+          "shots": [
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-competitions-1440.png",
+              "width": 1440,
+              "height": 1000,
+              "bytes": 154254
+            },
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-competitions-390.png",
+              "width": 390,
+              "height": 862,
+              "bytes": 127135
+            }
+          ],
+          "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nCLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\n0 open now\n1 total\nCOMPLETED\nGrade 8 Science — Ecosystems\nEcosystem sprint A\n\nCLOSED\n\nSun, 15 Nov, 01:38 PM\n\nscored 2 days ago\n\nWinner +25 XP\nTaking part +5 XP\nUp to 10 marks\nTop 3\nYOUR SUBMISSION\n9 / 10 correct · Sun, 15 Nov, 11:52 AM\nYOUR RESULT\nWinner · 9/10 · 90%\nYOUR REWARDS\n+30 XP · 10 marks\n\nRewards: Participation XP 5 · Winner XP 25 · Marks 10. Competition XP is separate from your normal challenge XP.\n\nSigned in as Amina. You only ever see your own results and rewards."
+        },
+        "leaderboards": {
+          "href": "http://localhost:3001/student/leaderboards",
+          "data": {
+            "label": "amina-leaderboards",
+            "href": "http://localhost:3001/student/leaderboards",
+            "title": "NABTA | Learn. Play. Grow.",
+            "text": "CLASS LEADERBOARDS\n\nLeaderboards\n\nClass XP is earned from graded work in your classes. It reflects effort and consistency, not academic mastery.\n\nA\n\nYOUR STANDING\n\nAmina\n\nLevel 1 learner\n\n22\n\nTOTAL XP\n\nYour total XP is stored on your profile. The class lists below rank only XP awarded for graded work in that class, so a class total can differ from your total.\n\nGrade 8 Science — Ecosystems\n\nTop 10 by class XP\n\nRank\n1\nAmina\n1ST\nYOU\n22\nXP\nRank\n2\nOmar\n2ND\n0\nXP\n\nHighlighted rows match your display name — if a classmate shares your name, both are highlighted.\n\nOnly the top 10 students in each class are listed. Class XP is awarded by the server and cannot be edited from the app.\n\nRanks",
+            "headings": [
+              {
+                "tag": "H1",
+                "text": "Leaderboards"
+              },
+              {
+                "tag": "H2",
+                "text": "Grade 8 Science — Ecosystems"
+              }
+            ],
+            "buttons": [],
+            "links": [
+              {
+                "text": "NNABTA",
+                "href": "/",
+                "aria": null
+              },
+              {
+                "text": "Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "Buddy",
+                "href": "/student/buddy",
+                "aria": null
+              },
+              {
+                "text": "Competitions",
+                "href": "/student/competitions",
+                "aria": null
+              },
+              {
+                "text": "Leaderboards",
+                "href": "/student/leaderboards",
+                "aria": null
+              },
+              {
+                "text": "Shop",
+                "href": "/student/shop",
+                "aria": null
+              },
+              {
+                "text": "Profile",
+                "href": "/student/profile",
+                "aria": null
+              },
+              {
+                "text": "",
+                "href": "/student",
+                "aria": "Home"
+              },
+              {
+                "text": "",
+                "href": "/student/buddy",
+                "aria": "Buddy"
+              },
+              {
+                "text": "Ranks",
+                "href": "/student/leaderboards",
+                "aria": "Ranks"
+              },
+              {
+                "text": "",
+                "href": "/student/profile",
+                "aria": "Profile"
+              }
+            ],
+            "tables": [],
+            "details": [],
+            "chips": [],
+            "docResponses": [
+              {
+                "url": "http://localhost:3001/student/leaderboards",
+                "status": 200,
+                "mime": "text/html"
+              }
+            ],
+            "docRequests": [
+              "http://localhost:3001/student/leaderboards"
+            ],
+            "consoleErrors": []
+          },
+          "shots": [
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-leaderboards-1440.png",
+              "width": 1440,
+              "height": 1000,
+              "bytes": 146547
+            },
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-leaderboards-390.png",
+              "width": 390,
+              "height": 844,
+              "bytes": 116410
+            }
+          ],
+          "text": "CLASS LEADERBOARDS\n\nLeaderboards\n\nClass XP is earned from graded work in your classes. It reflects effort and consistency, not academic mastery.\n\nA\n\nYOUR STANDING\n\nAmina\n\nLevel 1 learner\n\n22\n\nTOTAL XP\n\nYour total XP is stored on your profile. The class lists below rank only XP awarded for graded work in that class, so a class total can differ from your total.\n\nGrade 8 Science — Ecosystems\n\nTop 10 by class XP\n\nRank\n1\nAmina\n1ST\nYOU\n22\nXP\nRank\n2\nOmar\n2ND\n0\nXP\n\nHighlighted rows match your display name — if a classmate shares your name, both are highlighted.\n\nOnly the top 10 students in each class are listed. Class XP is awarded by the server and cannot be edited from the app.\n\nRanks"
+        }
+      }
+    },
+    {
+      "identity": "omar",
+      "login": {
+        "loginStartHref": "http://localhost:3001/login",
+        "fill": "clicked",
+        "redirected": true,
+        "href": "http://localhost:3001/student",
+        "consoleErrors": []
+      },
+      "routes": {
+        "competitions": {
+          "href": "http://localhost:3001/student/competitions",
+          "data": {
+            "label": "omar-competitions",
+            "href": "http://localhost:3001/student/competitions",
+            "title": "NABTA | Learn. Play. Grow.",
+            "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nCLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\n0 open now\n1 total\nCOMPLETED\nGrade 8 Science — Ecosystems\nEcosystem sprint A\n\nCLOSED\n\nSun, 15 Nov, 01:38 PM\n\nscored 2 days ago\n\nWinner +25 XP\nTaking part +5 XP\nUp to 10 marks\nTop 3\nYOUR SUBMISSION\n6 / 10 correct · Sun, 15 Nov, 11:42 AM\nYOUR RESULT\nWinner · 6/10 · 60%\nYOUR REWARDS\n+30 XP\n\nRewards: Participation XP 5 · Winner XP 25. Competition XP is separate from your normal challenge XP.\n\nSigned in as Omar. You only ever see your own results and rewards.",
+            "headings": [
+              {
+                "tag": "H1",
+                "text": "Competitions"
+              },
+              {
+                "tag": "H2",
+                "text": "Ecosystem sprint A"
+              }
+            ],
+            "buttons": [],
+            "links": [
+              {
+                "text": "N NABTA",
+                "href": "/",
+                "aria": null
+              },
+              {
+                "text": "Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "Buddy",
+                "href": "/student/buddy",
+                "aria": null
+              },
+              {
+                "text": "Competitions",
+                "href": "/student/competitions",
+                "aria": null
+              },
+              {
+                "text": "Leaderboards",
+                "href": "/student/leaderboards",
+                "aria": null
+              },
+              {
+                "text": "Shop",
+                "href": "/student/shop",
+                "aria": null
+              },
+              {
+                "text": "Profile",
+                "href": "/student/profile",
+                "aria": null
+              },
+              {
+                "text": "",
+                "href": "/student",
+                "aria": "Home"
+              },
+              {
+                "text": "",
+                "href": "/student/buddy",
+                "aria": "Buddy"
+              },
+              {
+                "text": "",
+                "href": "/student/leaderboards",
+                "aria": "Ranks"
+              },
+              {
+                "text": "",
+                "href": "/student/profile",
+                "aria": "Profile"
+              }
+            ],
+            "tables": [],
+            "details": [],
+            "chips": [
+              "0 open now",
+              "COMPLETED",
+              "Winner +25 XP"
+            ],
+            "docResponses": [
+              {
+                "url": "http://localhost:3001/student/competitions",
+                "status": 200,
+                "mime": "text/html"
+              }
+            ],
+            "docRequests": [
+              "http://localhost:3001/student/competitions"
+            ],
+            "consoleErrors": []
+          },
+          "shots": [
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-competitions-1440.png",
+              "width": 1440,
+              "height": 1000,
+              "bytes": 152186
+            },
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-competitions-390.png",
+              "width": 390,
+              "height": 862,
+              "bytes": 126028
+            }
+          ],
+          "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nCLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\n0 open now\n1 total\nCOMPLETED\nGrade 8 Science — Ecosystems\nEcosystem sprint A\n\nCLOSED\n\nSun, 15 Nov, 01:38 PM\n\nscored 2 days ago\n\nWinner +25 XP\nTaking part +5 XP\nUp to 10 marks\nTop 3\nYOUR SUBMISSION\n6 / 10 correct · Sun, 15 Nov, 11:42 AM\nYOUR RESULT\nWinner · 6/10 · 60%\nYOUR REWARDS\n+30 XP\n\nRewards: Participation XP 5 · Winner XP 25. Competition XP is separate from your normal challenge XP.\n\nSigned in as Omar. You only ever see your own results and rewards."
+        },
+        "leaderboards": {
+          "href": "http://localhost:3001/student/leaderboards",
+          "data": {
+            "label": "omar-leaderboards",
+            "href": "http://localhost:3001/student/leaderboards",
+            "title": "NABTA | Learn. Play. Grow.",
+            "text": "CLASS LEADERBOARDS\n\nLeaderboards\n\nClass XP is earned from graded work in your classes. It reflects effort and consistency, not academic mastery.\n\nO\n\nYOUR STANDING\n\nOmar\n\nLevel 1 learner\n\n0\n\nTOTAL XP\n\nYour total XP is stored on your profile. The class lists below rank only XP awarded for graded work in that class, so a class total can differ from your total.\n\nGrade 8 Science — Ecosystems\n\nTop 10 by class XP\n\nRank\n1\nAmina\n1ST\n22\nXP\nRank\n2\nOmar\n2ND\nYOU\n0\nXP\n\nHighlighted rows match your display name — if a classmate shares your name, both are highlighted.\n\nOnly the top 10 students in each class are listed. Class XP is awarded by the server and cannot be edited from the app.\n\nRanks",
+            "headings": [
+              {
+                "tag": "H1",
+                "text": "Leaderboards"
+              },
+              {
+                "tag": "H2",
+                "text": "Grade 8 Science — Ecosystems"
+              }
+            ],
+            "buttons": [],
+            "links": [
+              {
+                "text": "NNABTA",
+                "href": "/",
+                "aria": null
+              },
+              {
+                "text": "Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "Buddy",
+                "href": "/student/buddy",
+                "aria": null
+              },
+              {
+                "text": "Competitions",
+                "href": "/student/competitions",
+                "aria": null
+              },
+              {
+                "text": "Leaderboards",
+                "href": "/student/leaderboards",
+                "aria": null
+              },
+              {
+                "text": "Shop",
+                "href": "/student/shop",
+                "aria": null
+              },
+              {
+                "text": "Profile",
+                "href": "/student/profile",
+                "aria": null
+              },
+              {
+                "text": "",
+                "href": "/student",
+                "aria": "Home"
+              },
+              {
+                "text": "",
+                "href": "/student/buddy",
+                "aria": "Buddy"
+              },
+              {
+                "text": "Ranks",
+                "href": "/student/leaderboards",
+                "aria": "Ranks"
+              },
+              {
+                "text": "",
+                "href": "/student/profile",
+                "aria": "Profile"
+              }
+            ],
+            "tables": [],
+            "details": [],
+            "chips": [],
+            "docResponses": [
+              {
+                "url": "http://localhost:3001/student/leaderboards",
+                "status": 200,
+                "mime": "text/html"
+              }
+            ],
+            "docRequests": [
+              "http://localhost:3001/student/leaderboards"
+            ],
+            "consoleErrors": []
+          },
+          "shots": [
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-leaderboards-1440.png",
+              "width": 1440,
+              "height": 1000,
+              "bytes": 146608
+            },
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-leaderboards-390.png",
+              "width": 390,
+              "height": 844,
+              "bytes": 116659
+            }
+          ],
+          "text": "CLASS LEADERBOARDS\n\nLeaderboards\n\nClass XP is earned from graded work in your classes. It reflects effort and consistency, not academic mastery.\n\nO\n\nYOUR STANDING\n\nOmar\n\nLevel 1 learner\n\n0\n\nTOTAL XP\n\nYour total XP is stored on your profile. The class lists below rank only XP awarded for graded work in that class, so a class total can differ from your total.\n\nGrade 8 Science — Ecosystems\n\nTop 10 by class XP\n\nRank\n1\nAmina\n1ST\n22\nXP\nRank\n2\nOmar\n2ND\nYOU\n0\nXP\n\nHighlighted rows match your display name — if a classmate shares your name, both are highlighted.\n\nOnly the top 10 students in each class are listed. Class XP is awarded by the server and cannot be edited from the app.\n\nRanks"
+        }
+      }
+    },
+    {
+      "identity": "lina",
+      "login": {
+        "loginStartHref": "http://localhost:3001/login",
+        "fill": "clicked",
+        "redirected": true,
+        "href": "http://localhost:3001/student",
+        "consoleErrors": []
+      },
+      "routes": {
+        "competitions": {
+          "href": "http://localhost:3001/student/competitions",
+          "data": {
+            "label": "lina-competitions",
+            "href": "http://localhost:3001/student/competitions",
+            "title": "NABTA | Learn. Play. Grow.",
+            "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nCLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\nNo competitions yet\n\nWhen your teacher opens a competition for one of your classes, it shows up here with its deadline and your own result. Your challenges and XP keep counting as normal in the meantime.\n\nClasses you are in: none yet\n\nSigned in as Lina. You only ever see your own results and rewards.",
+            "headings": [
+              {
+                "tag": "H1",
+                "text": "Competitions"
+              }
+            ],
+            "buttons": [],
+            "links": [
+              {
+                "text": "N NABTA",
+                "href": "/",
+                "aria": null
+              },
+              {
+                "text": "Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "Buddy",
+                "href": "/student/buddy",
+                "aria": null
+              },
+              {
+                "text": "Competitions",
+                "href": "/student/competitions",
+                "aria": null
+              },
+              {
+                "text": "Leaderboards",
+                "href": "/student/leaderboards",
+                "aria": null
+              },
+              {
+                "text": "Shop",
+                "href": "/student/shop",
+                "aria": null
+              },
+              {
+                "text": "Profile",
+                "href": "/student/profile",
+                "aria": null
+              },
+              {
+                "text": "",
+                "href": "/student",
+                "aria": "Home"
+              },
+              {
+                "text": "",
+                "href": "/student/buddy",
+                "aria": "Buddy"
+              },
+              {
+                "text": "",
+                "href": "/student/leaderboards",
+                "aria": "Ranks"
+              },
+              {
+                "text": "",
+                "href": "/student/profile",
+                "aria": "Profile"
+              }
+            ],
+            "tables": [],
+            "details": [],
+            "chips": [],
+            "docResponses": [
+              {
+                "url": "http://localhost:3001/student/competitions",
+                "status": 200,
+                "mime": "text/html"
+              }
+            ],
+            "docRequests": [
+              "http://localhost:3001/student/competitions"
+            ],
+            "consoleErrors": []
+          },
+          "shots": [
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-competitions-1440.png",
+              "width": 1440,
+              "height": 1000,
+              "bytes": 128724
+            },
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-competitions-390.png",
+              "width": 390,
+              "height": 844,
+              "bytes": 102005
+            }
+          ],
+          "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nCLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\nNo competitions yet\n\nWhen your teacher opens a competition for one of your classes, it shows up here with its deadline and your own result. Your challenges and XP keep counting as normal in the meantime.\n\nClasses you are in: none yet\n\nSigned in as Lina. You only ever see your own results and rewards."
+        },
+        "leaderboards": {
+          "href": "http://localhost:3001/student/leaderboards",
+          "data": {
+            "label": "lina-leaderboards",
+            "href": "http://localhost:3001/student/leaderboards",
+            "title": "NABTA | Learn. Play. Grow.",
+            "text": "CLASS LEADERBOARDS\n\nLeaderboards\n\nClass XP is earned from graded work in your classes. It reflects effort and consistency, not academic mastery.\n\nL\n\nYOUR STANDING\n\nLina\n\nLevel 1 learner\n\n0\n\nTOTAL XP\n\nYour total XP is stored on your profile. The class lists below rank only XP awarded for graded work in that class, so a class total can differ from your total.\n\nNo class yet\n\nLeaderboards are per class. Join a class with the code from your teacher and your class rankings will appear here.\n\nGo to Home\nRanks",
+            "headings": [
+              {
+                "tag": "H1",
+                "text": "Leaderboards"
+              }
+            ],
+            "buttons": [],
+            "links": [
+              {
+                "text": "NNABTA",
+                "href": "/",
+                "aria": null
+              },
+              {
+                "text": "Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "Buddy",
+                "href": "/student/buddy",
+                "aria": null
+              },
+              {
+                "text": "Competitions",
+                "href": "/student/competitions",
+                "aria": null
+              },
+              {
+                "text": "Leaderboards",
+                "href": "/student/leaderboards",
+                "aria": null
+              },
+              {
+                "text": "Shop",
+                "href": "/student/shop",
+                "aria": null
+              },
+              {
+                "text": "Profile",
+                "href": "/student/profile",
+                "aria": null
+              },
+              {
+                "text": "Go to Home",
+                "href": "/student",
+                "aria": null
+              },
+              {
+                "text": "",
+                "href": "/student",
+                "aria": "Home"
+              },
+              {
+                "text": "",
+                "href": "/student/buddy",
+                "aria": "Buddy"
+              },
+              {
+                "text": "Ranks",
+                "href": "/student/leaderboards",
+                "aria": "Ranks"
+              },
+              {
+                "text": "",
+                "href": "/student/profile",
+                "aria": "Profile"
+              }
+            ],
+            "tables": [],
+            "details": [],
+            "chips": [],
+            "docResponses": [
+              {
+                "url": "http://localhost:3001/student/leaderboards",
+                "status": 200,
+                "mime": "text/html"
+              }
+            ],
+            "docRequests": [
+              "http://localhost:3001/student/leaderboards"
+            ],
+            "consoleErrors": []
+          },
+          "shots": [
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-leaderboards-1440.png",
+              "width": 1440,
+              "height": 1000,
+              "bytes": 129739
+            },
+            {
+              "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-leaderboards-390.png",
+              "width": 390,
+              "height": 844,
+              "bytes": 100651
+            }
+          ],
+          "text": "CLASS LEADERBOARDS\n\nLeaderboards\n\nClass XP is earned from graded work in your classes. It reflects effort and consistency, not academic mastery.\n\nL\n\nYOUR STANDING\n\nLina\n\nLevel 1 learner\n\n0\n\nTOTAL XP\n\nYour total XP is stored on your profile. The class lists below rank only XP awarded for graded work in that class, so a class total can differ from your total.\n\nNo class yet\n\nLeaderboards are per class. Join a class with the code from your teacher and your class rankings will appear here.\n\nGo to Home\nRanks"
+        }
+      }
+    },
+    {
+      "identity": "anon",
+      "checks": [
+        {
+          "requested": "/student/competitions",
+          "finalHref": "http://localhost:3001/login",
+          "hasSignIn": true,
+          "textExcerpt": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator.",
+          "docResponses": [
+            {
+              "url": "http://localhost:3001/login",
+              "status": 200,
+              "mime": "text/html"
+            }
+          ]
+        },
+        {
+          "requested": "/student/leaderboards",
+          "finalHref": "http://localhost:3001/login",
+          "hasSignIn": true,
+          "textExcerpt": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator.",
+          "docResponses": [
+            {
+              "url": "http://localhost:3001/login",
+              "status": 200,
+              "mime": "text/html"
+            }
+          ]
+        },
+        {
+          "requested": "/teacher",
+          "finalHref": "http://localhost:3001/login",
+          "hasSignIn": true,
+          "textExcerpt": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator.",
+          "docResponses": [
+            {
+              "url": "http://localhost:3001/login",
+              "status": 200,
+              "mime": "text/html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "teacher",
+      "checks": [
+        {
+          "requested": "/student/competitions",
+          "finalHref": "http://localhost:3001/teacher",
+          "onTeacher": true,
+          "textExcerpt": "NABTA\n\nTeacher workspace\n\nOverview\nLearning analytics\nMy classrooms\nLessons\n\nMs. Layla\n\nSign out\n\nTEACHER STUDIO\n\nPlan learning with clarity.\n\nCreate classes, save lesson material, approve the objectives students will see, then read the evidence.\n\nGo to my classes\nCLASSES\n1\n\nyou teach\n\nSTUDENTS\n2\n\np",
+          "docResponses": [
+            {
+              "url": "http://localhost:3001/teacher",
+              "status": 200,
+              "mime": "text/html"
+            }
+          ]
+        },
+        {
+          "requested": "/student/leaderboards",
+          "finalHref": "http://localhost:3001/teacher",
+          "onTeacher": true,
+          "textExcerpt": "NABTA\n\nTeacher workspace\n\nOverview\nLearning analytics\nMy classrooms\nLessons\n\nMs. Layla\n\nSign out\n\nTEACHER STUDIO\n\nPlan learning with clarity.\n\nCreate classes, save lesson material, approve the objectives students will see, then read the evidence.\n\nGo to my classes\nCLASSES\n1\n\nyou teach\n\nSTUDENTS\n2\n\np",
+          "docResponses": [
+            {
+              "url": "http://localhost:3001/teacher",
+              "status": 200,
+              "mime": "text/html"
+            }
+          ]
+        }
+      ],
+      "login": {
+        "loginStartHref": "http://localhost:3001/login",
+        "fill": "clicked",
+        "redirected": true,
+        "href": "http://localhost:3001/teacher",
+        "consoleErrors": []
+      }
+    }
+  ],
+  "auth": [
+    {
+      "identity": "anon",
+      "requested": "/student/competitions",
+      "finalHref": "http://localhost:3001/login",
+      "hasSignIn": true,
+      "textExcerpt": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator.",
+      "docResponses": [
+        {
+          "url": "http://localhost:3001/login",
+          "status": 200,
+          "mime": "text/html"
+        }
+      ]
+    },
+    {
+      "identity": "anon",
+      "requested": "/student/leaderboards",
+      "finalHref": "http://localhost:3001/login",
+      "hasSignIn": true,
+      "textExcerpt": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator.",
+      "docResponses": [
+        {
+          "url": "http://localhost:3001/login",
+          "status": 200,
+          "mime": "text/html"
+        }
+      ]
+    },
+    {
+      "identity": "anon",
+      "requested": "/teacher",
+      "finalHref": "http://localhost:3001/login",
+      "hasSignIn": true,
+      "textExcerpt": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator.",
+      "docResponses": [
+        {
+          "url": "http://localhost:3001/login",
+          "status": 200,
+          "mime": "text/html"
+        }
+      ]
+    },
+    {
+      "identity": "teacher",
+      "requested": "/student/competitions",
+      "finalHref": "http://localhost:3001/teacher",
+      "onTeacher": true,
+      "textExcerpt": "NABTA\n\nTeacher workspace\n\nOverview\nLearning analytics\nMy classrooms\nLessons\n\nMs. Layla\n\nSign out\n\nTEACHER STUDIO\n\nPlan learning with clarity.\n\nCreate classes, save lesson material, approve the objectives students will see, then read the evidence.\n\nGo to my classes\nCLASSES\n1\n\nyou teach\n\nSTUDENTS\n2\n\np",
+      "docResponses": [
+        {
+          "url": "http://localhost:3001/teacher",
+          "status": 200,
+          "mime": "text/html"
+        }
+      ]
+    },
+    {
+      "identity": "teacher",
+      "requested": "/student/leaderboards",
+      "finalHref": "http://localhost:3001/teacher",
+      "onTeacher": true,
+      "textExcerpt": "NABTA\n\nTeacher workspace\n\nOverview\nLearning analytics\nMy classrooms\nLessons\n\nMs. Layla\n\nSign out\n\nTEACHER STUDIO\n\nPlan learning with clarity.\n\nCreate classes, save lesson material, approve the objectives students will see, then read the evidence.\n\nGo to my classes\nCLASSES\n1\n\nyou teach\n\nSTUDENTS\n2\n\np",
+      "docResponses": [
+        {
+          "url": "http://localhost:3001/teacher",
+          "status": 200,
+          "mime": "text/html"
+        }
+      ]
+    }
+  ],
+  "checks": [],
+  "errors": [],
+  "screenshots": [
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\teacher-studio-1440.png",
+      "width": 1440,
+      "height": 1595,
+      "bytes": 319407
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\teacher-studio-390.png",
+      "width": 390,
+      "height": 2483,
+      "bytes": 214215
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\teacher-competitions-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 211209
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\teacher-competitions-390.png",
+      "width": 390,
+      "height": 1265,
+      "bytes": 144514
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-competitions-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 154254
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-competitions-390.png",
+      "width": 390,
+      "height": 862,
+      "bytes": 127135
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-leaderboards-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 146547
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\amina-leaderboards-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 116410
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-competitions-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 152186
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-competitions-390.png",
+      "width": 390,
+      "height": 862,
+      "bytes": 126028
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-leaderboards-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 146608
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\omar-leaderboards-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 116659
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-competitions-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 128724
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-competitions-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 102005
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-leaderboards-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 129739
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\lina-leaderboards-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 100651
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\auth-anon-teacher-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "bytes": 40023
+    },
+    {
+      "file": "C:\\Users\\gamex\\Documents\\ChatGPT\\Ai Teacher Agent\\docs\\ui-redesign\\impl\\phase-f\\auth-teacher-student-competitions-1440.png",
+      "width": 1440,
+      "height": 1595,
+      "bytes": 319407
+    }
+  ],
+  "cdp": "connected"
+}

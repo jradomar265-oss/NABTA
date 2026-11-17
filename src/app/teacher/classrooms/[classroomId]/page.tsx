@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 import { ClassroomHeader } from "@/features/teacher-classroom/components/classroom-header";
 import { AssignedLessons } from "@/features/teacher-classroom/components/assigned-lessons";
@@ -230,6 +231,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       />
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Link className="nb-btn nb-btn-light !min-h-10" href={`/teacher/classrooms/${classroomId}/competitions`}>
+          Competitions
+        </Link>
+        <span className="text-[11.5px] font-semibold text-ink-muted">One published challenge per competition · XP and marks from the closed snapshot</span>
+      </div>
       <nav aria-label="Classroom sections" className="sticky top-[4.5rem] z-20 mt-4 rounded-full border border-line bg-white/95 px-1.5 py-1.5 shadow-soft backdrop-blur">
         <ul className="flex items-center gap-1 overflow-x-auto">
           {[

@@ -9,7 +9,7 @@ type Item = { href: string; label: string; icon: IconName };
 const ITEMS: Item[] = [
   { href: "/student", label: "Home", icon: "home" },
   { href: "/student/buddy", label: "Buddy", icon: "bot" },
-  { href: "/student/world", label: "World", icon: "map" },
+  { href: "/student/leaderboards", label: "Ranks", icon: "award" },
   { href: "/student/profile", label: "Profile", icon: "user" },
 ];
 
