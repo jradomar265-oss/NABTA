@@ -1,0 +1,218 @@
+{
+ "components": {
+  "C1": {
+   "cells": [
+    [
+     8,
+     10
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     10
+    ]
+   ],
+   "role": "flowing river + falls",
+   "candidates": [
+    {
+     "id": "W05",
+     "file": "water-full/water_05_174x247.png",
+     "dims": [
+      174,
+      247
+     ]
+    },
+    {
+     "id": "W06",
+     "file": "water-full/water_06_163x246.png",
+     "dims": [
+      163,
+      246
+     ]
+    },
+    {
+     "id": "W07",
+     "file": "water-full/water_07_138x254.png",
+     "dims": [
+      138,
+      254
+     ]
+    },
+    {
+     "id": "W12",
+     "file": "water-full/water_12_95x226.png",
+     "dims": [
+      95,
+      226
+     ]
+    },
+    {
+     "id": "W13",
+     "file": "water-full/water_13_61x194.png",
+     "dims": [
+      61,
+      194
+     ]
+    },
+    {
+     "id": "W14",
+     "file": "water-full/water_14_67x205.png",
+     "dims": [
+      67,
+      205
+     ]
+    }
+   ],
+   "note": "falls plume anchored at (12,6); river column anchored per cell down col 12; stream row 10 and col 8 use wide pieces"
+  },
+  "C2": {
+   "cells": [
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "role": "still spring-fed lake",
+   "candidates": [
+    {
+     "id": "W01",
+     "file": "water-full/water_01_231x213.png",
+     "dims": [
+      231,
+      213
+     ]
+    },
+    {
+     "id": "W02",
+     "file": "water-full/water_02_234x210.png",
+     "dims": [
+      234,
+      210
+     ]
+    },
+    {
+     "id": "W04",
+     "file": "water-full/water_04_224x251.png",
+     "dims": [
+      224,
+      251
+     ]
+    },
+    {
+     "id": "W10",
+     "file": "water-full/water_10_249x209.png",
+     "dims": [
+      249,
+      209
+     ]
+    }
+   ],
+   "note": "one large still piece covers the 2x2 lake"
+  },
+  "C3": {
+   "cells": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     14
+    ]
+   ],
+   "role": "still spring-fed pond",
+   "candidates": [
+    {
+     "id": "W03",
+     "file": "water-full/water_03_280x215.png",
+     "dims": [
+      280,
+      215
+     ]
+    },
+    {
+     "id": "W08",
+     "file": "water-full/water_08_228x188.png",
+     "dims": [
+      228,
+      188
+     ]
+    },
+    {
+     "id": "W09",
+     "file": "water-full/water_09_279x187.png",
+     "dims": [
+      279,
+      187
+     ]
+    },
+    {
+     "id": "WB5",
+     "file": "water-full/water_18_340x189.png",
+     "dims": [
+      340,
+      189
+     ]
+    }
+   ],
+   "note": "one wide still piece covers 2x1"
+  }
+ },
+ "total_water_cells": 19,
+ "rule": "sprites are LARGER than cells (1.8-2.4 cells); map by coverage + anchor, never 1 sprite = 1 cell; motion differentiates C1 (flow) from C2/C3 (still)"
+}

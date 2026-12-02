@@ -27,6 +27,7 @@ import {
   type SubmissionRef,
 } from "@/lib/teacher/analytics";
 import { AnalyticsDashboard, type InterventionView } from "@/features/teacher-analytics/components/dashboard";
+import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 
 type SearchParams = Promise<{ classroom?: string; range?: string }>;
 
@@ -66,12 +67,10 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
   }));
   const studentIds = [...new Set(members.map((member) => member.studentId))];
 
-  const { data: profileRows } = studentIds.length > 0 && supabase
-    ? await supabase.from("profiles").select("id, display_name").in("id", studentIds)
-    : { data: [] };
-  const profilesById = new Map(
-    ((profileRows ?? []) as { id: string; display_name: string }[]).map((row) => [row.id, row.display_name]),
-  );
+  const classroomNames = supabase
+    ? await loadClassroomStudentNames(supabase, scopedClassroomIds)
+    : { ok: false as const, reason: "Server client unavailable." };
+  const profilesById = classroomNames.ok ? classroomNames.byStudentId : new Map<string, string>();
 
   // Assignments across the teacher's classrooms, so an objective can be attributed to its class.
   const { data: assignmentRows } = user && supabase

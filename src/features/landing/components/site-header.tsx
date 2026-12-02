@@ -1,15 +1,12 @@
 import Link from "next/link";
 
-import { LeafMark } from "./leaf-mark";
+import { BrandLockup } from "@/components/brand/nabta-logo";
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-canvas/88 backdrop-blur-md">
       <div className="mx-auto flex min-h-[72px] w-full max-w-[75rem] items-center justify-between gap-6 px-5 sm:px-10">
-        <Link aria-label="NABTA home" className="inline-flex min-h-11 items-center gap-2.5" href="/">
-          <LeafMark />
-          <span className="text-[17px] font-extrabold tracking-[-0.02em]">NABTA</span>
-        </Link>
+        <BrandLockup />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           <a className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#students">
@@ -21,6 +18,9 @@ export function SiteHeader() {
           <a className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#how">
             How it works
           </a>
+          <Link className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="/pricing">
+            Pricing
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">

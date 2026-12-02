@@ -71,7 +71,7 @@ export function AssignedLessons({
                   <input name="lessonId" type="hidden" value={lesson.id} />
                   <input name="returnTo" type="hidden" value={returnTo} />
                   <button
-                    className="press inline-flex min-h-11 items-center rounded-lg bg-plant-600 px-3.5 text-[12px] font-bold text-white hover:bg-plant-700"
+                    className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3.5 text-[12px] font-bold text-forest-900 hover:bg-lime-600"
                     type="submit"
                   >
                     Draft objectives
@@ -82,7 +82,7 @@ export function AssignedLessons({
                   <input name="lessonId" type="hidden" value={lesson.id} />
                   <input name="returnTo" type="hidden" value={returnTo} />
                   <button
-                    className="press inline-flex min-h-11 items-center rounded-lg bg-plant-600 px-3.5 text-[12px] font-bold text-white hover:bg-plant-700"
+                    className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3.5 text-[12px] font-bold text-forest-900 hover:bg-lime-600"
                     type="submit"
                   >
                     Draft challenges

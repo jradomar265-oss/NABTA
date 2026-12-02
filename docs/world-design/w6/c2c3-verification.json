@@ -1,0 +1,8 @@
+{
+ "scree_banding_ratio": 1.81,
+ "cliff_edges": 4,
+ "water_cells": 17,
+ "vegetation": 54,
+ "shore_variants_generated": 11,
+ "proof_crop_cells": "cols 13-22, rows 1-10"
+}

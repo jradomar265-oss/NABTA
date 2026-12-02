@@ -1,0 +1,354 @@
+{
+  "auth": {
+    "authed": true,
+    "href": "/teacher/classrooms/a0000000-0000-4000-8000-000000000001"
+  },
+  "targets": {
+    "390": {
+      "count": 13,
+      "fails": [
+        {
+          "tag": "a",
+          "w": 41,
+          "h": 44,
+          "text": "Create"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        }
+      ],
+      "page": "/teacher"
+    },
+    "768": {
+      "count": 13,
+      "fails": [
+        {
+          "tag": "a",
+          "w": 41,
+          "h": 44,
+          "text": "Create"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        }
+      ],
+      "page": "/teacher"
+    },
+    "1440": {
+      "count": 13,
+      "fails": [
+        {
+          "tag": "a",
+          "w": 41,
+          "h": 44,
+          "text": "Create"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        },
+        {
+          "tag": "input",
+          "w": 24,
+          "h": 24,
+          "text": "on"
+        }
+      ],
+      "page": "/teacher"
+    }
+  },
+  "clicks": {
+    "390": [
+      {
+        "found": false,
+        "target": "overview"
+      },
+      {
+        "found": true,
+        "hash": "#lessons",
+        "navBottom": 0,
+        "heading": "Assigned lessons",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "lessons"
+      },
+      {
+        "found": true,
+        "hash": "#evidence",
+        "navBottom": 0,
+        "heading": "Objectives & evidence",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "evidence"
+      },
+      {
+        "found": true,
+        "hash": "#analysis",
+        "navBottom": 0,
+        "heading": "Generate learning analys",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "analysis"
+      },
+      {
+        "found": true,
+        "hash": "#interventions",
+        "navBottom": 0,
+        "heading": "Targeted practice",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "interventions"
+      }
+    ],
+    "1440": [
+      {
+        "found": false,
+        "target": "overview"
+      },
+      {
+        "found": true,
+        "hash": "#lessons",
+        "navBottom": 0,
+        "heading": "Assigned lessons",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "lessons"
+      },
+      {
+        "found": true,
+        "hash": "#evidence",
+        "navBottom": 0,
+        "heading": "Objectives & evidence",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "evidence"
+      },
+      {
+        "found": true,
+        "hash": "#analysis",
+        "navBottom": 0,
+        "heading": "Generate learning analys",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "analysis"
+      },
+      {
+        "found": true,
+        "hash": "#interventions",
+        "navBottom": 0,
+        "heading": "Targeted practice",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "interventions"
+      }
+    ]
+  }
+}

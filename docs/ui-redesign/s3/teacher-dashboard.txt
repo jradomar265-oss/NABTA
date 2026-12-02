@@ -1,0 +1,36 @@
+N
+Teacher workspace
+teacher
+Dashboard
+Sign out
+TEACHER STUDIO
+Plan learning with clarity.
+Create classes, save lesson material, let NABTA propose learning objectives, then approve what students will actually see. Assessments are a later stage.
+Create a class
+Students join with the generated code. The grade and subject let NABTA pitch explanations and difficulty at the right level — they are optional, and a class without them still works.
+Class name
+Grade (optional)
+Subject (optional)
+Curriculum (optional)
+Create class
+Create a lesson
+Lesson title
+Learning objective (optional note for the analyser)
+Lesson content
+Save lesson
+Classes
+Grade 8 Science — Ecosystems
+Join code: 77E710
+2 students joined
+Class analytics →
+Grade 7 Math - Multiplication
+Join code: 10C6E9
+0 students joined
+Class analytics →
+Grade 6 Maths - Fractions
+Join code: F99CB2
+1 students joined
+Class analytics →
+Lesson library
+Food chains and energy transfer
+A food chain shows how energy moves from one living thing to another. It always starts with a producer, usually a plant, which makes its own food using sunlight. Animals that eat plants are primary consumers. Animals that eat other animals are secondary or tertiary consumers. Decomposers, such as fungi and bacteria, break down dead material and return nutrients to the soil. Energy is lost at every step: about ninety per cent of the energy in one level is not pas

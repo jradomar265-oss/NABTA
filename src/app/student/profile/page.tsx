@@ -1,7 +1,8 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { signOut } from "@/app/actions/auth";
+import { updateStudentProfile } from "@/app/actions/learning";
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/icons";
@@ -18,13 +19,14 @@ function first<T>(value: T | T[] | null): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : value;
 }
 
-export default async function StudentProfilePage() {
+export default async function StudentProfilePage({ searchParams }: { searchParams: Promise<{ notice?: string; error?: string }> }) {
+  const params = await searchParams;
   const profile = await requireRole("student");
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
 
   const { data: student } = user && supabase
-    ? await supabase.from("profiles").select("display_name, xp, level, onboarding_completed").eq("id", user.id).maybeSingle()
+    ? await supabase.from("profiles").select("display_name, xp, level, avatar_key, onboarding_completed").eq("id", user.id).maybeSingle()
     : { data: null };
   if (student && !student.onboarding_completed) redirect("/student");
 
@@ -45,6 +47,7 @@ export default async function StudentProfilePage() {
     : { data: [] };
 
   const displayName = (student?.display_name as string | undefined) ?? profile.display_name;
+  const avatarKey = (student?.avatar_key as string | undefined) ?? "sprout";
   const xp = (student?.xp as number | undefined) ?? 0;
   const level = (student?.level as number | undefined) ?? 1;
   const intoLevel = Math.max(0, xp) % 100;
@@ -64,6 +67,12 @@ export default async function StudentProfilePage() {
       </div>
 
       <div className="nb-card mt-5 p-5">
+        {params.notice === "profile-updated" ? (
+          <p className="mb-4 rounded-xl bg-lime-soft px-3 py-2 text-sm font-semibold text-forest-800" role="status">Profile updated.</p>
+        ) : null}
+        {params.error ? (
+          <p className="mb-4 rounded-xl bg-peach px-3 py-2 text-sm font-semibold text-ink" role="alert">{params.error}</p>
+        ) : null}
         <div className="flex items-center gap-4">
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-lime-soft text-2xl font-extrabold text-forest-800 ring-2 ring-white">
             {displayName.trim().charAt(0).toUpperCase() || "N"}
@@ -90,6 +99,44 @@ export default async function StudentProfilePage() {
           </div>
         </div>
       </div>
+
+      <form action={updateStudentProfile} className="nb-card mt-4 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-extrabold tracking-[-0.02em]">Edit profile</h2>
+            <p className="mt-1 text-[12.5px] leading-5 text-ink-muted">Your name and learner marker are visible in your learning space.</p>
+          </div>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-lime-soft text-forest-800"><Icon name="user" size={16} /></span>
+        </div>
+        <label className="mt-4 block text-xs font-bold text-ink-soft" htmlFor="profile-display-name">Display name</label>
+        <input
+          className="mt-1 min-h-11 w-full rounded-xl border border-line-strong bg-white px-3 text-sm outline-none focus:border-plant-500"
+          defaultValue={displayName}
+          id="profile-display-name"
+          maxLength={80}
+          name="displayName"
+          required
+        />
+        <fieldset className="mt-4">
+          <legend className="text-xs font-bold text-ink-soft">Learner marker</legend>
+          <div className="mt-2 flex gap-2">
+            {[
+              { key: "sprout", label: "Sprout", glyph: "🌱" },
+              { key: "sun", label: "Sun", glyph: "☀️" },
+              { key: "leaf", label: "Leaf", glyph: "🍃" },
+            ].map((marker) => (
+              <label className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-white px-2 text-sm font-bold text-ink-soft has-[:checked]:border-plant-500 has-[:checked]:bg-lime-soft" key={marker.key}>
+                <input className="sr-only" defaultChecked={avatarKey === marker.key} name="avatarKey" type="radio" value={marker.key} />
+                <span aria-hidden="true">{marker.glyph}</span>
+                {marker.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <button className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-plant-600 px-4 text-sm font-bold text-white hover:bg-plant-700" type="submit">
+          Save profile
+        </button>
+      </form>
 
       <div className="nb-card mt-4 grid grid-cols-3 gap-2 p-5">
         <div className="flex flex-col items-center gap-1 text-center">

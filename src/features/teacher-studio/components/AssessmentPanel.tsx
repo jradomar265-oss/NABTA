@@ -5,6 +5,7 @@ import {
   publishAssessment,
   unpublishAssessment,
 } from "@/app/actions/assessments";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { QuestionEditor } from "./QuestionEditor";
 import type { AiSetup } from "@/lib/ai/types";
 
@@ -70,20 +71,18 @@ export function AssessmentPanel({
         </div>
         <form action={generateChallenges}>
           <input name="lessonId" type="hidden" value={lessonId} />
-          <button
+          <PendingSubmitButton
             className="min-h-11 rounded-lg bg-surface-muted px-4 text-sm font-bold text-white hover:bg-surface-muted disabled:opacity-60"
             disabled={approvedObjectiveCount === 0}
+            pendingLabel="Generating…"
             title={approvedObjectiveCount === 0 ? "Approve a learning objective first" : undefined}
-            type="submit"
           >
             {assessment ? "Regenerate challenges" : "Generate challenges"}
-          </button>
+          </PendingSubmitButton>
         </form>
       </div>
 
-      <p className={`rounded-lg px-3 py-2 text-xs leading-5 ${setup.isMock ? "bg-surface-muted text-ink-soft" : "bg-surface-muted text-ink-soft"}`}>
-        <span className="font-bold uppercase tracking-wide">{setup.isMock ? "Mock mode" : "Live AI"}</span> · {setup.note}
-      </p>
+      <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">AI-assisted draft. Review before approval.</p>
       {approvedObjectiveCount === 0 && (
         <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">
           Every question must point at an approved objective, so approve at least one objective above before generating.
@@ -101,25 +100,25 @@ export function AssessmentPanel({
             {assessment.status === "draft" && (
               <form action={approveAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <button className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted" type="submit">
+                <PendingSubmitButton className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted disabled:opacity-70" pendingLabel="Approving…">
                   Approve this challenge set
-                </button>
+                </PendingSubmitButton>
               </form>
             )}
             {assessment.status === "approved" && (
               <form action={publishAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <button className="min-h-11 rounded-lg bg-surface-muted px-3 text-xs font-bold text-white hover:bg-surface-muted" type="submit">
+                <PendingSubmitButton className="min-h-11 rounded-lg bg-surface-muted px-3 text-xs font-bold text-white hover:bg-surface-muted disabled:opacity-70" pendingLabel="Publishing…">
                   Publish to students
-                </button>
+                </PendingSubmitButton>
               </form>
             )}
             {assessment.status === "published" && (
               <form action={unpublishAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <button className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted" type="submit">
+                <PendingSubmitButton className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted disabled:opacity-70" pendingLabel="Unpublishing…">
                   Unpublish
-                </button>
+                </PendingSubmitButton>
               </form>
             )}
           </div>

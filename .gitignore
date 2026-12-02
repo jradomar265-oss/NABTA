@@ -46,5 +46,16 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# generated OCR language data and temporary scripts
+*.traineddata
+/tmp_phase_e2.mjs
+
 # asset staging (extraction evidence, never committed)
-.asset-staging/
+# keep the audit evidence visible/tracked; extracted PNG assets stay ignored
+
+# asset staging: extracted PNG assets stay local, but the audit evidence is tracked
+.asset-staging/*
+!.asset-staging/nabta-four-sheets/
+.asset-staging/nabta-four-sheets/*
+!.asset-staging/nabta-four-sheets/metadata/
+!.asset-staging/nabta-four-sheets/contact-sheets/

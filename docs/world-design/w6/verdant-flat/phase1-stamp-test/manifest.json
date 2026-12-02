@@ -1,0 +1,31 @@
+{
+ "water_tiles": "Environment/Tilesets/Water_tiles.png",
+ "island_stamp_box_px": [
+  0,
+  0,
+  98,
+  99
+ ],
+ "island_stamp_size": [
+  98,
+  99
+ ],
+ "water_body_box_px": [
+  0,
+  0,
+  384,
+  240
+ ],
+ "water_body_size": [
+  384,
+  240
+ ],
+ "grass_tiles": [
+  "Floors_Tiles.png 1,11",
+  "Floors_Tiles.png 2,11"
+ ],
+ "canvas": [
+  384,
+  288
+ ]
+}

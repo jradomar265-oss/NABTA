@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NABTA — Student Experience mockups</title>
+<style>
+  :root{
+    --ink:#1b2620; --muted:#65746a; --forest:#1f2c25;
+    --lime:#b9f36d; --lime-deep:#96dc4f; --lime-soft:#e3f8c6;
+    --mint:#edf4e4; --lavender:#ece8fb; --sky:#dcecf2; --peach:#fbe7dc;
+    --font:"Geist","Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(60rem 40rem at 15% -10%, #d3ecbd 0%, transparent 60%),
+      radial-gradient(50rem 36rem at 100% 10%, #e1efe6 0%, transparent 55%),
+      linear-gradient(180deg,#dfeed2 0%,#eef3ec 70%);}
+  .sheet{max-width:1560px;margin:0 auto;padding:44px 40px 70px}
+  .title{font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--forest);margin:0}
+  .sub{margin:8px 0 0;max-width:80ch;font-size:14px;line-height:1.7;color:#3c5136;font-weight:500}
+  .row{display:flex;gap:34px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin-top:34px}
+
+  /* phone shell */
+  .phone{width:392px;height:812px;background:#10201a;border-radius:46px;padding:10px;flex:none;
+    box-shadow:0 30px 70px -30px rgba(20,40,31,.55),0 8px 20px -12px rgba(20,40,31,.35);position:relative}
+  .screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;
+    background:radial-gradient(30rem 22rem at 12% -6%, #d9f0c4 0%, transparent 62%), linear-gradient(180deg,#e7f3da 0%, #f3f7ee 46%, #eef3ec 100%)}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:26px;background:#10201a;border-radius:999px;z-index:5}
+  .status{display:flex;justify-content:space-between;padding:13px 24px 0;font-size:12px;font-weight:700}
+  .body{padding:16px 20px 0;height:calc(100% - 34px);overflow:hidden}
+
+  .avatar{display:grid;place-items:center;border-radius:999px;background:var(--lime-soft);box-shadow:0 0 0 2px #fff;font-size:18px;flex:none}
+  .card{background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.9);border-radius:24px;
+    box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 12px 32px -22px rgba(31,44,37,.35);backdrop-filter:blur(14px)}
+  .tile{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95);border-radius:20px;
+    box-shadow:0 10px 24px -20px rgba(31,44,37,.45)}
+  .hero{border-radius:28px;background:linear-gradient(135deg,#c9f58a 0%,#a9e86a 55%,#93da5a 100%);
+    border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 36px -24px rgba(86,140,36,.7);color:var(--ink)}
+  .iconbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.9);
+    border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 18px -14px rgba(31,44,37,.5);flex:none}
+  .iconbtn.lime{background:var(--lime);border-color:var(--lime-deep)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;border-radius:999px;
+    padding:0 1.25rem;font-size:14px;font-weight:700}
+  .btn-dark{background:var(--forest);color:#fff}
+  .btn-light{background:#fff;box-shadow:0 8px 18px -14px rgba(31,44,37,.6)}
+  .btn-lime{background:var(--lime)}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;background:rgba(255,255,255,.9);
+    border:1px solid rgba(255,255,255,.95);padding:8px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+  .nav{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:center;gap:2px;padding:6px;
+    border-radius:999px;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 18px 40px -18px rgba(31,44,37,.55);backdrop-filter:blur(18px);z-index:4}
+  .nav a{flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
+    font-size:13px;font-weight:700;color:var(--ink)}
+  .nav a.on{background:var(--forest);color:#fff;flex:none;padding:0 16px}
+  svg{display:block}
+
+  /* desktop */
+  .desk{width:1440px;height:900px;border-radius:26px;overflow:hidden;background:#f4f8ee;
+    border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 70px -30px rgba(20,40,31,.5);display:grid;grid-template-columns:260px 1fr;flex:none}
+  .rail{background:var(--forest);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+  .rail .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;padding:4px 8px 18px}
+  .rail .mark{width:34px;height:34px;border-radius:999px;background:var(--lime);color:var(--forest);display:grid;place-items:center;font-weight:900}
+  .rail a{display:flex;align-items:center;gap:12px;height:46px;border-radius:14px;padding:0 12px;font-size:14px;font-weight:600;color:rgba(255,255,255,.78)}
+  .rail a.on{background:var(--lime);color:var(--forest);font-weight:800}
+  .rail .spacer{flex:1}
+  .desk-main{padding:26px 30px;overflow:hidden}
+  .desk-head{display:flex;align-items:center;justify-content:space-between}
+  .h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:0}
+
+  .label{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#3c5136}
+  .cap{width:392px;margin:12px auto 0;text-align:center;font-size:12px;font-weight:700;color:#3c5136}
+  .cap.wide{width:1440px}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <p class="title">NABTA — Proposed Student Experience</p>
+  <p class="sub">Path A visual direction · four screens. Lime and forest identity, soft mint canvas, white glass cards, floating pill navigation. Content is illustrative and uses NABTA’s real vocabulary (stem, quest, challenge, XP, achievements).</p>
+
+  <div class="row">
+    <!-- ============ 1. HOME ============ -->
+    <div>
+      <div class="phone"><div class="screen" id="home">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>▮▮▮ ⌾ ▰</span></div>
+        <div class="body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div class="chip" style="gap:10px;padding:5px 14px 5px 5px">
+              <span class="avatar" style="width:34px;height:34px">🌱</span>
+              <span style="font-size:14px;font-weight:600">Hello, Amina</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <span class="iconbtn lime"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="m18.5 15 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg></span>
+              <span class="iconbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h16"/><path d="M4 16h10"/></svg></span>
+            </div>
+          </div>
+
+          <h1 style="margin:26px 0 0;font-size:38px;line-height:1.06;letter-spacing:-.035em;font-weight:650">Need help<br><span style="color:var(--muted)">studying</span> today?</h1>
+
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <span class="chip" style="min-height:48px;flex:1;justify-content:flex-start;padding:0 18px;font-size:15px;font-weight:500;color:var(--muted)">Ask a question</span>
+            <span class="iconbtn lime" style="width:48px;height:48px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="9" cy="13.5" r="1.1"/><circle cx="15" cy="13.5" r="1.1"/><path d="M9.5 17h5"/></svg></span>
+            <span class="iconbtn" style="width:48px;height:48px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span>
+          </div>
+
+          <div class="hero" style="margin-top:18px;padding:20px">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <span style="width:40px;height:40px;border-radius:14px;background:var(--forest);color:var(--lime);display:grid;place-items:center;flex:none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5v-5Z"/></svg>
+              </span>
+              <div style="min-width:0">
+                <p style="margin:0;font-size:18px;font-weight:800;line-height:1.2">Continue your quest</p>
+                <p style="margin:5px 0 0;font-size:14px;line-height:1.45;opacity:.78">Food chains and energy transfer · up to 40 XP</p>
+              </div>
+            </div>
+            <div class="btn btn-light" style="margin-top:16px;width:100%">Open quest</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px">
+            <div class="tile" style="padding:14px 8px;text-align:center">
+              <span style="width:40px;height:40px;border-radius:999px;background:var(--lavender);display:grid;place-items:center;margin:0 auto 8px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+              <span style="display:block;font-size:13px;font-weight:700">Lessons</span>
+            </div>
+            <div class="tile" style="padding:14px 8px;text-align:center;background:var(--lime-soft)">
+              <span style="width:40px;height:40px;border-radius:999px;background:#fff;display:grid;place-items:center;margin:0 auto 8px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/></svg></span>
+              <span style="display:block;font-size:13px;font-weight:700">Ask buddy</span>
+            </div>
+            <div class="tile" style="padding:14px 8px;text-align:center">
+              <span style="width:40px;height:40px;border-radius:999px;background:var(--sky);display:grid;place-items:center;margin:0 auto 8px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span>
+              <span style="display:block;font-size:13px;font-weight:700">My world</span>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:22px">
+            <h2 style="margin:0;font-size:18px;font-weight:800">Your lessons</h2>
+            <span style="font-size:13px;color:var(--muted);font-weight:600">3 assigned</span>
+          </div>
+
+          <div class="tile" style="display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px">
+            <span style="width:44px;height:44px;border-radius:16px;background:var(--lime-soft);display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+            <span style="min-width:0;flex:1">
+              <span style="display:block;font-size:15px;font-weight:700">Food chains</span>
+              <span style="display:block;font-size:13px;color:var(--muted)">Grade 8 Science · Ready to study</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+          </div>
+          <div class="tile" style="display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px">
+            <span style="width:44px;height:44px;border-radius:16px;background:var(--sky);display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+            <span style="min-width:0;flex:1">
+              <span style="display:block;font-size:15px;font-weight:700">Fractions</span>
+              <span style="display:block;font-size:13px;color:var(--muted)">Grade 6 Maths · Studied</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="on" href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Home</a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="9" cy="13.5" r="1.1"/><circle cx="15" cy="13.5" r="1.1"/><path d="M9.5 17h5"/></svg></a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg></a>
+        </nav>
+      </div></div>
+      <p class="cap">1 · Student Home — mobile 390</p>
+    </div>
+
+    <!-- ============ 2. BUDDY ============ -->
+    <div>
+      <div class="phone"><div class="screen" id="buddy" style="background:radial-gradient(34rem 24rem at 50% 8%, #e8f7d2 0%, transparent 62%), linear-gradient(180deg,#f2f9ea 0%,#f7fbf3 45%,#eef3ec 100%)">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>▮▮▮ ⌾ ▰</span></div>
+        <div class="body" style="display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="iconbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></span>
+            <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--forest)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/></svg>
+              NABTA study buddy
+            </span>
+            <span class="iconbtn"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h16"/><path d="M4 16h10"/></svg></span>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:12px">
+            <div style="position:relative;width:172px;height:172px;display:grid;place-items:center">
+              <span style="position:absolute;inset:0;border-radius:999px;border:1px solid rgba(150,220,79,.5);background:rgba(185,243,109,.28)"></span>
+              <span style="position:absolute;inset:18px;border-radius:999px;border:1px solid rgba(150,220,79,.6);background:rgba(185,243,109,.38)"></span>
+              <span style="position:relative;width:84px;height:84px;border-radius:999px;background:var(--forest);color:var(--lime);display:grid;place-items:center;box-shadow:0 14px 30px -12px rgba(31,44,37,.7)">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="9" cy="13.5" r="1.1"/><circle cx="15" cy="13.5" r="1.1"/><path d="M9.5 17h5"/></svg>
+              </span>
+            </div>
+            <h1 style="margin:24px 0 0;font-size:31px;line-height:1.1;letter-spacing:-.03em;font-weight:600">How can I help<br>you today?</h1>
+            <p style="margin:12px 0 0;max-width:280px;font-size:13.5px;line-height:1.6;color:var(--muted)">I explain your lessons and give hints. I will not hand over challenge answers, and your teacher can see what you ask.</p>
+          </div>
+
+          <div class="card" style="padding:16px">
+            <p style="margin:0 0 10px;font-size:14px;font-weight:800">Which lesson do you need help with?</p>
+            <div class="tile" style="display:flex;align-items:center;gap:10px;padding:10px">
+              <span style="width:40px;height:40px;border-radius:14px;background:var(--lime-soft);display:grid;place-items:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+              <span style="min-width:0;flex:1"><span style="display:block;font-size:14px;font-weight:700">Food chains</span><span style="display:block;font-size:12.5px;color:var(--muted)">Grade 8 Science</span></span>
+              <span style="width:36px;height:36px;border-radius:999px;background:var(--lime);display:grid;place-items:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/></svg></span>
+            </div>
+            <div class="tile" style="display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px">
+              <span style="width:40px;height:40px;border-radius:14px;background:var(--sky);display:grid;place-items:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+              <span style="min-width:0;flex:1"><span style="display:block;font-size:14px;font-weight:700">Fractions</span><span style="display:block;font-size:12.5px;color:var(--muted)">Grade 6 Maths</span></span>
+              <span style="width:36px;height:36px;border-radius:999px;background:var(--lime);display:grid;place-items:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/></svg></span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;overflow:hidden">
+              <span class="chip" style="font-size:11.5px;padding:6px 10px">Explain photosynthesis</span>
+              <span class="chip" style="font-size:11.5px;padding:6px 10px">Quiz me</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></a>
+          <a class="on" href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="9" cy="13.5" r="1.1"/><circle cx="15" cy="13.5" r="1.1"/><path d="M9.5 17h5"/></svg>Buddy</a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg></a>
+        </nav>
+      </div></div>
+      <p class="cap">2 · Study Buddy — mobile 390</p>
+    </div>
+
+    <!-- ============ 3. PROFILE ============ -->
+    <div>
+      <div class="phone"><div class="screen" id="profile">
+        <div class="notch"></div>
+        <div class="status"><span>9:41</span><span>▮▮▮ ⌾ ▰</span></div>
+        <div class="body">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="iconbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></span>
+            <span style="font-size:15px;font-weight:800">Profile</span>
+            <span class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.2M12 18.4v2.2M4.6 12H2.4M21.6 12h-2.2"/></svg></span>
+          </div>
+
+          <div class="card" style="margin-top:18px;padding:18px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <span class="avatar" style="width:62px;height:62px;font-size:28px">🌱</span>
+              <div style="min-width:0">
+                <p style="margin:0;font-size:20px;font-weight:800">Amina</p>
+                <span style="display:inline-flex;margin-top:6px;border-radius:999px;background:var(--lime-soft);padding:3px 10px;font-size:12px;font-weight:800;color:var(--forest)">Level 2 learner</span>
+              </div>
+            </div>
+            <div style="margin-top:16px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)">
+                <span>18 / 100 XP to level 3</span><span>102 XP total</span>
+              </div>
+              <span style="display:block;margin-top:8px;height:10px;border-radius:999px;background:var(--mint);overflow:hidden">
+                <span style="display:block;height:100%;width:18%;border-radius:999px;background:var(--lime-deep)"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:18px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <span style="width:36px;height:36px;border-radius:999px;background:var(--lavender);display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/></svg></span>
+              <span style="font-size:20px;font-weight:800;line-height:1">102</span><span style="font-size:11.5px;color:var(--muted)">XP points</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <span style="width:36px;height:36px;border-radius:999px;background:var(--peach);display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></svg></span>
+              <span style="font-size:20px;font-weight:800;line-height:1">2</span><span style="font-size:11.5px;color:var(--muted)">Challenges</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+              <span style="width:36px;height:36px;border-radius:999px;background:var(--sky);display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+              <span style="font-size:20px;font-weight:800;line-height:1">2/3</span><span style="font-size:11.5px;color:var(--muted)">Lessons</span>
+            </div>
+          </div>
+
+          <h2 style="margin:22px 0 10px;font-size:17px;font-weight:800">Achievements</h2>
+          <div class="tile" style="display:flex;align-items:center;gap:12px;padding:12px">
+            <span style="width:44px;height:44px;border-radius:14px;background:var(--lime-soft);display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <span><span style="display:block;font-size:15px;font-weight:700">First Quest</span><span style="display:block;font-size:13px;color:var(--muted)">Submitted your first challenge.</span></span>
+          </div>
+          <div class="tile" style="display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px">
+            <span style="width:44px;height:44px;border-radius:14px;background:var(--peach);display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></svg></span>
+            <span><span style="display:block;font-size:15px;font-weight:700">Steady Learner</span><span style="display:block;font-size:13px;color:var(--muted)">Completed three different challenges.</span></span>
+          </div>
+
+          <h2 style="margin:22px 0 10px;font-size:17px;font-weight:800">What your answers show</h2>
+          <div class="card" style="padding:16px">
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13.5px"><span style="color:var(--muted)">Explain energy flow</span><span style="border-radius:999px;background:var(--mint);padding:2px 9px;font-size:12px;font-weight:800">7/10</span></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:10px"><span style="color:var(--muted)">Describe decomposers</span><span style="border-radius:999px;background:var(--mint);padding:2px 9px;font-size:12px;font-weight:800">2/3</span></div>
+            <p style="margin:12px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)">Counted from your own submitted answers.</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="9" cy="13.5" r="1.1"/><circle cx="15" cy="13.5" r="1.1"/><path d="M9.5 17h5"/></svg></a>
+          <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></a>
+          <a class="on" href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg>Profile</a>
+        </nav>
+      </div></div>
+      <p class="cap">3 · Student Profile — mobile 390</p>
+    </div>
+  </div>
+
+  <!-- ============ 4. DESKTOP ============ -->
+  <div style="margin-top:46px">
+    <p class="label" style="margin-bottom:14px">4 · Desktop student experience — 1440</p>
+    <div class="desk" id="desktop">
+      <aside class="rail">
+        <div class="brand"><span class="mark">N</span> NABTA</div>
+        <a class="on" href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>Home</a>
+        <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5"/><circle cx="9" cy="13.5" r="1.1"/><circle cx="15" cy="13.5" r="1.1"/><path d="M9.5 17h5"/></svg>Study buddy</a>
+        <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg>My world</a>
+        <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg>Profile</a>
+        <div class="spacer"></div>
+        <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8 5.5 12 10 16M5.5 12H16"/></svg>Sign out</a>
+      </aside>
+
+      <div class="desk-main">
+        <div class="desk-head">
+          <div>
+            <p style="margin:0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--forest)">My learning</p>
+            <h1 class="h1" style="margin-top:8px">Good morning, Amina.</h1>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="chip" style="min-height:44px;padding:0 16px;color:var(--muted)">Ask a question</span>
+            <span class="iconbtn lime"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/></svg></span>
+            <span class="avatar" style="width:44px;height:44px">🌱</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:20px;margin-top:22px">
+          <div>
+            <div class="hero" style="padding:24px">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+                <div>
+                  <p style="margin:0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.72">Next on your stem</p>
+                  <p style="margin:8px 0 0;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15">Food chains and energy transfer</p>
+                  <p style="margin:8px 0 0;font-size:14px;opacity:.78">Grade 8 Science — Ecosystems · 10 questions · up to 40 XP</p>
+                </div>
+                <div style="width:92px;height:92px;border-radius:999px;background:rgba(255,255,255,.5);display:grid;place-items:center;flex:none;border:1px solid rgba(255,255,255,.7)">
+                  <span style="font-size:20px;font-weight:800">2/3</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:20px">
+                <span class="btn btn-dark">Open quest</span>
+                <span class="btn" style="background:rgba(255,255,255,.72)">Ask about this lesson</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:24px">
+              <h2 style="margin:0;font-size:18px;font-weight:800">Your lessons</h2>
+              <span style="font-size:13px;color:var(--muted);font-weight:600">3 assigned</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px">
+              <div class="card" style="padding:16px">
+                <span style="width:40px;height:40px;border-radius:14px;background:var(--lime-soft);display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+                <p style="margin:10px 0 0;font-size:15px;font-weight:700">Food chains</p>
+                <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted)">Ready to study</p>
+              </div>
+              <div class="card" style="padding:16px">
+                <span style="width:40px;height:40px;border-radius:14px;background:var(--sky);display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/></svg></span>
+                <p style="margin:10px 0 0;font-size:15px;font-weight:700">Fractions</p>
+                <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted)">Studied</p>
+              </div>
+              <div class="card" style="padding:16px">
+                <span style="width:40px;height:40px;border-radius:14px;background:var(--lavender);display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                <p style="margin:10px 0 0;font-size:15px;font-weight:700">Ecosystems</p>
+                <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted)">Challenge completed</p>
+              </div>
+              <div class="card" style="padding:16px;opacity:.72">
+                <span style="width:40px;height:40px;border-radius:14px;background:var(--mint);display:grid;place-items:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+                <p style="margin:10px 0 0;font-size:15px;font-weight:700">Decomposers</p>
+                <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted)">Locked</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="padding:20px">
+              <p style="margin:0;font-size:15px;font-weight:800">Your progress</p>
+              <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px">
+                <span style="font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1">102</span>
+                <span style="font-size:14px;color:var(--muted);font-weight:700">XP · Level 2</span>
+              </div>
+              <span style="display:block;margin-top:12px;height:10px;border-radius:999px;background:var(--mint);overflow:hidden"><span style="display:block;height:100%;width:18%;border-radius:999px;background:var(--lime-deep)"></span></span>
+              <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">18 / 100 XP to level 3</p>
+            </div>
+
+            <div class="card" style="padding:20px;margin-top:16px">
+              <p style="margin:0;font-size:15px;font-weight:800">Achievements</p>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+                <span style="width:36px;height:36px;border-radius:12px;background:var(--lime-soft);display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                <span style="font-size:13.5px;font-weight:700">First Quest</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+                <span style="width:36px;height:36px;border-radius:12px;background:var(--peach);display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></svg></span>
+                <span style="font-size:13.5px;font-weight:700">Steady Learner</span>
+              </div>
+            </div>
+
+            <div class="card" style="padding:20px;margin-top:16px">
+              <p style="margin:0;font-size:15px;font-weight:800">Your class</p>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+                <span style="width:36px;height:36px;border-radius:12px;background:var(--sky);display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 9.5 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6.5 12v4.5c0 1.2 2.5 2.5 5.5 2.5s5.5-1.3 5.5-2.5V12"/></svg></span>
+                <span style="font-size:13.5px;font-weight:700">Grade 8 Science — Ecosystems</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="cap wide" style="margin-left:0;text-align:left">4 · Desktop 1440 — persistent rail, hero + lesson grid, progress / achievements / class sidebar</p>
+  </div>
+</div>
+</body>
+</html>

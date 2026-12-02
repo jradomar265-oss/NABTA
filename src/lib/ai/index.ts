@@ -1,5 +1,6 @@
 import { createHttpChallengeGenerator } from "./challenge-http";
 import { mockChallengeGenerator } from "./challenge-mock";
+import { resolveProviderSelection } from "./config";
 import type { ChallengeGenerator } from "./challenge";
 import { createGeminiAnalyzer, createGeminiChallengeGenerator, createGeminiTransport, GEMINI_API_BASE } from "./gemini";
 import { createChatTransport } from "./chat";
@@ -11,7 +12,12 @@ import type { LearningAnalyst } from "./analysis";
 import { mockCompanion } from "./companion-mock";
 import { createLiveCompanion } from "./companion-live";
 import type { Companion } from "./companion";
+import { mockLessonContextGenerator } from "./lesson-context-mock";
+import { createLiveLessonContextGenerator } from "./lesson-context-live";
+import { resolveOpenAIConfig } from "./lesson-context-openai";
+import type { LessonContextGenerator } from "./lesson-context";
 import type { AiSetup, LessonAnalyzer } from "./types";
+import { AiAnalysisError } from "./types";
 
 export { AiAnalysisError } from "./types";
 export type { AiSetup, AnalyzerRun, LessonAnalysis, LessonAnalysisInput, LessonAnalyzer } from "./types";
@@ -23,11 +29,53 @@ export { parseCompanionAnswer } from "./companion";
 export type { Companion, CompanionAnswer, CompanionInput } from "./companion";
 export type { ChallengeGenerator, ChallengeInput, ChallengeObjective, ChallengeRun, GeneratedQuestion } from "./challenge";
 export { geminiSurfaceInUse, GEMINI_API_BASE } from "./gemini";
+export {
+  LESSON_CONTEXT_PROMPT_VERSION,
+  LESSON_CONTEXT_SCHEMA_VERSION,
+  OPENAI_LESSON_CONTEXT_PROMPT_VERSION,
+  lessonContextSourceHash,
+  parseLessonContext,
+} from "./lesson-context";
+export type {
+  LessonContextFactSource,
+  LessonContextGeneration,
+  LessonContextGenerator,
+  LessonContextRun,
+  LessonContextSource,
+  LessonContextUsage,
+  LessonContextV1,
+} from "./lesson-context";
+export { mockLessonContextGenerator } from "./lesson-context-mock";
+export { createLiveLessonContextGenerator } from "./lesson-context-live";
+export type { LiveLessonContextGeneratorOptions } from "./lesson-context-live";
+export { createOpenAILessonContextGenerator, resolveOpenAIConfig } from "./lesson-context-openai";
+export {
+  ORCHESTRATOR_CAPABILITIES,
+  ORCHESTRATOR_CAPABILITY_SPECS,
+  ORCHESTRATOR_PLAN_VERSION,
+  ORCHESTRATOR_TOOL_ALLOWLIST,
+  assertValidOrchestrationPlan,
+  validateOrchestrationPlan,
+} from "./orchestrator";
+export type {
+  OrchestrationApproval,
+  OrchestrationApprovalKind,
+  OrchestrationCapability,
+  OrchestrationCapabilitySpec,
+  OrchestrationPlan,
+  OrchestrationPlanValidation,
+  OrchestrationRequest,
+  OrchestrationSideEffect,
+  OrchestrationStep,
+} from "./orchestrator";
+export { planOrchestrationMock } from "./orchestrator-mock";
+export type { OpenAILessonContextOptions } from "./lesson-context-openai";
 
 type Resolved = { analyzer: LessonAnalyzer; setup: AiSetup };
 type ResolvedChallenge = { generator: ChallengeGenerator; setup: AiSetup };
 type ResolvedAnalyst = { analyst: LearningAnalyst; setup: AiSetup };
 type ResolvedCompanion = { companion: Companion; setup: AiSetup };
+type ResolvedContext = { generator: LessonContextGenerator; setup: AiSetup };
 
 type AiConfig =
   | {
@@ -45,49 +93,33 @@ type AiConfig =
  * Reads the provider configuration once, so analysis and generation can never
  * disagree about whether AI is live or mocked.
  *
- * `AI_PROVIDER=gemini` calls the Gemini API directly (native `x-goog-api-key`
- * authentication) and only needs AI_API_KEY or GEMINI_API_KEY plus AI_MODEL.
+ * The single contract lives in `resolveProviderSelection`: explicit `AI_PROVIDER`,
+ * canonical `AI_API_KEY`/`AI_MODEL`/`AI_BASE_URL`, and documented OpenAI aliases.
+ * A requested live provider with missing configuration throws; it never silently
+ * becomes mock.
  */
 function readConfig(env: Record<string, string | undefined>): AiConfig {
-  const requested = (env.AI_PROVIDER ?? "").trim().toLowerCase();
-  const model = (env.AI_MODEL ?? "").trim();
-  const apiKeyOverride = (env.AI_API_KEY ?? "").trim();
-  const baseUrlOverride = (env.AI_BASE_URL ?? "").trim();
-
-  if (requested === "gemini" || requested === "google") {
-    const apiKey = apiKeyOverride || (env.GEMINI_API_KEY ?? "").trim();
-    const missing = [!apiKey ? "GEMINI_API_KEY (or AI_API_KEY)" : "", !model ? "AI_MODEL" : ""].filter(Boolean);
-    if (missing.length > 0) return { live: false, missing };
+  const selection = resolveProviderSelection(env);
+  if (selection.provider === "mock") return { live: false, missing: [] };
+  if (selection.provider === "gemini") {
     return {
       live: true,
       kind: "gemini",
-      baseUrl: baseUrlOverride || GEMINI_API_BASE,
-      apiKey,
-      model,
+      baseUrl: selection.baseUrl || GEMINI_API_BASE,
+      apiKey: selection.apiKey,
+      model: selection.model,
       providerId: "gemini",
-      providerLabel: `Gemini (${model})`,
+      providerLabel: `Gemini (${selection.model})`,
     };
   }
-
-  if (requested !== "openai-compatible" && requested !== "openai") {
-    return { live: false, missing: [] };
-  }
-
-  const missing = [
-    !baseUrlOverride ? "AI_BASE_URL" : "",
-    !apiKeyOverride ? "AI_API_KEY" : "",
-    !model ? "AI_MODEL" : "",
-  ].filter(Boolean);
-
-  if (missing.length > 0) return { live: false, missing };
   return {
     live: true,
     kind: "openai-compatible",
-    baseUrl: baseUrlOverride,
-    apiKey: apiKeyOverride,
-    model,
+    baseUrl: selection.baseUrl,
+    apiKey: selection.apiKey,
+    model: selection.model,
     providerId: "openai-compatible",
-    providerLabel: `OpenAI-compatible endpoint (${model})`,
+    providerLabel: `OpenAI-compatible endpoint (${selection.model})`,
   };
 }
 
@@ -242,4 +274,57 @@ export function resolveCompanion(env: Record<string, string | undefined> = proce
       note: mockNote(config.missing, "Answers are matched from the lesson text by keyword, not written by a model."),
     },
   };
+}
+
+/**
+ * Chooses the lesson-context generator from explicit provider selection.
+ *
+ * `AI_PROVIDER=mock`   -> deterministic mock (no provider call at all).
+ * `AI_PROVIDER=openai` -> live OpenAI adapter, requiring OPENAI_API_KEY and an
+ *                        explicit OPENAI_MODEL (there is no default model).
+ *
+ * Missing/empty/unknown configuration throws an actionable error. There is no
+ * implicit fallback and no silent mock: the caller must choose a provider.
+ */
+export function resolveLessonContextGenerator(
+  env: Record<string, string | undefined> = process.env,
+): ResolvedContext {
+  const requested = (env.AI_PROVIDER ?? "").trim().toLowerCase();
+
+  if (requested === "mock") {
+    return {
+      generator: mockLessonContextGenerator,
+      setup: {
+        isMock: true,
+        provider: "mock",
+        label: "Mock lesson-context generator (deterministic, no model call)",
+        note: "AI_PROVIDER=mock: the deterministic mock derives the context from the lesson text with fixed rules; no provider is called.",
+      },
+    };
+  }
+
+  if (requested === "openai" || requested === "openai-compatible") {
+    const options = resolveOpenAIConfig(env);
+    return {
+      generator: createLiveLessonContextGenerator(options),
+      setup: {
+        isMock: false,
+        provider: "openai",
+        label: `OpenAI — ${options.model}`,
+        note: "AI_PROVIDER=openai: live generation is enabled. Every response is validated against the lesson-context contract and the result stays a draft until a teacher reviews and approves it.",
+      },
+    };
+  }
+
+  if (requested.length === 0) {
+    throw new AiAnalysisError(
+      'AI_PROVIDER is not set. Set AI_PROVIDER to "mock" or "openai" in the server environment.',
+      "provider:missing",
+    );
+  }
+
+  throw new AiAnalysisError(
+    `Unknown AI_PROVIDER "${requested}". Set AI_PROVIDER to "mock" or "openai".`,
+    "provider:unknown",
+  );
 }

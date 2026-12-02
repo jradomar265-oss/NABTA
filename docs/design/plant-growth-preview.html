@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NABTA — Plant &amp; Growth design preview</title>
+<style>
+  :root{
+    --canvas:#FBFAF5; --surface:#FFFFFF; --sunken:#EFF3EE; --mint-50:#F4F9F5; --mint-100:#E6F2EA; --mint-200:#D3E8DC;
+    --line:#E1E7DF; --line-control:#7D9186;
+    --ink:#14231B; --ink-soft:#3D5248; --ink-muted:#5E7368;
+    --plant-50:#EDF7F1; --plant-100:#D6EDE0; --plant-200:#AEDCC5; --plant-300:#7FC6A5; --plant-400:#52B087;
+    --plant-500:#2E9166; --plant-600:#227A55; --plant-700:#1A5F43; --plant-800:#144A35; --plant-900:#0F3627;
+    --forest-600:#1C5744; --forest-700:#154234; --forest-800:#0F2E24; --forest-900:#0A1F18;
+    --leaf-50:#EAF6E6; --leaf-100:#D3EDCB; --leaf-300:#86CB6B; --leaf-500:#57A845; --leaf-600:#3F9A4E; --leaf-700:#2F7A3A;
+    --fresh-300:#A8DDB5; --fresh-400:#8ACF9C;
+    --water-50:#E8F3F5; --water-600:#14606F; --water-700:#0F4A56;
+    --gold-50:#FBF4E2; --gold-100:#F7EBC8; --gold-300:#E3C574; --gold-500:#C89A2B; --gold-700:#8A6A12;
+    --danger-50:#FDECEA; --danger-600:#B3261E;
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-full:999px;
+    --sh-1:0 1px 2px rgba(20,35,27,.05), 0 6px 16px -10px rgba(20,35,27,.18);
+    --sh-2:0 2px 6px rgba(20,35,27,.07), 0 16px 36px -18px rgba(20,35,27,.28);
+    --sh-node:0 4px 10px rgba(20,35,27,.12), 0 10px 22px -12px rgba(20,35,27,.35);
+    --ease:cubic-bezier(.2,.7,.3,1);
+    --font:"Geist","Segoe UI",system-ui,-apple-system,sans-serif;
+    --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:40px 24px 72px}
+  h1,h2,h3,p{margin:0}
+  .t-display{font-size:40px;line-height:44px;letter-spacing:-.025em;font-weight:700}
+  .t-page{font-size:28px;line-height:34px;letter-spacing:-.02em;font-weight:700}
+  .t-section{font-size:20px;line-height:28px;letter-spacing:-.01em;font-weight:700}
+  .t-body{font-size:15px;line-height:24px;color:var(--ink-soft)}
+  .t-meta{font-size:13px;line-height:18px;font-weight:600;color:var(--ink-muted)}
+  .t-micro{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .sec{margin-top:56px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .grid{display:grid;gap:16px}
+  .grid>*,.shell>*{min-width:0}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);padding:20px}
+  .card-tint{background:var(--mint-50);border-color:var(--mint-200)}
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:var(--r-md);
+       font-size:15px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:transform 90ms var(--ease),background 160ms var(--ease),border-color 160ms var(--ease)}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--plant-600);color:#fff}
+  .btn-primary:hover{background:var(--plant-700)}
+  .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line-control)}
+  .btn-secondary:hover{background:var(--mint-50)}
+  .btn-ghost{background:transparent;color:var(--plant-700)}
+  .btn-ghost:hover{background:var(--plant-50)}
+  .btn-gold{background:var(--gold-500);color:#2A2103}
+  .btn-danger{background:var(--danger-600);color:#fff}
+  .btn-sm{min-height:36px;padding:0 14px;font-size:13px;border-radius:var(--r-sm)}
+  .btn[disabled]{background:var(--sunken);color:var(--ink-muted);border-color:var(--line);cursor:not-allowed}
+  .btn:focus-visible{outline:2px solid var(--water-600);outline-offset:2px}
+  /* badges */
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-full);font-size:12px;font-weight:700;line-height:16px}
+  .b-done{background:var(--leaf-50);color:var(--leaf-700)}
+  .b-active{background:var(--plant-50);color:var(--plant-700)}
+  .b-ready{background:var(--mint-100);color:var(--water-600)}
+  .b-locked{background:var(--sunken);color:var(--ink-muted)}
+  .b-reward{background:var(--gold-50);color:var(--gold-700)}
+  .b-error{background:var(--danger-50);color:var(--danger-600)}
+  .b-neutral{background:var(--sunken);color:var(--ink-soft)}
+  /* progress */
+  .bar{height:10px;border-radius:var(--r-full);background:var(--sunken);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:var(--r-full);background:var(--plant-500);transition:width 240ms var(--ease)}
+  .bar.leaf>i{background:var(--leaf-600)}
+  .bar-label{display:flex;justify-content:space-between;margin-bottom:8px}
+  .xp{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:var(--r-full);background:var(--surface);border:1px solid var(--line)}
+  .xp-coin{width:28px;height:28px;border-radius:var(--r-full);background:var(--gold-100);display:grid;place-items:center;color:var(--gold-700)}
+  /* medallions */
+  .node{position:relative;width:76px;height:76px;border-radius:var(--r-full);display:grid;place-items:center;box-shadow:var(--sh-node)}
+  .n-done{background:var(--leaf-600);color:#fff;border:2px solid var(--leaf-100)}
+  .n-active{background:var(--plant-600);color:#fff;border:3px solid var(--plant-200);width:84px;height:84px;
+            box-shadow:0 0 0 6px rgba(46,145,102,.16), var(--sh-node)}
+  .n-ready{background:var(--surface);color:var(--plant-600);border:2px solid var(--plant-500)}
+  .n-locked{background:var(--sunken);color:var(--ink-muted);border:2px solid var(--line);width:68px;height:68px}
+  .n-mile{background:var(--gold-500);color:#2A2103;border:3px solid var(--gold-100);width:88px;height:88px;
+          box-shadow:0 0 0 7px rgba(200,154,43,.16), var(--sh-node)}
+  /* path */
+  .path{position:relative;padding:8px 0}
+  .path .rail{position:absolute;left:50%;top:24px;bottom:24px;width:4px;transform:translateX(-50%);background:var(--line);border-radius:2px}
+  .step{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0}
+  .step .lbl{font-size:12px;font-weight:700;color:var(--ink-muted);background:var(--canvas);padding:0 8px;position:relative;z-index:2}
+  .off-l{transform:translateX(-46px)}.off-r{transform:translateX(46px)}
+  .band{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--mint-100);border:1px solid var(--mint-200);
+        border-radius:var(--r-md);padding:10px 16px;margin:8px 0}
+  .band b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--plant-700)}
+  /* layout */
+  .shell{display:grid;grid-template-columns:280px minmax(0,1fr) 232px;gap:32px;align-items:start}
+  .nav{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;box-shadow:var(--sh-1);position:sticky;top:24px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--r-md);font-size:15px;font-weight:600;color:var(--ink-soft);position:relative}
+  .nav-item.on{background:var(--mint-100);color:var(--plant-700)}
+  .nav-item.on::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--plant-500)}
+  .teach-nav{background:var(--forest-800);border-color:var(--forest-700);color:#E8F1EC}
+  .teach-nav .nav-item{color:#C6D8CE}
+  .teach-nav .nav-item.on{background:var(--forest-600);color:#fff}
+  .teach-nav .nav-item.on::before{background:var(--fresh-300)}
+  /* table */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);padding:0 12px 10px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-flex;padding:3px 9px;border-radius:var(--r-full);font-size:11px;font-weight:700}
+  .sw{display:flex;flex-direction:column;gap:8px}
+  .sw i{display:block;height:56px;border-radius:var(--r-md);border:1px solid rgba(20,35,27,.06)}
+  .sw code{font-family:var(--mono);font-size:11px;color:var(--ink-muted)}
+  .sw b{font-size:13px}
+  .hint{font-size:12px;color:var(--ink-muted);margin-top:6px}
+  @media (max-width:1023px){
+    .shell{grid-template-columns:1fr}
+    .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .nav{position:static}
+    .off-l,.off-r{transform:none}
+  }
+  @media (max-width:639px){
+    .wrap{padding:24px 16px 56px}
+    .t-display{font-size:30px;line-height:36px}
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .path .rail{left:34px}
+    .step{align-items:flex-start;padding-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="t-micro" style="color:var(--plant-600)">NABTA · Design system preview</p>
+  <h1 class="t-display" style="margin-top:8px">Plant &amp; Growth</h1>
+  <p class="t-body" style="max-width:70ch;margin-top:10px">
+    Static preview of the proposed identity. Every colour pairing shown here was contrast-checked against WCAG 2.1.
+    Type is set in the system stack as a stand-in — the product itself renders Geist.
+  </p>
+
+  <!-- PALETTE -->
+  <section class="sec">
+    <div class="sec-head"><h2 class="t-section">Colour roles</h2><span class="t-meta">7 meanings, no overlap</span></div>
+    <div class="grid g4">
+      <div class="sw"><i style="background:var(--plant-600)"></i><b>Primary action</b><code>plant-600 #227A55</code></div>
+      <div class="sw"><i style="background:var(--plant-700)"></i><b>Pressed / brand text</b><code>plant-700 #1A5F43</code></div>
+      <div class="sw"><i style="background:var(--forest-800)"></i><b>Structure / teacher nav</b><code>forest-800 #0F2E24</code></div>
+      <div class="sw"><i style="background:var(--leaf-600)"></i><b>Completed</b><code>leaf-600 #3F9A4E</code></div>
+      <div class="sw"><i style="background:var(--leaf-500)"></i><b>Achievement accent</b><code>leaf-500 #57A845</code></div>
+      <div class="sw"><i style="background:var(--mint-100)"></i><b>Botanical surface</b><code>mint-100 #E6F2EA</code></div>
+      <div class="sw"><i style="background:var(--water-600)"></i><b>Information</b><code>water-600 #14606F</code></div>
+      <div class="sw"><i style="background:var(--gold-500)"></i><b>Reward (only)</b><code>gold-500 #C89A2B</code></div>
+      <div class="sw"><i style="background:var(--canvas)"></i><b>Canvas</b><code>canvas #FBFAF5</code></div>
+      <div class="sw"><i style="background:var(--surface)"></i><b>Surface</b><code>surface #FFFFFF</code></div>
+      <div class="sw"><i style="background:var(--sunken)"></i><b>Sunken</b><code>sunken #EFF3EE</code></div>
+      <div class="sw"><i style="background:var(--danger-600)"></i><b>Error</b><code>danger-600 #B3261E</code></div>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="sec">
+    <div class="sec-head"><h2 class="t-section">Buttons &amp; states</h2><span class="t-meta">44px min target</span></div>
+    <div class="grid g3">
+      <div class="card">
+        <p class="t-micro">Actions</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+          <button class="btn btn-primary">Continue lesson</button>
+          <button class="btn btn-secondary">Review</button>
+          <button class="btn btn-ghost">Skip for now</button>
+          <button class="btn btn-sm btn-primary">Small</button>
+          <button class="btn" disabled>Locked</button>
+        </div>
+      </div>
+      <div class="card">
+        <p class="t-micro">Progress</p>
+        <div style="margin-top:14px">
+          <div class="bar-label"><span class="t-meta">Path progress</span><span class="t-meta num">4/9</span></div>
+          <div class="bar leaf"><i style="width:44%"></i></div>
+          <div class="bar-label" style="margin-top:16px"><span class="t-meta">Current lesson</span><span class="t-meta num">2/6 answers</span></div>
+          <div class="bar"><i style="width:33%"></i></div>
+          <div style="margin-top:16px"><span class="xp"><span class="xp-coin">★</span><span><span class="num" style="font-weight:700">340 XP</span><br><span class="t-meta">Level 4 · 60 to next</span></span></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="t-micro">Badges</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+          <span class="badge b-done">✓ Completed</span>
+          <span class="badge b-active">▶ In progress</span>
+          <span class="badge b-ready">◈ Ready</span>
+          <span class="badge b-locked">🔒 Locked</span>
+          <span class="badge b-reward">★ Reward</span>
+          <span class="badge b-error">Not yet</span>
+          <span class="badge b-neutral">Draft</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDALLIONS -->
+  <section class="sec">
+    <div class="sec-head"><h2 class="t-section">Lesson medallions</h2><span class="t-meta">size carries distance: 68 → 88px</span></div>
+    <div class="card" style="display:flex;flex-wrap:wrap;gap:36px;align-items:center;justify-content:center;padding:36px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="node n-done">✓</div><span class="t-meta">Completed</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="node n-active">▶</div><span class="t-meta">Active</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="node n-ready">◆</div><span class="t-meta">Available</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="node n-locked">🔒</div><span class="t-meta">Locked</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="node n-mile">★</div><span class="t-meta">Milestone</span></div>
+    </div>
+  </section>
+
+  <!-- GROWTH STAGES -->
+  <section class="sec">
+    <div class="sec-head"><h2 class="t-section">Growth stages</h2><span class="t-meta">Seed → Sprout → Sapling → Canopy</span></div>
+    <div class="grid g4">
+      <div class="card card-tint" style="text-align:center">
+        <svg width="116" height="116" viewBox="0 0 88 88" fill="none"><path d="M24 66h40" stroke="#D3E8DC" stroke-width="6" stroke-linecap="round"/><ellipse cx="44" cy="60" rx="9" ry="7" fill="#3F9A4E"/><path d="M44 53c0 4 0 7 0 7" stroke="#2F7A3A" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <p class="t-section" style="font-size:16px;margin-top:8px">Seed</p><p class="t-meta">Path not started</p>
+      </div>
+      <div class="card card-tint" style="text-align:center">
+        <svg width="116" height="116" viewBox="0 0 88 88" fill="none"><path d="M22 70h44" stroke="#D3E8DC" stroke-width="6" stroke-linecap="round"/><path d="M44 70V42" stroke="#2F7A3A" stroke-width="3" stroke-linecap="round"/><path d="M44 52c-8 0-13-4-13-10 8-1 13 3 13 10Z" fill="#57A845"/><path d="M44 46c8-2 12-6 12-12-8 0-12 4-12 12Z" fill="#3F9A4E"/></svg>
+        <p class="t-section" style="font-size:16px;margin-top:8px">Sprout</p><p class="t-meta">First lesson started</p>
+      </div>
+      <div class="card card-tint" style="text-align:center">
+        <svg width="116" height="116" viewBox="0 0 88 88" fill="none"><path d="M22 74h44" stroke="#D3E8DC" stroke-width="6" stroke-linecap="round"/><path d="M44 74V34" stroke="#2F7A3A" stroke-width="3" stroke-linecap="round"/><path d="M44 56c-10 0-16-5-16-13 10-1 16 4 16 13Z" fill="#57A845"/><path d="M44 50c10-2 15-8 15-15-10 0-15 5-15 15Z" fill="#3F9A4E"/><path d="M44 40c-8-1-12-5-12-11 8 0 12 4 12 11Z" fill="#86CB6B"/></svg>
+        <p class="t-section" style="font-size:16px;margin-top:8px">Sapling</p><p class="t-meta">Half the path done</p>
+      </div>
+      <div class="card card-tint" style="text-align:center">
+        <svg width="116" height="116" viewBox="0 0 88 88" fill="none"><path d="M22 78h44" stroke="#D3E8DC" stroke-width="6" stroke-linecap="round"/><path d="M44 78V30" stroke="#2F7A3A" stroke-width="3.5" stroke-linecap="round"/><path d="M44 62c-12 0-19-6-19-15 12-1 19 5 19 15Z" fill="#57A845"/><path d="M44 54c12-2 18-9 18-17-12 0-18 6-18 17Z" fill="#3F9A4E"/><path d="M44 44c-10-1-15-6-15-13 10 0 15 5 15 13Z" fill="#86CB6B"/><path d="M44 36c9-2 14-7 14-14-9 0-14 5-14 14Z" fill="#2F7A3A"/></svg>
+        <p class="t-section" style="font-size:16px;margin-top:8px">Canopy</p><p class="t-meta">Path complete</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENT COMPOSITION -->
+  <section class="sec">
+    <div class="sec-head"><h2 class="t-section">Student composition</h2><span class="t-meta">support · path · navigation</span></div>
+
+    <div class="shell">
+      <!-- LEFT: supporting -->
+      <aside class="grid" style="gap:16px">
+        <div class="card">
+          <p class="t-micro">Your progress</p>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+            <div style="width:44px;height:44px;border-radius:var(--r-full);background:var(--plant-600);color:#fff;display:grid;place-items:center;font-weight:700">L</div>
+            <div><p style="font-weight:700">Layla</p><p class="t-meta">Grade 6 · Mathematics</p></div>
+          </div>
+          <div class="bar-label" style="margin-top:16px"><span class="t-meta">Path progress</span><span class="t-meta num">4/9</span></div>
+          <div class="bar leaf"><i style="width:44%"></i></div>
+          <div style="margin-top:14px"><span class="xp"><span class="xp-coin">★</span><span><span class="num" style="font-weight:700">340 XP</span><br><span class="t-meta">Level 4</span></span></span></div>
+        </div>
+        <div class="card">
+          <p class="t-micro">Achievements</p>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <div style="width:44px;height:44px;border-radius:var(--r-md);background:var(--gold-100);display:grid;place-items:center;color:var(--gold-700)">★</div>
+            <div style="width:44px;height:44px;border-radius:var(--r-md);background:var(--leaf-100);display:grid;place-items:center;color:var(--leaf-700)">✓</div>
+            <div style="width:44px;height:44px;border-radius:var(--r-md);background:var(--sunken);display:grid;place-items:center;color:var(--ink-muted)">?</div>
+          </div>
+          <p class="t-meta" style="margin-top:12px">2 of 3 earned</p>
+        </div>
+        <div class="card">
+          <p class="t-micro">This week</p>
+          <p style="font-weight:700;margin-top:10px">3 lessons</p>
+          <p class="t-meta">Steady progress — no rush.</p>
+        </div>
+      </aside>
+
+      <!-- CENTER: path -->
+      <main>
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div><p class="t-micro" style="color:var(--plant-600)">Unit 2 · Fractions</p><h3 class="t-section" style="margin-top:4px">Next: Comparing fractions</h3></div>
+          <button class="btn btn-primary">Continue</button>
+        </div>
+
+        <div class="path">
+          <div class="rail"></div>
+          <div class="step"><div class="node n-done">✓</div><span class="lbl">Place value review</span></div>
+          <div class="step off-r"><div class="node n-done">✓</div><span class="lbl">Equivalent fractions</span></div>
+          <div class="band"><b>Unit 2 · Fractions</b><span class="t-meta num">2 of 5</span></div>
+          <div class="step"><div class="node n-active">▶</div><span class="lbl">Comparing fractions</span></div>
+          <div class="step off-l"><div class="node n-mile">★</div><span class="lbl">Milestone</span></div>
+          <div class="step"><div class="node n-ready">◆</div><span class="lbl">Adding fractions</span></div>
+          <div class="step off-r"><div class="node n-locked">🔒</div><span class="lbl">Fractions in real life</span></div>
+        </div>
+      </main>
+
+      <!-- RIGHT: navigation -->
+      <nav class="nav">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 8px 14px">
+          <div style="width:36px;height:36px;border-radius:var(--r-md);background:var(--plant-600);color:#fff;display:grid;place-items:center;font-weight:700">N</div>
+          <div><p style="font-weight:700;font-size:14px">NABTA</p><p class="t-meta" style="font-size:11px">Learn. Play. Grow.</p></div>
+        </div>
+        <div class="nav-item on"><span>◆</span>Learn</div>
+        <div class="nav-item"><span>★</span>Leaderboards</div>
+        <div class="nav-item"><span>⚑</span>Competitions</div>
+        <div class="nav-item"><span>◈</span>Shop</div>
+        <div class="nav-item"><span>☺</span>Profile</div>
+        <div class="nav-item"><span>⋯</span>More</div>
+        <div style="margin-top:14px;padding:12px;border-radius:var(--r-md);background:var(--mint-50);border:1px solid var(--mint-200)">
+          <p class="t-micro">Coming later</p>
+          <p class="t-meta" style="margin-top:6px;font-size:11px;line-height:15px">Planned, not built yet.</p>
+        </div>
+      </nav>
+    </div>
+  </section>
+
+  <!-- TEACHER -->
+  <section class="sec" id="teacher">
+    <div class="sec-head"><h2 class="t-section">Teacher layer</h2><span class="t-meta">same tokens · analytical register</span></div>
+    <div class="shell">
+      <aside class="grid" style="gap:16px">
+        <div class="card">
+          <p class="t-micro">Filters</p>
+          <div style="margin-top:12px;display:grid;gap:8px">
+            <div style="border:1px solid var(--line-control);border-radius:var(--r-sm);padding:9px 12px;font-size:13px;color:var(--ink-muted)">All classes</div>
+            <div style="border:1px solid var(--line-control);border-radius:var(--r-sm);padding:9px 12px;font-size:13px;color:var(--ink-muted)">Last 30 days</div>
+          </div>
+        </div>
+        <div class="card">
+          <p class="t-micro">Cohort</p>
+          <p class="t-page num" style="font-size:24px;margin-top:8px">82%</p>
+          <p class="t-meta">Mastery on Unit 2</p>
+          <div class="bar" style="margin-top:12px"><i style="width:82%"></i></div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+            <p style="font-weight:700">Students needing attention</p>
+            <span class="badge b-neutral num">12 shown</span>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Student</th><th>Mastery</th><th>Evidence</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Ahmed R.</td><td class="num">46%</td><td class="num">3/7</td><td><span class="pill" style="background:var(--danger-50);color:var(--danger-600)">At risk</span></td></tr>
+              <tr><td>Sara M.</td><td class="num">71%</td><td class="num">5/7</td><td><span class="pill" style="background:var(--gold-50);color:var(--gold-700)">Watch</span></td></tr>
+              <tr><td>Omar K.</td><td class="num">93%</td><td class="num">7/7</td><td><span class="pill" style="background:var(--leaf-50);color:var(--leaf-700)">Secure</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <p class="t-micro">AI recommendation · advisory</p>
+          <p class="t-body" style="margin-top:8px">Group three students for targeted practice on equivalent fractions. Teacher approval is required before assignment.</p>
+          <div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-sm btn-primary">Approve</button><button class="btn btn-sm btn-secondary">Edit</button></div>
+        </div>
+      </main>
+
+      <nav class="nav teach-nav">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 8px 14px">
+          <div style="width:36px;height:36px;border-radius:var(--r-md);background:var(--forest-600);color:#fff;display:grid;place-items:center;font-weight:700">N</div>
+          <div><p style="font-weight:700;font-size:14px;color:#fff">NABTA</p><p style="font-size:11px;color:#9FB8A9">Teacher</p></div>
+        </div>
+        <div class="nav-item on"><span>▦</span>Dashboard</div>
+        <div class="nav-item"><span>▤</span>Classrooms</div>
+        <div class="nav-item"><span>◫</span>Assessments</div>
+        <div class="nav-item"><span>◆</span>Interventions</div>
+      </nav>
+    </div>
+  </section>
+
+  <p class="t-meta" style="margin-top:48px">Preview only — no application files were modified.</p>
+</div>
+</body>
+</html>

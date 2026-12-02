@@ -87,8 +87,18 @@ function YourStatus({
     rows.push({ label: "Your result", value: "You were not in this round's results", tone: "muted" });
   }
 
-  const totalXp = awards
-    .filter((award) => award.kind === "xp_winner" || award.kind === "xp_participation")
+  const xpAwards = awards.filter(
+    (award) => award.kind === "xp_winner" || award.kind === "xp_participation",
+  );
+  const eligibleXpAwards = xpAwards.filter((award) => award.settlement_eligible);
+  const settledXp = eligibleXpAwards
+    .filter((award) => award.settled)
+    .reduce((sum, award) => sum + Number(award.amount), 0);
+  const pendingXp = eligibleXpAwards
+    .filter((award) => !award.settled)
+    .reduce((sum, award) => sum + Number(award.amount), 0);
+  const legacyXp = xpAwards
+    .filter((award) => !award.settlement_eligible)
     .reduce((sum, award) => sum + Number(award.amount), 0);
   const marks = awards.filter((award) => award.kind === "marks").reduce((sum, award) => sum + Number(award.amount), 0);
 
@@ -96,7 +106,9 @@ function YourStatus({
     rows.push({
       label: "Your rewards",
       value: [
-        totalXp > 0 ? `+${totalXp} XP` : null,
+        settledXp > 0 ? `+${settledXp} XP settled` : null,
+        pendingXp > 0 ? `${pendingXp} XP pending settlement` : null,
+        legacyXp > 0 ? `${legacyXp} legacy competition points` : null,
         marks > 0 ? `${marks} marks` : null,
       ]
         .filter(Boolean)
@@ -298,8 +310,7 @@ export default async function StudentCompetitionsPage() {
                 )}
                 {phase === "completed" && awards.length > 0 && (
                   <p className="mt-3 text-[11.5px] leading-5 text-ink-muted">
-                    Rewards: {awards.map((award) => `${awardLabel(award.kind)} ${Number(award.amount)}`).join(" · ")}. Competition XP
-                    is separate from your normal challenge XP.
+                    Rewards: {awards.map((award) => `${awardLabel(award.kind)} ${Number(award.amount)}${award.settlement_eligible ? (award.settled ? " (settled)" : " (pending settlement)") : " (legacy points)"}`).join(" · ")}. Settled competition XP is part of your total XP. Pending and legacy rewards are not spendable XP.
                   </p>
                 )}
               </li>

@@ -1,0 +1,136 @@
+{
+  "href": "/teacher/classrooms/a0000000-0000-4000-8000-000000000001",
+  "targets": {
+    "390": {
+      "count": 0,
+      "fails": [],
+      "page": "/teacher"
+    },
+    "768": {
+      "count": 0,
+      "fails": [],
+      "page": "/teacher"
+    },
+    "1440": {
+      "count": 0,
+      "fails": [],
+      "page": "/teacher"
+    }
+  },
+  "clicks": {
+    "390": [
+      {
+        "found": true,
+        "hash": "#overview",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "",
+        "headingTop": null,
+        "hidden": null,
+        "scrollY": 0,
+        "target": "overview"
+      },
+      {
+        "found": true,
+        "hash": "#lessons",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Assigned lessons",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "lessons"
+      },
+      {
+        "found": true,
+        "hash": "#evidence",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Objectives & evidence",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "evidence"
+      },
+      {
+        "found": true,
+        "hash": "#analysis",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Generate learning anal",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "analysis"
+      },
+      {
+        "found": true,
+        "hash": "#interventions",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Targeted practice",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "interventions"
+      }
+    ],
+    "1440": [
+      {
+        "found": true,
+        "hash": "#overview",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "",
+        "headingTop": null,
+        "hidden": null,
+        "scrollY": 0,
+        "target": "overview"
+      },
+      {
+        "found": true,
+        "hash": "#lessons",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Assigned lessons",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "lessons"
+      },
+      {
+        "found": true,
+        "hash": "#evidence",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Objectives & evidence",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "evidence"
+      },
+      {
+        "found": true,
+        "hash": "#analysis",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Generate learning anal",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "analysis"
+      },
+      {
+        "found": true,
+        "hash": "#interventions",
+        "navTop": 0,
+        "navBottom": 0,
+        "heading": "Targeted practice",
+        "headingTop": 0,
+        "hidden": false,
+        "scrollY": 0,
+        "target": "interventions"
+      }
+    ]
+  }
+}

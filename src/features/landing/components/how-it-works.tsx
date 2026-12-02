@@ -20,7 +20,7 @@ export function HowItWorks() {
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step) => (
             <li className="rounded-2xl border border-line bg-surface p-5" key={step.n}>
-              <span aria-hidden="true" className="inline-grid size-8 place-items-center rounded-full bg-forest-800 text-[12px] font-extrabold text-white">
+              <span aria-hidden="true" className="inline-grid size-8 place-items-center rounded-full bg-white text-[12px] font-extrabold text-forest-800 ring-1 ring-lime-500/50">
                 {step.n}
               </span>
               <h3 className="mt-4 text-[15px] font-bold tracking-[-0.01em]">{step.title}</h3>

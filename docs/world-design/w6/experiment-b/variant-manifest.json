@@ -1,0 +1,272 @@
+[
+ {
+  "id": "terrain_grass_04",
+  "family": "ground",
+  "original": "terrain/terrain_grass_04.png",
+  "derived": "experiment-b/variants/terrain_grass_04_muted.png",
+  "dims": [
+   133,
+   139
+  ],
+  "derived_dims": [
+   133,
+   139
+  ],
+  "transform": {
+   "sat": 0.56,
+   "val": 0.87
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#789962",
+   "#447056",
+   "#809F63",
+   "#3A624E",
+   "#82A063",
+   "#88A264"
+  ]
+ },
+ {
+  "id": "terrain_grass_07",
+  "family": "ground",
+  "original": "terrain/terrain_grass_07.png",
+  "derived": "experiment-b/variants/terrain_grass_07_muted.png",
+  "dims": [
+   146,
+   141
+  ],
+  "derived_dims": [
+   146,
+   141
+  ],
+  "transform": {
+   "sat": 0.56,
+   "val": 0.87
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#8BA667",
+   "#80A065",
+   "#769864",
+   "#BAA485",
+   "#87A567",
+   "#86A365"
+  ]
+ },
+ {
+  "id": "terrain_cliff_tall_01",
+  "family": "cliff",
+  "original": "terrain/terrain_cliff_tall_01.png",
+  "derived": "experiment-b/variants/terrain_cliff_tall_01_muted.png",
+  "dims": [
+   119,
+   136
+  ],
+  "derived_dims": [
+   119,
+   136
+  ],
+  "transform": {
+   "sat": 0.52,
+   "val": 0.88
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#7B625E",
+   "#826760",
+   "#423943",
+   "#A4856F",
+   "#8CA66D",
+   "#51434B"
+  ]
+ },
+ {
+  "id": "terrain_cliff_tall_03",
+  "family": "cliff",
+  "original": "terrain/terrain_cliff_tall_03.png",
+  "derived": "experiment-b/variants/terrain_cliff_tall_03_muted.png",
+  "dims": [
+   80,
+   136
+  ],
+  "derived_dims": [
+   80,
+   136
+  ],
+  "transform": {
+   "sat": 0.52,
+   "val": 0.88
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#96796A",
+   "#413841",
+   "#52444B",
+   "#675253",
+   "#819C67",
+   "#33303A"
+  ]
+ },
+ {
+  "id": "W05",
+  "family": "water",
+  "original": "water-full/water_05_174x247.png",
+  "derived": "experiment-b/variants/W05_muted.png",
+  "dims": [
+   174,
+   247
+  ],
+  "derived_dims": [
+   174,
+   247
+  ],
+  "transform": {
+   "sat": 0.6,
+   "val": 0.86
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#5A9EBF",
+   "#92BA64",
+   "#63B0C5",
+   "#B1D0D6",
+   "#70B3C9",
+   "#BBD1D5"
+  ]
+ },
+ {
+  "id": "W04",
+  "family": "water",
+  "original": "water-full/water_04_224x251.png",
+  "derived": "experiment-b/variants/W04_muted.png",
+  "dims": [
+   224,
+   251
+  ],
+  "derived_dims": [
+   224,
+   251
+  ],
+  "transform": {
+   "sat": 0.6,
+   "val": 0.86
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#5AA0C1",
+   "#5392B8",
+   "#76B064",
+   "#64B1C7",
+   "#5CA7C2",
+   "#88B7CF"
+  ]
+ },
+ {
+  "id": "VG001",
+  "family": "veg",
+  "original": "vegetation-full/veg_001_227x250.png",
+  "derived": "experiment-b/variants/VG001_muted.png",
+  "dims": [
+   227,
+   250
+  ],
+  "derived_dims": [
+   227,
+   250
+  ],
+  "transform": {
+   "sat": 0.55,
+   "val": 0.88
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#80B375",
+   "#9DB68C",
+   "#346562",
+   "#61A071",
+   "#62A674",
+   "#5C9F72"
+  ]
+ },
+ {
+  "id": "VG016",
+  "family": "veg",
+  "original": "vegetation-full/veg_016_117x114.png",
+  "derived": "experiment-b/variants/VG016_muted.png",
+  "dims": [
+   117,
+   114
+  ],
+  "derived_dims": [
+   117,
+   114
+  ],
+  "transform": {
+   "sat": 0.55,
+   "val": 0.88
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#336963",
+   "#2E5B59",
+   "#46846A",
+   "#74AF77",
+   "#50926E",
+   "#335F5F"
+  ]
+ },
+ {
+  "id": "VG036",
+  "family": "veg",
+  "original": "vegetation-full/veg_036_93x86.png",
+  "derived": "experiment-b/variants/VG036_muted.png",
+  "dims": [
+   93,
+   86
+  ],
+  "derived_dims": [
+   93,
+   86
+  ],
+  "transform": {
+   "sat": 0.55,
+   "val": 0.88
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#8FBA77",
+   "#659A65",
+   "#448260",
+   "#1F2E30",
+   "#498A63",
+   "#81AB6F"
+  ]
+ },
+ {
+  "id": "VG042",
+  "family": "veg",
+  "original": "vegetation-full/veg_042_71x82.png",
+  "derived": "experiment-b/variants/VG042_muted.png",
+  "dims": [
+   71,
+   82
+  ],
+  "derived_dims": [
+   71,
+   82
+  ],
+  "transform": {
+   "sat": 0.55,
+   "val": 0.88
+  },
+  "hue": "preserved (no rotation)",
+  "top_colours": [
+   "#CD9E9D",
+   "#82A96B",
+   "#1D2D2D",
+   "#A97C86",
+   "#629764",
+   "#1B2227"
+  ]
+ }
+]

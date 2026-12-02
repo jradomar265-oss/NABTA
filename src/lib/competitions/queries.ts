@@ -4,6 +4,7 @@ import {
   type ClassStudentRow,
   type ClassTop10Row,
   type CompetitionAwardRow,
+  type CompetitionAwardWithSettlement,
   type CompetitionResultRow,
   type CompetitionRow,
   type EligibleAssessment,
@@ -27,11 +28,28 @@ const RESULT_COLUMNS =
   "competition_id, revision, student_id, best_score, best_total, best_pct, best_at, ord, is_winner";
 
 const AWARD_COLUMNS =
-  "id, competition_id, results_revision, student_id, kind, amount, is_winner, awarded_at, marks_approved_by, marks_approved_at, voided_at";
+  "id, competition_id, results_revision, student_id, kind, amount, is_winner, awarded_at, marks_approved_by, marks_approved_at, voided_at, settlement_eligible";
 
 function firstRow<T>(value: T | T[] | null | undefined): T | null {
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
+}
+type SettlementState = { settled: boolean; reversed: boolean };
+
+async function loadSettlementStates(
+  supabase: Supabase,
+  competitionIds: string[],
+): Promise<Map<string, SettlementState>> {
+  const states = new Map<string, SettlementState>();
+  for (const competitionId of competitionIds) {
+    const { data } = await supabase.rpc(RPC.settlementState, {
+      p_competition_id: competitionId,
+    });
+    for (const row of (data ?? []) as Array<{ award_id: string; settled: boolean; reversed: boolean }>) {
+      states.set(row.award_id, { settled: row.settled, reversed: row.reversed });
+    }
+  }
+  return states;
 }
 
 export async function currentUserId(supabase: Supabase): Promise<string | null> {
@@ -60,7 +78,7 @@ async function teacherOwnsClassroom(
 export type TeacherCompetitionItem = {
   competition: CompetitionRow;
   results: Array<CompetitionResultRow & { display_name: string }>;
-  awards: CompetitionAwardRow[];
+  awards: CompetitionAwardWithSettlement[];
   /** Awards stay locked until the scheduled closing time, by database rule. */
   rewardsUnlocked: boolean;
   canEdit: boolean;
@@ -116,6 +134,7 @@ export async function loadTeacherCompetitionsView(
 
   const allResults = (resultsRes.data ?? []) as CompetitionResultRow[];
   const allAwards = (awardsRes.data ?? []) as CompetitionAwardRow[];
+  const settlementStates = await loadSettlementStates(supabase, competitionIds);
   const students = (studentRes.data ?? []) as ClassStudentRow[];
   const nameById = new Map(students.map((row) => [row.student_id, row.display_name]));
 
@@ -156,9 +175,12 @@ export async function loadTeacherCompetitionsView(
       .sort((a, b) => a.ord - b.ord)
       .map((row) => ({ ...row, display_name: nameById.get(row.student_id) ?? "Student" }));
 
-    const awards = allAwards.filter(
-      (row) => row.competition_id === competition.id && row.voided_at === null,
-    );
+    const awards = allAwards
+      .filter((row) => row.competition_id === competition.id && row.voided_at === null)
+      .map((row) => ({
+        ...row,
+        ...(settlementStates.get(row.id) ?? { settled: false, reversed: false }),
+      }));
 
     return {
       competition,
@@ -179,7 +201,7 @@ export type StudentCompetitionItem = {
   /** True when the database returned a row for this student in the active revision. */
   participated: boolean;
   result: CompetitionResultRow | null;
-  awards: CompetitionAwardRow[];
+  awards: CompetitionAwardWithSettlement[];
 };
 
 export type StudentCompetitionsView =
@@ -238,6 +260,7 @@ export async function loadStudentCompetitionsView(): Promise<StudentCompetitions
   });
   const resultByCompetition = new Map(myResults.map((row) => [row.competition_id, row]));
   const allAwards = (awardRes.data ?? []) as CompetitionAwardRow[];
+  const settlementStates = await loadSettlementStates(supabase, competitionIds);
   const classroomNameById = new Map(classrooms.map((row) => [row.id, row.name]));
 
   const items: StudentCompetitionItem[] = competitions.map((competition) => {
@@ -247,9 +270,12 @@ export async function loadStudentCompetitionsView(): Promise<StudentCompetitions
       classroomName: classroomNameById.get(competition.classroom_id) ?? "Class",
       participated: result !== null,
       result,
-      awards: allAwards.filter(
-        (row) => row.competition_id === competition.id && row.voided_at === null,
-      ),
+      awards: allAwards
+        .filter((row) => row.competition_id === competition.id && row.voided_at === null)
+        .map((row) => ({
+          ...row,
+          ...(settlementStates.get(row.id) ?? { settled: false, reversed: false }),
+        })),
     };
   });
 

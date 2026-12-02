@@ -37,6 +37,7 @@ npm run lint
 npm run build
 npm run check:world
 npm run check:ai
+npm run check:competitions
 ```
 
 `check:world` verifies quest nodes sit on the authored path, camera bounds and node-state mapping. `check:ai` compiles the AI layer and verifies structured-output validation, honest failure, deterministic mock output and provider resolution.

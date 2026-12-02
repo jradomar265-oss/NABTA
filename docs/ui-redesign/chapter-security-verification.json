@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-24",
+  "teacherA": {
+    "failedMove": {
+      "submitted": true,
+      "url": "http://localhost:3001/teacher/chapters?error=That%20lesson%20could%20not%20be%20moved.%20The%20original%20chapter%20relationship%20was%20left%20intact.",
+      "errorVisible": true,
+      "errorText": "That lesson could not be moved. The original chapter relationship was left intact.",
+      "sourceChapterStillHasLesson": true,
+      "targetChapterDidNotReceiveLesson": true,
+      "falseSuccessMessage": false,
+      "pageRemainedUsable": true
+    }
+  },
+  "teacherB": {
+    "chaptersPageUrl": "http://localhost:3001/teacher/chapters",
+    "sawTeacherAChapters": false,
+    "sawOnlyOwnChapter": "QA Sec B Chapter",
+    "moveTeacherALessonIntoTeacherAChapter": {
+      "result": "denied",
+      "error": "That chapter is not yours to edit."
+    },
+    "moveTeacherALessonIntoTeacherBChapter": {
+      "result": "denied",
+      "error": "That lesson is not yours to organize."
+    },
+    "updateTeacherAChapterViaRLS": {
+      "rowsUpdated": 0,
+      "teacherASeen": 0
+    },
+    "originalRelationshipPreserved": "QA Sec A Source"
+  },
+  "cleanup": {
+    "chaptersRemaining": 0,
+    "chapterLinksRemaining": 0,
+    "teacherBProfileRemaining": 0,
+    "teacherBAuthRemaining": 0,
+    "xpTransactions": 6
+  }
+}

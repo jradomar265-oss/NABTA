@@ -1,0 +1,25 @@
+{
+ "water_cells": 17,
+ "river_stream": 11,
+ "lake": 4,
+ "pond": 2,
+ "cliff_edges": 4,
+ "transitions": {
+  "T1_ramp": [
+   6,
+   11
+  ],
+  "T3_scree": [
+   15,
+   8
+  ],
+  "T4_steps": [
+   18,
+   4
+  ]
+ },
+ "vegetation": 54,
+ "L3_plateau_cells": 15,
+ "prop_cells": "ground shown, no prop asset placed",
+ "gap_note": "GAP-08 addressed by plateau_top; NOT visually approved"
+}

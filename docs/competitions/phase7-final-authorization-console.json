@@ -1,0 +1,28 @@
+{
+  "teacherBLogin": "http://localhost:3003/teacher",
+  "teacherB": {
+    "url": "http://localhost:3003/teacher/classrooms/f7000000-0000-4000-8000-000000000001/competitions",
+    "status": 200,
+    "hasFixture": false,
+    "body": "NABTA\nTeacher B\nSign out\nCompetitions\n\nYou do not have access to this classroom.\n\nBack to the studio\nOverview\nLearning analytics\nMy classrooms\nLessons",
+    "responses": [],
+    "exceptions": []
+  },
+  "teacherALogin": "http://localhost:3003/teacher",
+  "teacherA": {
+    "button": "Settle 4 XP awards",
+    "url": "http://localhost:3003/teacher/classrooms/f7000000-0000-4000-8000-000000000001/competitions?notice=xp-settled",
+    "body": "NABTA\nMs. Layla\nSign out\n← Back to Concurrency Fixture Class\n\nCLASS COMPETITIONS\n\nCompetitions\n\nA competition is one published challenge from a lesson assigned to this class. Students submit through the normal challenge flow; XP and marks are awarded from the closed result snapshot only.\n\nSTUDENTS\n\n2\n\nCompetition XP settled into student profiles.\n\nNew competition\n2 competitions\nCLOSED\nup to 25 XP · 0 marks · top 2\nConcurrency Competition 1\n\n10 Nov, 07:06 PM → 20 Nov, 07:06 PM\n\nrevision 1\n\nResults · 2 participants\n\nRewards unlocked\n\n#\tSTUDENT\tSCORE\tMARKS\tAPPROVE\n1\tConc Student 1WINNER\t1/1 · 100.0%\t—\t\nApprove\n\n2\tConc Student 2WINNER\t1/1 · 100.0%\t—\t\nApprove\nAward competition XP\nXP settled\nRecalculate results\n\nAWARDS\n\nparticipation XP · 5\nwinner XP · 25\nparticipation XP · 5\nwinner XP · 25\n\n4 s",
+    "console": [],
+    "exceptions": [],
+    "networkErrors": []
+  },
+  "studentLogin": "http://localhost:3003/student",
+  "student": {
+    "url": "http://localhost:3003/student/competitions",
+    "body": "CLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\n0 open now\n2 total\nCOMPLETED\nConcurrency Fixture Class\nConcurrency Competition 1\n\nCLOSED\n\nFri, 20 Nov, 07:06 PM\n\nscored 1 min ago\n\nWinner +25 XP\nTaking part +5 XP\nTop 2\nYOUR SUBMISSION\n1 / 1 correct · Tue, 17 Nov, 07:06 PM\nYOUR RESULT\nWinner · 1/1 · 100%\nYOUR REWARDS\n+30 XP settled\n\nRewards: Participation XP 5 (settled) · Winner XP 25 (settled). Settled competition XP is part of your total XP. Pending and legacy rewards are not spendable XP.\n\nCOMPLETED\nConcurrency Fixture Class\nConcurrency Competition 2\n\nCLOSED\n\nFri, 20 Nov, 07:06 PM\n\nscored 1 min ago\n\nWinner +25 XP\nTaking part +5 XP\nTop 2\nYOUR SUBMISSION\n1 / 1 correct · Tue, 17 Nov, 07:06 PM\nYOUR RESULT\n",
+    "console": [],
+    "exceptions": [],
+    "networkErrors": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "snow_forest@1.00": {
+  "err": 152.84,
+  "sheet": "Environment\\Tilesets\\Floors_Tiles.png",
+  "x": 60,
+  "y": 376
+ },
+ "snow_forest@0.50": {
+  "err": 481.64,
+  "sheet": "Environment\\Tilesets\\Dungeon_Tiles.png",
+  "x": 431,
+  "y": 204
+ },
+ "forest_mine@1.00": {
+  "err": 16.81,
+  "sheet": "Environment\\Tilesets\\Floors_Tiles.png",
+  "x": 54,
+  "y": 178
+ },
+ "forest_mine@0.50": {
+  "err": 17.75,
+  "sheet": "Environment\\Tilesets\\Floors_Tiles.png",
+  "x": 48,
+  "y": 178
+ },
+ "greenhouse@1.00": {
+  "err": 23.13,
+  "sheet": "Environment\\Tilesets\\Wall_Tiles.png",
+  "x": 642,
+  "y": 76
+ },
+ "greenhouse@0.50": {
+  "err": 81.02,
+  "sheet": "Environment\\Tilesets\\Floors_Tiles.png",
+  "x": 297,
+  "y": 73
+ }
+}

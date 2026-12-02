@@ -1,3 +1,5 @@
+import { BrandMark } from "@/components/brand/nabta-logo";
+
 type LevelProgress = { current: number; needed: number };
 
 /**
@@ -32,9 +34,7 @@ export function WorldHud({
         style={{ top: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}
       >
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg border border-[#a0d86c] bg-[#376342] text-base">
-            🌱
-          </span>
+          <BrandMark size={36} />
           <div>
             <p className="text-sm font-bold tracking-wide">NABTA</p>
             <p className="text-[11px] text-[#cfe3d2]">
@@ -45,7 +45,7 @@ export function WorldHud({
               aria-valuemax={100}
               aria-valuemin={0}
               aria-valuenow={percent}
-              className="mt-1 block h-2 w-28 overflow-hidden rounded-full bg-black/45"
+              className="mt-1 block h-2 w-28 overflow-hidden rounded-full bg-mint"
               role="progressbar"
             >
               <span className="block h-full rounded-full bg-[#91d956]" style={{ width: `${percent}%` }} />

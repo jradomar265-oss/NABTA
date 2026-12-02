@@ -1,0 +1,57 @@
+===== FRACTIONS =====
+N
+Teacher workspace
+teacher
+Dashboard
+Sign out
+← Back to the studio
+CLASS ANALYTICS
+Grade 6 Maths - Fractions
+Join code F99CB2 · 1 students · 1 assigned lessons
+Measured performance
+5 answers · 100% correct · 1 student(s)
+Calculated in the app from stored answers. No model is involved in these figures.
+OBJECTIVE	ANSWERS	CORRECT	ACCURACY	EVIDENCE	READING
+Explain that a fraction describes equal parts of a whole and name the whole being divided.	0 (0 students)	0	—	none	not-assessed
+Identify the numerator and the denominator and state what each one counts.	1 (1 students)	1	100%	insufficient	needs-more-evidence
+Recognise and produce equivalent fractions for a given fraction.	1 (1 students)	1	100%
+
+===== SCIENCE =====
+N
+Teacher workspace
+teacher
+Dashboard
+Sign out
+← Back to the studio
+CLASS ANALYTICS
+Grade 8 Science — Ecosystems
+Join code 77E710 · 2 students · 1 assigned lessons
+Measured performance
+12 answers · 75% correct · 2 student(s)
+Calculated in the app from stored answers. No model is involved in these figures.
+OBJECTIVE	ANSWERS	CORRECT	ACCURACY	EVIDENCE	READING
+Explain how energy moves from producers through consumers in a food chain.	10 (2 students)	7	70%	usable	on-track
+Describe the role of decomposers in returning nutrients to the soil.	2 (2 students)	2	100%	insufficient	needs-more-evidence
+EVIDENCE LIMITS
+1 of 2 objectives have fewer than 3 answers, so they can only be reported as needing mor
+
+===== MULTIPLICATION =====
+N
+Teacher workspace
+teacher
+Dashboard
+Sign out
+← Back to the studio
+CLASS ANALYTICS
+Grade 7 Math - Multiplication
+Join code 10C6E9 · 0 students · 0 assigned lessons
+Measured performance
+0 answers · — correct · 0 student(s)
+Calculated in the app from stored answers. No model is involved in these figures.
+Approve learning objectives first — analytics are reported per objective.
+EVIDENCE LIMITS
+No student has submitted this challenge yet, so there is nothing to analyse.
+Interpretation
+AI observations about the numbers above. These are hypotheses, not measurements.
+Analyse this class
+MOCK MODE · No AI provider is configured, so results come from fixed rules over the lesson text rather than from 

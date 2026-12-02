@@ -1,0 +1,50 @@
+[
+ {
+  "sheet": "Wall_Tiles.png",
+  "tx": 4,
+  "ty": 8,
+  "pat": "DTDG"
+ },
+ {
+  "sheet": "Wall_Tiles.png",
+  "tx": 2,
+  "ty": 9,
+  "pat": "DD?G"
+ },
+ {
+  "sheet": "Wall_Tiles.png",
+  "tx": 3,
+  "ty": 9,
+  "pat": "DD?G"
+ },
+ {
+  "sheet": "Wall_Tiles.png",
+  "tx": 0,
+  "ty": 18,
+  "pat": "DDGT"
+ },
+ {
+  "sheet": "Wall_Tiles.png",
+  "tx": 12,
+  "ty": 18,
+  "pat": "TDGT"
+ },
+ {
+  "sheet": "Wall_Variations.png",
+  "tx": 2,
+  "ty": 9,
+  "pat": "DD?G"
+ },
+ {
+  "sheet": "Wall_Variations.png",
+  "tx": 6,
+  "ty": 9,
+  "pat": "DG?G"
+ },
+ {
+  "sheet": "Wall_Variations.png",
+  "tx": 11,
+  "ty": 9,
+  "pat": "DG?G"
+ }
+]

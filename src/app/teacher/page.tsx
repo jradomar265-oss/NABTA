@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
 import { assignLesson, createClassroom, createLesson } from "@/app/actions/learning";
 import { Icon } from "@/components/ui/icon";
@@ -7,10 +7,28 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveChallengeGenerator, resolveLessonAnalyzer } from "@/lib/ai";
 import { LessonObjectivesPanel, type LastRun, type LessonObjective } from "@/features/teacher-studio/components/LessonObjectivesPanel";
 import { AssessmentPanel, type AssessmentView, type QuestionView } from "@/features/teacher-studio/components/AssessmentPanel";
+import { LessonContextPanel, type LessonContextRow } from "@/features/teacher-studio/components/LessonContextPanel";
+import { LessonMaterialsPanel, type LessonMaterialRow } from "@/features/teacher-studio/components/LessonMaterialsPanel";
+import { OrchestrationPanel } from "@/features/teacher-studio/components/OrchestrationPanel";
 
 type SearchParams = Promise<{ error?: string; notice?: string; detail?: string }>;
 type Classroom = { id: string; name: string; join_code: string; classroom_memberships: { count: number }[] };
 type Lesson = { id: string; title: string; learning_objective: string; content: string };
+type LessonContextDbRow = {
+  id: string;
+  lesson_id: string;
+  version: number;
+  status: LessonContextRow["status"];
+  generation_status: string;
+  schema_version: string | null;
+  prompt_version: string | null;
+  provider: string | null;
+  model: string | null;
+  source_hash: string | null;
+  context: LessonContextRow["context"];
+  created_at: string;
+  approved_at: string | null;
+};
 
 const NOTICES: Record<string, string> = {
   "class-created": "Class created.",
@@ -28,6 +46,11 @@ const NOTICES: Record<string, string> = {
   "assessment-approved": "Challenge set approved. Publish it when you are ready for students to see it.",
   "assessment-published": "Challenge set published to the classes this lesson is assigned to.",
   "assessment-unpublished": "Challenge set unpublished. Students can no longer see it.",
+  "context-generated-mock": "Private lesson context generated as a draft. Review it, then approve.",
+  "context-generated": "Private lesson context generated as a draft. Review it, then approve.",
+  "context-approved": "Private lesson context approved. The previous approved version is kept in history.",
+  "orchestration-completed": "Workflow step completed as a draft. Review it above; approval, publishing and assignment remain manual.",
+  "orchestration-awaiting": "Workflow step produced a draft that needs your approval before the next step can run.",
 };
 
 export default async function TeacherHomePage({ searchParams }: { searchParams: SearchParams }) {
@@ -63,6 +86,76 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
   const { data: keyRows } = user && supabase
     ? await supabase.from("answer_keys").select("question_id, correct_index, explanation")
     : { data: [] };
+  const { data: contextRows } = user && supabase
+    ? await supabase
+      .from("lesson_contexts")
+      .select("id, lesson_id, version, status, generation_status, schema_version, prompt_version, provider, model, source_hash, context, created_at, approved_at")
+      .eq("teacher_id", user.id)
+      .order("lesson_id", { ascending: true })
+      .order("version", { ascending: false })
+    : { data: [] };
+  const lessonIds = ((lessons ?? []) as Lesson[]).map((lesson) => lesson.id);
+  const { data: materialRows } = user && supabase && lessonIds.length > 0
+    ? await supabase
+      .from("lesson_materials")
+      .select("id, lesson_id, original_filename, mime_type, size_bytes, extraction_status, extraction_error, updated_at")
+      .in("lesson_id", lessonIds)
+    : { data: [] };
+  const { data: assignmentRows } = user && supabase && lessonIds.length > 0
+    ? await supabase.from("lesson_assignments").select("lesson_id, classroom_id").in("lesson_id", lessonIds)
+    : { data: [] };
+  const { data: analysisRows } = user && supabase
+    ? await supabase.from("learning_analyses").select("lesson_id, classroom_id").eq("teacher_id", user.id)
+    : { data: [] };
+  const { data: interventionRows } = user && supabase
+    ? await supabase.from("interventions").select("lesson_id, classroom_id, objective_id, status").eq("teacher_id", user.id)
+    : { data: [] };
+
+  const contextByLesson = new Map<string, LessonContextRow[]>();
+  for (const row of (contextRows ?? []) as LessonContextDbRow[]) {
+    const list = contextByLesson.get(row.lesson_id) ?? [];
+    list.push({
+      id: row.id,
+      lessonId: row.lesson_id,
+      version: row.version,
+      status: row.status,
+      generationStatus: row.generation_status,
+      promptVersion: row.prompt_version ?? null,
+      schemaVersion: row.schema_version ?? null,
+      provider: row.provider ?? null,
+      model: row.model ?? null,
+      sourceHash: row.source_hash ?? null,
+      createdAt: row.created_at,
+      approvedAt: row.approved_at ?? null,
+      context: row.context ?? null,
+    });
+    contextByLesson.set(row.lesson_id, list);
+  }
+
+  const materialByLesson = new Map<string, LessonMaterialRow>();
+  for (const row of (materialRows ?? []) as Array<LessonMaterialRow & { lesson_id: string }>) {
+    materialByLesson.set(row.lesson_id, {
+      id: row.id,
+      original_filename: row.original_filename,
+      mime_type: row.mime_type,
+      size_bytes: row.size_bytes,
+      extraction_status: row.extraction_status,
+      extraction_error: row.extraction_error,
+      updated_at: row.updated_at,
+    });
+  }
+
+  // Server-only provider label for the panel badge. Only non-secret provider and
+  // model names are exposed; keys and prompts never reach the client.
+  const contextProviderHint = (() => {
+    const provider = (process.env.AI_PROVIDER ?? "").trim().toLowerCase();
+    if (provider === "openai") {
+      const model = (process.env.AI_MODEL ?? process.env.OPENAI_MODEL ?? "").trim();
+      return model ? `OpenAI Â· ${model}` : "OpenAI";
+    }
+    if (provider === "mock") return "AI-assisted";
+    return "Not configured";
+  })();
 
   const objectivesByLesson = new Map<string, LessonObjective[]>();
   const objectiveStatements = new Map<string, string>();
@@ -101,6 +194,28 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     });
   }
 
+  const classroomsById = new Map(((classrooms ?? []) as Classroom[]).map((classroom) => [classroom.id, classroom]));
+  const assignedClassroomsByLesson = new Map<string, { id: string; name: string }[]>();
+  for (const row of (assignmentRows ?? []) as { lesson_id: string; classroom_id: string }[]) {
+    const classroom = classroomsById.get(row.classroom_id);
+    if (!classroom) continue;
+    const list = assignedClassroomsByLesson.get(row.lesson_id) ?? [];
+    list.push({ id: classroom.id, name: classroom.name });
+    assignedClassroomsByLesson.set(row.lesson_id, list);
+  }
+  const analysisClassroomsByLesson = new Map<string, string[]>();
+  for (const row of (analysisRows ?? []) as { lesson_id: string; classroom_id: string }[]) {
+    const list = analysisClassroomsByLesson.get(row.lesson_id) ?? [];
+    list.push(row.classroom_id);
+    analysisClassroomsByLesson.set(row.lesson_id, list);
+  }
+  const interventionsByLesson = new Map<string, { classroomId: string; objectiveId: string; status: string }[]>();
+  for (const row of (interventionRows ?? []) as { lesson_id: string; classroom_id: string; objective_id: string; status: string }[]) {
+    const list = interventionsByLesson.get(row.lesson_id) ?? [];
+    list.push({ classroomId: row.classroom_id, objectiveId: row.objective_id, status: row.status });
+    interventionsByLesson.set(row.lesson_id, list);
+  }
+
   const lastRunByLesson = new Map<string, LastRun>();
   for (const row of (runRows ?? []) as (LastRun & { lesson_id: string | null })[]) {
     if (!row.lesson_id || lastRunByLesson.has(row.lesson_id)) continue;
@@ -111,7 +226,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
   const { setup: challengeSetup } = resolveChallengeGenerator();
   const notice = params.notice ? NOTICES[params.notice] : undefined;
 
-  // Metrics are derived from data already loaded above — no extra queries.
+  // Metrics are derived from data already loaded above â€” no extra queries.
   const classCount = (classrooms ?? []).length;
   // Sum of per-classroom member counts: this counts student PLACES, not unique students.
   const studentPlaces = ((classrooms ?? []) as Classroom[]).reduce(
@@ -140,9 +255,14 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
           Create classes, save lesson material, approve the objectives students will see, then read the evidence.
         </p>
       </div>
-      <a className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-500 px-5 text-sm font-extrabold text-forest-900 hover:bg-lime-600" href="#classes">
-        <Icon name="layers" size={16} />Go to my classes
-      </a>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-extrabold text-ink hover:bg-mint-50" href="/teacher/school">
+          <Icon name="school" size={16} />School workspace
+        </Link>
+        <a className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-500 px-5 text-sm font-extrabold text-forest-900 hover:bg-lime-600" href="#classes">
+          <Icon name="layers" size={16} />Go to my classes
+        </a>
+      </div>
     </div>
     {params.error && <p className="mt-5 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}{params.detail && <span className="mt-1 block text-xs opacity-80">{params.detail}</span>}</p>}
     {notice && <p className="mt-5 rounded-lg bg-leaf-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{notice}</p>}
@@ -211,7 +331,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
                     <input name="lessonId" type="hidden" value={lesson.id} />
                     <label className="sr-only" htmlFor={`class-${lesson.id}`}>Assign to class</label>
                     <select className="min-h-11 rounded-lg border border-line-strong bg-white px-2 text-[12.5px]" defaultValue="" id={`class-${lesson.id}`} name="classroomId" required>
-                      <option disabled value="">Assign to…</option>
+                      <option disabled value="">Assign toâ€¦</option>
                       {(classrooms as Classroom[]).map((classroom) => <option key={classroom.id} value={classroom.id}>{classroom.name}</option>)}
                     </select>
                     <button className="min-h-11 rounded-full border border-plant-600 px-3 text-[12.5px] font-bold text-plant-700 hover:bg-mint-50" type="submit">Assign</button>
@@ -224,6 +344,29 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
                 <details className="mt-2 rounded-lg border border-line">
                   <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-[12.5px] font-bold text-forest-800">Challenges <span className="font-normal text-ink-muted">{(() => { const assessment = assessmentByLesson.get(lesson.id); return assessment ? `${assessment.questions.length} questions` : "not generated"; })()}</span></summary>
                   <div className="px-2 pb-2"><AssessmentPanel approvedObjectiveCount={approved} assessment={assessmentByLesson.get(lesson.id) ?? null} lessonId={lesson.id} objectiveStatements={objectiveStatements} setup={challengeSetup} /></div>
+                </details>
+                <details className="mt-2 rounded-lg border border-line" open>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-[12.5px] font-bold text-forest-800">Supporting material <span className="font-normal text-ink-muted">{materialByLesson.get(lesson.id) ? "uploaded" : "none"}</span></summary>
+                  <div className="px-2 pb-2"><LessonMaterialsPanel lessonId={lesson.id} material={materialByLesson.get(lesson.id) ?? null} /></div>
+                </details>
+                <details className="mt-2 rounded-lg border border-line">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-[12.5px] font-bold text-forest-800">Private lesson context <span className="font-normal text-ink-muted">{(() => { const list = contextByLesson.get(lesson.id) ?? []; if (list.length === 0) return "not generated"; const latest = list[0]; return `${latest.status} Â· v${latest.version}`; })()}</span></summary>
+                  <div className="px-2 pb-2"><LessonContextPanel contexts={contextByLesson.get(lesson.id) ?? []} lessonId={lesson.id} returnTo="/teacher" providerHint={contextProviderHint} /></div>
+                </details>
+                <details className="mt-2 rounded-lg border border-line">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center px-3 text-[12.5px] font-bold text-forest-800">Guided workflow <span className="font-normal text-ink-muted">one step at a time</span></summary>
+                  <div className="px-2 pb-2">
+                    <OrchestrationPanel
+                      analysisClassroomIds={analysisClassroomsByLesson.get(lesson.id) ?? []}
+                      approvedObjectives={objectives.filter((objective) => objective.approved).map((objective) => ({ id: objective.id, statement: objective.statement }))}
+                      assessmentStatus={assessmentByLesson.get(lesson.id)?.status ?? null}
+                      classrooms={assignedClassroomsByLesson.get(lesson.id) ?? []}
+                      contextStatus={(contextByLesson.get(lesson.id)?.find((context) => context.status === "draft" || context.status === "approved")?.status ?? null) as "draft" | "approved" | null}
+                      interventions={interventionsByLesson.get(lesson.id) ?? []}
+                      lessonId={lesson.id}
+                      teacherId={user?.id ?? "teacher"}
+                    />
+                  </div>
                 </details>
               </article>;
             })}
@@ -277,7 +420,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
             <h2 className="text-lg font-extrabold">Create a class</h2>
             <p className="mt-2 text-[12.5px] leading-6 text-ink-muted">Students join with the generated code. Grade and subject are optional and only tune the level of explanations.</p>
             <label className="mt-4 block text-sm font-semibold">Class name
-              <input className="mt-2 min-h-11 w-full rounded-lg border border-line-strong px-3 font-normal" maxLength={80} name="name" placeholder="Grade 8 Science — Ecosystems" required />
+              <input className="mt-2 min-h-11 w-full rounded-lg border border-line-strong px-3 font-normal" maxLength={80} name="name" placeholder="Grade 8 Science â€” Ecosystems" required />
             </label>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-semibold">Grade <span className="font-normal text-ink-muted">(optional)</span>
@@ -300,8 +443,9 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
             <label className="mt-3 block text-sm font-semibold">Learning objective <span className="font-normal text-ink-muted">(optional note for the analyser)</span>
               <input className="mt-2 min-h-11 w-full rounded-lg border border-line-strong px-3 font-normal" maxLength={500} name="learningObjective" />
             </label>
-            <label className="mt-3 block text-sm font-semibold">Lesson content
-              <textarea className="mt-2 min-h-32 w-full rounded-lg border border-line-strong px-3 py-2 font-normal" maxLength={20000} name="content" placeholder="Paste the lesson material here…" required />
+            <label className="mt-3 block text-sm font-semibold">Core lesson text <span className="font-normal text-danger-700">(required)</span>
+              <textarea className="mt-2 min-h-40 w-full rounded-lg border border-line-strong px-3 py-2 font-normal" maxLength={20000} minLength={40} name="content" placeholder="Write or paste the core explanation students will learn from. Supporting files will be added in a later step." required />
+              <span className="mt-1 block text-xs font-normal leading-5 text-ink-muted">Required: at least 40 characters. This is the source of truth for AI explanations; uploaded supporting materials will be additional evidence.</span>
             </label>
             <button className="mt-4 min-h-11 rounded-lg bg-lime-500 px-5 text-sm font-bold text-forest-900 hover:bg-lime-600" type="submit">Save lesson</button>
           </form>
@@ -310,3 +454,4 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     </details>
   </section>;
 }
+

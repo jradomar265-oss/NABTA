@@ -1,0 +1,21 @@
+{
+  "login": {
+    "url": "http://localhost:3001/student",
+    "body": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nA\nHello, Amina\nReady to grow\n\n✦\n✦\n✧\nsomething\nsomething today?\nAsk a question\n\nPERSONAL PRACTICE\n\nA little more practice\nChoose when you are ready\n\nNo extra practice is needed right now. Keep exploring your lessons.\n\nLess"
+  },
+  "desktop": {
+    "url": "http://localhost:3001/student",
+    "explore": true,
+    "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nA\nHello, Amina\nReady to grow\n\n✦\n✦\n✧\nsomething\nsomething today?\nAsk a question\n\nPERSONAL PRACTICE\n\nA little more practice\nChoose when you are ready\n\nNo extra practice is needed right now. Keep exploring your lessons.\n\nLessons\nAsk buddy\nProgress\nToday's learning\nView all\nFood chains and energy transfer\nGrade 8 Science — Ecosystems · Completed\nProducers and consumers\nGrade 8 Science — Ecosystems · Completed\nEnergy pyramids\nGrade 8 Science — Ecosystems · Waiting for your teacher"
+  },
+  "mobileBefore": "A\nHello, Amina\nReady to grow\n\n✦\n✦\n✧\nsomething\nsomething today?\nAsk a question\n\nPERSONAL PRACTICE\n\nA little more practice\nChoose when you are ready\n\nNo extra practice is needed right now. Keep exploring your lessons.\n\nLessons\nAsk buddy\nProgress\nToday's learning\nView all\nFood chains and energy transfer\nGrade 8 Science — Ecosystems · Completed\nProducers and consumers\nGrade 8 Science — Ecosystems · Completed\nEnergy pyramids\nGrade 8 Science — Ecosystems · Waiting for your teacher\nHome",
+  "mobileAfter": "A\nHello, Amina\nReady to grow\n\n✦\n✦\n✧\nsomething\nsomething today?\nAsk a question\n\nPERSONAL PRACTICE\n\nA little more practice\nChoose when you are ready\n\nNo extra practice is needed right now. Keep exploring your lessons.\n\nLessons\nAsk buddy\nProgress\nToday's learning\nView all\nFood chains and energy transfer\nGrade 8 Science — Ecosystems · Completed\nProducers and consumers\nGrade 8 Science — Ecosystems · Completed\nEnergy pyramids\nGrade 8 Science — Ecosystems · Waiting for your teacher\nHome",
+  "profileBefore": {
+    "url": "http://localhost:3001/student/profile",
+    "hasForm": true
+  },
+  "profileAfter": {
+    "url": "http://localhost:3001/student/profile?notice=profile-updated",
+    "text": "N\nNABTA\nHome\nBuddy\nCompetitions\nLeaderboards\nShop\nProfile\n\nLearn. Play. Grow.\n\nProfile\n\nProfile updated.\n\nA\n\nAmina QA\n\nLevel 1 learner\n62 / 100 XP to level 2\n62 XP total\nEdit profile\n\nYour name and learner marker are visible in your learning space.\n\nDisplay name\nLearner marker\n🌱\nSprout\n☀️\nSun\n🍃\nLeaf\nSave profile\n62\nXP points\n2\nChallenges\n3/3\nLessons started\n\nXP is awarded once per challenge and calculated on the server. Understanding earns more than speed.\n\nAchievements\nFirst Quest\nSubmitted your first challenge.\nPerfect Score\nEvery answer correct on a challenge.\nSaved\nSaved resources\nYour bookmarked notes & lessons\nPractice history\nWhat you have completed so far\nMy classes\nGrade 8 Science — Ecosystems\nSign out"
+  }
+}

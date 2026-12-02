@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { signOut } from "@/app/actions/auth";
+import { BrandLockup } from "@/components/brand/nabta-logo";
 import { Icon } from "@/components/ui/icon";
 import type { AppRole } from "@/lib/auth/require-role";
 
@@ -100,16 +101,8 @@ export function WorkspaceShell({
     <div className="surface-gradient min-h-screen text-ink" data-surface="teacher">
       {/* ---------- desktop rail ---------- */}
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-line bg-white lg:flex">
-        <div className="flex items-center gap-2.5 px-5 py-5">
-          <Link aria-label="NABTA home" className="grid size-11 place-items-center rounded-lg" href="/">
-            <span className="grid size-9 place-items-center rounded-lg bg-plant-600 text-white">
-              <Icon name="leaf" size={20} />
-            </span>
-          </Link>
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-extrabold tracking-[-0.02em] text-forest-800">NABTA</p>
-            <p className="truncate text-[11px] text-ink-muted">{title}</p>
-          </div>
+        <div className="px-5 py-5">
+          <BrandLockup size={40} subtitle={title} />
         </div>
 
         <nav aria-label="Teacher" className="flex-1 space-y-1 px-3">
@@ -149,12 +142,7 @@ export function WorkspaceShell({
       {/* ---------- mobile top bar ---------- */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">
-          <Link aria-label="NABTA home" className="flex min-h-11 items-center gap-2" href="/">
-            <span className="grid size-8 place-items-center rounded-lg bg-plant-600 text-white">
-              <Icon name="leaf" size={16} />
-            </span>
-            <span className="text-[15px] font-extrabold tracking-[-0.02em] text-forest-800">NABTA</span>
-          </Link>
+          <BrandLockup size={30} wordmarkClassName="text-[15px]" />
           <div className="flex items-center gap-2">
             <span className="max-w-[8rem] truncate text-[11px] font-semibold text-ink-muted">{displayName}</span>
             <form action={signOut}>
@@ -194,7 +182,7 @@ export function WorkspaceShell({
                   aria-current={active ? "location" : undefined}
                   className={
                     active
-                      ? "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] bg-forest-800 px-1 py-1.5 text-[10px] font-bold text-white"
+                      ? "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] bg-white px-1 py-1.5 text-[10px] font-bold text-forest-800 ring-1 ring-lime-500/50 shadow-soft"
                       : "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-[10px] font-bold text-ink-muted"
                   }
                   href={item.href}

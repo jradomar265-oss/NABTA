@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V3 prototype — Discover the world</title><style>
+  :root{
+    --lime-50:#edf8d9;--lime-400:#d4f56b;--lime-500:#c7f04a;
+    --plant-50:#edf7f1;--plant-100:#d6ede0;--plant-500:#2e9166;--plant-600:#227a55;--plant-700:#1a5f43;
+    --forest-600:#1c5744;--forest-700:#154234;--forest-800:#0f2e24;--forest-900:#0a1f18;
+    --leaf-50:#eaf6e6;--leaf-600:#3f9a4e;--leaf-700:#2f7a3a;
+    --mint-50:#f4f9f5;--mint-100:#e6f2ea;
+    --canvas:#fbfaf6;--surface:#fff;--surface-muted:#f1efe8;
+    --line:#e3dfd4;--line-strong:#cfcabd;
+    --ink:#141c18;--ink-soft:#3e4a44;--ink-muted:#66736d;
+    --r-md:.75rem;--r-lg:1rem;--r-xl:1.5rem;
+    --shadow-soft:0 1px 2px rgb(20 40 31/.05),0 8px 24px -12px rgb(20 40 31/.18);
+    --shadow-lift:0 2px 4px rgb(20 40 31/.06),0 18px 40px -20px rgb(20 40 31/.28);
+    --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+  :focus-visible{outline:3px solid var(--plant-600);outline-offset:2px;border-radius:4px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--plant-600);margin:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.4rem;
+       border-radius:var(--r-md);font-size:14px;font-weight:800;border:1px solid transparent}
+  .btn-primary{background:var(--plant-600);color:#fff;box-shadow:0 10px 24px -14px rgb(34 122 85/.85)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--line-strong)}
+  .mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--plant-600);color:#fff}
+  .brand{display:inline-flex;align-items:center;gap:.65rem;font-weight:800;font-size:17px;letter-spacing:-.02em}
+
+  body{background:var(--canvas)}
+  .nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--canvas) 90%,transparent);backdrop-filter:blur(10px);
+       border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1200px;margin:0 auto;height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 32px}
+  .nav-links{display:flex;gap:4px}
+  .nav-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .hero{max-width:1200px;margin:0 auto;padding:56px 32px 0;display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
+  @media(min-width:1000px){.hero{grid-template-columns:1fr 1.1fr;padding-top:72px}}
+  h1{font-size:clamp(2.6rem,4.6vw,4.2rem);line-height:1.02;letter-spacing:-.04em;margin:14px 0 0;max-width:14ch;font-weight:800}
+  .lede{margin-top:18px;font-size:17px;line-height:1.7;color:var(--ink-soft);max-width:44ch}
+  .actions{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  /* the gate: world scene framed like an entrance */
+  .gate{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-lift)}
+  .gate img{width:100%;height:auto}
+  .gate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,31,24,.28) 0%,transparent 34%,transparent 66%,rgba(10,31,24,.4) 100%)}
+  .gate-label{position:absolute;left:18px;bottom:16px;z-index:2;display:flex;align-items:center;gap:10px;
+    background:rgba(10,31,24,.66);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);color:#fff;
+    border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:.02em}
+  .gate-pin{width:8px;height:8px;border-radius:999px;background:var(--lime-500);box-shadow:0 0 0 3px rgba(199,240,74,.28)}
+  .strip{max-width:1200px;margin:44px auto 0;padding:0 32px;display:grid;gap:14px}
+  @media(min-width:820px){.strip{grid-template-columns:repeat(3,1fr)}}
+  .pillar{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:18px 20px}
+  .pillar b{display:block;font-size:14px;margin-bottom:4px}
+  .pillar span{font-size:13px;line-height:1.6;color:var(--ink-muted)}
+  .split{max-width:1200px;margin:40px auto 0;padding:0 32px 72px;display:grid;gap:16px}
+  @media(min-width:820px){.split{grid-template-columns:1fr 1fr}}
+  .card{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:var(--surface);padding:26px 26px 28px}
+  .card h3{font-size:20px;letter-spacing:-.02em;margin:10px 0 8px}
+  .card p{font-size:13.5px;line-height:1.65;color:var(--ink-muted);max-width:40ch}
+  .card .thumb{margin-top:18px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .card .thumb img{width:100%;height:190px;object-fit:cover;object-position:center}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+       background:var(--leaf-50);color:var(--leaf-700);border-radius:999px;padding:5px 10px}
+  .tag.t{background:var(--mint-100);color:var(--forest-700)}
+</style></head><body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="#"><span class="mark" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg>
+  </span><span>NABTA</span></a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#">The world</a><a href="#">For students</a><a href="#">For teachers</a><a href="#">How it works</a>
+  </nav>
+  <div style="display:flex;gap:8px;align-items:center">
+    <a href="#" style="min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;color:var(--ink-soft)">Sign in</a>
+    <a class="btn btn-primary" href="#">Enter NABTA</a>
+  </div>
+</div></header>
+
+<section class="hero">
+  <div>
+    <p class="eyebrow">Learn. Play. Grow.</p>
+    <h1>Every lesson is a place you can reach.</h1>
+    <p class="lede">NABTA is one learning world. Students travel it — one quest, one path, one region at a time. Teachers see the same world as a map of their classrooms, progress and evidence.</p>
+    <div class="actions"><a class="btn btn-primary" href="#">Enter NABTA</a><a class="btn btn-ghost" href="#">Walk the trail</a></div>
+  </div>
+  <div class="gate">
+    <img src="../../../public/assets/nabta/world/previews/world-preview.png" alt="The NABTA learning world: a forest trail crossing a river bridge toward a cliff gate, with quest markers along the path.">
+    <div class="gate-label"><span class="gate-pin" aria-hidden="true"></span>Forest Clearing · Region 1 of 4</div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="pillar"><b>One world, not three apps</b><span>The landing page, the student path and the teacher atlas are the same place seen from three vantages.</span></div>
+  <div class="pillar"><b>Progress you can walk</b><span>Completed lessons stay behind you on the trail. The next quest opens when the learning work is done.</span></div>
+  <div class="pillar"><b>Evidence the teacher can read</b><span>Every answer becomes evidence. Below three answers, accuracy is withheld rather than guessed.</span></div>
+</div>
+
+<div class="split">
+  <article class="card">
+    <span class="tag">For students</span>
+    <h3>Explore the world</h3>
+    <p>Pan the map, walk the trail, and open the next quest. The companion travels with you and answers questions about the lesson — never your challenge answers.</p>
+    <div class="thumb"><img src="../../../public/assets/nabta/world/previews/world-preview.png" alt="The student world view with the learning path and quest markers."></div>
+  </article>
+  <article class="card">
+    <span class="tag t">For teachers</span>
+    <h3>Read the atlas</h3>
+    <p>See every classroom as a region on the same map. Open a region to reach the evidence ledger: objectives, sample sizes, and the interventions you control.</p>
+    <div class="thumb"><img src="../../../public/assets/nabta/world/previews/world-preview.png" alt="The teacher atlas view of the same world." style="filter:saturate(.55) brightness(1.02)"></div>
+  </article>
+</div>
+</body></html>

@@ -1,0 +1,858 @@
+{
+ "curated": [
+  {
+   "id": "VG001",
+   "file": "vegetation-full/veg_001_227x250.png",
+   "dims": [
+    227,
+    250
+   ],
+   "cat": "tree"
+  },
+  {
+   "id": "VG002",
+   "file": "vegetation-full/veg_002_228x256.png",
+   "dims": [
+    228,
+    256
+   ],
+   "cat": "tree"
+  },
+  {
+   "id": "VG003",
+   "file": "vegetation-full/veg_003_229x262.png",
+   "dims": [
+    229,
+    262
+   ],
+   "cat": "tree"
+  },
+  {
+   "id": "VG004",
+   "file": "vegetation-full/veg_004_161x257.png",
+   "dims": [
+    161,
+    257
+   ],
+   "cat": "tree"
+  },
+  {
+   "id": "VG005",
+   "file": "vegetation-full/veg_005_207x266.png",
+   "dims": [
+    207,
+    266
+   ],
+   "cat": "tree"
+  },
+  {
+   "id": "VG006",
+   "file": "vegetation-full/veg_006_193x266.png",
+   "dims": [
+    193,
+    266
+   ],
+   "cat": "tree"
+  },
+  {
+   "id": "VG007",
+   "file": "vegetation-corrected/veg_007_234x265_corrected_230x265.png",
+   "dims": [
+    230,
+    265
+   ],
+   "cat": "corrected"
+  },
+  {
+   "id": "VG012",
+   "file": "vegetation-corrected/veg_012_101x140_corrected_98x140.png",
+   "dims": [
+    98,
+    140
+   ],
+   "cat": "corrected"
+  },
+  {
+   "id": "VG015",
+   "file": "vegetation-full/veg_015_126x127.png",
+   "dims": [
+    126,
+    127
+   ],
+   "cat": "tree_flowering"
+  },
+  {
+   "id": "VG016",
+   "file": "vegetation-full/veg_016_117x114.png",
+   "dims": [
+    117,
+    114
+   ],
+   "cat": "bush_flowering"
+  },
+  {
+   "id": "VG017",
+   "file": "vegetation-full/veg_017_118x114.png",
+   "dims": [
+    118,
+    114
+   ],
+   "cat": "bush"
+  },
+  {
+   "id": "VG019",
+   "file": "vegetation-full/veg_019_147x110.png",
+   "dims": [
+    147,
+    110
+   ],
+   "cat": "bush"
+  },
+  {
+   "id": "VG020",
+   "file": "vegetation-full/veg_020_140x113.png",
+   "dims": [
+    140,
+    113
+   ],
+   "cat": "bush_flowering"
+  },
+  {
+   "id": "VG021",
+   "file": "vegetation-full/veg_021_173x107.png",
+   "dims": [
+    173,
+    107
+   ],
+   "cat": "bush"
+  },
+  {
+   "id": "VG022",
+   "file": "vegetation-full/veg_022_109x90.png",
+   "dims": [
+    109,
+    90
+   ],
+   "cat": "bush"
+  },
+  {
+   "id": "VG023",
+   "file": "vegetation-full/veg_023_154x103.png",
+   "dims": [
+    154,
+    103
+   ],
+   "cat": "bush_pair_composite"
+  },
+  {
+   "id": "VG024",
+   "file": "vegetation-full/veg_024_123x101.png",
+   "dims": [
+    123,
+    101
+   ],
+   "cat": "bush"
+  },
+  {
+   "id": "VG025",
+   "file": "vegetation-full/veg_025_147x125.png",
+   "dims": [
+    147,
+    125
+   ],
+   "cat": "bush_flowering"
+  },
+  {
+   "id": "VG026",
+   "file": "vegetation-full/veg_026_121x107.png",
+   "dims": [
+    121,
+    107
+   ],
+   "cat": "bush_flowering"
+  },
+  {
+   "id": "VG029",
+   "file": "vegetation-full/veg_029_106x86.png",
+   "dims": [
+    106,
+    86
+   ],
+   "cat": "bush"
+  },
+  {
+   "id": "VG034",
+   "file": "vegetation-full/veg_034_90x76.png",
+   "dims": [
+    90,
+    76
+   ],
+   "cat": "flower_plant"
+  },
+  {
+   "id": "VG035",
+   "file": "vegetation-full/veg_035_79x85.png",
+   "dims": [
+    79,
+    85
+   ],
+   "cat": "small_tree"
+  },
+  {
+   "id": "VG036",
+   "file": "vegetation-full/veg_036_93x86.png",
+   "dims": [
+    93,
+    86
+   ],
+   "cat": "grass"
+  },
+  {
+   "id": "VG037",
+   "file": "vegetation-full/veg_037_103x87.png",
+   "dims": [
+    103,
+    87
+   ],
+   "cat": "grass"
+  },
+  {
+   "id": "VG038",
+   "file": "vegetation-full/veg_038_131x91.png",
+   "dims": [
+    131,
+    91
+   ],
+   "cat": "grass"
+  },
+  {
+   "id": "VG039",
+   "file": "vegetation-full/veg_039_124x93.png",
+   "dims": [
+    124,
+    93
+   ],
+   "cat": "grass"
+  },
+  {
+   "id": "VG040",
+   "file": "vegetation-full/veg_040_85x85.png",
+   "dims": [
+    85,
+    85
+   ],
+   "cat": "grass"
+  },
+  {
+   "id": "VG041",
+   "file": "vegetation-full/veg_041_89x78.png",
+   "dims": [
+    89,
+    78
+   ],
+   "cat": "grass"
+  },
+  {
+   "id": "VG042",
+   "file": "vegetation-full/veg_042_71x82.png",
+   "dims": [
+    71,
+    82
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG043",
+   "file": "vegetation-full/veg_043_68x80.png",
+   "dims": [
+    68,
+    80
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG044",
+   "file": "vegetation-full/veg_044_79x83.png",
+   "dims": [
+    79,
+    83
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG045",
+   "file": "vegetation-full/veg_045_61x81.png",
+   "dims": [
+    61,
+    81
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG046",
+   "file": "vegetation-full/veg_046_79x84.png",
+   "dims": [
+    79,
+    84
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG047",
+   "file": "vegetation-full/veg_047_82x80.png",
+   "dims": [
+    82,
+    80
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG048",
+   "file": "vegetation-full/veg_048_88x83.png",
+   "dims": [
+    88,
+    83
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG049",
+   "file": "vegetation-full/veg_049_91x81.png",
+   "dims": [
+    91,
+    81
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG050",
+   "file": "vegetation-full/veg_050_68x71.png",
+   "dims": [
+    68,
+    71
+   ],
+   "cat": "mushroom"
+  },
+  {
+   "id": "VG051",
+   "file": "vegetation-full/veg_051_56x67.png",
+   "dims": [
+    56,
+    67
+   ],
+   "cat": "mushroom"
+  },
+  {
+   "id": "VG052",
+   "file": "vegetation-full/veg_052_57x67.png",
+   "dims": [
+    57,
+    67
+   ],
+   "cat": "mushroom"
+  },
+  {
+   "id": "VG053",
+   "file": "vegetation-full/veg_053_109x90.png",
+   "dims": [
+    109,
+    90
+   ],
+   "cat": "leaf_cluster"
+  },
+  {
+   "id": "VG054",
+   "file": "vegetation-full/veg_054_92x76.png",
+   "dims": [
+    92,
+    76
+   ],
+   "cat": "leaf_cluster"
+  },
+  {
+   "id": "VG055",
+   "file": "vegetation-full/veg_055_88x99.png",
+   "dims": [
+    88,
+    99
+   ],
+   "cat": "leaf_cluster"
+  },
+  {
+   "id": "VG056",
+   "file": "vegetation-full/veg_056_72x98.png",
+   "dims": [
+    72,
+    98
+   ],
+   "cat": "leaf_cluster"
+  },
+  {
+   "id": "VG057",
+   "file": "vegetation-full/veg_057_25x27.png",
+   "dims": [
+    25,
+    27
+   ],
+   "cat": "lily_pad"
+  },
+  {
+   "id": "VG058",
+   "file": "vegetation-full/veg_058_33x39.png",
+   "dims": [
+    33,
+    39
+   ],
+   "cat": "mushroom"
+  },
+  {
+   "id": "VG059",
+   "file": "vegetation-full/veg_059_93x83.png",
+   "dims": [
+    93,
+    83
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG060",
+   "file": "vegetation-full/veg_060_79x77.png",
+   "dims": [
+    79,
+    77
+   ],
+   "cat": "flower"
+  },
+  {
+   "id": "VG068",
+   "file": "vegetation-full/veg_068_54x58.png",
+   "dims": [
+    54,
+    58
+   ],
+   "cat": "plant"
+  },
+  {
+   "id": "VG070",
+   "file": "vegetation-full/veg_070_83x64.png",
+   "dims": [
+    83,
+    64
+   ],
+   "cat": "plant_fern"
+  },
+  {
+   "id": "VG073",
+   "file": "vegetation-full/veg_073_63x50.png",
+   "dims": [
+    63,
+    50
+   ],
+   "cat": "fern"
+  },
+  {
+   "id": "VG074",
+   "file": "vegetation-full/veg_074_74x56.png",
+   "dims": [
+    74,
+    56
+   ],
+   "cat": "fern"
+  },
+  {
+   "id": "VG075",
+   "file": "vegetation-full/veg_075_179x95.png",
+   "dims": [
+    179,
+    95
+   ],
+   "cat": "wood_prop_log"
+  },
+  {
+   "id": "VG076",
+   "file": "vegetation-full/veg_076_170x112.png",
+   "dims": [
+    170,
+    112
+   ],
+   "cat": "stone_prop"
+  },
+  {
+   "id": "VG077",
+   "file": "vegetation-full/veg_077_160x116.png",
+   "dims": [
+    160,
+    116
+   ],
+   "cat": "stone_prop"
+  },
+  {
+   "id": "VG079",
+   "file": "vegetation-full/veg_079_115x112.png",
+   "dims": [
+    115,
+    112
+   ],
+   "cat": "stone_prop_arch"
+  },
+  {
+   "id": "VG080",
+   "file": "vegetation-full/veg_080_112x82.png",
+   "dims": [
+    112,
+    82
+   ],
+   "cat": "wood_prop_stump"
+  },
+  {
+   "id": "VG081",
+   "file": "vegetation-full/veg_081_32x22.png",
+   "dims": [
+    32,
+    22
+   ],
+   "cat": "lily_pad"
+  },
+  {
+   "id": "VG082",
+   "file": "vegetation-full/veg_082_30x20.png",
+   "dims": [
+    30,
+    20
+   ],
+   "cat": "lily_pad"
+  },
+  {
+   "id": "VG083",
+   "file": "vegetation-full/veg_083_26x22.png",
+   "dims": [
+    26,
+    22
+   ],
+   "cat": "lily_pad"
+  },
+  {
+   "id": "VG087",
+   "file": "vegetation-full/veg_087_71x59.png",
+   "dims": [
+    71,
+    59
+   ],
+   "cat": "stone_prop"
+  },
+  {
+   "id": "VG089",
+   "file": "vegetation-full/veg_089_42x29.png",
+   "dims": [
+    42,
+    29
+   ],
+   "cat": "stone_prop_moss"
+  }
+ ],
+ "placed_cells": 63,
+ "placement": {
+  "1,11": "VG001",
+  "1,14": "VG002",
+  "2,11": "VG003",
+  "2,13": "VG004",
+  "3,11": "VG005",
+  "3,13": "VG006",
+  "3,14": "VG007",
+  "4,11": "VG012",
+  "4,12": "VG015",
+  "4,14": "VG016",
+  "5,3": "VG017",
+  "5,4": "VG019",
+  "5,5": "VG020",
+  "5,6": "VG021",
+  "5,7": "VG022",
+  "5,8": "VG023",
+  "5,9": "VG024",
+  "5,10": "VG025",
+  "5,11": "VG026",
+  "5,12": "VG029",
+  "5,14": "VG034",
+  "6,3": "VG035",
+  "6,4": "VG036",
+  "6,6": "VG037",
+  "6,7": "VG038",
+  "6,8": "VG039",
+  "6,9": "VG040",
+  "7,3": "VG041",
+  "7,4": "VG042",
+  "7,5": "VG043",
+  "7,6": "VG044",
+  "7,7": "VG045",
+  "7,8": "VG046",
+  "8,3": "VG047",
+  "8,4": "VG048",
+  "9,3": "VG049",
+  "9,4": "VG050",
+  "10,3": "VG051",
+  "10,5": "VG052",
+  "10,9": "VG053",
+  "11,3": "VG054",
+  "11,4": "VG055",
+  "11,5": "VG056",
+  "13,9": "VG058",
+  "13,10": "VG059",
+  "14,7": "VG060",
+  "14,10": "VG068",
+  "15,6": "VG070",
+  "15,7": "VG073",
+  "15,10": "VG074",
+  "16,4": "VG075",
+  "16,7": "VG076",
+  "17,4": "VG077",
+  "17,5": "VG079",
+  "19,1": "VG080",
+  "19,2": "VG087",
+  "20,1": "VG089",
+  "20,4": "VG001",
+  "21,1": "VG002",
+  "21,4": "VG003",
+  "22,1": "VG004",
+  "22,3": "VG005",
+  "22,4": "VG006"
+ },
+ "decoration_cells_available": 63,
+ "rules": [
+  "never on trail cells",
+  "never on node cells",
+  "never on water",
+  "never on props",
+  "one sprite per cell max",
+  "large trees limited to 6 to protect path readability",
+  "lily pads restricted to water cells (not land decoration)"
+ ],
+ "reuse_audit": {
+  "reused_assets": 6,
+  "total_uses": 63,
+  "distinct": 57,
+  "detail": [
+   {
+    "asset_id": "VG001",
+    "category": "tree",
+    "uses": 2,
+    "cells": [
+     [
+      20,
+      4
+     ],
+     [
+      1,
+      11
+     ]
+    ],
+    "manhattan_min": 26,
+    "chebyshev_min": 19,
+    "adjacent": false
+   },
+   {
+    "asset_id": "VG002",
+    "category": "tree",
+    "uses": 2,
+    "cells": [
+     [
+      21,
+      1
+     ],
+     [
+      1,
+      14
+     ]
+    ],
+    "manhattan_min": 33,
+    "chebyshev_min": 20,
+    "adjacent": false
+   },
+   {
+    "asset_id": "VG003",
+    "category": "tree",
+    "uses": 2,
+    "cells": [
+     [
+      21,
+      4
+     ],
+     [
+      2,
+      11
+     ]
+    ],
+    "manhattan_min": 26,
+    "chebyshev_min": 19,
+    "adjacent": false
+   },
+   {
+    "asset_id": "VG004",
+    "category": "tree",
+    "uses": 2,
+    "cells": [
+     [
+      22,
+      1
+     ],
+     [
+      2,
+      13
+     ]
+    ],
+    "manhattan_min": 32,
+    "chebyshev_min": 20,
+    "adjacent": false
+   },
+   {
+    "asset_id": "VG005",
+    "category": "tree",
+    "uses": 2,
+    "cells": [
+     [
+      22,
+      3
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "manhattan_min": 27,
+    "chebyshev_min": 19,
+    "adjacent": false
+   },
+   {
+    "asset_id": "VG006",
+    "category": "tree",
+    "uses": 2,
+    "cells": [
+     [
+      22,
+      4
+     ],
+     [
+      3,
+      13
+     ]
+    ],
+    "manhattan_min": 28,
+    "chebyshev_min": 19,
+    "adjacent": false
+   }
+  ],
+  "rule": "round-robin over 57 land sprites for 63 cells; 6 sprites repeat",
+  "assessment": "no duplicate pair is orthogonally or diagonally adjacent"
+ },
+ "placement_base_audit": {
+  "total_placements": 63,
+  "by_base_status": {
+   "GAP_L3_NO_FLAT_TOP": 9,
+   "VERIFIED": 54
+  },
+  "not_on_verified_ground": 9,
+  "flagged": [
+   {
+    "cell": [
+     19,
+     1
+    ],
+    "asset_id": "VG080",
+    "category": "wood_prop_stump",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     20,
+     1
+    ],
+    "asset_id": "VG089",
+    "category": "stone_prop_moss",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     21,
+     1
+    ],
+    "asset_id": "VG002",
+    "category": "tree",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     22,
+     1
+    ],
+    "asset_id": "VG004",
+    "category": "tree",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     19,
+     2
+    ],
+    "asset_id": "VG087",
+    "category": "stone_prop",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     22,
+     3
+    ],
+    "asset_id": "VG005",
+    "category": "tree",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     20,
+     4
+    ],
+    "asset_id": "VG001",
+    "category": "tree",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     21,
+     4
+    ],
+    "asset_id": "VG003",
+    "category": "tree",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   },
+   {
+    "cell": [
+     22,
+     4
+    ],
+    "asset_id": "VG006",
+    "category": "tree",
+    "base_asset_status": "GAP_L3_NO_FLAT_TOP",
+    "renderable_as_intended": false,
+    "why": "no verified ground base under this cell; sprite would render floating over missing/incorrect terrain"
+   }
+  ],
+  "reused_trees_on_gap_cells": 6,
+  "rule": "a placement is MAPPED only when its cell has a VERIFIED ground base; otherwise it is GROUND_BASE_ABSENT and must not be read as a finished decoration",
+  "gap_08": "remains OPEN"
+ }
+}

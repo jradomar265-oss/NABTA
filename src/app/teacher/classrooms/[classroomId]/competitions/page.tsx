@@ -7,6 +7,7 @@ import {
   createCompetition,
   publishCompetition,
   rebuildCompetitionResults,
+  settleCompetitionXp,
   updateCompetitionDraft,
 } from "@/app/actions/competitions";
 import { Icon } from "@/components/icons";
@@ -26,7 +27,9 @@ const NOTICES: Record<string, string> = {
   "competition-closed": "Competition closed and results built.",
   "results-rebuilt": "Results recalculated as a new audited revision.",
   "results-unchanged": "Nothing changed in the source data, so results were left as they are.",
-  "xp-awarded": "Competition XP awarded. Repeating this never duplicates an award.",
+  "xp-awarded": "Competition awards created. XP is not spendable until you settle them.",
+  "xp-settled": "Competition XP settled into student profiles.",
+  "xp-already-settled": "Competition XP was already settled. Nothing was duplicated.",
   "marks-approved": "Marks approved for that student.",
 };
 
@@ -214,6 +217,13 @@ export default async function TeacherCompetitionsPage({
             const marksByStudent = new Map(
               activeAwards.filter((award) => award.kind === "marks").map((award) => [award.student_id, award.amount]),
             );
+            const eligibleXpAwards = activeAwards.filter(
+              (award) =>
+                award.settlement_eligible &&
+                (award.kind === "xp_winner" || award.kind === "xp_participation"),
+            );
+            const settledXpAwards = eligibleXpAwards.filter((award) => award.settled).length;
+            const pendingXpAwards = eligibleXpAwards.filter((award) => !award.settled).length;
             return (
               <li className="rounded-2xl border border-line bg-white p-5 shadow-soft" key={competition.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -373,6 +383,19 @@ export default async function TeacherCompetitionsPage({
                           Award competition XP
                         </button>
                       </form>
+                      <form action={settleCompetitionXp}>
+                        <input name="classroomId" type="hidden" value={classroomId} />
+                        <input name="competitionId" type="hidden" value={competition.id} />
+                        <button
+                          className="nb-btn nb-btn-lime !min-h-10"
+                          disabled={!rewardsUnlocked || pendingXpAwards === 0}
+                          type="submit"
+                        >
+                          {pendingXpAwards > 0
+                            ? `Settle ${pendingXpAwards} XP award${pendingXpAwards === 1 ? "" : "s"}`
+                            : "XP settled"}
+                        </button>
+                      </form>
                       <details className="rounded-xl border border-line">
                         <summary className="cursor-pointer px-3 py-2.5 text-[12px] font-extrabold text-forest-800">Recalculate results</summary>
                         <form action={rebuildCompetitionResults} className="flex flex-wrap items-end gap-2 px-3 pb-3">
@@ -397,7 +420,11 @@ export default async function TeacherCompetitionsPage({
                             </li>
                           ))}
                         </ul>
-                        <p className="mt-2 text-[11px] leading-5 text-ink-muted">{nextRevisionHint}</p>
+                        <p className="mt-2 text-[11px] leading-5 text-ink-muted">
+                          {eligibleXpAwards.length > 0
+                            ? `${settledXpAwards} settled · ${pendingXpAwards} pending. ${nextRevisionHint}`
+                            : nextRevisionHint}
+                        </p>
                       </div>
                     )}
                   </div>

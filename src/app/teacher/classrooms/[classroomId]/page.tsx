@@ -4,11 +4,16 @@ import { ClassroomHeader } from "@/features/teacher-classroom/components/classro
 import { AssignedLessons } from "@/features/teacher-classroom/components/assigned-lessons";
 import { ClassroomSnapshot } from "@/features/teacher-classroom/components/classroom-snapshot";
 import { ObjectiveEvidence } from "@/features/teacher-classroom/components/objective-evidence";
+import { DifficultyAdaptationPanel } from "@/features/teacher-classroom/components/difficulty-adaptation-panel";
+import { ClassroomShopSettingsPanel } from "@/features/economy/components/classroom-shop-settings-panel";
+import { isRetryableLoadError } from "@/features/economy/economy-state";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 import { challengeCompletion, challengeOpportunities } from "@/lib/teacher/analytics";
 import { notFound } from "next/navigation";
 
 import { generateLearningAnalysis } from "@/app/actions/analysis";
-import { approveIntervention, assignIntervention, createIntervention } from "@/app/actions/interventions";
+import { assignIntervention, createIntervention } from "@/app/actions/interventions";
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolveLearningAnalyst } from "@/lib/ai";
@@ -45,6 +50,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
     .maybeSingle();
   if (!classroom) notFound();
 
+  const { data: shopSettings, error: shopSettingsError } = await supabase
+    .from("classroom_shop_settings")
+    .select("shop_enabled")
+    .eq("classroom_id", classroomId)
+    .maybeSingle();
+
   const { data: assignmentRows } = await supabase
     .from("lesson_assignments")
     .select("lesson_id, lessons(id, title)")
@@ -64,6 +75,10 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
   const objectives = allObjectiveRows
     .filter((row) => row.approved)
     .map((row) => ({ id: row.id, statement: row.statement }));
+  const approvedObjectivesByLesson = new Map<string, number>();
+  for (const row of allObjectiveRows) {
+    if (row.approved) approvedObjectivesByLesson.set(row.lesson_id, (approvedObjectivesByLesson.get(row.lesson_id) ?? 0) + 1);
+  }
 
   const { data: assessmentRows } = lessonIds.length
     ? await supabase.from("assessments").select("id, lesson_id, kind, status").in("lesson_id", lessonIds)
@@ -113,10 +128,15 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
     }
   }
 
-  const { data: memberRows } = await supabase.from("classroom_memberships").select("student_id, profiles(display_name)").eq("classroom_id", classroomId);
-  const students = ((memberRows ?? []) as { student_id: string; profiles: { display_name: string } | { display_name: string }[] | null }[]).map((row) => ({
+  const { data: memberRows } = await supabase
+    .from("classroom_memberships")
+    .select("student_id")
+    .eq("classroom_id", classroomId);
+  const classroomNames = await loadClassroomStudentNames(supabase, [classroomId]);
+  const nameByStudentId = classroomNames.ok ? classroomNames.byStudentId : new Map<string, string>();
+  const students = ((memberRows ?? []) as { student_id: string }[]).map((row) => ({
     id: row.student_id,
-    displayName: firstRow<{ display_name: string }>(row.profiles)?.display_name ?? "Student",
+    displayName: nameByStudentId.get(row.student_id) ?? "Student",
   }));
 
   const facts: AnalysisFacts = buildAnalysisFacts({
@@ -154,10 +174,10 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
   const { data: interventionRows } = await supabase
     .from("interventions")
-    .select("id, title, rationale, status, created_at, objective_id")
+    .select("id, title, rationale, status, created_at, objective_id, reviewed_at, reviewed_revision, scope")
     .eq("classroom_id", classroomId)
     .order("created_at", { ascending: false });
-  const interventions = (interventionRows ?? []) as { id: string; title: string; rationale: string; status: string; created_at: string; objective_id: string | null }[];
+  const interventions = (interventionRows ?? []) as { id: string; title: string; rationale: string; status: string; created_at: string; objective_id: string | null; reviewed_at: string | null; reviewed_revision: string | null; scope: string }[];
 
   // Snapshot figures come from the same definitions used by /teacher/analytics, so the
   // two pages can never report different completion numbers for the same classroom.
@@ -220,6 +240,17 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
       {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
       {query.notice === "analysis-saved" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Analysis saved. The numbers below were computed from stored answers; the observations are interpretations.</p>}
+      {query.notice === "challenges-generated" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Adapted challenge draft generated. The approved difficulty mix was applied to the next draft only; review and approve it from the teacher studio.</p>}
+      {query.notice === "Classroom shop setting saved." && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Classroom shop setting saved.</p>}
+
+      <section className="scroll-mt-28" id="shop-settings">
+        <ClassroomShopSettingsPanel
+          classroomId={classroomId}
+          retryHref={isRetryableLoadError(shopSettingsError) ? `/teacher/classrooms/${classroomId}` : undefined}
+          shopEnabled={shopSettings?.shop_enabled === true}
+          unavailable={Boolean(shopSettingsError)}
+        />
+      </section>
 
       <div className="scroll-mt-28" id="overview">
       <ClassroomSnapshot
@@ -245,6 +276,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
             { href: "#evidence", label: "Evidence" },
             { href: "#analysis", label: "Analysis" },
             { href: "#interventions", label: "Practice" },
+            { href: "#shop-settings", label: "Shop" },
           ].map((item) => (
             <li className="shrink-0" key={item.href}>
               <a className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[12.5px] font-bold text-ink-soft hover:bg-mint-50 hover:text-forest-800" href={item.href}>{item.label}</a>
@@ -288,12 +320,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <form action={generateLearningAnalysis}>
             <input name="classroomId" type="hidden" value={classroom.id as string} />
-            <button
-              className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-4 text-[13px] font-bold text-forest-900 hover:bg-lime-600"
-              type="submit"
+            <PendingSubmitButton
+              className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-4 text-[13px] font-bold text-forest-900 hover:bg-lime-600 disabled:opacity-70"
+              pendingLabel="Analysing…"
             >
               {latest ? "Re-run analysis" : "Generate analysis"}
-            </button>
+            </PendingSubmitButton>
           </form>
           <p className="text-[11px] font-semibold text-ink-muted">
             {facts.totals.answers} answer{facts.totals.answers === 1 ? "" : "s"} on record
@@ -307,8 +339,8 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
           Generated observations about the recorded answers. They are hypotheses about this class, not measurements.
         </p>
 
-        <p className={`mt-3 rounded-lg px-3 py-2 text-xs leading-5 ${setup.isMock ? "bg-surface-muted text-amber-700" : "bg-mint-50 text-leaf-700"}`}>
-          <span className="font-bold uppercase tracking-wide">{setup.isMock ? "Mock mode" : "Live AI"}</span> · {setup.note}
+        <p className="mt-3 rounded-lg bg-mint-50 px-3 py-2 text-xs leading-5 text-leaf-700">
+          AI-assisted interpretation. Review the measured evidence before drawing conclusions.
         </p>
 
         {!latest && <p className="mt-4 text-sm text-ink-muted">No interpretation yet. The measured numbers above are complete without one.</p>}
@@ -373,6 +405,23 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       </section>
 
 
+      <DifficultyAdaptationPanel
+        classroomId={classroomId}
+        lessons={lessons.map((lesson) => ({
+          id: lesson.id,
+          title: lesson.title,
+          approvedObjectiveCount: approvedObjectivesByLesson.get(lesson.id) ?? 0,
+        }))}
+        objectives={facts.objectives
+          .filter((objective) => objective.objectiveId && objective.attempts > 0)
+          .map((objective) => ({
+            objectiveId: objective.objectiveId as string,
+            attempts: objective.attempts,
+            studentsAttempted: objective.studentsAttempted,
+          }))}
+        recommendation={latest?.observations.difficultyRecommendation ?? null}
+        studentsWithAnswers={facts.totals.studentsWithAnswers}
+      />
       {/* INTERVENTIONS — teacher approval is mandatory before students see anything */}
       <section className="mt-3 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="interventions">
         <h2 className="text-base font-extrabold tracking-[-0.01em]">Targeted practice</h2>
@@ -389,13 +438,19 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
                 const lessonForObjective = lessons[0];
                 if (!lessonForObjective) return null;
                 return (
-                  <form action={createIntervention} key={objective.objectiveId}>
+                  <form action={createIntervention} className="flex flex-wrap items-end gap-2 rounded-lg border border-line p-2" key={objective.objectiveId}>
                     <input name="classroomId" type="hidden" value={classroom.id as string} />
                     <input name="lessonId" type="hidden" value={lessonForObjective.id} />
                     <input name="objectiveId" type="hidden" value={objective.objectiveId as string} />
-                    <button className="press inline-flex min-h-11 items-center rounded-lg border border-plant-600 px-3 text-left text-[12px] font-bold text-plant-700 hover:bg-mint-50" type="submit">
-                      Create practice for “{objective.statement.slice(0, 60)}{objective.statement.length > 60 ? "…" : ""}”
-                    </button>
+                    <p className="w-full text-[11px] font-bold text-ink-soft">“{objective.statement.slice(0, 60)}{objective.statement.length > 60 ? "…" : ""}”</p>
+                    <label className="text-[10px] font-bold uppercase tracking-wide text-ink-muted">Student scope
+                      <select className="mt-1 block min-h-9 rounded-lg border border-line bg-white px-2 text-[12px] font-normal" defaultValue="" name="studentId">
+                        <option value="">Whole class</option>
+                        {students.map((student) => <option key={student.id} value={student.id}>{student.displayName}</option>)}
+                      </select>
+                    </label>
+                    <button className="press inline-flex min-h-9 items-center rounded-lg border border-plant-600 px-3 text-[11px] font-bold text-plant-700" name="scope" type="submit" value="class">Create class practice</button>
+                    <button className="press inline-flex min-h-9 items-center rounded-lg border border-plant-600 px-3 text-[11px] font-bold text-plant-700" name="scope" type="submit" value="student">Create for student</button>
                   </form>
                 );
               })}
@@ -418,11 +473,9 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
                 <p className="mt-1 text-xs text-ink-muted">{intervention.rationale}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {intervention.status === "draft" && (
-                    <form action={approveIntervention}>
-                      <input name="interventionId" type="hidden" value={intervention.id} />
-                      <input name="classroomId" type="hidden" value={classroomId} />
-                      <button className="press inline-flex min-h-11 items-center rounded-lg border border-plant-600 px-3 text-[12px] font-bold text-plant-700 hover:bg-mint-50" type="submit">Approve</button>
-                    </form>
+                    <Link className="press inline-flex min-h-11 items-center rounded-lg border border-plant-600 px-3 text-[12px] font-bold text-plant-700 hover:bg-mint-50" href={`/teacher/interventions/${intervention.id}`}>
+                      {intervention.reviewed_at ? "Review and approve" : "Review questions"}
+                    </Link>
                   )}
                   {intervention.status === "approved" && (
                     <form action={assignIntervention}>
@@ -431,7 +484,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
                       <button className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3 text-[12px] font-bold text-forest-900 hover:bg-lime-600" type="submit">Assign to class</button>
                     </form>
                   )}
-                  {intervention.status === "assigned" && <span className="text-xs text-ink-muted">Students can see the practice and follow-up.</span>}
+                  {intervention.status === "assigned" && <Link className="press inline-flex min-h-11 items-center text-[12px] font-bold text-plant-700 underline" href={`/teacher/interventions/${intervention.id}`}>View evidence / evaluate</Link>}
                 </div>
               </li>
             ))}

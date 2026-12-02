@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-11-20T11:41:17.807Z",
+  "results": [
+    {
+      "id": "A settlement vs submit_challenge",
+      "status": "PASS",
+      "evidence": {
+        "pids": {
+          "a": "4584",
+          "b": "4604"
+        },
+        "bWaited": true,
+        "aExit": 0,
+        "bExit": 0,
+        "aError": "",
+        "bError": ""
+      },
+      "final": {
+        "profiles": [
+          {
+            "id": "f7100000-0000-4000-8000-000000000001",
+            "xp": 46,
+            "level": 1
+          },
+          {
+            "id": "f7100000-0000-4000-8000-000000000002",
+            "xp": 30,
+            "level": 1
+          }
+        ],
+        "credits": 5,
+        "debits": 0,
+        "competition_credits": 4,
+        "competition_debits": 0,
+        "ledger_net": 46
+      }
+    },
+    {
+      "id": "B settlement vs settlement",
+      "status": "PASS",
+      "evidence": {
+        "pids": {
+          "a": "4704",
+          "b": "4725"
+        },
+        "bWaited": true,
+        "aExit": 0,
+        "bExit": 0,
+        "aOut": "SET\nBEGIN\nSET\nSET\nSET\nSET\n{\"settled\": 4, \"skipped\": 0}\n\nCOMMIT",
+        "bOut": "SET\nBEGIN\nSET\nSET\nSET\nSET\n{\"settled\": 0, \"skipped\": 4}\nCOMMIT"
+      },
+      "final": {
+        "profiles": [
+          {
+            "id": "f7100000-0000-4000-8000-000000000001",
+            "xp": 30,
+            "level": 1
+          },
+          {
+            "id": "f7100000-0000-4000-8000-000000000002",
+            "xp": 30,
+            "level": 1
+          }
+        ],
+        "credits": 4,
+        "debits": 0,
+        "competition_credits": 4,
+        "competition_debits": 0,
+        "ledger_net": 30
+      }
+    },
+    {
+      "id": "C1 settlement then void",
+      "status": "PASS",
+      "evidence": {
+        "pids": {
+          "a": "4832",
+          "b": "4853"
+        },
+        "bWaited": true,
+        "aExit": 0,
+        "bExit": 0,
+        "bError": ""
+      },
+      "final": {
+        "profiles": [
+          {
+            "id": "f7100000-0000-4000-8000-000000000001",
+            "xp": 25,
+            "level": 1
+          },
+          {
+            "id": "f7100000-0000-4000-8000-000000000002",
+            "xp": 30,
+            "level": 1
+          }
+        ],
+        "credits": 4,
+        "debits": 1,
+        "competition_credits": 4,
+        "competition_debits": 1,
+        "ledger_net": 25
+      }
+    },
+    {
+      "id": "C2 void then settlement",
+      "status": "PASS",
+      "evidence": {
+        "pids": {
+          "a": "4961",
+          "b": "4975"
+        },
+        "bWaited": true,
+        "aExit": 0,
+        "bExit": 0,
+        "bError": ""
+      },
+      "final": {
+        "profiles": [
+          {
+            "id": "f7100000-0000-4000-8000-000000000001",
+            "xp": 30,
+            "level": 1
+          },
+          {
+            "id": "f7100000-0000-4000-8000-000000000002",
+            "xp": 25,
+            "level": 1
+          }
+        ],
+        "credits": 3,
+        "debits": 0,
+        "competition_credits": 3,
+        "competition_debits": 0,
+        "ledger_net": 30
+      }
+    },
+    {
+      "id": "D concurrent void",
+      "status": "PASS",
+      "evidence": {
+        "pids": {
+          "a": "5089",
+          "b": "5104"
+        },
+        "bWaited": true,
+        "aExit": 0,
+        "bExit": 3,
+        "bStderr": "ERROR:  award is already voided\nCONTEXT:  PL/pgSQL function void_competition_award(uuid,text) line 36 at RAISE",
+        "secondExpectedFailure": true
+      },
+      "final": {
+        "profiles": [
+          {
+            "id": "f7100000-0000-4000-8000-000000000001",
+            "xp": 30,
+            "level": 1
+          },
+          {
+            "id": "f7100000-0000-4000-8000-000000000002",
+            "xp": 25,
+            "level": 1
+          }
+        ],
+        "credits": 4,
+        "debits": 1,
+        "competition_credits": 4,
+        "competition_debits": 1,
+        "ledger_net": 30
+      }
+    },
+    {
+      "id": "E overlapping competitions",
+      "status": "PASS",
+      "evidence": {
+        "pids": {
+          "a": "5217",
+          "b": "5238"
+        },
+        "bWaited": true,
+        "aExit": 0,
+        "bExit": 0,
+        "aError": "",
+        "bError": ""
+      },
+      "final": {
+        "profiles": [
+          {
+            "id": "f7100000-0000-4000-8000-000000000001",
+            "xp": 60,
+            "level": 1
+          },
+          {
+            "id": "f7100000-0000-4000-8000-000000000002",
+            "xp": 60,
+            "level": 1
+          }
+        ],
+        "credits": 8,
+        "debits": 0,
+        "competition_credits": 8,
+        "competition_debits": 0,
+        "ledger_net": 60
+      }
+    }
+  ],
+  "evidence": [
+    "\n### Scenario A settlement vs submit_challenge\n{\n  \"id\": \"A settlement vs submit_challenge\",\n  \"status\": \"PASS\",\n  \"evidence\": {\n    \"pids\": {\n      \"a\": \"4584\",\n      \"b\": \"4604\"\n    },\n    \"bWaited\": true,\n    \"aExit\": 0,\n    \"bExit\": 0,\n    \"aError\": \"\",\n    \"bError\": \"\"\n  },\n  \"final\": {\n    \"profiles\": [\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000001\",\n        \"xp\": 46,\n        \"level\": 1\n      },\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000002\",\n        \"xp\": 30,\n        \"level\": 1\n      }\n    ],\n    \"credits\": 5,\n    \"debits\": 0,\n    \"competition_credits\": 4,\n    \"competition_debits\": 0,\n    \"ledger_net\": 46\n  }\n}",
+    "\n### Scenario B settlement vs settlement\n{\n  \"id\": \"B settlement vs settlement\",\n  \"status\": \"PASS\",\n  \"evidence\": {\n    \"pids\": {\n      \"a\": \"4704\",\n      \"b\": \"4725\"\n    },\n    \"bWaited\": true,\n    \"aExit\": 0,\n    \"bExit\": 0,\n    \"aOut\": \"SET\\nBEGIN\\nSET\\nSET\\nSET\\nSET\\n{\\\"settled\\\": 4, \\\"skipped\\\": 0}\\n\\nCOMMIT\",\n    \"bOut\": \"SET\\nBEGIN\\nSET\\nSET\\nSET\\nSET\\n{\\\"settled\\\": 0, \\\"skipped\\\": 4}\\nCOMMIT\"\n  },\n  \"final\": {\n    \"profiles\": [\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000001\",\n        \"xp\": 30,\n        \"level\": 1\n      },\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000002\",\n        \"xp\": 30,\n        \"level\": 1\n      }\n    ],\n    \"credits\": 4,\n    \"debits\": 0,\n    \"competition_credits\": 4,\n    \"competition_debits\": 0,\n    \"ledger_net\": 30\n  }\n}",
+    "\n### Scenario C1 settlement then void\n{\n  \"id\": \"C1 settlement then void\",\n  \"status\": \"PASS\",\n  \"evidence\": {\n    \"pids\": {\n      \"a\": \"4832\",\n      \"b\": \"4853\"\n    },\n    \"bWaited\": true,\n    \"aExit\": 0,\n    \"bExit\": 0,\n    \"bError\": \"\"\n  },\n  \"final\": {\n    \"profiles\": [\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000001\",\n        \"xp\": 25,\n        \"level\": 1\n      },\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000002\",\n        \"xp\": 30,\n        \"level\": 1\n      }\n    ],\n    \"credits\": 4,\n    \"debits\": 1,\n    \"competition_credits\": 4,\n    \"competition_debits\": 1,\n    \"ledger_net\": 25\n  }\n}",
+    "\n### Scenario C2 void then settlement\n{\n  \"id\": \"C2 void then settlement\",\n  \"status\": \"PASS\",\n  \"evidence\": {\n    \"pids\": {\n      \"a\": \"4961\",\n      \"b\": \"4975\"\n    },\n    \"bWaited\": true,\n    \"aExit\": 0,\n    \"bExit\": 0,\n    \"bError\": \"\"\n  },\n  \"final\": {\n    \"profiles\": [\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000001\",\n        \"xp\": 30,\n        \"level\": 1\n      },\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000002\",\n        \"xp\": 25,\n        \"level\": 1\n      }\n    ],\n    \"credits\": 3,\n    \"debits\": 0,\n    \"competition_credits\": 3,\n    \"competition_debits\": 0,\n    \"ledger_net\": 30\n  }\n}",
+    "\n### Scenario D concurrent void\n{\n  \"id\": \"D concurrent void\",\n  \"status\": \"PASS\",\n  \"evidence\": {\n    \"pids\": {\n      \"a\": \"5089\",\n      \"b\": \"5104\"\n    },\n    \"bWaited\": true,\n    \"aExit\": 0,\n    \"bExit\": 3,\n    \"bStderr\": \"ERROR:  award is already voided\\nCONTEXT:  PL/pgSQL function void_competition_award(uuid,text) line 36 at RAISE\",\n    \"secondExpectedFailure\": true\n  },\n  \"final\": {\n    \"profiles\": [\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000001\",\n        \"xp\": 30,\n        \"level\": 1\n      },\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000002\",\n        \"xp\": 25,\n        \"level\": 1\n      }\n    ],\n    \"credits\": 4,\n    \"debits\": 1,\n    \"competition_credits\": 4,\n    \"competition_debits\": 1,\n    \"ledger_net\": 30\n  }\n}",
+    "\n### Scenario E overlapping competitions\n{\n  \"id\": \"E overlapping competitions\",\n  \"status\": \"PASS\",\n  \"evidence\": {\n    \"pids\": {\n      \"a\": \"5217\",\n      \"b\": \"5238\"\n    },\n    \"bWaited\": true,\n    \"aExit\": 0,\n    \"bExit\": 0,\n    \"aError\": \"\",\n    \"bError\": \"\"\n  },\n  \"final\": {\n    \"profiles\": [\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000001\",\n        \"xp\": 60,\n        \"level\": 1\n      },\n      {\n        \"id\": \"f7100000-0000-4000-8000-000000000002\",\n        \"xp\": 60,\n        \"level\": 1\n      }\n    ],\n    \"credits\": 8,\n    \"debits\": 0,\n    \"competition_credits\": 8,\n    \"competition_debits\": 0,\n    \"ledger_net\": 60\n  }\n}"
+  ]
+}

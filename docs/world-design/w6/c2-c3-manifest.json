@@ -1,0 +1,67 @@
+{
+ "c2": {
+  "tiles": [
+   "water_lake_still",
+   "water_pond_shallow",
+   "water_river_flow",
+   "shore_h",
+   "shore_v"
+  ],
+  "palette": {
+   "surface": [
+    "#24545A",
+    "#2C6469",
+    "#357478",
+    "#3F8589",
+    "#4A9699",
+    "#58A6A6"
+   ],
+   "deep": [
+    "#1F464E",
+    "#265258",
+    "#2D5F64",
+    "#356C70",
+    "#3E797C"
+   ]
+  },
+  "provenance": "generated for C2"
+ },
+ "c3": {
+  "tiles": [
+   "plateau_top",
+   "ramp",
+   "scree",
+   "steps",
+   "cliff_band"
+  ],
+  "palette": {
+   "plateau": [
+    "#4C5742",
+    "#56624B",
+    "#616E54",
+    "#6C7A5D",
+    "#788767"
+   ],
+   "rock": [
+    "#3A382F",
+    "#44423A",
+    "#4F4C42",
+    "#5A574B",
+    "#666254"
+   ],
+   "scree": [
+    "#4A473E",
+    "#555247",
+    "#605D51",
+    "#6C6858"
+   ],
+   "steps": [
+    "#5E5B52",
+    "#6A675C",
+    "#777366",
+    "#858171"
+   ]
+  },
+  "provenance": "generated for C3"
+ }
+}

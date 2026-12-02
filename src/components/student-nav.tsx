@@ -8,8 +8,11 @@ type Item = { href: string; label: string; icon: IconName };
 
 const ITEMS: Item[] = [
   { href: "/student", label: "Home", icon: "home" },
+  { href: "/student/chapters", label: "Chapters", icon: "book" },
   { href: "/student/buddy", label: "Buddy", icon: "bot" },
+  { href: "/student/competitions", label: "Compete", icon: "target" },
   { href: "/student/leaderboards", label: "Ranks", icon: "award" },
+  { href: "/student/shop", label: "Shop", icon: "layers" },
   { href: "/student/profile", label: "Profile", icon: "user" },
 ];
 

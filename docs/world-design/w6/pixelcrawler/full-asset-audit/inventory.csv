@@ -1,0 +1,182 @@
+path,file,ext,w,h,mode,cat,grid,md5,bytes
+Entities\Characters\Body_A\Animations\Carry_Idle\Carry_Idle_Down-Sheet.png,Carry_Idle_Down-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,e146a326b87e6db78ca3d713333ec85c,992
+Entities\Characters\Body_A\Animations\Carry_Idle\Carry_Idle_Side-Sheet.png,Carry_Idle_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,294721dcdaa3bf3d718197eee3863210,1001
+Entities\Characters\Body_A\Animations\Carry_Idle\Carry_Idle_Up-Sheet.png,Carry_Idle_Up-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,c61e85e1fece646aa3abc2c521951331,827
+Entities\Characters\Body_A\Animations\Carry_Run\Carry_Run_Down-Sheet.png,Carry_Run_Down-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,4e11932f2d83f7052f85ab91928c0160,1375
+Entities\Characters\Body_A\Animations\Carry_Run\Carry_Run_Side-Sheet.png,Carry_Run_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,ad5f67be7d3faa1c0ebe695f3c9c4e82,1369
+Entities\Characters\Body_A\Animations\Carry_Run\Carry_Run_Up-Sheet.png,Carry_Run_Up-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,cc1b56a83ace3e5d2481fd85e8aed4ef,1073
+Entities\Characters\Body_A\Animations\Carry_Walk\Carry_Walk_Down-Sheet.png,Carry_Walk_Down-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,9f669a3c24d92c6cadc80f20e4866197,1283
+Entities\Characters\Body_A\Animations\Carry_Walk\Carry_Walk_Side-Sheet.png,Carry_Walk_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,da3edf681b0ad52e1344c7231bb79a47,1367
+Entities\Characters\Body_A\Animations\Carry_Walk\Carry_Walk_Up-Sheet.png,Carry_Walk_Up-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,be02f3aba057612a60bbbe287098f0a3,1123
+Entities\Characters\Body_A\Animations\Collect_Base\Collect_Down-Sheet.png,Collect_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,913fc02134e4f1438c6fc1125cda6580,1743
+Entities\Characters\Body_A\Animations\Collect_Base\Collect_Side-Sheet.png,Collect_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,857ed6735364056f9f4286b2607f20e1,2053
+Entities\Characters\Body_A\Animations\Collect_Base\Collect_Up-Sheet.png,Collect_Up-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,d30661fce8854494abcc9f7dadc0c6d1,1544
+Entities\Characters\Body_A\Animations\Crush_Base\Crush_Down-Sheet.png,Crush_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,f2e9ece0db291cfd0cca940d112c99e1,2629
+Entities\Characters\Body_A\Animations\Crush_Base\Crush_Side-Sheet.png,Crush_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,50877e96c52cf9771ab843a6a2be82e9,2664
+Entities\Characters\Body_A\Animations\Crush_Base\Crush_Up-Sheet.png,Crush_Up-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,04d509eb8de1d4dd203ea7bceff803df,2202
+Entities\Characters\Body_A\Animations\Death_Base\Death_Down-Sheet.png,Death_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,0b2a3ebe7a625a1959a94424db75683a,2017
+Entities\Characters\Body_A\Animations\Death_Base\Death_Side-Sheet.png,Death_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,539da968cd8d30f2c6479e83e7e8cb74,1803
+Entities\Characters\Body_A\Animations\Death_Base\Death_Up-Sheet.png,Death_Up-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,c508a68050ac853f288d08cf08d72ef9,1692
+Entities\Characters\Body_A\Animations\Fishing_Base\Fishing_Down-Sheet.png,Fishing_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,99040e9440fa7ac16a87916154bc273b,2425
+Entities\Characters\Body_A\Animations\Fishing_Base\Fishing_Side-Sheet.png,Fishing_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,328c17937f34b29a20ce33855824ecec,2471
+Entities\Characters\Body_A\Animations\Fishing_Base\Fishing_Up-Sheet.png,Fishing_Up-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,afd41e125de1891c0b436ce8390da784,2303
+Entities\Characters\Body_A\Animations\Hit_Base\Hit_Down-Sheet.png,Hit_Down-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,7ca63a1234d31b3c5c9d5d8eed9dfac3,1163
+Entities\Characters\Body_A\Animations\Hit_Base\Hit_Side-Sheet.png,Hit_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,d1065740294013a4e1d40d77a147fe03,1169
+Entities\Characters\Body_A\Animations\Hit_Base\Hit_Up-Sheet.png,Hit_Up-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,2d31343c845c365230472bb091ef876e,988
+Entities\Characters\Body_A\Animations\Idle_Base\Idle_Down-Sheet.png,Idle_Down-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,10afdba1279f07ee8cc7415adc5be7f7,1026
+Entities\Characters\Body_A\Animations\Idle_Base\Idle_Side-Sheet.png,Idle_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,144cd81c19e964e77410fa79d5c4badf,1068
+Entities\Characters\Body_A\Animations\Idle_Base\Idle_Up-Sheet.png,Idle_Up-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,6eb5f340b42fb12514d166a464677de0,863
+Entities\Characters\Body_A\Animations\Pierce_Base\Pierce_Down-Sheet.png,Pierce_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,c1e66fefc50fa70a9c389a61ce7625d1,2313
+Entities\Characters\Body_A\Animations\Pierce_Base\Pierce_Side-Sheet.png,Pierce_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,77d0f664e08e4add7276d4072cd671ad,2166
+Entities\Characters\Body_A\Animations\Pierce_Base\Pierce_Top-Sheet.png,Pierce_Top-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,6c6ae60b2e2451dd8c8e71683222e449,1748
+Entities\Characters\Body_A\Animations\Run_Base\Run_Down-Sheet.png,Run_Down-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,713cd7a234755a737c5118dd1f14c908,1490
+Entities\Characters\Body_A\Animations\Run_Base\Run_Side-Sheet.png,Run_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,c04ae5b42a1e098a385fc8e9673ca600,1696
+Entities\Characters\Body_A\Animations\Run_Base\Run_Up-Sheet.png,Run_Up-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,b19dc32db75483e7cf75e19d014a8b99,1357
+Entities\Characters\Body_A\Animations\Slice_Base\Slice_Down-Sheet.png,Slice_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,6b2780fcad5e9a12a50c8d993e851397,2780
+Entities\Characters\Body_A\Animations\Slice_Base\Slice_Side-Sheet.png,Slice_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,9bec332ac936bbb3f05564a66abf0886,2871
+Entities\Characters\Body_A\Animations\Slice_Base\Slice_Up-Sheet.png,Slice_Up-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,7b54993ed16c3d14af4b1aef2758d994,2319
+Entities\Characters\Body_A\Animations\Walk_Base\Walk_Down-Sheet.png,Walk_Down-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,6948918b0b70c114bb700c1c0f763d77,1424
+Entities\Characters\Body_A\Animations\Walk_Base\Walk_Side-Sheet.png,Walk_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,d29fc9aecba38135c10ba1aea138f191,1414
+Entities\Characters\Body_A\Animations\Walk_Base\Walk_Up-Sheet.png,Walk_Up-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,651dcf41966d8b0aefa7916cd9bc9e3a,1319
+Entities\Characters\Body_A\Animations\Watering_Base\Watering_Down-Sheet.png,Watering_Down-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,51b31650719c006baa8479972a459037,1841
+Entities\Characters\Body_A\Animations\Watering_Base\Watering_Side-Sheet.png,Watering_Side-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,07ee38e2aa9a398d14dd98e980d4745c,2377
+Entities\Characters\Body_A\Animations\Watering_Base\Watering_Up-Sheet.png,Watering_Up-Sheet.png,.png,512,64,RGBA,characters,16x16 -> 32x4 cells,493479b94934a55e37b863dd49b0a853,1547
+Entities\Mobs\Orc Crew\Orc\Death\Death-Sheet.png,Death-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,bdbc17be9a365c740edb21679058e510,3080
+Entities\Mobs\Orc Crew\Orc\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,e5d2869c44e8b4e32b22cfae506f952e,1544
+Entities\Mobs\Orc Crew\Orc\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,4ec24e208afee4fa7e170cd91dad66cc,2443
+Entities\Mobs\Orc Crew\Orc - Rogue\Death\Death-Sheet.png,Death-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,aee350342dbb530f6a60f5d7e3e2399e,3430
+Entities\Mobs\Orc Crew\Orc - Rogue\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,64701e1807a010be7156b3d78264a32e,1614
+Entities\Mobs\Orc Crew\Orc - Rogue\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,19a878718f14122ec2808c2641a56045,2520
+Entities\Mobs\Orc Crew\Orc - Shaman\Death\Death-Sheet.png,Death-Sheet.png,.png,448,64,RGBA,characters,16x16 -> 28x4 cells,b24fbbf3c50a364ab65ee079f0d33a9c,2777
+Entities\Mobs\Orc Crew\Orc - Shaman\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,359592ee8c9e07a55ba279270cb849e9,1713
+Entities\Mobs\Orc Crew\Orc - Shaman\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,89340f95cdd1088c2dd3c66da69ebd2a,2852
+Entities\Mobs\Orc Crew\Orc - Warrior\Death\Death-Sheet.png,Death-Sheet.png,.png,576,80,RGBA,characters,16x16 -> 36x5 cells,6fb65ec16af2d2adce48cfb169f2cabb,4416
+Entities\Mobs\Orc Crew\Orc - Warrior\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,b8678e37fbc4dca4d418490077a1d6dc,2075
+Entities\Mobs\Orc Crew\Orc - Warrior\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,7bf055841ddbf7de518505c5fd408f7f,3248
+Entities\Mobs\Skeleton Crew\Skeleton - Base\Death\Death-Sheet.png,Death-Sheet.png,.png,768,64,RGBA,characters,16x16 -> 48x4 cells,ef7f3e4eb95f832e7b06b2e4da2fae47,3388
+Entities\Mobs\Skeleton Crew\Skeleton - Base\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,bb103b415464de73e738968ae8f5c274,1248
+Entities\Mobs\Skeleton Crew\Skeleton - Base\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,7c884e7e94be341bd1f2fdaed48571e5,1936
+Entities\Mobs\Skeleton Crew\Skeleton - Mage\Death\Death-Sheet.png,Death-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,3c678803f555f06380bf77e22dba0cb5,2881
+Entities\Mobs\Skeleton Crew\Skeleton - Mage\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,30256524a927ea291a69359e99c9628c,1453
+Entities\Mobs\Skeleton Crew\Skeleton - Mage\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,62625c01a0ff06fbbed40170202f37d6,2218
+Entities\Mobs\Skeleton Crew\Skeleton - Rogue\Death\Death-Sheet.png,Death-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,72f56708edc6e1cbaa62f420a7c4ff92,2962
+Entities\Mobs\Skeleton Crew\Skeleton - Rogue\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,71fd2f33cd2677e59732509f014df929,1432
+Entities\Mobs\Skeleton Crew\Skeleton - Rogue\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,8ab998166c048d8303f49ddb9d4e574f,2314
+Entities\Mobs\Skeleton Crew\Skeleton - Warrior\Death\Death-Sheet.png,Death-Sheet.png,.png,384,48,RGBA,characters,16x16 -> 24x3 cells,d38d9d20c0d472a40bcfbf59fb31f1fe,2908
+Entities\Mobs\Skeleton Crew\Skeleton - Warrior\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,1b97ca12d34acc15c579684c5f835255,1506
+Entities\Mobs\Skeleton Crew\Skeleton - Warrior\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,1d88c130b8c48d7a22bb3d95489fabc0,2495
+Entities\Npc's\Citizen_F\Peasant_A\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,2059f4ba721389409c15c327e3700975,1706
+Entities\Npc's\Citizen_F\Peasant_A\Walk\Walk-Sheet.png,Walk-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,e1224410bca3d2b23d66431c1ed91982,2351
+Entities\Npc's\Citizen_F\Tavern_A\Idle\Idle_Side-Sheet.png,Idle_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,f6b8e1d47ce3d2386e6ff37ff8575de1,1537
+Entities\Npc's\Citizen_F\Tavern_A\Idle_Hold\Idle_Side-Sheet.png,Idle_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,291e8be8fc05d46e0a472721e16cb204,1437
+Entities\Npc's\Citizen_F\Tavern_A\Walk\Walk_Side-Sheet.png,Walk_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,6f882993ec198b5d663d7f51695777d2,2089
+Entities\Npc's\Citizen_F\Tavern_A\Walk_Hold\Walk_Side-Sheet.png,Walk_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,9fe7ea8d88a826cd626e8e06bf5cc7c2,1852
+Entities\Npc's\Citizen_F\Tavern_B\Idle\Idle_Side-Sheet.png,Idle_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,f6b8e1d47ce3d2386e6ff37ff8575de1,1537
+Entities\Npc's\Citizen_F\Tavern_B\Idle_Hold\Idle_Side-Sheet.png,Idle_Side-Sheet.png,.png,256,64,RGBA,characters,16x16 -> 16x4 cells,291e8be8fc05d46e0a472721e16cb204,1437
+Entities\Npc's\Citizen_F\Tavern_B\Walk\Walk_Side-Sheet.png,Walk_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,6f882993ec198b5d663d7f51695777d2,2089
+Entities\Npc's\Citizen_F\Tavern_B\Walk_Hold\Walk_Side-Sheet.png,Walk_Side-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,9fe7ea8d88a826cd626e8e06bf5cc7c2,1852
+Entities\Npc's\Knight\Death\Death-Sheet.png,Death-Sheet.png,.png,288,32,RGBA,characters,16x16 -> 18x2 cells,b1c8cbb69b8610a630d1c6489dc100b7,1943
+Entities\Npc's\Knight\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,041f539ca5034c74b59e5ad4f240e7fc,1102
+Entities\Npc's\Knight\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,4a554c4ab0d348f6eddac6dccd437493,1933
+Entities\Npc's\Rogue\Death\Death-Sheet.png,Death-Sheet.png,.png,384,32,RGBA,characters,16x16 -> 24x2 cells,a64825a64d4c89a1be143e848ae165d2,2650
+Entities\Npc's\Rogue\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,77f55e9e087d872b46dc583387dfcc63,1342
+Entities\Npc's\Rogue\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,8ec456914cd529ae9f21b63f08819cd2,2435
+Entities\Npc's\Wizzard\Death\Death-Sheet.png,Death-Sheet.png,.png,384,32,RGBA,characters,16x16 -> 24x2 cells,4f4f2d86d1822938375d74979a98a75d,3465
+Entities\Npc's\Wizzard\Idle\Idle-Sheet.png,Idle-Sheet.png,.png,128,32,RGBA,characters,16x16 -> 8x2 cells,fb6123684726b7422b21a4f7288e403d,1507
+Entities\Npc's\Wizzard\Run\Run-Sheet.png,Run-Sheet.png,.png,384,64,RGBA,characters,16x16 -> 24x4 cells,84e0d98e366f36aa1f6321daf6c4ddc9,2547
+Environment\Props\Animated\Pan_01-Sheet.png,Pan_01-Sheet.png,.png,128,32,RGBA,props,16x16 -> 8x2 cells,7629f4e0c6b0abcfb6808a9e353d33d5,761
+Environment\Props\Animated\Pan_02-Sheet.png,Pan_02-Sheet.png,.png,64,32,RGBA,props,16x16 -> 4x2 cells,50e766bd6583a5744850578e73e56144,634
+Environment\Props\Animated\Pan_03-Sheet.png,Pan_03-Sheet.png,.png,384,32,RGBA,props,16x16 -> 24x2 cells,cff4af7c78a5b7fcd4bd402ba866d7e8,1670
+Environment\Props\Animated\Pan_04-Sheet.png,Pan_04-Sheet.png,.png,128,32,RGBA,props,16x16 -> 8x2 cells,3a3ebcb4d352b4dc160c88c472bdf4fb,838
+Environment\Props\Animated\Pan_05-Sheet.png,Pan_05-Sheet.png,.png,256,32,RGBA,props,16x16 -> 16x2 cells,606061b487cbc20e5c66d653b349b3e3,1624
+Environment\Props\Static\Dungeon_Props.png,Dungeon_Props.png,.png,400,400,RGBA,props,16x16 -> 25x25 cells,cca1d4c233b7c3d83aad95ccf6794346,4213
+Environment\Props\Static\Esoteric.png,Esoteric.png,.png,400,400,RGBA,props,16x16 -> 25x25 cells,2e518961881f40cf8b79018486f52548,4885
+Environment\Props\Static\Farm.png,Farm.png,.png,400,400,RGBA,props,16x16 -> 25x25 cells,18f8416e5f57d38aabf14dd68fdfe121,22698
+Environment\Props\Static\Furniture.png,Furniture.png,.png,800,864,RGBA,props,16x16 -> 50x54 cells,a10c8fd5b9d66d71dad6b9e0fc87c166,29445
+Environment\Props\Static\Meat.png,Meat.png,.png,192,144,RGBA,props,16x16 -> 12x9 cells,8bfc8422692ce6d911857df257fc0cf8,5397
+Environment\Props\Static\Pan.png,Pan.png,.png,160,176,RGBA,props,16x16 -> 10x11 cells,d6f2144fbbb7eef94a2dbb79a9cd4abf,6799
+Environment\Props\Static\Resources.png,Resources.png,.png,400,400,RGBA,props,16x16 -> 25x25 cells,ba71870cad6acb70856ff479e67a8116,4487
+Environment\Props\Static\Rocks.png,Rocks.png,.png,208,304,RGBA,props,16x16 -> 13x19 cells,cab56db71ffdc7ec0a13f7ca117624c5,8436
+Environment\Props\Static\Shadows.png,Shadows.png,.png,400,400,RGBA,props,16x16 -> 25x25 cells,9d30c37878c8414490c2574e437776a9,3965
+Environment\Props\Static\Tools.png,Tools.png,.png,400,400,RGBA,props,16x16 -> 25x25 cells,a52dc5516b15d387cc5f69aea1fac57d,13491
+Environment\Props\Static\Vegetation.png,Vegetation.png,.png,400,432,RGBA,props,16x16 -> 25x27 cells,b423218f116481655e09d55319fecc67,32871
+Environment\Props\Static\Trees\Model_01\Size_02.png,Size_02.png,.png,256,128,RGBA,vegetation,16x16 -> 16x8 cells,2c94d0f21b62bb2bc3e3c24ba72181c9,10604
+Environment\Props\Static\Trees\Model_01\Size_03.png,Size_03.png,.png,208,192,RGBA,vegetation,16x16 -> 13x12 cells,dce942dcda4b873507754e0459287ba0,19583
+Environment\Props\Static\Trees\Model_01\Size_04.png,Size_04.png,.png,368,256,RGBA,vegetation,16x16 -> 23x16 cells,e9351e627a5422c4e81a406cabd1c80f,47337
+Environment\Props\Static\Trees\Model_01\Size_05.png,Size_05.png,.png,448,368,RGBA,vegetation,16x16 -> 28x23 cells,38b0762a28fa63211c38054b02f2b546,50559
+Environment\Props\Static\Trees\Model_02\Size_02.png,Size_02.png,.png,128,96,RGBA,vegetation,16x16 -> 8x6 cells,a8bbefa86c092161083b0223631c09fe,4945
+Environment\Props\Static\Trees\Model_02\Size_03.png,Size_03.png,.png,144,160,RGBA,vegetation,16x16 -> 9x10 cells,a8ba532d530e41585951c6b33adc59ef,8168
+Environment\Props\Static\Trees\Model_02\Size_04.png,Size_04.png,.png,192,224,RGBA,vegetation,16x16 -> 12x14 cells,d1044fa2b8ba744435b6cf3a5bdca6b1,12805
+Environment\Props\Static\Trees\Model_02\Size_05.png,Size_05.png,.png,288,320,RGBA,vegetation,16x16 -> 18x20 cells,39b3185edf13bf43fa0d1ae5d1600905,28032
+Environment\Props\Static\Trees\Model_03\Size_02.png,Size_02.png,.png,128,160,RGBA,vegetation,16x16 -> 8x10 cells,87ba75f4669f7ad1956f00a2eec4719b,5922
+Environment\Props\Static\Trees\Model_03\Size_03-export.png,Size_03-export.png,.png,192,288,RGBA,vegetation,16x16 -> 12x18 cells,e467e141f925e817533cb27ad4ea85de,15338
+Environment\Props\Static\Trees\Model_03\Size_03.png,Size_03.png,.png,192,288,RGBA,vegetation,16x16 -> 12x18 cells,e467e141f925e817533cb27ad4ea85de,15338
+Environment\Props\Static\Trees\Model_03\Size_04-export-export.png,Size_04-export-export.png,.png,288,416,RGBA,vegetation,16x16 -> 18x26 cells,7ded6ab7f84414c900d5948a74cab6e5,30240
+Environment\Props\Static\Trees\Model_03\Size_04-export.png,Size_04-export.png,.png,288,416,RGBA,vegetation,16x16 -> 18x26 cells,7ded6ab7f84414c900d5948a74cab6e5,30240
+Environment\Props\Static\Trees\Model_03\Size_04.png,Size_04.png,.png,400,416,RGBA,vegetation,16x16 -> 25x26 cells,bfdc7f1432b50e77c9c0c243a4401978,31102
+Environment\Props\Static\Trees\Model_03\Size_05.png,Size_05.png,.png,384,512,RGBA,vegetation,16x16 -> 24x32 cells,6a6a612df7a299bdd3b5d640ae5fb159,41673
+Environment\Structures\Buildings\Props.png,Props.png,.png,400,400,RGBA,structures,16x16 -> 25x25 cells,e0e1d5413a34c11304645957d694a139,8364
+Environment\Structures\Buildings\Roofs.png,Roofs.png,.png,400,400,RGBA,structures,16x16 -> 25x25 cells,7135d98da4094490e50fb415672a9954,11073
+Environment\Structures\Buildings\Shadows.png,Shadows.png,.png,400,400,RGBA,structures,16x16 -> 25x25 cells,39cdd6b6ca05d5df67efe25d91dda8ab,1634
+Environment\Structures\Buildings\Walls.png,Walls.png,.png,672,800,RGBA,structures,16x16 -> 42x50 cells,01694e859a824e567ffed8fb9f265569,22524
+Environment\Structures\Buildings\Interior\Interior_Props_01.png,Interior_Props_01.png,.png,608,384,RGBA,structures,16x16 -> 38x24 cells,7ad408fe0921e2cd0386c64f08f7668d,40173
+Environment\Structures\Buildings\Interior\Interior_Walls_01.png,Interior_Walls_01.png,.png,656,400,RGBA,structures,16x16 -> 41x25 cells,82ad7edc3d0a0d3402e0fcb5a7ab0f2a,26542
+Environment\Structures\Stations\Alchemy\Alchemy_Table_01-Sheet.png,Alchemy_Table_01-Sheet.png,.png,192,704,RGBA,structures,16x16 -> 12x44 cells,007451cf5022dbafda4b5b647f31a317,13701
+Environment\Structures\Stations\Alchemy\Alchemy_Table_02-Sheet.png,Alchemy_Table_02-Sheet.png,.png,528,320,RGBA,structures,16x16 -> 33x20 cells,1034550141cfe5a933b4efc86ed43c30,16055
+Environment\Structures\Stations\Alchemy\Alchemy_Table_03-Sheet.png,Alchemy_Table_03-Sheet.png,.png,400,400,RGBA,structures,16x16 -> 25x25 cells,543a3960b6013cc69f53e43eac25956f,24639
+Environment\Structures\Stations\Anvil\Anvil.png,Anvil.png,.png,272,160,RGBA,structures,16x16 -> 17x10 cells,383a33ae67eaabe627d19effb2fc39a0,7961
+Environment\Structures\Stations\Anvil\Anvil_01-Sheet.png,Anvil_01-Sheet.png,.png,512,400,RGBA,structures,16x16 -> 32x25 cells,871143e014e54cad854284b0e0b8f83d,14014
+Environment\Structures\Stations\Anvil\Anvil_02-Sheet.png,Anvil_02-Sheet.png,.png,480,480,RGBA,structures,16x16 -> 30x30 cells,5f23b2fb277fd2c085ebd29a7fcc314e,27126
+Environment\Structures\Stations\Anvil\Anvil_03-Sheet.png,Anvil_03-Sheet.png,.png,768,560,RGBA,structures,16x16 -> 48x35 cells,7582c52285524c0bbf3dae788f7a3f07,39876
+Environment\Structures\Stations\Bonfire\Bonfire.png,Bonfire.png,.png,64,384,RGBA,structures,16x16 -> 4x24 cells,f2c44a4dc10d8a196169e7ac400a8b34,3919
+Environment\Structures\Stations\Bonfire\Bonfire_01-Sheet.png,Bonfire_01-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,57817a187e967a75ea40d387c889e559,1049
+Environment\Structures\Stations\Bonfire\Bonfire_02-Sheet.png,Bonfire_02-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,a1efc02cb89b9b260217fc8121c66a19,1169
+Environment\Structures\Stations\Bonfire\Bonfire_03-Sheet.png,Bonfire_03-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,60241c21c2345315dfdc1da69149c5b3,714
+Environment\Structures\Stations\Bonfire\Bonfire_04-Sheet.png,Bonfire_04-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,47f548bc269e5dc58e49d0dd94e40538,689
+Environment\Structures\Stations\Bonfire\Bonfire_05-Sheet.png,Bonfire_05-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,6a772d1774b8d0a73ba1882376524aa8,725
+Environment\Structures\Stations\Bonfire\Bonfire_06-Sheet.png,Bonfire_06-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,ff2793c3dca43fc41ca2b31b21655e06,353
+Environment\Structures\Stations\Bonfire\Bonfire_07-Sheet.png,Bonfire_07-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,f50f82feb594705ba116527388fed883,692
+Environment\Structures\Stations\Bonfire\Bonfire_08-Sheet.png,Bonfire_08-Sheet.png,.png,128,32,RGBA,structures,16x16 -> 8x2 cells,d95de1a50e549b3c82462848f2e9dcb4,651
+Environment\Structures\Stations\Bonfire\Bonfire_09-Sheet.png,Bonfire_09-Sheet.png,.png,320,32,RGBA,structures,16x16 -> 20x2 cells,4e3cce353a9be6d6be7456cd184abff3,1809
+Environment\Structures\Stations\Bonfire\Bonfire_10-Sheet.png,Bonfire_10-Sheet.png,.png,192,32,RGBA,structures,16x16 -> 12x2 cells,0f63984e1b23bf4054e63a8d517282ba,1179
+Environment\Structures\Stations\Bonfire\Fire_01-Sheet.png,Fire_01-Sheet.png,.png,128,48,RGBA,structures,16x16 -> 8x3 cells,5f2b0d6dc6da1d2c5cf4476f3c6f876c,1417
+Environment\Structures\Stations\Bonfire\Fire_02-Sheet.png,Fire_02-Sheet.png,.png,128,48,RGBA,structures,16x16 -> 8x3 cells,0b1331256b0216befa0ad48650a14f57,797
+Environment\Structures\Stations\Bonfire\Smoke-Sheet.png,Smoke-Sheet.png,.png,128,48,RGBA,structures,16x16 -> 8x3 cells,19ea4f38e8884632925588af0fb67271,554
+Environment\Structures\Stations\Cooking Station\Cooking Station.png,Cooking Station.png,.png,288,224,RGBA,structures,16x16 -> 18x14 cells,89076b2e8e44d592af28f0eededf4cc1,16528
+Environment\Structures\Stations\Cooking Station\Estructure.png,Estructure.png,.png,288,224,RGBA,structures,16x16 -> 18x14 cells,2ac196e29c1826e7c513f7fb94b415f7,6314
+Environment\Structures\Stations\Cooking Station\Butchery\Butchery_01-Sheet.png,Butchery_01-Sheet.png,.png,64,64,RGBA,structures,16x16 -> 4x4 cells,6ada8cdb152172521dfc03d3a5add7d1,752
+Environment\Structures\Stations\Cooking Station\Butchery\Butchery_02.png,Butchery_02.png,.png,64,64,RGBA,structures,16x16 -> 4x4 cells,66f86e85cfe054cadf55ada8a5d530d2,1150
+Environment\Structures\Stations\Cooking Station\Butchery\Butchery_03.png,Butchery_03.png,.png,80,80,RGBA,structures,16x16 -> 5x5 cells,e7400b849b8c370729cb7e32c2de68c5,2233
+Environment\Structures\Stations\Cooking Station\Butchery\Butchery_04.png,Butchery_04.png,.png,80,80,RGBA,structures,16x16 -> 5x5 cells,ecea67b4eb04081349819c5a01bdb600,3020
+Environment\Structures\Stations\Cooking Station\Cooker\Cooker_01.png,Cooker_01.png,.png,64,64,RGBA,structures,16x16 -> 4x4 cells,1100e571bcf7bfe0f56416064aadf756,508
+Environment\Structures\Stations\Cooking Station\Cooker\Cooker_02.png,Cooker_02.png,.png,64,64,RGBA,structures,16x16 -> 4x4 cells,6041bd9bd26446a2f9416e2cb81f4699,336
+Environment\Structures\Stations\Cooking Station\Cooker\Cooker_03-Sheet.png,Cooker_03-Sheet.png,.png,192,32,RGBA,structures,16x16 -> 12x2 cells,5ec1643c3c78a0e6c91b47cd3c221aed,909
+Environment\Structures\Stations\Cooking Station\Cooker\Cooker_04-Sheet.png,Cooker_04-Sheet.png,.png,320,80,RGBA,structures,16x16 -> 20x5 cells,9433e5d30f31619055c1833ff29b136e,2897
+Environment\Structures\Stations\Cooking Station\Grill\Grill_01-Sheet.png,Grill_01-Sheet.png,.png,256,64,RGBA,structures,16x16 -> 16x4 cells,940b379181ff0a86d9c55ec86b59292b,1564
+Environment\Structures\Stations\Cooking Station\Grill\Grill_02-Sheet.png,Grill_02-Sheet.png,.png,256,64,RGBA,structures,16x16 -> 16x4 cells,ad4e9a3cfdb0201bd9707e77d1757f0c,1708
+Environment\Structures\Stations\Cooking Station\Grill\Grill_03-Sheet.png,Grill_03-Sheet.png,.png,256,64,RGBA,structures,16x16 -> 16x4 cells,964bcfaf4642c7d64f834931da3b219e,2249
+Environment\Structures\Stations\Cooking Station\Grill\Grill_04-Sheet.png,Grill_04-Sheet.png,.png,320,64,RGBA,structures,16x16 -> 20x4 cells,f46e6aa839881a768b4fd5d7842f6495,2787
+Environment\Structures\Stations\Furnace\Bricks_01-Sheet.png,Bricks_01-Sheet.png,.png,64,96,RGBA,structures,16x16 -> 4x6 cells,d0c91ac346453d0a9db2ddf0ee5c5b90,1680
+Environment\Structures\Stations\Furnace\Bricks_02-Sheet.png,Bricks_02-Sheet.png,.png,96,128,RGBA,structures,16x16 -> 6x8 cells,4d9cd25633db8ce7fdfa148a0407338d,2440
+Environment\Structures\Stations\Furnace\Bricks_03-Sheet.png,Bricks_03-Sheet.png,.png,96,128,RGBA,structures,16x16 -> 6x8 cells,5dfd5e7b0831e1d2b4e955c3735320ae,2439
+Environment\Structures\Stations\Furnace\Furnace.png,Furnace.png,.png,192,384,RGBA,structures,16x16 -> 12x24 cells,d1a7fe3f46d0d3c389a07abe7f7d597e,18229
+Environment\Structures\Stations\Furnace\Iron_01-Sheet.png,Iron_01-Sheet.png,.png,64,96,RGBA,structures,16x16 -> 4x6 cells,6b6d6c29095f40d7931bada9836fc158,1550
+Environment\Structures\Stations\Furnace\Iron_02-Sheet.png,Iron_02-Sheet.png,.png,96,128,RGBA,structures,16x16 -> 6x8 cells,b5bf6213554142e579c4a2b966e123fe,2283
+Environment\Structures\Stations\Furnace\Iron_03-Sheet.png,Iron_03-Sheet.png,.png,96,128,RGBA,structures,16x16 -> 6x8 cells,46b6470a03d4740353ad4372a672623c,3160
+Environment\Structures\Stations\Furnace\Stone_01-Sheet.png,Stone_01-Sheet.png,.png,64,96,RGBA,structures,16x16 -> 4x6 cells,6152702c5761bf261dfcf68f7fc24a3b,1560
+Environment\Structures\Stations\Furnace\Stone_02-Sheet.png,Stone_02-Sheet.png,.png,96,128,RGBA,structures,16x16 -> 6x8 cells,919c3990b050e66a9c1a8ef8eeff1a1f,1807
+Environment\Structures\Stations\Furnace\Stone_03-Sheet.png,Stone_03-Sheet.png,.png,96,128,RGBA,structures,16x16 -> 6x8 cells,1e3868549b9c4073be46fa95645b5457,2331
+Environment\Structures\Stations\Sawmill\Base.png,Base.png,.png,256,144,RGBA,structures,16x16 -> 16x9 cells,bb7ab927abc1b09507d4b4c2570fb23b,7334
+Environment\Structures\Stations\Sawmill\Level_1.png,Level_1.png,.png,32,32,RGBA,structures,16x16 -> 2x2 cells,05277501b3136572838d560d8726bbac,614
+Environment\Structures\Stations\Sawmill\Level_2-Sheet.png,Level_2-Sheet.png,.png,640,512,RGBA,structures,16x16 -> 40x32 cells,3d6713b668b6e1a66edf55ba0820306f,31563
+Environment\Structures\Stations\Sawmill\Level_3-Sheet.png,Level_3-Sheet.png,.png,896,640,RGBA,structures,16x16 -> 56x40 cells,2063dd2f8a9c75638da968ebd1e4c7fe,50055
+Environment\Structures\Stations\Workbench\Workbench.png,Workbench.png,.png,192,352,RGBA,structures,16x16 -> 12x22 cells,daecb5d34db1bfd5c92ffe8b697e49e4,13731
+Environment\Tilesets\Dungeon_Tiles.png,Dungeon_Tiles.png,.png,400,400,RGBA,terrain,16x16 -> 25x25 cells,59c846f473a0a38f89508d72f42c2cb9,21113
+Environment\Tilesets\Floors_Tiles.png,Floors_Tiles.png,.png,400,416,RGBA,terrain,16x16 -> 25x26 cells,8c49efd73d4f4ed5354e35f4de35c6c7,21966
+Environment\Tilesets\Wall_Tiles.png,Wall_Tiles.png,.png,400,400,RGBA,terrain,16x16 -> 25x25 cells,a4c9efa4c03f3d96b962fc32de0ec3bc,41057
+Environment\Tilesets\Wall_Variations.png,Wall_Variations.png,.png,256,480,RGBA,terrain,16x16 -> 16x30 cells,85c880f9000bf97bb201511a972c2c25,36550
+Environment\Tilesets\Water_tiles.png,Water_tiles.png,.png,400,400,RGBA,terrain,16x16 -> 25x25 cells,c277c79c204cdbb11de92e3aef49e838,12937
+MockUps\Tavern.png,Tavern.png,.png,1280,1280,RGBA,mockup,16x16 -> 80x80 cells,519824d5fa740808565fac79217f39c6,151950
+Weapons\Bone\Bone.png,Bone.png,.png,224,144,RGBA,weapons,16x16 -> 14x9 cells,a878b0b4cb301d46b4e1a54623e3dd6a,7285
+Weapons\Hands\Hands.png,Hands.png,.png,32,96,RGBA,weapons,16x16 -> 2x6 cells,13ec97766c95b6b5a413d62c10d7a511,1273
+Weapons\Wood\Wood.png,Wood.png,.png,192,112,RGBA,weapons,16x16 -> 12x7 cells,0bd05c439b3389ef4e3ea98a80460e87,6479

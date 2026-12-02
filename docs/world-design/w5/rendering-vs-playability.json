@@ -1,0 +1,82 @@
+{
+ "renderable_regions": [
+  {
+   "region": "Willowmere",
+   "cells": 24,
+   "terrain": "partial - grass patches only (irregular 133-151px)",
+   "water": "pond C3 2 cells",
+   "landmarks": "BLOCKED - cottage GAP-01",
+   "nodes_assets": "N3 only (1 of 4)",
+   "prototype": "visual only"
+  },
+  {
+   "region": "Whisper Grove",
+   "cells": 56,
+   "terrain": "partial - grass patches only",
+   "water": "lake C2 4 cells",
+   "landmarks": "partial - ancient tree VALIDATED",
+   "nodes_assets": "N5,N7,N8 (3 of 5)",
+   "prototype": "visual only"
+  },
+  {
+   "region": "Twin Falls & Old Bridge",
+   "cells": 20,
+   "terrain": "partial",
+   "water": "C1 13 cells - strongest family",
+   "landmarks": "BLOCKED - bridge GAP-03",
+   "nodes_assets": "N10 (1 of 3)",
+   "prototype": "visual only"
+  },
+  {
+   "region": "Cliff Steps",
+   "cells": 15,
+   "terrain": "partial - cliff pieces plentiful",
+   "water": "none",
+   "landmarks": "partial - cairns BLOCKED",
+   "nodes_assets": "N13,N14 (2 of 3)",
+   "prototype": "visual only"
+  },
+  {
+   "region": "High Plateau & Stone Gate",
+   "cells": 16,
+   "terrain": "GAP - no flat tops (GAP-08)",
+   "water": "none",
+   "landmarks": "BLOCKED - gate GAP-02",
+   "nodes_assets": "0 of 3",
+   "prototype": "NOT renderable as ground"
+  }
+ ],
+ "blockers": [
+  {
+   "id": "GAP-06",
+   "requirement": "player character sprite + idle/walk, 4-directional",
+   "blocks": "ANY traversable prototype - no avatar exists"
+  },
+  {
+   "id": "GAP-01..05",
+   "requirement": "architecture assets",
+   "blocks": "every built landmark and T2/T4 art"
+  },
+  {
+   "id": "GAP-08",
+   "requirement": "flat plateau ground tops",
+   "blocks": "the entire L3 region as ground"
+  },
+  {
+   "id": "GAP-07",
+   "requirement": "quest medallion states",
+   "blocks": "node state legibility (deferred to W6 CSS/Canvas)"
+  },
+  {
+   "id": "GAP-12",
+   "requirement": "elevation + terrain design for 251 unassigned cells",
+   "blocks": "full-world traversal"
+  }
+ ],
+ "verdict": "NO region can host a COMPLETE TRAVERSABLE prototype. All five can host a VISUAL-ONLY prototype except High Plateau, which has no flat ground asset at all. The missing player character (GAP-06) is the single blocking requirement for any traversal.",
+ "not_claimed": [
+  "world is fully playable",
+  "world is complete",
+  "traversal is possible"
+ ]
+}

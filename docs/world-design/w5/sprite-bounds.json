@@ -1,0 +1,2183 @@
+{
+ "note": "visual bounds are SEPARATE from collision footprints. An anchor cell does NOT mean the sprite occupies one visual cell.",
+ "assets": [
+  {
+   "id": "terrain_grass_01",
+   "family": "terrain",
+   "dims": [
+    142,
+    141
+   ],
+   "cells_w": 1.01,
+   "cells_h": 1.01,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_02",
+   "family": "terrain",
+   "dims": [
+    151,
+    141
+   ],
+   "cells_w": 1.08,
+   "cells_h": 1.01,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_03",
+   "family": "terrain",
+   "dims": [
+    148,
+    140
+   ],
+   "cells_w": 1.06,
+   "cells_h": 1.0,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_04",
+   "family": "terrain",
+   "dims": [
+    133,
+    139
+   ],
+   "cells_w": 0.95,
+   "cells_h": 0.99,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_05",
+   "family": "terrain",
+   "dims": [
+    142,
+    140
+   ],
+   "cells_w": 1.01,
+   "cells_h": 1.0,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_06",
+   "family": "terrain",
+   "dims": [
+    144,
+    139
+   ],
+   "cells_w": 1.03,
+   "cells_h": 0.99,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_07",
+   "family": "terrain",
+   "dims": [
+    146,
+    141
+   ],
+   "cells_w": 1.04,
+   "cells_h": 1.01,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_08",
+   "family": "terrain",
+   "dims": [
+    151,
+    141
+   ],
+   "cells_w": 1.08,
+   "cells_h": 1.01,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_grass_09",
+   "family": "terrain",
+   "dims": [
+    147,
+    140
+   ],
+   "cells_w": 1.05,
+   "cells_h": 1.0,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_tall_01",
+   "family": "terrain",
+   "dims": [
+    119,
+    136
+   ],
+   "cells_w": 0.85,
+   "cells_h": 0.97,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_tall_02",
+   "family": "terrain",
+   "dims": [
+    130,
+    136
+   ],
+   "cells_w": 0.93,
+   "cells_h": 0.97,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_tall_03",
+   "family": "terrain",
+   "dims": [
+    80,
+    136
+   ],
+   "cells_w": 0.57,
+   "cells_h": 0.97,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_tall_05",
+   "family": "terrain",
+   "dims": [
+    97,
+    127
+   ],
+   "cells_w": 0.69,
+   "cells_h": 0.91,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_plateau_01",
+   "family": "terrain",
+   "dims": [
+    217,
+    213
+   ],
+   "cells_w": 1.55,
+   "cells_h": 1.52,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_plateau_03",
+   "family": "terrain",
+   "dims": [
+    176,
+    212
+   ],
+   "cells_w": 1.26,
+   "cells_h": 1.51,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_a_02_split3",
+   "family": "terrain",
+   "dims": [
+    87,
+    115
+   ],
+   "cells_w": 0.62,
+   "cells_h": 0.82,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_a_02_split4",
+   "family": "terrain",
+   "dims": [
+    127,
+    136
+   ],
+   "cells_w": 0.91,
+   "cells_h": 0.97,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_b_02_split1",
+   "family": "terrain",
+   "dims": [
+    106,
+    130
+   ],
+   "cells_w": 0.76,
+   "cells_h": 0.93,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_b_02_split2",
+   "family": "terrain",
+   "dims": [
+    108,
+    128
+   ],
+   "cells_w": 0.77,
+   "cells_h": 0.91,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_b_03_split1",
+   "family": "terrain",
+   "dims": [
+    125,
+    121
+   ],
+   "cells_w": 0.89,
+   "cells_h": 0.86,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_b_03_split2",
+   "family": "terrain",
+   "dims": [
+    116,
+    104
+   ],
+   "cells_w": 0.83,
+   "cells_h": 0.74,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_b_03_split3",
+   "family": "terrain",
+   "dims": [
+    106,
+    134
+   ],
+   "cells_w": 0.76,
+   "cells_h": 0.96,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_cliff_lip_b_03_split5",
+   "family": "terrain",
+   "dims": [
+    137,
+    134
+   ],
+   "cells_w": 0.98,
+   "cells_h": 0.96,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_transition_03_split1",
+   "family": "terrain",
+   "dims": [
+    123,
+    122
+   ],
+   "cells_w": 0.88,
+   "cells_h": 0.87,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_transition_03_split2",
+   "family": "terrain",
+   "dims": [
+    100,
+    122
+   ],
+   "cells_w": 0.71,
+   "cells_h": 0.87,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_transition_03_split3",
+   "family": "terrain",
+   "dims": [
+    136,
+    122
+   ],
+   "cells_w": 0.97,
+   "cells_h": 0.87,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_transition_05_split1",
+   "family": "terrain",
+   "dims": [
+    124,
+    125
+   ],
+   "cells_w": 0.89,
+   "cells_h": 0.89,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_transition_05_split2",
+   "family": "terrain",
+   "dims": [
+    132,
+    126
+   ],
+   "cells_w": 0.94,
+   "cells_h": 0.9,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "terrain_transition_05_split3",
+   "family": "terrain",
+   "dims": [
+    130,
+    126
+   ],
+   "cells_w": 0.93,
+   "cells_h": 0.9,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "A1",
+   "family": "terrain",
+   "dims": [
+    147,
+    101
+   ],
+   "cells_w": 1.05,
+   "cells_h": 0.72,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "A2",
+   "family": "terrain",
+   "dims": [
+    147,
+    100
+   ],
+   "cells_w": 1.05,
+   "cells_h": 0.71,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "A3",
+   "family": "terrain",
+   "dims": [
+    137,
+    101
+   ],
+   "cells_w": 0.98,
+   "cells_h": 0.72,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "A5",
+   "family": "terrain",
+   "dims": [
+    102,
+    131
+   ],
+   "cells_w": 0.73,
+   "cells_h": 0.94,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "A6",
+   "family": "terrain",
+   "dims": [
+    112,
+    127
+   ],
+   "cells_w": 0.8,
+   "cells_h": 0.91,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "B1",
+   "family": "terrain",
+   "dims": [
+    55,
+    112
+   ],
+   "cells_w": 0.39,
+   "cells_h": 0.8,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "B2",
+   "family": "terrain",
+   "dims": [
+    149,
+    120
+   ],
+   "cells_w": 1.06,
+   "cells_h": 0.86,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "C1",
+   "family": "terrain",
+   "dims": [
+    137,
+    131
+   ],
+   "cells_w": 0.98,
+   "cells_h": 0.94,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "C2",
+   "family": "terrain",
+   "dims": [
+    118,
+    113
+   ],
+   "cells_w": 0.84,
+   "cells_h": 0.81,
+   "collision": "anchor cell only"
+  },
+  {
+   "id": "W01",
+   "family": "water",
+   "dims": [
+    231,
+    213
+   ],
+   "cells_w": 1.65,
+   "cells_h": 1.52,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W02",
+   "family": "water",
+   "dims": [
+    234,
+    210
+   ],
+   "cells_w": 1.67,
+   "cells_h": 1.5,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W03",
+   "family": "water",
+   "dims": [
+    280,
+    215
+   ],
+   "cells_w": 2.0,
+   "cells_h": 1.54,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W04",
+   "family": "water",
+   "dims": [
+    224,
+    251
+   ],
+   "cells_w": 1.6,
+   "cells_h": 1.79,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W05",
+   "family": "water",
+   "dims": [
+    174,
+    247
+   ],
+   "cells_w": 1.24,
+   "cells_h": 1.76,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W06",
+   "family": "water",
+   "dims": [
+    163,
+    246
+   ],
+   "cells_w": 1.16,
+   "cells_h": 1.76,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W07",
+   "family": "water",
+   "dims": [
+    138,
+    254
+   ],
+   "cells_w": 0.99,
+   "cells_h": 1.81,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W08",
+   "family": "water",
+   "dims": [
+    228,
+    188
+   ],
+   "cells_w": 1.63,
+   "cells_h": 1.34,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W09",
+   "family": "water",
+   "dims": [
+    279,
+    187
+   ],
+   "cells_w": 1.99,
+   "cells_h": 1.34,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W10",
+   "family": "water",
+   "dims": [
+    249,
+    209
+   ],
+   "cells_w": 1.78,
+   "cells_h": 1.49,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W11",
+   "family": "water",
+   "dims": [
+    185,
+    196
+   ],
+   "cells_w": 1.32,
+   "cells_h": 1.4,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W12",
+   "family": "water",
+   "dims": [
+    95,
+    226
+   ],
+   "cells_w": 0.68,
+   "cells_h": 1.61,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W13",
+   "family": "water",
+   "dims": [
+    61,
+    194
+   ],
+   "cells_w": 0.44,
+   "cells_h": 1.39,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W14",
+   "family": "water",
+   "dims": [
+    67,
+    205
+   ],
+   "cells_w": 0.48,
+   "cells_h": 1.46,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "WB3",
+   "family": "water",
+   "dims": [
+    64,
+    60
+   ],
+   "cells_w": 0.46,
+   "cells_h": 0.43,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W16",
+   "family": "water",
+   "dims": [
+    41,
+    52
+   ],
+   "cells_w": 0.29,
+   "cells_h": 0.37,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "WB4",
+   "family": "water",
+   "dims": [
+    27,
+    49
+   ],
+   "cells_w": 0.19,
+   "cells_h": 0.35,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "WB5",
+   "family": "water",
+   "dims": [
+    340,
+    189
+   ],
+   "cells_w": 2.43,
+   "cells_h": 1.35,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W19",
+   "family": "water",
+   "dims": [
+    215,
+    170
+   ],
+   "cells_w": 1.54,
+   "cells_h": 1.21,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W20",
+   "family": "water",
+   "dims": [
+    169,
+    161
+   ],
+   "cells_w": 1.21,
+   "cells_h": 1.15,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W22",
+   "family": "water",
+   "dims": [
+    73,
+    69
+   ],
+   "cells_w": 0.52,
+   "cells_h": 0.49,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W23",
+   "family": "water",
+   "dims": [
+    70,
+    72
+   ],
+   "cells_w": 0.5,
+   "cells_h": 0.51,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W24",
+   "family": "water",
+   "dims": [
+    167,
+    131
+   ],
+   "cells_w": 1.19,
+   "cells_h": 0.94,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W25",
+   "family": "water",
+   "dims": [
+    107,
+    152
+   ],
+   "cells_w": 0.76,
+   "cells_h": 1.09,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W27",
+   "family": "water",
+   "dims": [
+    219,
+    119
+   ],
+   "cells_w": 1.56,
+   "cells_h": 0.85,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W28",
+   "family": "water",
+   "dims": [
+    184,
+    114
+   ],
+   "cells_w": 1.31,
+   "cells_h": 0.81,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W29",
+   "family": "water",
+   "dims": [
+    225,
+    122
+   ],
+   "cells_w": 1.61,
+   "cells_h": 0.87,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W30",
+   "family": "water",
+   "dims": [
+    298,
+    145
+   ],
+   "cells_w": 2.13,
+   "cells_h": 1.04,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W31",
+   "family": "water",
+   "dims": [
+    184,
+    116
+   ],
+   "cells_w": 1.31,
+   "cells_h": 0.83,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W32",
+   "family": "water",
+   "dims": [
+    123,
+    114
+   ],
+   "cells_w": 0.88,
+   "cells_h": 0.81,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W33",
+   "family": "water",
+   "dims": [
+    150,
+    118
+   ],
+   "cells_w": 1.07,
+   "cells_h": 0.84,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W34",
+   "family": "water",
+   "dims": [
+    197,
+    116
+   ],
+   "cells_w": 1.41,
+   "cells_h": 0.83,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W35",
+   "family": "water",
+   "dims": [
+    176,
+    112
+   ],
+   "cells_w": 1.26,
+   "cells_h": 0.8,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W36",
+   "family": "water",
+   "dims": [
+    91,
+    158
+   ],
+   "cells_w": 0.65,
+   "cells_h": 1.13,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W37",
+   "family": "water",
+   "dims": [
+    84,
+    69
+   ],
+   "cells_w": 0.6,
+   "cells_h": 0.49,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W38",
+   "family": "water",
+   "dims": [
+    79,
+    68
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.49,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W39",
+   "family": "water",
+   "dims": [
+    122,
+    84
+   ],
+   "cells_w": 0.87,
+   "cells_h": 0.6,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W40",
+   "family": "water",
+   "dims": [
+    84,
+    64
+   ],
+   "cells_w": 0.6,
+   "cells_h": 0.46,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W41",
+   "family": "water",
+   "dims": [
+    55,
+    64
+   ],
+   "cells_w": 0.39,
+   "cells_h": 0.46,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W42",
+   "family": "water",
+   "dims": [
+    55,
+    47
+   ],
+   "cells_w": 0.39,
+   "cells_h": 0.34,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W43",
+   "family": "water",
+   "dims": [
+    75,
+    66
+   ],
+   "cells_w": 0.54,
+   "cells_h": 0.47,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W44",
+   "family": "water",
+   "dims": [
+    57,
+    56
+   ],
+   "cells_w": 0.41,
+   "cells_h": 0.4,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W45",
+   "family": "water",
+   "dims": [
+    69,
+    68
+   ],
+   "cells_w": 0.49,
+   "cells_h": 0.49,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W46",
+   "family": "water",
+   "dims": [
+    75,
+    67
+   ],
+   "cells_w": 0.54,
+   "cells_h": 0.48,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W47",
+   "family": "water",
+   "dims": [
+    157,
+    121
+   ],
+   "cells_w": 1.12,
+   "cells_h": 0.86,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W48",
+   "family": "water",
+   "dims": [
+    98,
+    82
+   ],
+   "cells_w": 0.7,
+   "cells_h": 0.59,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W49",
+   "family": "water",
+   "dims": [
+    49,
+    45
+   ],
+   "cells_w": 0.35,
+   "cells_h": 0.32,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W50",
+   "family": "water",
+   "dims": [
+    76,
+    58
+   ],
+   "cells_w": 0.54,
+   "cells_h": 0.41,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W51",
+   "family": "water",
+   "dims": [
+    66,
+    70
+   ],
+   "cells_w": 0.47,
+   "cells_h": 0.5,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W52",
+   "family": "water",
+   "dims": [
+    115,
+    108
+   ],
+   "cells_w": 0.82,
+   "cells_h": 0.77,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W53",
+   "family": "water",
+   "dims": [
+    111,
+    105
+   ],
+   "cells_w": 0.79,
+   "cells_h": 0.75,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W54",
+   "family": "water",
+   "dims": [
+    110,
+    102
+   ],
+   "cells_w": 0.79,
+   "cells_h": 0.73,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W55",
+   "family": "water",
+   "dims": [
+    107,
+    99
+   ],
+   "cells_w": 0.76,
+   "cells_h": 0.71,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W56",
+   "family": "water",
+   "dims": [
+    115,
+    109
+   ],
+   "cells_w": 0.82,
+   "cells_h": 0.78,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W57",
+   "family": "water",
+   "dims": [
+    111,
+    100
+   ],
+   "cells_w": 0.79,
+   "cells_h": 0.71,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W58",
+   "family": "water",
+   "dims": [
+    109,
+    100
+   ],
+   "cells_w": 0.78,
+   "cells_h": 0.71,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W59",
+   "family": "water",
+   "dims": [
+    95,
+    75
+   ],
+   "cells_w": 0.68,
+   "cells_h": 0.54,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W60",
+   "family": "water",
+   "dims": [
+    38,
+    36
+   ],
+   "cells_w": 0.27,
+   "cells_h": 0.26,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W61",
+   "family": "water",
+   "dims": [
+    52,
+    35
+   ],
+   "cells_w": 0.37,
+   "cells_h": 0.25,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W62",
+   "family": "water",
+   "dims": [
+    90,
+    78
+   ],
+   "cells_w": 0.64,
+   "cells_h": 0.56,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W63",
+   "family": "water",
+   "dims": [
+    89,
+    60
+   ],
+   "cells_w": 0.64,
+   "cells_h": 0.43,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W64",
+   "family": "water",
+   "dims": [
+    64,
+    49
+   ],
+   "cells_w": 0.46,
+   "cells_h": 0.35,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W65",
+   "family": "water",
+   "dims": [
+    54,
+    46
+   ],
+   "cells_w": 0.39,
+   "cells_h": 0.33,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W66",
+   "family": "water",
+   "dims": [
+    78,
+    71
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.51,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W67",
+   "family": "water",
+   "dims": [
+    74,
+    68
+   ],
+   "cells_w": 0.53,
+   "cells_h": 0.49,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "W68",
+   "family": "water",
+   "dims": [
+    48,
+    44
+   ],
+   "cells_w": 0.34,
+   "cells_h": 0.31,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "D1",
+   "family": "water",
+   "dims": [
+    37,
+    32
+   ],
+   "cells_w": 0.26,
+   "cells_h": 0.23,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "D2",
+   "family": "water",
+   "dims": [
+    30,
+    33
+   ],
+   "cells_w": 0.21,
+   "cells_h": 0.24,
+   "collision": "anchor cells only"
+  },
+  {
+   "id": "VG001",
+   "family": "vegetation",
+   "dims": [
+    227,
+    250
+   ],
+   "cells_w": 1.62,
+   "cells_h": 1.79,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG002",
+   "family": "vegetation",
+   "dims": [
+    228,
+    256
+   ],
+   "cells_w": 1.63,
+   "cells_h": 1.83,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG003",
+   "family": "vegetation",
+   "dims": [
+    229,
+    262
+   ],
+   "cells_w": 1.64,
+   "cells_h": 1.87,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG004",
+   "family": "vegetation",
+   "dims": [
+    161,
+    257
+   ],
+   "cells_w": 1.15,
+   "cells_h": 1.84,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG005",
+   "family": "vegetation",
+   "dims": [
+    207,
+    266
+   ],
+   "cells_w": 1.48,
+   "cells_h": 1.9,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG006",
+   "family": "vegetation",
+   "dims": [
+    193,
+    266
+   ],
+   "cells_w": 1.38,
+   "cells_h": 1.9,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG008",
+   "family": "vegetation",
+   "dims": [
+    139,
+    166
+   ],
+   "cells_w": 0.99,
+   "cells_h": 1.19,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG009",
+   "family": "vegetation",
+   "dims": [
+    157,
+    175
+   ],
+   "cells_w": 1.12,
+   "cells_h": 1.25,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG010",
+   "family": "vegetation",
+   "dims": [
+    97,
+    148
+   ],
+   "cells_w": 0.69,
+   "cells_h": 1.06,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG011",
+   "family": "vegetation",
+   "dims": [
+    162,
+    158
+   ],
+   "cells_w": 1.16,
+   "cells_h": 1.13,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG013",
+   "family": "vegetation",
+   "dims": [
+    116,
+    144
+   ],
+   "cells_w": 0.83,
+   "cells_h": 1.03,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG014",
+   "family": "vegetation",
+   "dims": [
+    125,
+    130
+   ],
+   "cells_w": 0.89,
+   "cells_h": 0.93,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG015",
+   "family": "vegetation",
+   "dims": [
+    126,
+    127
+   ],
+   "cells_w": 0.9,
+   "cells_h": 0.91,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG016",
+   "family": "vegetation",
+   "dims": [
+    117,
+    114
+   ],
+   "cells_w": 0.84,
+   "cells_h": 0.81,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG017",
+   "family": "vegetation",
+   "dims": [
+    118,
+    114
+   ],
+   "cells_w": 0.84,
+   "cells_h": 0.81,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG018",
+   "family": "vegetation",
+   "dims": [
+    159,
+    152
+   ],
+   "cells_w": 1.14,
+   "cells_h": 1.09,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG019",
+   "family": "vegetation",
+   "dims": [
+    147,
+    110
+   ],
+   "cells_w": 1.05,
+   "cells_h": 0.79,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG020",
+   "family": "vegetation",
+   "dims": [
+    140,
+    113
+   ],
+   "cells_w": 1.0,
+   "cells_h": 0.81,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG021",
+   "family": "vegetation",
+   "dims": [
+    173,
+    107
+   ],
+   "cells_w": 1.24,
+   "cells_h": 0.76,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG022",
+   "family": "vegetation",
+   "dims": [
+    109,
+    90
+   ],
+   "cells_w": 0.78,
+   "cells_h": 0.64,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG023",
+   "family": "vegetation",
+   "dims": [
+    154,
+    103
+   ],
+   "cells_w": 1.1,
+   "cells_h": 0.74,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG024",
+   "family": "vegetation",
+   "dims": [
+    123,
+    101
+   ],
+   "cells_w": 0.88,
+   "cells_h": 0.72,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG025",
+   "family": "vegetation",
+   "dims": [
+    147,
+    125
+   ],
+   "cells_w": 1.05,
+   "cells_h": 0.89,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG026",
+   "family": "vegetation",
+   "dims": [
+    121,
+    107
+   ],
+   "cells_w": 0.86,
+   "cells_h": 0.76,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG027",
+   "family": "vegetation",
+   "dims": [
+    155,
+    130
+   ],
+   "cells_w": 1.11,
+   "cells_h": 0.93,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG028",
+   "family": "vegetation",
+   "dims": [
+    131,
+    119
+   ],
+   "cells_w": 0.94,
+   "cells_h": 0.85,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG029",
+   "family": "vegetation",
+   "dims": [
+    106,
+    86
+   ],
+   "cells_w": 0.76,
+   "cells_h": 0.61,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG030",
+   "family": "vegetation",
+   "dims": [
+    130,
+    82
+   ],
+   "cells_w": 0.93,
+   "cells_h": 0.59,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG031",
+   "family": "vegetation",
+   "dims": [
+    99,
+    91
+   ],
+   "cells_w": 0.71,
+   "cells_h": 0.65,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG032",
+   "family": "vegetation",
+   "dims": [
+    108,
+    84
+   ],
+   "cells_w": 0.77,
+   "cells_h": 0.6,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG033",
+   "family": "vegetation",
+   "dims": [
+    89,
+    76
+   ],
+   "cells_w": 0.64,
+   "cells_h": 0.54,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG034",
+   "family": "vegetation",
+   "dims": [
+    90,
+    76
+   ],
+   "cells_w": 0.64,
+   "cells_h": 0.54,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG035",
+   "family": "vegetation",
+   "dims": [
+    79,
+    85
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.61,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG036",
+   "family": "vegetation",
+   "dims": [
+    93,
+    86
+   ],
+   "cells_w": 0.66,
+   "cells_h": 0.61,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG037",
+   "family": "vegetation",
+   "dims": [
+    103,
+    87
+   ],
+   "cells_w": 0.74,
+   "cells_h": 0.62,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG038",
+   "family": "vegetation",
+   "dims": [
+    131,
+    91
+   ],
+   "cells_w": 0.94,
+   "cells_h": 0.65,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG039",
+   "family": "vegetation",
+   "dims": [
+    124,
+    93
+   ],
+   "cells_w": 0.89,
+   "cells_h": 0.66,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG040",
+   "family": "vegetation",
+   "dims": [
+    85,
+    85
+   ],
+   "cells_w": 0.61,
+   "cells_h": 0.61,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG041",
+   "family": "vegetation",
+   "dims": [
+    89,
+    78
+   ],
+   "cells_w": 0.64,
+   "cells_h": 0.56,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG042",
+   "family": "vegetation",
+   "dims": [
+    71,
+    82
+   ],
+   "cells_w": 0.51,
+   "cells_h": 0.59,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG043",
+   "family": "vegetation",
+   "dims": [
+    68,
+    80
+   ],
+   "cells_w": 0.49,
+   "cells_h": 0.57,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG044",
+   "family": "vegetation",
+   "dims": [
+    79,
+    83
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.59,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG045",
+   "family": "vegetation",
+   "dims": [
+    61,
+    81
+   ],
+   "cells_w": 0.44,
+   "cells_h": 0.58,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG046",
+   "family": "vegetation",
+   "dims": [
+    79,
+    84
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.6,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG047",
+   "family": "vegetation",
+   "dims": [
+    82,
+    80
+   ],
+   "cells_w": 0.59,
+   "cells_h": 0.57,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG048",
+   "family": "vegetation",
+   "dims": [
+    88,
+    83
+   ],
+   "cells_w": 0.63,
+   "cells_h": 0.59,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG049",
+   "family": "vegetation",
+   "dims": [
+    91,
+    81
+   ],
+   "cells_w": 0.65,
+   "cells_h": 0.58,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG050",
+   "family": "vegetation",
+   "dims": [
+    68,
+    71
+   ],
+   "cells_w": 0.49,
+   "cells_h": 0.51,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG051",
+   "family": "vegetation",
+   "dims": [
+    56,
+    67
+   ],
+   "cells_w": 0.4,
+   "cells_h": 0.48,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG052",
+   "family": "vegetation",
+   "dims": [
+    57,
+    67
+   ],
+   "cells_w": 0.41,
+   "cells_h": 0.48,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG053",
+   "family": "vegetation",
+   "dims": [
+    109,
+    90
+   ],
+   "cells_w": 0.78,
+   "cells_h": 0.64,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG054",
+   "family": "vegetation",
+   "dims": [
+    92,
+    76
+   ],
+   "cells_w": 0.66,
+   "cells_h": 0.54,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG055",
+   "family": "vegetation",
+   "dims": [
+    88,
+    99
+   ],
+   "cells_w": 0.63,
+   "cells_h": 0.71,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG056",
+   "family": "vegetation",
+   "dims": [
+    72,
+    98
+   ],
+   "cells_w": 0.51,
+   "cells_h": 0.7,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG057",
+   "family": "vegetation",
+   "dims": [
+    25,
+    27
+   ],
+   "cells_w": 0.18,
+   "cells_h": 0.19,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG058",
+   "family": "vegetation",
+   "dims": [
+    33,
+    39
+   ],
+   "cells_w": 0.24,
+   "cells_h": 0.28,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG059",
+   "family": "vegetation",
+   "dims": [
+    93,
+    83
+   ],
+   "cells_w": 0.66,
+   "cells_h": 0.59,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG060",
+   "family": "vegetation",
+   "dims": [
+    79,
+    77
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.55,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG061",
+   "family": "vegetation",
+   "dims": [
+    67,
+    72
+   ],
+   "cells_w": 0.48,
+   "cells_h": 0.51,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG062",
+   "family": "vegetation",
+   "dims": [
+    64,
+    75
+   ],
+   "cells_w": 0.46,
+   "cells_h": 0.54,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG063",
+   "family": "vegetation",
+   "dims": [
+    79,
+    77
+   ],
+   "cells_w": 0.56,
+   "cells_h": 0.55,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG064",
+   "family": "vegetation",
+   "dims": [
+    75,
+    80
+   ],
+   "cells_w": 0.54,
+   "cells_h": 0.57,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG065",
+   "family": "vegetation",
+   "dims": [
+    94,
+    80
+   ],
+   "cells_w": 0.67,
+   "cells_h": 0.57,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG066",
+   "family": "vegetation",
+   "dims": [
+    62,
+    68
+   ],
+   "cells_w": 0.44,
+   "cells_h": 0.49,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG067",
+   "family": "vegetation",
+   "dims": [
+    64,
+    61
+   ],
+   "cells_w": 0.46,
+   "cells_h": 0.44,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG068",
+   "family": "vegetation",
+   "dims": [
+    54,
+    58
+   ],
+   "cells_w": 0.39,
+   "cells_h": 0.41,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG069",
+   "family": "vegetation",
+   "dims": [
+    60,
+    60
+   ],
+   "cells_w": 0.43,
+   "cells_h": 0.43,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG070",
+   "family": "vegetation",
+   "dims": [
+    83,
+    64
+   ],
+   "cells_w": 0.59,
+   "cells_h": 0.46,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG071",
+   "family": "vegetation",
+   "dims": [
+    99,
+    66
+   ],
+   "cells_w": 0.71,
+   "cells_h": 0.47,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG072",
+   "family": "vegetation",
+   "dims": [
+    71,
+    62
+   ],
+   "cells_w": 0.51,
+   "cells_h": 0.44,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG073",
+   "family": "vegetation",
+   "dims": [
+    63,
+    50
+   ],
+   "cells_w": 0.45,
+   "cells_h": 0.36,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG074",
+   "family": "vegetation",
+   "dims": [
+    74,
+    56
+   ],
+   "cells_w": 0.53,
+   "cells_h": 0.4,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG075",
+   "family": "vegetation",
+   "dims": [
+    179,
+    95
+   ],
+   "cells_w": 1.28,
+   "cells_h": 0.68,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG076",
+   "family": "vegetation",
+   "dims": [
+    170,
+    112
+   ],
+   "cells_w": 1.21,
+   "cells_h": 0.8,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG077",
+   "family": "vegetation",
+   "dims": [
+    160,
+    116
+   ],
+   "cells_w": 1.14,
+   "cells_h": 0.83,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG078",
+   "family": "vegetation",
+   "dims": [
+    72,
+    64
+   ],
+   "cells_w": 0.51,
+   "cells_h": 0.46,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG079",
+   "family": "vegetation",
+   "dims": [
+    115,
+    112
+   ],
+   "cells_w": 0.82,
+   "cells_h": 0.8,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG080",
+   "family": "vegetation",
+   "dims": [
+    112,
+    82
+   ],
+   "cells_w": 0.8,
+   "cells_h": 0.59,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG081",
+   "family": "vegetation",
+   "dims": [
+    32,
+    22
+   ],
+   "cells_w": 0.23,
+   "cells_h": 0.16,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG082",
+   "family": "vegetation",
+   "dims": [
+    30,
+    20
+   ],
+   "cells_w": 0.21,
+   "cells_h": 0.14,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG083",
+   "family": "vegetation",
+   "dims": [
+    26,
+    22
+   ],
+   "cells_w": 0.19,
+   "cells_h": 0.16,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG084",
+   "family": "vegetation",
+   "dims": [
+    30,
+    20
+   ],
+   "cells_w": 0.21,
+   "cells_h": 0.14,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG085",
+   "family": "vegetation",
+   "dims": [
+    75,
+    63
+   ],
+   "cells_w": 0.54,
+   "cells_h": 0.45,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG086",
+   "family": "vegetation",
+   "dims": [
+    68,
+    57
+   ],
+   "cells_w": 0.49,
+   "cells_h": 0.41,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG087",
+   "family": "vegetation",
+   "dims": [
+    71,
+    59
+   ],
+   "cells_w": 0.51,
+   "cells_h": 0.42,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG088",
+   "family": "vegetation",
+   "dims": [
+    27,
+    20
+   ],
+   "cells_w": 0.19,
+   "cells_h": 0.14,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG089",
+   "family": "vegetation",
+   "dims": [
+    42,
+    29
+   ],
+   "cells_w": 0.3,
+   "cells_h": 0.21,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG090",
+   "family": "vegetation",
+   "dims": [
+    84,
+    88
+   ],
+   "cells_w": 0.6,
+   "cells_h": 0.63,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG091",
+   "family": "vegetation",
+   "dims": [
+    84,
+    78
+   ],
+   "cells_w": 0.6,
+   "cells_h": 0.56,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG092",
+   "family": "vegetation",
+   "dims": [
+    29,
+    22
+   ],
+   "cells_w": 0.21,
+   "cells_h": 0.16,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG007",
+   "family": "vegetation",
+   "dims": [
+    230,
+    265
+   ],
+   "cells_w": 1.64,
+   "cells_h": 1.89,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  },
+  {
+   "id": "VG012",
+   "family": "vegetation",
+   "dims": [
+    98,
+    140
+   ],
+   "cells_w": 0.7,
+   "cells_h": 1.0,
+   "collision": "base cell only; canopy/foliage overhang is visual"
+  }
+ ]
+}

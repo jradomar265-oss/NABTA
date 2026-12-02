@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NABTA — Visual Board v2 (proposal)</title>
+<style>
+  :root{
+    --lime-300:#dff98f;--lime-400:#d4f56b;--lime-500:#c7f04a;--lime-600:#b3e63c;
+    --plant-50:#edf7f1;--plant-100:#d6ede0;--plant-600:#227a55;--plant-700:#1a5f43;
+    --forest-700:#154234;--forest-800:#0f2e24;--forest-900:#0a1f18;
+    --leaf-50:#eaf6e6;--leaf-600:#3f9a4e;--leaf-700:#2f7a3a;
+    --mint-50:#f4f9f5;--mint-100:#e6f2ea;--gold-100:#f7ebc8;--gold-700:#8a6a12;--water-50:#e8f3f5;--water-700:#0f4a56;
+    --canvas:#fbfaf6;--surface:#fff;--surface-muted:#f1efe8;
+    --line:#e3dfd4;--line-strong:#cfcabd;
+    --ink:#141c18;--ink-soft:#3e4a44;--ink-muted:#66736d;
+    --shadow-card:0 1px 2px rgb(20 40 31/.05),0 8px 24px -12px rgb(20 40 31/.18);
+    --shadow-float:0 2px 4px rgb(20 40 31/.06),0 18px 40px -20px rgb(20 40 31/.28);
+    --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --grad:linear-gradient(168deg,#edf8d9 0%,#f4f9f5 42%,#fbfaf6 100%);
+    --grad-soft:linear-gradient(180deg,#f0f7df 0%,#fbfaf6 70%);
+  }
+  *{box-sizing:border-box}
+  :focus-visible{outline:2px solid #227a55;outline-offset:2px;border-radius:inherit}
+  a{color:inherit;text-decoration:none}
+  body{margin:0;background:#efece4;color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .board{max-width:1560px;margin:0 auto;padding:40px 44px 72px}
+  h1{margin:0;font-size:32px;letter-spacing:-.035em;font-weight:800}
+  .sub{margin:8px 0 0;max-width:92ch;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--plant-700);background:var(--plant-50);border-radius:999px;padding:5px 10px}
+  h2.sec{margin:40px 0 12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-muted);font-weight:800;border-top:1px solid #d9d4c8;padding-top:16px}
+  .sec-note{margin:0 0 14px;font-size:11.5px;color:var(--ink-muted);font-weight:600}
+  .surface{background:var(--surface);border-radius:24px;box-shadow:var(--shadow-card);border:1px solid rgb(227 223 212/.7)}
+
+  /* system strip */
+  .sys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .sys .surface{padding:16px 18px 18px}
+  .sys h3{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);font-weight:800}
+  .swatches{display:flex;flex-wrap:wrap;gap:6px}
+  .sw{width:50px}
+  .sw i{display:block;height:30px;border-radius:9px;border:1px solid rgb(0 0 0/.05)}
+  .sw span{display:block;font-size:11px;color:var(--ink-muted);margin-top:4px;font-weight:700}
+  .type-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .type-row span{font-size:11px;color:var(--ink-muted);font-weight:700}
+  .radii{display:flex;gap:8px;align-items:flex-end}
+  .radii i{display:block;width:44px;height:44px;background:var(--mint-100);border:1px solid var(--line)}
+  .radii span{display:block;font-size:11px;color:var(--ink-muted);margin-top:4px;font-weight:700;text-align:center}
+  .btnset{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .b{display:inline-flex;align-items:center;justify-content:center;font-weight:800;border:1px solid transparent;white-space:nowrap}
+  .b-pill{background:var(--lime-500);color:var(--forest-900);border-radius:999px;min-height:44px;padding:0 16px;font-size:11.5px}
+  .b-plant{background:var(--plant-600);color:#fff;border-radius:12px;min-height:44px;padding:0 14px;font-size:11.5px}
+  .b-soft{background:var(--surface-muted);color:var(--ink-soft);border-radius:999px;min-height:44px;padding:0 14px;font-size:11.5px}
+  .b-ghost{background:transparent;color:var(--plant-700);border:1px solid var(--line-strong);border-radius:12px;min-height:44px;padding:0 12px;font-size:11.5px}
+  .icons{display:flex;gap:8px;color:var(--forest-800);margin-top:10px}
+  .icons span{width:32px;height:32px;display:grid;place-items:center;border-radius:12px;background:var(--plant-50);color:var(--plant-700)}
+  .modes{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px}
+  .modes th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);padding:6px 0;border-bottom:1px solid var(--line)}
+  .modes td{padding:6px 0;border-bottom:1px dashed var(--line);color:var(--ink-soft)}
+  .modes td:first-child{font-weight:800;color:var(--ink);width:96px}
+
+  /* frames */
+  .frames{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .frame{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--shadow-float);border:1px solid rgb(227 223 212/.85);background:var(--canvas);flex:none}
+  .frame.desk{width:1440px;height:940px}
+  .frame.tab{width:768px;height:700px}
+  .frame.mob{width:390px;height:800px;border-radius:34px;border:8px solid #10201a}
+  .subframes{display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .label{position:absolute;z-index:30;bottom:10px;right:12px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    background:rgba(10,31,24,.72);color:#fff;border-radius:999px;padding:4px 8px}
+  .caption{margin:6px 0 0;font-size:11px;color:var(--ink-muted);font-weight:600;text-align:center}
+
+  /* landing */
+  .lnav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;letter-spacing:-.02em}
+  .mark{width:36px;height:36px;border-radius:12px;background:var(--plant-600);display:grid;place-items:center;color:#fff;flex:none}
+  .lnav nav{display:flex;gap:2px}
+  .lnav nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .lhero{display:grid;grid-template-columns:1.02fr .98fr;gap:32px;align-items:center;padding:6px 32px 0;background:var(--grad)}
+  .lhero h1{font-size:50px;line-height:1.02;letter-spacing:-.045em;margin:12px 0 0;max-width:13ch}
+  .lede{margin-top:14px;font-size:15.5px;line-height:1.7;color:var(--ink-soft);max-width:42ch}
+  .lcta{display:flex;gap:10px;margin-top:22px;align-items:center}
+  .lpill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:var(--lime-500);color:var(--forest-900);padding:0 20px;font-size:12.5px;font-weight:800}
+  .lghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:rgb(255 255 255/.8);border:1px solid rgb(255 255 255/.95);color:var(--ink-soft);padding:0 18px;font-size:12.5px;font-weight:800}
+  .pc{position:relative;background:#fff;border-radius:24px;box-shadow:var(--shadow-float);padding:16px;border:1px solid rgb(227 223 212/.7)}
+  .pc-head{display:flex;align-items:center;gap:9px}
+  .av{width:32px;height:32px;border-radius:999px;background:var(--lime-500);display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--forest-900);box-shadow:0 0 0 3px rgb(199 240 74/.28);flex:none}
+  .pc-name b{display:block;font-size:12px}
+  .pc-name span{display:block;font-size:11px;color:var(--ink-muted);font-weight:600}
+  .lchip{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;background:var(--surface-muted);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+  .lesson{position:relative;margin-top:12px;border-radius:16px;background:var(--lime-500);padding:14px;overflow:hidden}
+  .lesson .rings{position:absolute;right:-28px;top:-28px;width:140px;height:140px;border-radius:999px;border:13px solid rgb(255 255 255/.35)}
+  .lesson .inner{position:relative;background:#fff;border-radius:16px;padding:12px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--plant-600);margin:0}
+  .lesson h3{margin:4px 0 0;font-size:16px;letter-spacing:-.025em;line-height:1.2}
+  .mchip{font-size:11px;font-weight:800;background:var(--mint-50);color:var(--ink-soft);border-radius:999px;padding:3px 8px}
+  .pill-cta{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:var(--forest-900);color:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-size:11px;font-weight:800}
+  .lfrow{display:flex;gap:8px;margin-top:10px}
+  .lfrow div{flex:1;background:var(--surface-muted);border-radius:12px;padding:9px 11px}
+  .lfrow b{display:block;font-size:11px}
+  .lfrow span{display:block;font-size:11px;color:var(--ink-soft);margin-top:1px;font-weight:600}
+  .lstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:22px 32px 0}
+  .tile{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);border:1px solid rgb(227 223 212/.6);padding:14px}
+  .t-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px}
+  .tile b{font-size:12.5px;display:block}
+  .tile p{margin:3px 0 0;font-size:11px;line-height:1.55;color:var(--ink-muted)}
+  .lfoot{display:flex;align-items:center;justify-content:space-between;padding:16px 32px 20px}
+  .lfoot span{font-size:11px;color:var(--ink-muted);font-weight:700}
+
+  /* app shell (student + teacher) */
+  .shell{display:grid;grid-template-columns:206px 1fr;height:100%}
+  .rail{border-right:1px solid var(--line);background:var(--surface);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+  .rail .brand{padding:4px 8px 12px}
+  .rlink{min-height:44px;display:flex;align-items:center;gap:9px;padding:0 11px;border-radius:12px;font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .rlink.on{background:var(--plant-50);color:var(--plant-700)}
+  .main{padding:18px 22px 0;overflow:hidden}
+  .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .phead h1{margin:0;font-size:21px;letter-spacing:-.03em}
+  .phead .meta{margin-top:3px;font-size:11.5px;color:var(--ink-muted);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .kpi{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);border:1px solid rgb(227 223 212/.6);padding:12px 14px}
+  .kpi span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);font-weight:800}
+  .kpi b{display:block;font-size:22px;letter-spacing:-.03em;margin-top:4px}
+  .kpi em{display:block;font-style:normal;font-size:11px;color:var(--ink-muted);margin-top:1px;font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .grid3{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:12px}
+  .card2{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);border:1px solid rgb(227 223 212/.6);padding:14px}
+  .card2 h2{margin:0;font-size:12.5px}
+  .card2 .hint{margin:3px 0 8px;font-size:11px;color:var(--ink-muted);font-weight:600}
+  .row2{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .row2:last-child{border-bottom:0}
+  .row2 b{font-size:11.5px;display:block}
+  .row2 span.small{font-size:11px;color:var(--ink-muted);font-weight:600}
+  .code{font-size:11px;font-weight:800;background:var(--mint-100);color:var(--forest-700);border-radius:6px;padding:2px 6px;letter-spacing:.08em}
+  .chip{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .chip.ok{background:var(--leaf-50);color:var(--leaf-700)}
+  .chip.warn{background:#fdf1e3;color:#8a5a13}
+  .chip.ins{background:var(--mint-50);color:var(--ink-muted)}
+  .chip.assigned{background:var(--water-50);color:var(--water-700)}
+  .objrow{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .objrow:last-child{border-bottom:0}
+  .objrow p{margin:0;font-size:11px;font-weight:600;line-height:1.45;max-width:32ch}
+  .objrow span.small{display:block;font-size:11px;color:var(--ink-muted);font-weight:600;margin-top:2px}
+  .tfoot2{display:flex;gap:6px;margin-top:10px}
+
+  /* student desktop */
+  .student-main{padding:18px 22px 0;overflow:hidden}
+  .shead{display:flex;align-items:center;gap:10px}
+  .shead .who b{display:block;font-size:12.5px}
+  .shead .who span{display:block;font-size:11px;color:var(--ink-muted);font-weight:700}
+  .bigtitle{font-size:30px;line-height:1.06;letter-spacing:-.035em;margin:14px 0 0;max-width:16ch}
+  .subtext{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--ink-muted);max-width:44ch}
+  .hero2{margin-top:14px;border-radius:24px;background:var(--lime-500);padding:14px;position:relative;overflow:hidden}
+  .hero2 .inner{background:#fff;border-radius:16px;padding:13px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .hero2 h3{margin:3px 0 0;font-size:17px;letter-spacing:-.025em}
+  .hero2 p.desc{margin:4px 0 0;font-size:11px;color:var(--ink-muted);font-weight:600}
+  .ring{width:52px;height:52px;flex:none}
+  .tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .tile2{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);padding:11px}
+  .tile2 .head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  .tile2 .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+  .tile2 b{font-size:11px}
+  .tile2 span{font-size:11px;color:var(--ink-muted);font-weight:700;display:block}
+  .pathcard{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);border:1px solid rgb(227 223 212/.6);padding:13px;margin-top:12px}
+  .pathhead{display:flex;align-items:center;justify-content:space-between}
+  .pathhead b{font-size:11.5px}
+  .pathhead span{font-size:11px;font-weight:800;color:var(--plant-700)}
+  .pathnodes{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+  .pnode{display:flex;align-items:center;gap:6px}
+  .pnode i{width:9px;height:9px;border-radius:999px;display:block}
+  .pnode span{font-size:11px;font-weight:700;color:var(--ink-soft)}
+
+  /* teacher */
+  .trailbrand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;padding:4px 8px 14px}
+  .tmain{padding:18px 22px 0;overflow:hidden;background:var(--canvas)}
+  .thead2{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .thead2 h1{margin:0;font-size:21px;letter-spacing:-.03em}
+  .thead2 .meta{margin-top:3px;font-size:11.5px;color:var(--ink-muted);font-weight:600}
+
+  /* phone content */
+  .phone-scroll{position:absolute;inset:0;overflow:hidden;padding:40px 14px 92px}
+  .notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:104px;height:20px;background:#10201a;border-radius:999px;z-index:20}
+  .pnav{position:absolute;left:12px;right:12px;bottom:14px;background:rgba(255,255,255,.96);border-radius:999px;box-shadow:var(--shadow-float);padding:6px;display:flex}
+  .pnav span{flex:1;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:999px;font-size:11px;font-weight:800;color:var(--ink-muted)}
+  .pnav span.on{background:var(--forest-900);color:#fff}
+
+  /* tablet notes */
+  .tnote{position:absolute;left:12px;bottom:10px;z-index:30;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(10,31,24,.7);color:#fff;border-radius:999px;padding:4px 8px}
+
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:0}
+  .rq{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+  .rq th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+  .rq td{padding:7px 8px 7px 0;border-bottom:1px dashed var(--line);color:var(--ink-soft);vertical-align:top}
+  .rq td:first-child{font-weight:800;color:var(--ink);width:110px}
+  .callout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .callout .surface{padding:14px 16px}
+  .callout h4{margin:0 0 4px;font-size:11.5px}
+  .callout p{margin:0;font-size:11px;line-height:1.6;color:var(--ink-muted);font-weight:600}
+</style>
+</head>
+<body>
+<div class="board">
+  <p class="tag">Proposal only — not implemented</p>
+  <h1>NABTA — Visual Board v2</h1>
+  <p class="sub">One product, three densities, one accent rule. Brainly-style atmosphere — pale green gradient canvas, floating white cards, deep soft shadows, one lime accent, pill actions, pastel category tiles, avatar-forward headers — applied to NABTA's real features. The pixel-art learning path is preserved as a feature inside the student experience, never the overall interface. This is a fixed 1440-wide artboard (view at ≥ 1440 px); responsive behaviour is specified in §5 and depicted by the 768/390 frames. Personal figures below are sample data illustrating real states; every label, KPI qualifier and state rule is the product’s own.</p>
+
+  <h2 class="sec">1 · Shared system</h2>
+  <div class="sys">
+    <div class="surface">
+      <h3>Colour roles</h3>
+      <div class="swatches">
+        <div class="sw"><i style="background:#c7f04a"></i><span>lime-500</span></div>
+        <div class="sw"><i style="background:#227a55"></i><span>plant-600</span></div>
+        <div class="sw"><i style="background:#0f2e24"></i><span>forest-800</span></div>
+        <div class="sw"><i style="background:#e6f2ea"></i><span>mint-100</span></div>
+        <div class="sw"><i style="background:#f7ebc8"></i><span>gold-100</span></div>
+        <div class="sw"><i style="background:#e8f3f5"></i><span>water-50</span></div>
+        <div class="sw"><i style="background:#fbfaf6"></i><span>canvas</span></div>
+        <div class="sw"><i style="background:#f1efe8"></i><span>muted</span></div>
+      </div>
+      <p style="font-size:11px;line-height:1.55;color:var(--ink-muted);margin:8px 0 0;font-weight:600">Lime = student accent. Plant = teacher accent. One accent per view.</p>
+    </div>
+    <div class="surface">
+      <h3>Type — Geist</h3>
+      <div class="type-row"><b style="font-size:22px">Display</b><span>50 / 1.02</span></div>
+      <div class="type-row"><b style="font-size:17px">Page</b><span>21–30 / 1.1</span></div>
+      <div class="type-row"><b style="font-size:13px">Section</b><span>13–17 / 1.3</span></div>
+      <div class="type-row"><b style="font-size:11.5px;font-weight:600">Body</b><span>11–15 / 1.6</span></div>
+      <div class="type-row" style="border-bottom:0"><b style="font-size:11px;letter-spacing:.16em;text-transform:uppercase">Micro</b><span>9–11 caps</span></div>
+    </div>
+    <div class="surface">
+      <h3>Radii &amp; elevation</h3>
+      <div class="radii">
+        <div><i style="border-radius:12px"></i><span>12</span></div>
+        <div><i style="border-radius:16px"></i><span>16</span></div>
+        <div><i style="border-radius:24px"></i><span>24</span></div>
+        <div><i style="border-radius:999px"></i><span>pill</span></div>
+      </div>
+      <p style="font-size:11px;line-height:1.55;color:var(--ink-muted);margin:10px 0 0;font-weight:600">Two depths only: <b>float</b> (landing/student) and <b>card</b> (teacher). No third shadow.</p>
+    </div>
+    <div class="surface">
+      <h3>Actions &amp; icons</h3>
+      <div class="btnset">
+        <span class="b b-pill">Enter NABTA</span><span class="b b-soft">See how</span>
+        <span class="b b-plant">Assign</span><span class="b b-ghost">Export</span>
+      </div>
+      <div class="icons">
+        <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg></span>
+        <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg></span>
+        <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19V10M9.5 19V5M14.5 19v-6M19.5 19V8"/></svg></span>
+        <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>
+      </div>
+      <p style="font-size:11px;line-height:1.55;color:var(--ink-muted);margin:8px 0 0;font-weight:600">Pill = student/landing · 12 px rect = teacher · 44 px min · 1.8 stroke.</p>
+    </div>
+  </div>
+
+  <table class="modes">
+    <tr><th>Density mode</th><th>Canvas</th><th>Radius</th><th>Accent</th><th>Controls</th><th>Density</th></tr>
+    <tr><td>Presentation</td><td>lime gradient</td><td>24</td><td>lime + plant</td><td>pill</td><td>low, generous</td></tr>
+    <tr><td>Playful</td><td>gradient wash</td><td>16–24</td><td>lime</td><td>pill</td><td>medium, card-dense</td></tr>
+    <tr><td>Professional</td><td>flat canvas</td><td>16</td><td>plant</td><td>12 px rect · pill chips allowed</td><td>high, scannable</td></tr>
+  </table>
+
+  <h2 class="sec">2 · Landing — desktop 1440</h2>
+  <p class="sec-note">Gradient canvas, one lime CTA, a floating product card that shows the real student experience, pastel pillars.</p>
+  <div class="frames">
+    <div class="frame desk"><span class="label">1440</span>
+      <div class="lnav">
+        <span class="brand"><span class="mark"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+        <nav aria-label="Primary"><a href="#">For students</a><a href="#">For teachers</a><a href="#">How it works</a></nav>
+        <div style="display:flex;gap:8px;align-items:center"><a href="#" style="min-height:44px;display:inline-flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;color:var(--ink-soft)">Sign in</a><span class="lpill">Enter NABTA</span></div>
+      </div>
+      <div class="lhero">
+        <div style="padding-bottom:26px">
+          <p class="eyebrow">Learn. Play. Grow.</p>
+          <h1>One path.<br>Every student.<br>Visible progress.</h1>
+          <p class="lede">NABTA turns each assigned lesson into the next step on a single learning path — with a companion beside the student and the evidence a teacher needs to help.</p>
+          <div class="lcta"><span class="lpill">Enter NABTA</span><span class="lghost">See how it works</span></div>
+          <div style="margin-top:18px;display:flex;gap:16px;flex-wrap:wrap">
+            <span style="font-size:11px;font-weight:700;color:var(--ink-soft)">◆ One path, bottom-up</span>
+            <span style="font-size:11px;font-weight:700;color:var(--ink-soft)">◆ Checks after every lesson</span>
+            <span style="font-size:11px;font-weight:700;color:var(--ink-soft)">◆ Evidence teachers can verify</span>
+          </div>
+        </div>
+        <div style="position:relative">
+          <div class="pc">
+            <div class="pc-head"><span class="av">S</span><div class="pc-name"><b>Hello, student</b><span>Grade 8 Science · Ecosystems</span></div><span class="lchip">⚡ 102 XP</span></div>
+            <div class="lesson"><div class="rings"></div><div class="inner">
+              <p class="eyebrow">Current lesson</p><h3>Food chains and energy transfer</h3>
+              <div style="display:flex;gap:6px;margin-top:7px"><span class="mchip">Lesson</span><span class="mchip">Ready to start</span></div>
+              <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between">
+                <span class="pill-cta" style="background:var(--lime-500);color:var(--forest-900)">Start lesson →</span>
+                <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#e6f2ea" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="#c7f04a" stroke-width="6" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="45" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-family="Geist,sans-serif" font-size="10" font-weight="800" fill="#141c18">1/3</text></svg>
+              </div>
+            </div></div>
+            <div class="lfrow"><div><b>1 of 3 complete</b><span>Your stem</span></div><div><b>3 earned</b><span>Achievements</span></div></div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="lstrip">
+        <div class="tile"><span class="t-ico" style="background:var(--mint-100);color:var(--plant-700)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg></span><b>One path, bottom-up</b><p>Completed lessons stay on your path. The next step opens when the required learning work is complete.</p></div>
+        <div class="tile"><span class="t-ico" style="background:var(--gold-100);color:var(--gold-700)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg></span><b>Checked, not assumed</b><p>Published lesson challenges are graded when students submit them.</p></div>
+        <div class="tile"><span class="t-ico" style="background:var(--water-50);color:var(--water-700)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19V10M9.5 19V5M14.5 19v-6M19.5 19V8"/></svg></span><b>Evidence teachers can read</b><p>Accuracy per objective with sample sizes — and an explicit “insufficient evidence” state instead of a guess.</p></div>
+      </div>
+      <div class="lfoot"><span>© 2026 NABTA</span><span>Learn. Play. Grow.</span></div>
+    </div>
+  </div>
+
+  <h2 class="sec">2b · Landing — tablet 768 &amp; mobile 390</h2>
+  <div class="subframes">
+    <div class="frame tab"><span class="label">768</span>
+      <div class="lnav" style="padding:14px 20px">
+        <span class="brand"><span class="mark" style="width:32px;height:32px;border-radius:12px"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+        <a href="#" style="font-size:11px;font-weight:700;color:var(--ink-soft);margin-right:8px">Sign in</a><span class="lpill">Enter NABTA</span>
+      </div>
+      <div style="padding:6px 20px 0;background:var(--grad)">
+        <p class="eyebrow">Learn. Play. Grow.</p>
+        <h1 style="font-size:34px;line-height:1.04;letter-spacing:-.04em;margin:8px 0 0;max-width:18ch">One path. Every student. Visible progress.</h1>
+        <p style="margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--ink-soft);max-width:54ch">NABTA turns each assigned lesson into the next step on a single learning path — with a companion beside the student and the evidence a teacher needs to help.</p>
+        <div class="lcta" style="margin-top:14px"><span class="lpill" style="min-height:44px;font-size:12px">Enter NABTA</span><span class="lghost" style="min-height:44px;font-size:12px">See how it works</span></div>
+        <div style="margin-top:16px;background:#fff;border-radius:16px;box-shadow:var(--shadow-float);padding:12px;border:1px solid rgb(227 223 212/.7);display:flex;gap:10px;align-items:center">
+          <span class="av">S</span>
+          <div style="flex:1"><b style="font-size:11.5px;display:block">Food chains and energy transfer</b><span style="font-size:11px;color:var(--ink-muted);font-weight:700">Grade 8 Science · 1 of 3 complete</span></div>
+          <span class="pill-cta" style="background:var(--lime-500);color:var(--forest-900);margin:0">Start →</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px">
+          <div class="tile" style="padding:12px"><b style="font-size:11.5px">One path, bottom-up</b><p style="font-size:11px">The next step opens when the work is complete.</p></div>
+          <div class="tile" style="padding:12px"><b style="font-size:11.5px">Evidence teachers can read</b><p style="font-size:11px">Sample sizes shown; no guesses below three answers.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame mob"><span class="label">390</span><div class="notch"></div>
+      <div class="phone-scroll">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 0 0">
+          <span class="brand" style="font-size:14px"><span class="mark" style="width:28px;height:28px;border-radius:9px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+          <a href="#" style="font-size:11px;font-weight:700;color:var(--ink-soft);margin-right:6px">Sign in</a><span class="lpill" style="font-size:11px;padding:0 12px">Enter</span>
+        </div>
+        <p class="eyebrow" style="margin:16px 0 0">Learn. Play. Grow.</p>
+        <h1 style="font-size:29px;line-height:1.06;letter-spacing:-.04em;margin:7px 0 0">One path. Every student. Visible progress.</h1>
+        <p style="margin:8px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-soft)">Each assigned lesson becomes the next step on a single learning path — with a companion beside the student and the evidence a teacher needs to help.</p>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:12px">
+          <span class="lpill">Enter NABTA</span><span class="lghost" style="background:#fff">See how it works</span>
+        </div>
+        <div style="background:#fff;border-radius:16px;box-shadow:var(--shadow-float);padding:11px;margin-top:14px">
+          <div style="display:flex;align-items:center;gap:8px"><span class="av" style="width:28px;height:28px;font-size:11px">S</span><div><b style="font-size:11px;display:block">Food chains</b><span style="font-size:11px;color:var(--ink-muted);font-weight:700">Grade 8 · 1 of 3</span></div></div>
+          <div style="margin-top:8px;border-radius:12px;background:var(--lime-500);padding:7px;display:flex;align-items:center;justify-content:space-between">
+            <b style="font-size:11px">Continue</b>
+            <svg width="26" height="26" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#fff"/><circle cx="22" cy="22" r="13" fill="none" stroke="#e6f2ea" stroke-width="5"/><circle cx="22" cy="22" r="13" fill="none" stroke="#c7f04a" stroke-width="5" stroke-linecap="round" stroke-dasharray="82" stroke-dashoffset="33" transform="rotate(-90 22 22)"/></svg>
+          </div>
+        </div>
+        <div style="display:grid;gap:7px;margin-top:12px">
+          <div style="background:#fff;border-radius:12px;padding:9px 11px;box-shadow:var(--shadow-card)"><b style="font-size:11px">One path, bottom-up</b><p style="margin:2px 0 0;font-size:11px;line-height:1.5;color:var(--ink-muted);font-weight:600">Next step opens when work is complete.</p></div>
+          <div style="background:#fff;border-radius:12px;padding:9px 11px;box-shadow:var(--shadow-card)"><b style="font-size:11px">Evidence, not guesses</b><p style="margin:2px 0 0;font-size:11px;line-height:1.5;color:var(--ink-muted);font-weight:600">Accuracy appears at three answers.</p></div>
+        </div>
+      </div>
+      </div>
+  </div>
+
+  <h2 class="sec">3 · Student dashboard — desktop 1440</h2>
+  <p class="sec-note">Rail + friendly header, lime hero with progress ring, the real tiles (Your stem / Material / Achievements), and the existing pixel-art path shown as a contained feature card — never as the home canvas.</p>
+  <div class="frames">
+    <div class="frame desk"><span class="label">1440</span>
+      <div class="shell">
+        <nav class="rail" aria-label="Primary">
+          <span class="brand"><span class="mark" style="width:32px;height:32px;border-radius:12px"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+          <a class="rlink on" aria-current="page" href="#">Home</a><a class="rlink" href="#">Learn</a><a class="rlink" href="#">Ask</a><a class="rlink" href="#">Profile</a>
+          <div style="flex:1"></div><a class="rlink" href="#">Sign out</a>
+        </nav>
+        <div class="student-main">
+          <div class="shead"><span class="av" style="width:38px;height:38px;font-size:13px">S</span><div class="who"><b>Hello, student</b><span>Level 2 · 98 XP to next</span></div><span class="lchip" style="margin-left:auto">⚡ 102 XP</span></div>
+          <h1 class="bigtitle">What are we growing today?</h1>
+          <p class="subtext">You are building 3 lessons. Pick up where you left off.</p>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start;margin-top:14px">
+            <div>
+              <div class="hero2">
+                <div class="inner">
+                  <div><p class="eyebrow">Grade 8 Science · Ecosystems</p><h3>Food chains and energy transfer</h3><p class="desc">A food chain shows how energy moves from one living thing to another.</p>
+                    <div style="margin-top:9px"><span class="pill-cta" style="background:var(--lime-500);color:var(--forest-900);margin:0">Start lesson →</span></div>
+                  </div>
+                  <svg class="ring" style="width:62px;height:62px" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#e6f2ea" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="#c7f04a" stroke-width="6" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="45" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-family="Geist,sans-serif" font-size="10" font-weight="800" fill="#141c18">1/3</text></svg>
+                </div>
+              </div>
+              <div class="tiles3">
+                <div class="tile2"><div class="head"><span class="ico" style="background:var(--mint-100);color:var(--plant-700)"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg></span><b>Your stem</b></div><span>1 of 3 completed</span></div>
+                <div class="tile2"><div class="head"><span class="ico" style="background:var(--mint-50);color:var(--plant-700)"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.6A2.6 2.6 0 0 1 7.6 3H19v14.4H7.6A2.6 2.6 0 0 0 5 20V5.6Z"/></svg></span><b>Material</b></div><span>3 to read</span></div>
+                <div class="tile2"><div class="head"><span class="ico" style="background:var(--gold-100);color:var(--gold-700)"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4h8v5.8a4 4 0 0 1-8 0V3.4Z"/></svg></span><b>Achievements</b></div><span>3 earned</span></div>
+              </div>
+              <div class="pathcard">
+                <div class="pathhead"><b>Your stem</b><span>1 of 3</span></div>
+                <div class="pathnodes">
+                  <span class="pnode"><i style="background:var(--leaf-600)"></i><span>Fractions</span><em style="font-style:normal;font-size:11px;font-weight:800;color:var(--leaf-700)">COMPLETED</em></span>
+                  <span class="pnode"><i style="background:var(--lime-500);box-shadow:0 0 0 3px rgb(199 240 74/.3)"></i><span style="font-weight:800">Ecosystems</span><em style="font-style:normal;font-size:11px;font-weight:800;color:var(--forest-800)">CURRENT</em></span>
+                  <span class="pnode"><i style="background:var(--line-strong)"></i><span style="color:var(--ink-muted)">Decomposers</span><em style="font-style:normal;font-size:11px;font-weight:800;color:var(--ink-muted)">LOCKED</em></span>
+                </div>
+                <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-size:11px;color:var(--ink-muted);font-weight:600">Single lane — the next node opens when the work is complete.</span>
+                  <span class="b b-ghost" style="min-height:44px;font-size:11px">Open your stem</span>
+                </div>
+              </div>
+              <div class="pathcard" style="margin-top:12px">
+                <div class="pathhead"><b>Pixel-art path</b><span style="color:var(--ink-muted)">EXISTING FEATURE</span></div>
+                <p style="margin:4px 0 0;font-size:11px;line-height:1.5;color:var(--ink-muted);font-weight:600">The existing artwork and implementation are preserved unchanged and contained in this card — it is never the home canvas.</p>
+                <div style="margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line)">
+                  <img src="../../../../../public/assets/nabta/world/previews/world-preview.png" alt="Existing pixel-art path artwork, preserved unchanged inside a feature card." style="width:100%;height:92px;object-fit:cover;object-position:center 62%;image-rendering:pixelated;display:block">
+                </div>
+              </div>
+            </div>
+            <aside style="display:grid;gap:12px">
+              <div class="card2">
+                <h2>What your answers show</h2><p class="hint">Accuracy appears after three answers.</p>
+                <div class="row2"><div><b>Ecosystems</b><span class="small">2 challenges answered</span></div><span class="chip ins">Insufficient</span></div>
+                <div class="row2"><div><b>Fractions</b><span class="small">6 answers · 83% correct</span></div><span class="chip ok">On track</span></div>
+              </div>
+              <div class="card2">
+                <h2>Your classes</h2><p class="hint">Joined with a class code.</p>
+                <div class="row2"><div><b>Grade 8 Science — Ecosystems</b><span class="small">2 lessons assigned</span></div><span class="chip ok">Joined</span></div>
+                <div class="tfoot2"><span class="b b-soft" style="min-height:44px;font-size:11px">Join a class</span></div>
+              </div>
+              <div class="card2">
+                <h2>Achievements</h2><p class="hint">3 earned.</p>
+                <div class="row2"><div><b>Earned this term</b><span class="small">Shown as codes from your record</span></div><span class="chip ok">3</span></div>
+                <div class="tfoot2"><span class="b b-soft" style="min-height:44px;font-size:11px">View achievements</span></div>
+              </div>
+              <div class="card2">
+                <h2>Companion</h2><p class="hint">Explains the lesson — never gives challenge answers.</p>
+                <div class="tfoot2"><span class="b b-soft" style="min-height:44px;font-size:11px">Ask NABTA</span></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">3b · Student — tablet 768 &amp; mobile 390</h2>
+  <div class="subframes">
+    <div class="frame tab"><span class="label">768</span>
+      <div class="phone-scroll" style="padding:18px 18px 0">
+        <div class="shead"><span class="av" style="width:34px;height:34px;font-size:12px">S</span><div class="who"><b style="font-size:12px">Hello, student</b><span>Level 2 · 98 XP to next</span></div><span class="lchip" style="margin-left:auto">⚡ 102 XP</span></div>
+        <h1 style="font-size:26px;line-height:1.06;letter-spacing:-.035em;margin:12px 0 0;max-width:14ch">What are we growing today?</h1>
+        <div class="hero2" style="margin-top:12px;padding:12px">
+          <div class="inner" style="padding:11px"><div><p class="eyebrow">Grade 8 Science</p><h3 style="font-size:15px">Food chains and energy transfer</h3><span class="pill-cta" style="background:var(--lime-500);color:var(--forest-900);margin-top:8px;min-height:44px">Start →</span></div>
+          <svg class="ring" style="width:44px;height:44px" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#e6f2ea" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="#c7f04a" stroke-width="6" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="45" transform="rotate(-90 22 22)"/></svg></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px">
+          <div class="tile2"><b style="font-size:11px">Material</b><span>3 to read</span></div>
+          <div class="tile2"><b style="font-size:11px">Achievements</b><span>3 earned</span></div>
+        </div>
+        <div class="pathcard" style="margin-top:11px;padding:11px">
+          <div class="pathhead"><b style="font-size:11px">Pixel-art path</b><span style="color:var(--ink-muted)">EXISTING FEATURE</span></div>
+          <div style="margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line)"><img src="../../../../../public/assets/nabta/world/previews/world-preview.png" alt="Pixel-art learning path artwork, preserved." style="width:100%;height:62px;object-fit:cover;object-position:center 60%;image-rendering:pixelated;display:block"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame mob"><span class="label">390</span><div class="notch"></div>
+      <div class="phone-scroll">
+        <div class="shead" style="padding-top:2px"><span class="av" style="width:34px;height:34px;font-size:12px">S</span><div class="who"><b style="font-size:11.5px">Hello, student</b><span style="font-size:11px">Level 2 · 98 XP to next</span></div><span class="lchip" style="font-size:11px">⚡ 102 XP</span></div>
+        <h1 style="font-size:25px;line-height:1.08;letter-spacing:-.035em;margin:12px 0 0;max-width:11ch">What are we growing today?</h1>
+        <p style="margin:6px 0 0;font-size:11px;line-height:1.55;color:var(--ink-muted);font-weight:600">You are building 3 lessons. Pick up where you left off.</p>
+        <div style="display:flex;gap:7px;margin-top:11px"><span class="lpill" style="min-height:44px;font-size:11px;padding:0 14px">Ask NABTA</span><span class="b b-soft" style="background:#fff;box-shadow:var(--shadow-card);min-height:44px;padding:0 11px">📚</span></div>
+        <div class="hero2" style="margin-top:13px;padding:10px;border-radius:16px">
+          <div class="inner" style="padding:10px;border-radius:12px;display:block">
+            <p class="eyebrow">Grade 8 Science · Ecosystems</p>
+            <h3 style="font-size:14px;margin-top:3px">Food chains and energy transfer</h3>
+            <p class="desc" style="font-size:11px">A food chain shows how energy moves.</p>
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between">
+              <span class="pill-cta" style="background:var(--lime-500);color:var(--forest-900);margin:0;min-height:44px;font-size:11px">Start →</span>
+              <svg width="36" height="36" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#e6f2ea" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="#c7f04a" stroke-width="6" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="45" transform="rotate(-90 22 22)"/><text x="22" y="25" text-anchor="middle" font-family="Geist,sans-serif" font-size="9" font-weight="800" fill="#141c18">1/3</text></svg>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px">
+          <div style="background:#fff;border-radius:12px;box-shadow:var(--shadow-card);padding:8px 6px;text-align:center"><b style="font-size:11px">Material</b><div style="font-size:11px;color:var(--ink-muted);font-weight:700">3 to read</div></div>
+          <div style="background:#fff;border-radius:12px;box-shadow:var(--shadow-card);padding:8px 6px;text-align:center"><b style="font-size:11px">Achievements</b><div style="font-size:11px;color:var(--ink-muted);font-weight:700">3 earned</div></div>
+          <div style="background:#fff;border-radius:12px;box-shadow:var(--shadow-card);padding:8px 6px;text-align:center"><b style="font-size:11px">Companion</b><div style="font-size:11px;color:var(--ink-muted);font-weight:700">Ask</div></div>
+        </div>
+        <div class="pathcard" style="margin-top:11px;padding:10px;border-radius:16px">
+          <div class="pathhead"><b style="font-size:11px">Pixel-art path</b><span style="font-size:11px;color:var(--ink-muted)">EXISTING FEATURE</span></div>
+          <div style="margin-top:7px;border-radius:9px;overflow:hidden;border:1px solid var(--line)"><img src="../../../../../public/assets/nabta/world/previews/world-preview.png" alt="Pixel-art learning path artwork, preserved." style="width:100%;height:54px;object-fit:cover;object-position:center 60%;image-rendering:pixelated;display:block"></div>
+        </div>
+      </div>
+      <div class="pnav"><span class="on" aria-current="page"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>Home</span><span>Learn</span><span>Ask</span><span>Profile</span></div>
+    </div>
+  </div>
+
+  <h2 class="sec">4 · Teacher dashboard — desktop 1440</h2>
+  <p class="sec-note">Same cards and type, plant accent: flat canvas, 16 px radii, KPI chips with the product's honesty qualifiers. Composition mirrors the real /teacher surface: KPI → Needs attention → Classes → Lesson library → create.</p>
+  <div class="frames">
+    <div class="frame desk"><span class="label">1440</span>
+      <div class="shell">
+        <nav class="rail" aria-label="Primary">
+          <span class="brand"><span class="mark" style="width:32px;height:32px;border-radius:12px"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+          <a class="rlink on" aria-current="page" href="#">Studio</a><a class="rlink" href="#">Analytics</a><a class="rlink" href="#">Classes</a><a class="rlink" href="#">Library</a>
+          <div style="flex:1"></div><a class="rlink" href="#">Sign out</a>
+        </nav>
+        <div class="tmain">
+          <div class="thead2">
+            <div><h1>Plan learning with clarity.</h1><div class="meta">Studio · teacher · 3 classes · last analysis 3 Nov 2026, 08:46 PM</div></div>
+            <div style="display:flex;gap:7px"><span class="b b-ghost">View analytics</span><span class="b b-plant">Create a class</span></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><span>Classes</span><b>3</b><em>2 with students</em></div>
+            <div class="kpi"><span>Students joined</span><b>3</b><em>student places across your classes</em></div>
+            <div class="kpi"><span>Lessons awaiting review</span><b>1</b><em>no approved objectives yet</em></div>
+            <div class="kpi"><span>Challenges awaiting action</span><b>0</b><em>draft or approved, not published</em></div>
+          </div>
+          <div class="grid2">
+            <div class="card2">
+              <h2>Needs attention</h2><p class="hint">Anything that blocks a student from starting.</p>
+              <div class="objrow"><div><p>Multiplication</p><span class="small">3 of 3 objectives approved · challenge not generated</span></div><span class="chip warn">Draft needed</span></div>
+              <div class="objrow"><div><p>Test</p><span class="small">1 approved objective · no challenge yet</span></div><span class="chip ins">No challenge</span></div>
+              <div class="tfoot2"></div>
+            </div>
+            <div class="card2">
+              <h2>Classes</h2><p class="hint">Students join with the code shown here.</p>
+              <div class="row2"><div><b>Grade 8 Science — Ecosystems</b><span class="small">2 students joined</span></div><span class="code">77E710</span></div>
+              <div class="row2"><div><b>Grade 7 Math – Multiplication</b><span class="small">0 students joined</span></div><span class="code">10C6E9</span></div>
+              <div class="row2"><div><b>Grade 6 Maths - Fractions</b><span class="small">1 student joined</span></div><span class="code">F99CB2</span></div>
+              <div class="tfoot2"><span class="b b-ghost" style="min-height:44px;font-size:11px">Open class</span></div>
+            </div>
+          </div>
+          <div class="grid3">
+            <div class="card2">
+              <h2>Lesson library</h2><p class="hint">Drafts and published challenges for assigned lessons.</p>
+              <div class="objrow"><div><p>Food chains and energy transfer</p><span class="small">2 of 2 objectives approved · challenge published</span></div><span class="chip ok">Published</span></div>
+              <div class="objrow"><div><p>Multiplication</p><span class="small">3 of 3 objectives approved · challenge not generated</span></div><span class="chip ins">Draft needed</span></div>
+              <div class="objrow"><div><p>Test</p><span class="small">1 approved objective · no challenge</span></div><span class="chip ins">No challenge</span></div>
+              <div class="tfoot2"><span class="b b-ghost" style="min-height:44px;font-size:11px">Open library</span></div>
+            </div>
+            <div class="card2">
+              <h2>Create</h2><p class="hint">Disclosed inline, never a separate page.</p>
+              <div class="row2"><div><b>Create a class</b><span class="small">Name, grade, subject</span></div><span class="chip ins">Collapsed</span></div>
+              <div class="row2"><div><b>Create a lesson</b><span class="small">Title, objective, material</span></div><span class="chip ins">Collapsed</span></div>
+              <div class="tfoot2"><span class="b b-plant" style="min-height:44px;font-size:11px">Create</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">4b · Teacher — tablet 768 &amp; mobile 390</h2>
+  <div class="subframes">
+    <div class="frame tab"><span class="label">768</span>
+      <div style="padding:14px 18px 0;height:100%;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="brand" style="font-size:14px"><span class="mark" style="width:30px;height:30px;border-radius:9px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+          <span class="b b-plant" style="min-height:44px;font-size:11px">Create a class</span>
+        </div>
+        <h1 style="font-size:20px;margin:12px 0 0;letter-spacing:-.03em">Plan learning with clarity.</h1>
+        <div style="font-size:11px;color:var(--ink-muted);font-weight:600;margin-top:2px">Studio · 3 classes · last analysis 3 Nov 2026</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px">
+          <div class="kpi" style="padding:10px 12px"><span>Classes</span><b style="font-size:19px">3</b><em>2 with students</em></div>
+          <div class="kpi" style="padding:10px 12px"><span>Students joined</span><b style="font-size:19px">3</b><em>student places</em></div>
+          <div class="kpi" style="padding:10px 12px"><span>Awaiting review</span><b style="font-size:19px">1</b><em>no approved objectives</em></div>
+          <div class="kpi" style="padding:10px 12px"><span>Challenges</span><b style="font-size:19px">0</b><em>draft or approved</em></div>
+        </div>
+        <div class="card2" style="margin-top:11px">
+          <h2>Needs attention</h2>
+          <div class="objrow"><div><p>Multiplication · challenge not generated</p><span class="small">3 of 3 objectives approved</span></div><span class="chip warn">Needs support</span></div>
+          <div class="objrow"><div><p>Test · no challenge yet</p><span class="small">1 approved objective</span></div><span class="chip ins">Insufficient</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame mob"><span class="label">390</span><div class="notch"></div>
+      <div class="phone-scroll" style="padding:34px 13px 60px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="brand" style="font-size:13px"><span class="mark" style="width:26px;height:26px;border-radius:8px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span>NABTA</span>
+          <span class="b b-plant" style="min-height:44px;font-size:11px;padding:0 10px">Create</span>
+        </div>
+        <h1 style="font-size:18px;margin:10px 0 0;letter-spacing:-.03em">Plan learning with clarity.</h1>
+        <div style="font-size:11px;color:var(--ink-muted);font-weight:600;margin-top:1px">Studio · 3 classes</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px">
+          <div class="kpi" style="padding:8px 10px;border-radius:12px"><span style="font-size:11px">Classes</span><b style="font-size:17px">3</b></div>
+          <div class="kpi" style="padding:8px 10px;border-radius:12px"><span style="font-size:11px">Students</span><b style="font-size:17px">3</b></div>
+        </div>
+        <div class="card2" style="margin-top:9px;padding:11px;border-radius:16px">
+          <h2 style="font-size:11px">Needs attention</h2>
+          <div class="objrow" style="padding:6px 0"><div><p style="font-size:11px">Energy moves from producers through consumers</p><span class="small" style="font-size:11px">3 of 3 objectives</span></div><span class="chip warn" style="font-size:11px">Needs support</span></div>
+          <div class="objrow" style="padding:6px 0"><div><p style="font-size:11px">Role of decomposers</p><span class="small" style="font-size:11px">1 approved objective</span></div><span class="chip ins" style="font-size:11px">Insufficient</span></div>
+        </div>
+        <div class="card2" style="margin-top:9px;padding:11px;border-radius:16px">
+          <h2 style="font-size:11px">Classes</h2>
+          <div class="row2" style="padding:6px 0"><div><b style="font-size:11px">Grade 8 Science</b><span class="small" style="font-size:11px">2 students</span></div><span class="code" style="font-size:11px">77E710</span></div>
+          <div class="row2" style="padding:6px 0"><div><b style="font-size:11px">Grade 6 Maths</b><span class="small" style="font-size:11px">1 student</span></div><span class="code" style="font-size:11px">F99CB2</span></div>
+        </div>
+      </div>
+      <div class="pnav"><span class="on" aria-current="page"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>Studio</span><span>Analytics</span><span>Classes</span><span>Library</span></div>
+    </div>
+  </div>
+
+  <h2 class="sec">5 · Responsive behaviour</h2>
+  <table class="rq">
+    <tr><th>Width</th><th>Landing</th><th>Student</th><th>Teacher</th></tr>
+    <tr><td>390</td><td>Single column; hero copy, then product card; pillars stacked; 34 px logo row</td><td>Phone layout: header, hero card, 3 tiles, path card, floating nav</td><td>Top bar replaces rail; 2-up KPIs; stacked cards; bottom nav</td></tr>
+    <tr><td>768</td><td>Stacked hero with the product card inline; 2-up pillars</td><td>Rail hidden; 2-up tiles; path card full width</td><td>Rail hidden; 2×2 KPIs; evidence + classes stacked</td></tr>
+    <tr><td>1024</td><td>2-column hero</td><td>Rail returns; 2-column main</td><td>Rail returns; 4-up KPIs</td></tr>
+    <tr><td>1440</td><td>Full composition (shown)</td><td>Rail + 760 px content column</td><td>Rail + 2/2/1.25 grid (shown)</td></tr>
+    <tr><td>1920</td><td>Content max 1200 px, centred; canvas full-bleed gradient</td><td>Content max 880 px, centred</td><td>Content max 1240 px, rail fixed</td></tr>
+  </table>
+
+  <h2 class="sec">6 · How the three stay one product</h2>
+  <div class="callout">
+    <div class="surface"><h4>Shared</h4><p>Leaf mark · Geist scale · 1.8-stroke icon family · card + two-shadow language · 44 px floor · focus ring · leaf/amber/water status palette · evidence-honesty patterns.</p></div>
+    <div class="surface"><h4>Diverging</h4><p>Canvas (gradient vs flat) · accent (lime vs plant) · radius (14–22 vs 16) · control shape (pill vs 12 px) · density (card-dense vs table-dense).</p></div>
+    <div class="surface"><h4>Never</h4><p>Pixel art on landing or teacher surfaces · pressure mechanics · invented metrics · inline hex in UI · one-off radii or type sizes.</p></div>
+  </div>
+  <p class="sec-note" style="margin-top:14px">Pixel-art path: unchanged artwork, unchanged implementation, contained in a feature card — it never becomes the shell of the product.</p>
+</div>
+</body>
+</html>

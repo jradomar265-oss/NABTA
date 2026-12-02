@@ -134,48 +134,138 @@ export function parseObservations(
   return { ok: true, value: parsed.data };
 }
 
-/** Renders the fact sheet as prompt input — numbers only, no free-text student data. */
-export function factsForPrompt(facts: AnalysisFacts): string {
+export class AnalysisSanitisationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AnalysisSanitisationError";
+  }
+}
+
+export type ProviderAnalysisFacts = {
+  classroomName: string;
+  lessonTitles: string[];
+  totals: { answers: number; correct: number; accuracy: number | null; studentsWithAnswers: number };
+  evidenceState: EvidenceState;
+  objectives: {
+    objectiveId: string | null;
+    statement: string;
+    attempts: number;
+    correct: number;
+    accuracy: number | null;
+    studentsAttempted: number;
+    evidenceState: EvidenceState;
+    status: string;
+  }[];
+  questions: {
+    questionId: string;
+    prompt: string;
+    attempts: number;
+    correct: number;
+    accuracy: number | null;
+    difficulty: string | null;
+    status: string;
+  }[];
+  insufficientReasons: string[];
+};
+
+/**
+ * Whitelists exactly what may be sent to a provider. Student records/names/ids,
+ * correct indices, option counts and answer-key-derived distractors are never
+ * copied. Malformed facts fail closed rather than falling back to raw records.
+ */
+export function sanitiseAnalysisFactsForProvider(facts: AnalysisFacts): ProviderAnalysisFacts {
+  if (
+    !facts ||
+    typeof facts !== "object" ||
+    !facts.totals ||
+    typeof facts.totals !== "object" ||
+    !facts.classroom ||
+    typeof facts.classroom.name !== "string" ||
+    !Array.isArray(facts.objectives) ||
+    !Array.isArray(facts.questions) ||
+    !Array.isArray(facts.insufficientReasons)
+  ) {
+    throw new AnalysisSanitisationError("Analysis facts could not be safely reduced to a provider payload.");
+  }
+
+  const safe: ProviderAnalysisFacts = {
+    classroomName: facts.classroom.name,
+    lessonTitles: (facts.lessons ?? []).map((lesson) => lesson.title).filter((title): title is string => typeof title === "string"),
+    totals: {
+      answers: facts.totals.answers,
+      correct: facts.totals.correct,
+      accuracy: facts.totals.accuracy,
+      studentsWithAnswers: facts.totals.studentsWithAnswers,
+    },
+    evidenceState: facts.evidenceState,
+    objectives: facts.objectives.map((objective) => ({
+      objectiveId: objective.objectiveId,
+      statement: objective.statement,
+      attempts: objective.attempts,
+      correct: objective.correct,
+      accuracy: objective.accuracy,
+      studentsAttempted: objective.studentsAttempted,
+      evidenceState: objective.evidenceState,
+      status: objective.status,
+    })),
+    questions: facts.questions.map((question) => ({
+      questionId: question.questionId,
+      prompt: question.prompt,
+      attempts: question.attempts,
+      correct: question.correct,
+      accuracy: question.accuracy,
+      difficulty: question.difficulty ?? null,
+      status: question.status,
+    })),
+    insufficientReasons: facts.insufficientReasons.filter((reason): reason is string => typeof reason === "string"),
+  };
+
+  if (
+    !Number.isFinite(safe.totals.answers) ||
+    !Number.isFinite(safe.totals.correct) ||
+    !Number.isFinite(safe.totals.studentsWithAnswers) ||
+    safe.objectives.some((objective) => typeof objective.statement !== "string" || !Number.isFinite(objective.attempts)) ||
+    safe.questions.some((question) => typeof question.prompt !== "string" || !Number.isFinite(question.attempts))
+  ) {
+    throw new AnalysisSanitisationError("Analysis facts contained values that cannot be safely rendered.");
+  }
+  return safe;
+}
+
+function percentage(value: number | null): string {
+  return value === null ? "n/a" : `${Math.round(value * 100)}%`;
+}
+
+function renderProviderFacts(facts: ProviderAnalysisFacts): string {
   const objectives = facts.objectives
     .map((objective, index) => {
-      const accuracy = objective.accuracy === null ? "n/a" : `${Math.round(objective.accuracy * 100)}%`;
-      const distractor = objective.topDistractor
-        ? ` most-chosen wrong answer: "${objective.topDistractor.text}" x${objective.topDistractor.count}`
-        : "";
-      return `${index + 1}. "${objective.statement}" — answered ${objective.attempts} times by ${objective.studentsAttempted} student(s), ${objective.correct} correct (${accuracy}), evidence: ${objective.evidenceState}, computed status: ${objective.status}.${distractor}`;
+      return `${index + 1}. "${objective.statement}" — answered ${objective.attempts} times by ${objective.studentsAttempted} student(s), ${objective.correct} correct (${percentage(objective.accuracy)}), evidence: ${objective.evidenceState}, computed status: ${objective.status}.`;
     })
     .join("\n");
 
-  const students = facts.students
-    .filter((student) => student.attempts > 0)
-    .map((student) => `- ${student.displayName}: ${student.correct}/${student.attempts} correct (${student.accuracy === null ? "n/a" : `${Math.round(student.accuracy * 100)}%`}) across ${student.objectivesAttempted} objectives`)
-    .join("\n");
-
   return [
-    `Class: ${facts.classroom.name}`,
-    `Lessons: ${facts.lessons.map((lesson) => lesson.title).join(", ") || "none"}`,
-    `Totals: ${facts.totals.answers} answers, ${facts.totals.correct} correct, ${facts.totals.accuracy === null ? "n/a" : `${Math.round(facts.totals.accuracy * 100)}%`}, from ${facts.totals.studentsWithAnswers} student(s).`,
+    `Class: ${facts.classroomName}`,
+    `Lessons: ${facts.lessonTitles.join(", ") || "none"}`,
+    `Totals: ${facts.totals.answers} answers, ${facts.totals.correct} correct, ${percentage(facts.totals.accuracy)}, from ${facts.totals.studentsWithAnswers} student(s).`,
     `Overall evidence state: ${facts.evidenceState}.`,
     "Objectives:",
     objectives || "none",
     "Questions:",
     facts.questions
       .map((question, index) => {
-        const accuracy = question.accuracy === null ? "n/a" : `${Math.round(question.accuracy * 100)}%`;
-        const spread = question.optionCounts.length
-          ? question.optionCounts.map((count, optionIndex) => `${optionIndex + 1}:${count}`).join(" ")
-          : "none recorded";
-        return `Q${index + 1} (${question.questionId}) "${question.prompt}" — answered ${question.attempts}, ${question.correct} correct (${accuracy}), difficulty ${question.difficulty ?? "none"}, status ${question.status}, option counts [${spread}], correct option ${question.correctIndex === null ? "unknown" : question.correctIndex + 1}`;
+        return `Q${index + 1} (${question.questionId}) "${question.prompt}" — answered ${question.attempts}, ${question.correct} correct (${percentage(question.accuracy)}), difficulty ${question.difficulty ?? "none"}, status ${question.status}`;
       })
       .join("\n") || "none",
-    "Students who answered:",
-    students || "none",
     facts.insufficientReasons.length > 0 ? `Known evidence limits:\n- ${facts.insufficientReasons.join("\n- ")}` : "",
   ]
     .filter(Boolean)
     .join("\n");
 }
 
+/** Renders the fact sheet as provider input — aggregate numbers only. */
+export function factsForPrompt(facts: AnalysisFacts): string {
+  return renderProviderFacts(sanitiseAnalysisFactsForProvider(facts));
+}
 export function analysisSystemPrompt(context?: EducationContext | null): string { return [
   "You help a teacher interpret assessment numbers for one class.",
   promptContextBlock(context),
@@ -188,7 +278,7 @@ export function analysisSystemPrompt(context?: EducationContext | null): string 
   "- If the overall evidence state is not 'usable', set insufficientEvidence to true.",
   "- Keep 'limitations' to honest scope statements (small sample, single assessment, one class).",
   "- objectiveId must be one of the ids supplied in the input list; questionId must be one of the supplied question ids.",
-  "- 'challengeItems' comments on how a QUESTION behaved (too easy, too hard, a distractor nobody chose, a correct option everyone picked). Cite the option counts.",
+  "- 'challengeItems' comments on how a QUESTION behaved (accuracy, difficulty, not attempted). Cite the supplied numbers; never infer or request answer keys.",
   "- 'difficultyRecommendation' is one of easier/harder/keep with a reason, or null when there is nothing to change.",
   'Return JSON only: {"summary": string, "observations": [{"kind": "strength"|"gap"|"insufficient", "objectiveId": string|null, "statement": string, "evidence": string, "confidence": "high"|"moderate"|"low"}], "challengeItems": [{"questionId": string, "statement": string, "evidence": string, "confidence": "high"|"moderate"|"low"}], "difficultyRecommendation": {"direction": "easier"|"harder"|"keep", "reason": string}|null, "limitations": string[], "insufficientEvidence": boolean}',
 ].join("\n"); }

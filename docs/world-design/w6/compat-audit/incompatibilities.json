@@ -1,0 +1,8 @@
+{
+ "verdict": {
+  "c1_x_c1": "CONTINUOUS - 242 pair tests, 0 gap pixels",
+  "source_curved_vs_c1": "NOT COMPATIBLE as neighbours - transparent margins leave exposed background",
+  "source_use": "overlay only, on top of a full-bleed C1 base"
+ },
+ "fix": "no fix required for the approved map: source curved terrain is not used as ground anywhere. If it were, the smallest correction is to author a full-bleed backing tile per curved asset (crop to 140x140 and flood-fill the silhouette margin with the asset's own base colour)."
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { LeafMark } from "./leaf-mark";
+import { BrandLockup } from "@/components/brand/nabta-logo";
 
 export function SiteFooter() {
   return (
@@ -8,10 +8,7 @@ export function SiteFooter() {
       <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-10">
         <div className="grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr]">
           <div>
-            <Link aria-label="NABTA home" className="inline-flex min-h-11 items-center gap-2.5" href="/">
-              <LeafMark />
-              <span className="text-[17px] font-extrabold tracking-[-0.02em]">NABTA</span>
-            </Link>
+            <BrandLockup size={38} />
             <p className="mt-3 max-w-[32ch] text-[13px] leading-6 text-ink-muted">
               A student-first learning platform. Learn. Play. Grow.
             </p>
@@ -23,6 +20,7 @@ export function SiteFooter() {
               <li><a className="inline-flex min-h-11 items-center text-[14px] font-semibold text-ink-soft hover:text-plant-700" href="#students">For students</a></li>
               <li><a className="inline-flex min-h-11 items-center text-[14px] font-semibold text-ink-soft hover:text-plant-700" href="#teachers">For teachers</a></li>
               <li><a className="inline-flex min-h-11 items-center text-[14px] font-semibold text-ink-soft hover:text-plant-700" href="#how">How it works</a></li>
+              <li><Link className="inline-flex min-h-11 items-center text-[14px] font-semibold text-ink-soft hover:text-plant-700" href="/pricing">Pricing</Link></li>
             </ul>
           </nav>
 

@@ -28,6 +28,15 @@ export type GeneratedChallenge = { questions: GeneratedQuestion[] };
 
 export type ChallengeObjective = { id: string; statement: string; skills: string[] };
 
+/** Teacher-approved private lesson context, already validated before it reaches a prompt. */
+export type ChallengeLessonContext = {
+  overview: string;
+  concepts: string[];
+  facts: { term: string; definition: string; source: "lesson" | "objective" | "context" }[];
+  misconceptions: string[];
+  assessableConcepts: string[];
+};
+
 export type ChallengeInput = {
   title: string;
   content: string;
@@ -35,6 +44,12 @@ export type ChallengeInput = {
   requirements?: ChallengeRequirements;
   /** Grade, subject and curriculum. Optional; prompts fall back to neutral wording. */
   context?: EducationContext | null;
+  /**
+   * Approved Phase-1 private lesson context. Optional and already bounded by the
+   * lesson-context schema; prompts additionally cap/sanitize it. The Mock generator
+   * intentionally ignores it so deterministic output is unchanged.
+   */
+  lessonContext?: ChallengeLessonContext | null;
 };
 
 export type ChallengeRun = {
@@ -70,10 +85,37 @@ const questionSchema = z
     if (new Set(normalised).size !== normalised.length) {
       ctx.addIssue({ code: "custom", message: "options must be distinct" });
     }
-    if (question.kind === "true_false" && question.options.length !== 2) {
-      ctx.addIssue({ code: "custom", message: "a true/false question needs exactly two options" });
+    if (question.kind === "true_false") {
+      if (
+        question.options.length !== 2 ||
+        question.options[0] !== "True" ||
+        question.options[1] !== "False"
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: 'a true/false question must use exactly ["True", "False"]',
+        });
+      }
     }
   });
+
+/**
+ * Normalises a prompt for duplicate detection without destroying mathematical
+ * meaning: case/whitespace and sentence punctuation are ignored, but digits,
+ * letters, operators (+, -, =, <, >, %, /) and parentheses are preserved. A
+ * decimal point or thousands comma between digits is also preserved.
+ */
+function normalisePromptForComparison(prompt: string): string {
+  return prompt
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/["'“”‘’`?!;]/g, "")
+    // Remove sentence period/comma/colon only when it is not part of a number or
+    // ratio (e.g. 0.5, 1,000 and 2:1 keep their meaningful symbols).
+    .replace(/(?<!\d)[.,:]|[.,:](?!\d)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 const challengeSchema = z.object({
   questions: z.array(questionSchema).min(1, "no questions were produced").max(8),
@@ -85,11 +127,36 @@ export type ChallengeParseResult =
   | { ok: true; value: GeneratedChallenge }
   | { ok: false; reason: string };
 
+export type ChallengeValidationOptions = {
+  /**
+   * When true, every allowed/approved objective must be referenced by at least one
+   * generated question. Defaults to false so direct parser callers keep the
+   * historical contract; challenge generators opt in.
+   */
+  requireAllObjectives?: boolean;
+  /** Exact expected counts; when supplied, generated labels must match. */
+  requiredDifficultyMix?: Partial<Record<Difficulty, number>>;
+};
+
+/** Objective ids that have no question, in required order. */
+export function missingObjectiveIds(
+  questions: Pick<GeneratedQuestion, "objectiveId">[],
+  requiredObjectiveIds: string[],
+): string[] {
+  const present = new Set(questions.map((question) => question.objectiveId));
+  return requiredObjectiveIds.filter((objectiveId) => !present.has(objectiveId));
+}
+
 /**
  * Validates a generated challenge, including grounding: every question must point
- * at an objective the teacher actually approved for this lesson.
+ * at an objective the teacher actually approved for this lesson. When
+ * `requireAllObjectives` is set, every approved objective must also be covered.
  */
-export function parseChallenge(raw: unknown, allowedObjectiveIds: string[]): ChallengeParseResult {
+export function parseChallenge(
+  raw: unknown,
+  allowedObjectiveIds: string[],
+  options: ChallengeValidationOptions = {},
+): ChallengeParseResult {
   let candidate: unknown = raw;
 
   if (typeof raw === "string") {
@@ -116,9 +183,52 @@ export function parseChallenge(raw: unknown, allowedObjectiveIds: string[]): Cha
   }
 
   const allowed = new Set(allowedObjectiveIds);
+
+  // Duplicate/contradictory-question guard: the same prompt (ignoring case,
+  // whitespace and sentence punctuation) must not appear twice in one assessment,
+  // even when options/answers differ. Mathematical symbols are preserved.
+  const seenPrompts = new Set<string>();
+  for (const question of parsed.data.questions) {
+    const key = normalisePromptForComparison(question.prompt);
+    if (seenPrompts.has(key)) {
+      return { ok: false, reason: "two questions ask the same thing; every question must be distinct" };
+    }
+    seenPrompts.add(key);
+  }
+
   const ungrounded = parsed.data.questions.find((question) => !allowed.has(question.objectiveId));
   if (ungrounded) {
     return { ok: false, reason: `a question referenced an objective that is not approved for this lesson` };
+  }
+
+  if (options.requiredDifficultyMix) {
+    const expected = {
+      easy: options.requiredDifficultyMix.easy ?? 0,
+      medium: options.requiredDifficultyMix.medium ?? 0,
+      hard: options.requiredDifficultyMix.hard ?? 0,
+    };
+    const expectedTotal = expected.easy + expected.medium + expected.hard;
+    const invalidCount = Object.values(expected).some((count) => !Number.isInteger(count) || count < 0);
+    if (invalidCount || expectedTotal !== parsed.data.questions.length) {
+      return { ok: false, reason: "the requested difficulty mix is invalid for this question count" };
+    }
+    const actual = { easy: 0, medium: 0, hard: 0 };
+    for (const question of parsed.data.questions) actual[question.difficulty] += 1;
+    if (actual.easy !== expected.easy || actual.medium !== expected.medium || actual.hard !== expected.hard) {
+      return {
+        ok: false,
+        reason: `the difficulty mix did not match the approved mix (expected ${expected.easy} easy/${expected.medium} medium/${expected.hard} hard; got ${actual.easy}/${actual.medium}/${actual.hard})`,
+      };
+    }
+  }
+  if (options.requireAllObjectives) {
+    const missing = missingObjectiveIds(parsed.data.questions, allowedObjectiveIds);
+    if (missing.length > 0) {
+      return {
+        ok: false,
+        reason: `the response did not include a question for every approved objective (${missing.length} objective${missing.length === 1 ? "" : "s"} missing)`,
+      };
+    }
   }
 
   return { ok: true, value: { questions: parsed.data.questions } };

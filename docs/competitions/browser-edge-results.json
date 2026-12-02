@@ -1,0 +1,31 @@
+{
+  "teacherLogin": "http://localhost:3003/teacher",
+  "teacherBefore": {
+    "hasPending": true,
+    "button": "Settle 4 XP awards"
+  },
+  "teacherAfter": {
+    "hasSettled": true,
+    "button": "Settle 4 XP awards",
+    "url": "http://localhost:3003/teacher/classrooms/f7000000-0000-4000-8000-000000000001/competitions?notice=xp-settled"
+  },
+  "secondTeacherLogin": "http://localhost:3003/login",
+  "secondTeacher": {
+    "url": "http://localhost:3003/login",
+    "hasFixture": false,
+    "body": "N\nNABTA\nGood to have you back.\n\nUse the account provided by your school or classroom.\n\nEmail address\nPassword\nSign in\n\nNeed access? Ask your teacher or school administrator."
+  },
+  "studentLogin": "http://localhost:3003/student",
+  "student": {
+    "url": "http://localhost:3003/student/competitions",
+    "hasFixture": true,
+    "hasPeerName": false,
+    "hasSettled": true,
+    "body": "CLASS COMPETITIONS\n\nCompetitions\n\nShort, timed challenges from lessons your class is learning. Submit through the challenge like usual — your best attempt inside the window counts, and results appear once your teacher closes the round.\n\n0 open now\n2 total\nCOMPLETED\nConcurrency Fixture Class\nConcurrency Competition 1\n\nCLOSED\n\nFri, 20 Nov, 04:08 PM\n\nscored 2 min ago\n\nWinner +25 XP\nTaking part +5 XP\nTop 2\nYOUR SUBMISSION\n1 / 1 correct · Tue, 17 Nov, 04:08 PM\nYOUR RESULT\nWinner · 1/1 · 100%\nYOUR REWARDS\n+30 XP settled\n\nRewards: Participation XP 5 (settled) · Winner XP 25 (settled). Settled competition XP is part of your total XP. Pending and legacy rewards are not spendable XP.\n\nCOMPLETED\nConcurrency Fixture Class\nConcurrency Competition 2\n\nCLOSED\n\nFri, 20 Nov, 04:08 PM\n\nscored 2 min ago\n\nWinner +25 XP\nTaking part +5 XP\nTop 2\nYOUR SUBMISSION\n1 / 1 correct · Tue, 17 Nov, 04:08 PM\nYOUR RESULT\nWinner · 1/1 · 100%\nYOUR REWARDS\n30 XP pending settlement\n\nRewards: Participation XP 5 (pending settlement) · Winner XP 25 (pending settlement). Settled competition XP is part of your total XP. Pending and legacy rewards are not spendable XP.\n\nSigned in as Conc Student 1. You only ever see your own "
+  },
+  "studentTeacherUrl": {
+    "url": "http://localhost:3003/student",
+    "body": "C\nHello, Conc Student 1\nReady to grow\n\n✦\n✦\n✧\nsomething\nsomething today?\nAsk a question\n\nPERSONAL PRACTICE\n\nA little more practice\nChoose when you are ready\n\nNo extra practice is needed right now. Keep exploring your lessons.\n\nLessons\nAsk buddy\nProgress\nToday's learning\nView all\nConcurrency Lesson 1\nConcurrency Fixture Class · Completed\nConcurrency Lesson 2\nConcurrency Fixture Class · Completed\nFinish your profile\nWhat should we call you?\nChoose a marker\nSprout\nSun\nLeaf\nEnter my learning space\nHo"
+  },
+  "networkErrors": []
+}

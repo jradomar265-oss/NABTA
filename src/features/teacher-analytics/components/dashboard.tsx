@@ -114,7 +114,7 @@ export function AnalyticsFilters({ classrooms, scope, range }: Pick<DashboardPro
         </select>
       </label>
       <button
-        className="press min-h-11 rounded-xl bg-plant-600 px-5 text-sm font-bold text-white hover:bg-plant-700"
+        className="press min-h-11 rounded-xl bg-lime-500 px-5 text-sm font-bold text-forest-900 hover:bg-lime-600"
         type="submit"
       >
         Apply filters
@@ -274,7 +274,7 @@ function ActivityChart({ days }: { days: ActivityDay[] }) {
           <span aria-hidden="true" className="size-2.5 rounded-sm bg-plant-500" /> Lessons studied
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2.5 rounded-sm bg-forest-800" /> Challenges submitted
+          <span aria-hidden="true" className="size-2.5 rounded-sm bg-lime-500" /> Challenges submitted
         </span>
       </figcaption>
 

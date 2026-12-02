@@ -1,0 +1,14 @@
+{
+  "sci": {
+    "label": "SCIENCE",
+    "header": "Join code 77E710 · 2 students · 1 assigned lessons",
+    "lessons": "[\"assigned-lessons-flag\"]",
+    "students": "[\"Student: 7/8 correct (88%) across 2 objective(s)\",\"Student: 2/4 correct (50%) across 2 objective(s)\"]"
+  },
+  "frac": {
+    "label": "FRACTIONS",
+    "header": "Join code F99CB2 · 1 students · 1 assigned lessons",
+    "lessons": "[\"assigned-lessons-flag\"]",
+    "students": "[\"Student: 5/5 correct (100%) across 5 objective(s)\"]"
+  }
+}

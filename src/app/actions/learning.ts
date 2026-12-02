@@ -45,9 +45,9 @@ export async function createLesson(formData: FormData) {
   const parsed = z.object({
     title: z.string().trim().min(1).max(160),
     learningObjective: z.string().trim().max(500),
-    content: z.string().trim().min(1).max(20000),
+    content: z.string().trim().min(40, "Lesson text must contain at least 40 characters of meaningful content.").max(20000),
   }).safeParse({ title: formData.get("title"), learningObjective: formData.get("learningObjective"), content: formData.get("content") });
-  if (!parsed.success) teacherError("Add a title, lesson content, and an optional objective within the allowed lengths.");
+  if (!parsed.success) teacherError("Add a title and at least 40 characters of meaningful lesson text. The objective note is optional.");
   const { supabase, user } = await requireActionRole("teacher");
   const { error } = await supabase.from("lessons").insert({
     teacher_id: user.id,
@@ -81,8 +81,68 @@ export async function joinClassroom(formData: FormData) {
   redirect("/student?notice=class-joined");
 }
 
-export async function saveStudentOnboarding(formData: FormData) {
+export async function saveOnboardingProfile(formData: FormData) {
   const parsed = z.object({
+    displayName: z.string().trim().min(1).max(80),
+    avatarKey: z.enum(["sprout", "sun", "leaf"]),
+  }).safeParse({
+    displayName: formData.get("displayName"),
+    avatarKey: formData.get("avatarKey"),
+  });
+  if (!parsed.success) {
+    redirect("/onboarding?step=profile&error=" + encodeURIComponent("Choose a name and one of the available growth markers."));
+  }
+
+  const { supabase, user } = await requireActionRole("student");
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: parsed.data.displayName, avatar_key: parsed.data.avatarKey })
+    .eq("id", user.id);
+  if (error) {
+    redirect("/onboarding?step=profile&error=" + encodeURIComponent("We could not save your profile. Please try again."));
+  }
+
+  revalidatePath("/onboarding");
+  redirect("/onboarding?step=class");
+}
+
+export async function completeStudentRegistration(formData: FormData) {
+  const parsed = z.object({
+    displayName: z.string().trim().min(1).max(80),
+    avatarKey: z.enum(["sprout", "sun", "leaf"]),
+    code: z.string().trim().regex(/^[a-zA-Z0-9]{6}$/),
+  }).safeParse({
+    displayName: formData.get("displayName"),
+    avatarKey: formData.get("avatarKey"),
+    code: formData.get("code"),
+  });
+  if (!parsed.success) {
+    redirect("/onboarding?step=class&error=" + encodeURIComponent("Enter your name, choose a marker, and use the six-character class code from your teacher."));
+  }
+
+  const { supabase, user } = await requireActionRole("student");
+  const { error: joinError } = await supabase.rpc("join_classroom_by_code", { p_join_code: parsed.data.code });
+  if (joinError) {
+    redirect("/onboarding?step=class&error=" + encodeURIComponent("That class code could not be joined. Check it with your teacher."));
+  }
+
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({
+      display_name: parsed.data.displayName,
+      avatar_key: parsed.data.avatarKey,
+      onboarding_completed: true,
+    })
+    .eq("id", user.id);
+  if (profileError) {
+    redirect("/onboarding?step=class&error=" + encodeURIComponent("Your class was joined, but your profile could not be saved. Please try again."));
+  }
+
+  revalidatePath("/student");
+  redirect("/onboarding/complete");
+}
+
+export async function saveStudentOnboarding(formData: FormData) {  const parsed = z.object({
     displayName: z.string().trim().min(1).max(80),
     avatarKey: z.enum(["sprout", "sun", "leaf"]),
   }).safeParse({ displayName: formData.get("displayName"), avatarKey: formData.get("avatarKey") });
@@ -92,6 +152,30 @@ export async function saveStudentOnboarding(formData: FormData) {
   if (error) studentError("We could not save your learning profile. Please try again.");
   revalidatePath("/student");
   redirect("/student?notice=profile-saved");
+}
+
+/**
+ * Updates the editable part of a student's profile without re-running onboarding.
+ * Only the authenticated student's own row can be changed; ownership is enforced by
+ * the session-scoped client and the profiles update policy/column grants.
+ */
+export async function updateStudentProfile(formData: FormData) {
+  const parsed = z.object({
+    displayName: z.string().trim().min(1).max(80),
+    avatarKey: z.enum(["sprout", "sun", "leaf"]),
+  }).safeParse({ displayName: formData.get("displayName"), avatarKey: formData.get("avatarKey") });
+  if (!parsed.success) redirect("/student/profile?error=" + encodeURIComponent("Choose a name and one of the available character markers."));
+
+  const { supabase, user } = await requireActionRole("student");
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: parsed.data.displayName, avatar_key: parsed.data.avatarKey })
+    .eq("id", user.id);
+  if (error) redirect("/student/profile?error=" + encodeURIComponent("We could not update your profile. Please try again."));
+
+  revalidatePath("/student");
+  revalidatePath("/student/profile");
+  redirect("/student/profile?notice=profile-updated");
 }
 
 /**

@@ -1,0 +1,33 @@
+{
+ "terrain": 38,
+ "water": 68,
+ "vegetation": 92,
+ "total": 198,
+ "excluded_water_REVIEW": [
+  "W21",
+  "W26"
+ ],
+ "vegetation_categories": {
+  "tree": 13,
+  "tree_flowering": 1,
+  "bush_flowering": 6,
+  "bush": 10,
+  "bush_pair_composite": 1,
+  "flower_plant": 1,
+  "small_tree": 1,
+  "grass": 6,
+  "flower": 22,
+  "mushroom": 4,
+  "leaf_cluster": 7,
+  "lily_pad": 7,
+  "plant": 1,
+  "plant_fern": 1,
+  "fern": 2,
+  "wood_prop_log": 1,
+  "stone_prop": 3,
+  "stone_prop_arch": 1,
+  "wood_prop_stump": 1,
+  "stone_prop_moss": 1,
+  "corrected": 2
+ }
+}

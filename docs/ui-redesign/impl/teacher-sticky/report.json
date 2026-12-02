@@ -1,0 +1,274 @@
+{
+  "diag": {
+    "390": {
+      "navFound": true,
+      "navTop": 858,
+      "navBottom": 916,
+      "navH": 58,
+      "position": "static",
+      "top": "auto",
+      "zIndex": "auto",
+      "scrollY": 0,
+      "chain": [
+        {
+          "tag": "section",
+          "cls": "max-w-7xl",
+          "top": 89,
+          "h": 3187,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "div",
+          "cls": "mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 l",
+          "top": 65,
+          "h": 3235,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "main",
+          "cls": "min-w-0 pb-28 lg:ms-64 lg:pb-0",
+          "top": 65,
+          "h": 3347,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "div",
+          "cls": "surface-gradient min-h-screen text-ink",
+          "top": 0,
+          "h": 3412,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "body",
+          "cls": "min-h-full flex flex-col",
+          "top": 0,
+          "h": 3412,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "html",
+          "cls": "__variable_8eaea4 __variable_8c25df h-full a",
+          "top": 0,
+          "h": 844,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        }
+      ]
+    },
+    "1440": {
+      "navFound": true,
+      "navTop": 379,
+      "navBottom": 437,
+      "navH": 58,
+      "position": "static",
+      "top": "auto",
+      "zIndex": "auto",
+      "scrollY": 0,
+      "chain": [
+        {
+          "tag": "section",
+          "cls": "max-w-7xl",
+          "top": 36,
+          "h": 2017,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "div",
+          "cls": "mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 l",
+          "top": 0,
+          "h": 2089,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "main",
+          "cls": "min-w-0 pb-28 lg:ms-64 lg:pb-0",
+          "top": 0,
+          "h": 2089,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "div",
+          "cls": "surface-gradient min-h-screen text-ink",
+          "top": 0,
+          "h": 2089,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "body",
+          "cls": "min-h-full flex flex-col",
+          "top": 0,
+          "h": 2089,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        },
+        {
+          "tag": "html",
+          "cls": "__variable_8eaea4 __variable_8c25df h-full a",
+          "top": 0,
+          "h": 900,
+          "position": "static",
+          "overflow": "visible",
+          "transform": "none",
+          "contain": "none"
+        }
+      ]
+    }
+  },
+  "dest": {
+    "390": [
+      {
+        "found": true,
+        "hash": "#overview",
+        "scrollY": 262,
+        "navTop": 596,
+        "navBottom": 654,
+        "heading": "",
+        "headingTop": null,
+        "headingBottom": null,
+        "hidden": null,
+        "target": "overview"
+      },
+      {
+        "found": true,
+        "hash": "#lessons",
+        "scrollY": 824,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Assigned lessons",
+        "headingTop": 154,
+        "headingBottom": 182,
+        "hidden": false,
+        "target": "lessons"
+      },
+      {
+        "found": true,
+        "hash": "#evidence",
+        "scrollY": 1124,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Objectives & evidenc",
+        "headingTop": 154,
+        "headingBottom": 182,
+        "hidden": false,
+        "target": "evidence"
+      },
+      {
+        "found": true,
+        "hash": "#analysis",
+        "scrollY": 1518,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Generate learning an",
+        "headingTop": 133,
+        "headingBottom": 157,
+        "hidden": false,
+        "target": "analysis"
+      },
+      {
+        "found": true,
+        "hash": "#interventions",
+        "scrollY": 2568,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Targeted practice",
+        "headingTop": 257,
+        "headingBottom": 281,
+        "hidden": false,
+        "target": "interventions"
+      }
+    ],
+    "1440": [
+      {
+        "found": true,
+        "hash": "#overview",
+        "scrollY": 131,
+        "navTop": 248,
+        "navBottom": 306,
+        "heading": "",
+        "headingTop": null,
+        "headingBottom": null,
+        "hidden": null,
+        "target": "overview"
+      },
+      {
+        "found": true,
+        "hash": "#lessons",
+        "scrollY": 345,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Assigned lessons",
+        "headingTop": 155,
+        "headingBottom": 183,
+        "hidden": false,
+        "target": "lessons"
+      },
+      {
+        "found": true,
+        "hash": "#evidence",
+        "scrollY": 579,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Objectives & evidenc",
+        "headingTop": 154,
+        "headingBottom": 182,
+        "hidden": false,
+        "target": "evidence"
+      },
+      {
+        "found": true,
+        "hash": "#analysis",
+        "scrollY": 859,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Generate learning an",
+        "headingTop": 133,
+        "headingBottom": 157,
+        "hidden": false,
+        "target": "analysis"
+      },
+      {
+        "found": true,
+        "hash": "#interventions",
+        "scrollY": 1189,
+        "navTop": 72,
+        "navBottom": 130,
+        "heading": "Targeted practice",
+        "headingTop": 556,
+        "headingBottom": 580,
+        "hidden": false,
+        "target": "interventions"
+      }
+    ]
+  }
+}

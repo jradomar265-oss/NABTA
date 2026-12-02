@@ -1,35 +1,35 @@
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { StudentNav } from "@/components/student-nav";
+import { StudentSidebar } from "@/components/student-sidebar";
+import { SessionPrefetch } from "@/components/session-prefetch";
 
 export const dynamic = "force-dynamic";
 
 export default async function StudentLayout({ children }: { children: ReactNode }) {
   const profile = await requireRole("student");
-  // Read-only: the shell needs the XP/level that the page already displays.
   const supabase = await createSupabaseServerClient();
-  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  const { data } = user && supabase
-    ? await supabase.from("profiles").select("display_name, xp, level").eq("id", user.id).maybeSingle()
-    : { data: null };
+  if (!supabase) redirect("/login?setup=required");
 
-  // Deep link for the "Ask" destination: the student's current assignment.
-  const { data: assignmentRows } = user && supabase
-    ? await supabase.from("lesson_assignments").select("id").order("assigned_at", { ascending: true })
-    : { data: null };
-  const { data: studyRows } = user && supabase
-    ? await supabase.from("lesson_study_progress").select("assignment_id").eq("student_id", user.id)
-    : { data: null };
-  const studied = new Set(((studyRows ?? []) as { assignment_id: string }[]).map((row) => row.assignment_id));
-  const assignments = (assignmentRows ?? []) as { id: string }[];
-  const current = assignments.find((row) => !studied.has(row.id)) ?? assignments[0];
-  const askHref = current ? `/student/quest/${current.id}#ask` : undefined;
+  const { data: membership } = await supabase
+    .from("classroom_memberships")
+    .select("classroom_id")
+    .eq("student_id", profile.id)
+    .limit(1)
+    .maybeSingle();
+
+  if (!profile.onboarding_completed || !membership) redirect("/onboarding");
 
   return (
     <div className="s-shell" data-surface="student">
-      <main className="s-wrap">{children}</main>
+      <SessionPrefetch role="student" scope={profile.id} />
+      <StudentSidebar />
+      <div className="lg:ps-64">
+        <main className="s-wrap lg:max-w-[72rem] lg:px-8 lg:pt-8">{children}</main>
+      </div>
       <StudentNav />
     </div>
   );

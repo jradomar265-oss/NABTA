@@ -272,6 +272,35 @@ export async function awardCompetitionXp(formData: FormData): Promise<never> {
   actionNotice(classroomId, "xp-awarded");
 }
 
+export async function settleCompetitionXp(formData: FormData): Promise<never> {
+  const parsed = idSchema.safeParse({
+    classroomId: formData.get("classroomId"),
+    competitionId: formData.get("competitionId"),
+  });
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That competition could not be found."));
+  const { classroomId, competitionId } = parsed.data;
+
+  const { supabase, user } = await requireActionRole("teacher");
+  if (!(await ownsClassroom(supabase, classroomId, user.id))) {
+    actionError(classroomId, "You do not have access to this classroom.");
+  }
+
+  // Explicit teacher action. The RPC preflights every award before writing any
+  // ledger row or profile balance, and retries are semantically idempotent.
+  const { data, error } = await supabase.rpc(RPC.settleXp, {
+    p_competition_id: competitionId,
+  });
+  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+
+  revalidatePath(competitionsPath(classroomId));
+  actionNotice(
+    classroomId,
+    data && typeof data === "object" && "settled" in data && Number(data.settled) > 0
+      ? "xp-settled"
+      : "xp-already-settled",
+  );
+}
+
 const marksSchema = z.object({
   classroomId: uuid,
   competitionId: uuid,

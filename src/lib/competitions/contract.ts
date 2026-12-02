@@ -56,6 +56,12 @@ export type CompetitionAwardRow = {
   marks_approved_by: string | null;
   marks_approved_at: string | null;
   voided_at: string | null;
+  settlement_eligible: boolean;
+};
+
+export type CompetitionAwardWithSettlement = CompetitionAwardRow & {
+  settled: boolean;
+  reversed: boolean;
 };
 
 /** `public.class_students(uuid)` — teacher-only identity for own classroom. */
@@ -93,6 +99,8 @@ export const RPC = {
   close: "close_competition",
   rebuild: "rebuild_competition_results",
   awardXp: "award_competition_xp",
+  settleXp: "settle_competition_awards",
+  settlementState: "competition_award_settlement_state",
   approveMarks: "approve_competition_marks",
   classTop10: "class_top10",
   classStudents: "class_students",

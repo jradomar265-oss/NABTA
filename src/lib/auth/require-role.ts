@@ -1,14 +1,19 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type AppRole = "student" | "teacher";
 
 type Profile = {
+  id: string;
   display_name: string;
   role: AppRole;
+  xp: number;
+  level: number;
+  onboarding_completed: boolean;
 };
 
-export async function requireRole(role: AppRole): Promise<Profile> {
+export const requireRole = cache(async (role: AppRole): Promise<Profile> => {
   const supabase = await createSupabaseServerClient();
 
   if (!supabase) {
@@ -25,7 +30,7 @@ export async function requireRole(role: AppRole): Promise<Profile> {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("role, display_name")
+    .select("id, role, display_name, xp, level, onboarding_completed")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -38,4 +43,4 @@ export async function requireRole(role: AppRole): Promise<Profile> {
   }
 
   return profile as Profile;
-}
+});

@@ -1,0 +1,294 @@
+{
+  "home": {
+    "390": {
+      "path": "/student",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "Home"
+      ],
+      "mainW": 390,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "768": {
+      "path": "/student",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "Home"
+      ],
+      "mainW": 544,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1024": {
+      "path": "/student",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 256,
+        "h": 768,
+        "visible": true
+      },
+      "bottomNav": 0,
+      "active": [
+        "Home"
+      ],
+      "mainW": 960,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1440": {
+      "path": "/student",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 256,
+        "h": 900,
+        "visible": true
+      },
+      "bottomNav": 0,
+      "active": [
+        "Home"
+      ],
+      "mainW": 960,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    }
+  },
+  "buddy": {
+    "390": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "Buddy"
+      ],
+      "mainW": 390,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "768": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "Buddy"
+      ],
+      "mainW": 544,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1024": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 256,
+        "h": 768,
+        "visible": true
+      },
+      "bottomNav": 0,
+      "active": [
+        "Buddy"
+      ],
+      "mainW": 960,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1440": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 1424,
+        "h": 76,
+        "visible": true
+      },
+      "bottomNav": 23,
+      "active": [
+        "Buddy"
+      ],
+      "mainW": 1424,
+      "brokenImgs": 0,
+      "smallTargets": 13,
+      "sample": [
+        "a:NNABTA",
+        "a:Home",
+        "a:Buddy",
+        "a:More",
+        "a:Profile"
+      ]
+    }
+  },
+  "profile": {
+    "390": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "Profile"
+      ],
+      "mainW": 390,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "768": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "Profile"
+      ],
+      "mainW": 544,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1024": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 256,
+        "h": 768,
+        "visible": true
+      },
+      "bottomNav": 0,
+      "active": [
+        "Profile"
+      ],
+      "mainW": 960,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1440": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 256,
+        "h": 900,
+        "visible": true
+      },
+      "bottomNav": 0,
+      "active": [
+        "Profile"
+      ],
+      "mainW": 960,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    }
+  },
+  "more": {
+    "390": {
+      "path": "/student/more",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "More"
+      ],
+      "mainW": 390,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "768": {
+      "path": "/student/more",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 0,
+        "h": 0,
+        "visible": false
+      },
+      "bottomNav": 60,
+      "active": [
+        "More"
+      ],
+      "mainW": 544,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1024": {
+      "path": "/student/more",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 256,
+        "h": 768,
+        "visible": true
+      },
+      "bottomNav": 0,
+      "active": [
+        "More"
+      ],
+      "mainW": 960,
+      "brokenImgs": 0,
+      "smallTargets": 0,
+      "sample": []
+    },
+    "1440": {
+      "path": "/student/more",
+      "overflowX": 0,
+      "sidebar": {
+        "w": 1424,
+        "h": 76,
+        "visible": true
+      },
+      "bottomNav": 23,
+      "active": [
+        "More"
+      ],
+      "mainW": 1424,
+      "brokenImgs": 0,
+      "smallTargets": 14,
+      "sample": [
+        "a:NNABTA",
+        "a:Home",
+        "a:Buddy",
+        "a:More",
+        "a:Profile"
+      ]
+    }
+  }
+}

@@ -147,22 +147,88 @@ export const mockChallengeGenerator: ChallengeGenerator = {
       );
     }
 
-    // Honour a requested size so a follow-up can mirror the original's shape.
+    // Honour a requested size so a follow-up can mirror the original's shape, and
+    // always request at least one question per approved objective.
     const requested = input.requirements?.questionCount;
-    const limit = typeof requested === "number" && requested > 0 ? Math.min(requested, matched.length) : 5;
-    const chosen = matched.slice(0, limit);
-    const questions: GeneratedQuestion[] = chosen.map((template) => ({
+    const desired = Math.max(
+      typeof requested === "number" && requested > 0 ? requested : 5,
+      input.objectives.length,
+    );
+    if (input.objectives.length > matched.length) {
+      throw new AiAnalysisError(
+        `The mock generator can cover only ${matched.length} of ${input.objectives.length} approved objectives. Configure a live AI provider or approve fewer objectives.`,
+        "mock:coverage-impossible",
+      );
+    }
+    const limit = Math.min(desired, matched.length);
+
+    // Deterministic, honest coverage selection: pick one matching template per
+    // approved objective first, then fill remaining slots. No fabricated
+    // objective assignments.
+    const usedTemplateIndexes = new Set<number>();
+    const selected: { template: Template; objectiveId: string | null }[] = [];
+    for (const objective of input.objectives) {
+      const haystack = `${objective.statement} ${objective.skills.join(" ")}`;
+      const index = matched.findIndex(
+        (template, templateIndex) => !usedTemplateIndexes.has(templateIndex) && template.objectiveKeywords.test(haystack),
+      );
+      if (index < 0) {
+        throw new AiAnalysisError(
+          "The mock generator cannot build a question for every approved objective. Configure a live AI provider or approve fewer objectives.",
+          "mock:coverage-impossible",
+        );
+      }
+      usedTemplateIndexes.add(index);
+      selected.push({ template: matched[index], objectiveId: objective.id });
+    }
+    for (let index = 0; index < matched.length && selected.length < limit; index += 1) {
+      if (!usedTemplateIndexes.has(index)) {
+        usedTemplateIndexes.add(index);
+        selected.push({ template: matched[index], objectiveId: null });
+      }
+    }
+
+    // An approved exact mix is assigned deterministically to the selected
+    // questions. Without a requested mix, template difficulty is preserved.
+    const requestedMix = input.requirements?.difficultyMix;
+    let difficultyLevels: ("easy" | "medium" | "hard")[] | null = null;
+    if (requestedMix) {
+      const counts = {
+        easy: requestedMix.easy ?? 0,
+        medium: requestedMix.medium ?? 0,
+        hard: requestedMix.hard ?? 0,
+      };
+      const total = counts.easy + counts.medium + counts.hard;
+      const invalid = Object.values(counts).some((count) => !Number.isInteger(count) || count < 0);
+      if (invalid || total !== selected.length) {
+        throw new AiAnalysisError(
+          "The approved difficulty mix is invalid for this question count.",
+          "mock:invalid-difficulty-mix",
+        );
+      }
+      difficultyLevels = [
+        ...Array<"easy">(counts.easy).fill("easy"),
+        ...Array<"medium">(counts.medium).fill("medium"),
+        ...Array<"hard">(counts.hard).fill("hard"),
+      ];
+    }
+
+    const questions: GeneratedQuestion[] = selected.map(({ template, objectiveId }, index) => ({
       prompt: template.prompt,
       kind: template.kind,
-      difficulty: template.difficulty,
+      difficulty: difficultyLevels ? difficultyLevels[index] : template.difficulty,
       options: template.options,
       correctIndex: template.correctIndex,
       explanation: template.explanation,
-      objectiveId: pickObjective(input, template),
+      objectiveId: objectiveId ?? pickObjective(input, template),
     }));
 
-    // Same validator a live model must pass, including the objective grounding check.
-    const parsed = parseChallenge({ questions }, input.objectives.map((objective) => objective.id));
+    // Same validator a live model must pass, including grounding, coverage and any approved mix.
+    const parsed = parseChallenge(
+      { questions },
+      input.objectives.map((objective) => objective.id),
+      { requireAllObjectives: true, requiredDifficultyMix: requestedMix },
+    );
     if (!parsed.ok) {
       throw new AiAnalysisError("The generated challenge failed validation.", `mock:invalid-output: ${parsed.reason}`);
     }

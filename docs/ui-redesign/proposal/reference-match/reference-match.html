@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NABTA — Reference Match (proposal)</title>
+<style>
+  :root{
+    --lime-100:#f2ffd0;--lime-300:#dff98f;--lime-400:#d4f56b;--lime-500:#c7f04a;--lime-600:#b3e63c;
+    --plant-600:#227a55;--plant-700:#1a5f43;--forest-800:#0f2e24;--forest-900:#0a1f18;
+    --leaf-50:#eaf6e6;--leaf-600:#3f9a4e;--leaf-700:#2f7a3a;
+    --mint-50:#f4f9f5;--mint-100:#e6f2ea;--gold-100:#f7ebc8;--gold-700:#8a6a12;--water-50:#e8f3f5;--water-700:#0f4a56;
+    --lav-100:#efe9fb;--lav-700:#5b4a8a;--peach-100:#fdece4;--peach-700:#9a5a33;
+    --canvas:#fbfaf6;--surface:#fff;--surface-muted:#f1efe8;
+    --line:#e3dfd4;--line-strong:#cfcabd;
+    --ink:#141c18;--ink-soft:#3e4a44;--ink-muted:#66736d;
+    --shadow-card:0 1px 2px rgb(20 40 31/.05),0 8px 24px -12px rgb(20 40 31/.18);
+    --shadow-float:0 2px 4px rgb(20 40 31/.06),0 18px 40px -20px rgb(20 40 31/.28);
+    --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  a{color:inherit;text-decoration:none}
+  body{margin:0;font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;
+       background:radial-gradient(120% 90% at 20% 0%,#f2fbdf 0%,#e6f3cf 38%,#dcefc4 100%);min-height:100vh}
+  .stage{max-width:1520px;margin:0 auto;padding:46px 40px 60px;display:flex;gap:34px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .phone{width:392px;height:812px;background:#10201a;border-radius:46px;padding:10px;box-shadow:0 30px 70px -30px rgb(20 40 31/.55),0 8px 20px -12px rgb(20 40 31/.35);flex:none;position:relative}
+  .screen{position:relative;width:100%;height:100%;background:#fff;border-radius:38px;overflow:hidden}
+  .statusbar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0;font-size:12px;font-weight:700;color:var(--ink)}
+  .statusbar .r{display:flex;align-items:center;gap:5px;color:var(--ink)}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:26px;background:#10201a;border-radius:999px;z-index:5}
+  .body{padding:6px 20px 0}
+  .toprow{display:flex;align-items:center;gap:10px;padding-top:8px}
+  .av{width:40px;height:40px;border-radius:999px;background:var(--lime-500);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--forest-900);flex:none;box-shadow:0 0 0 3px rgb(199 240 74/.28)}
+  .hi{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:800}
+  .hi svg{color:var(--ink-muted)}
+  .iconbtn{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--mint-50);color:var(--ink-soft);flex:none}
+  .iconbtn.lime{background:var(--lime-500);color:var(--forest-900)}
+  h1{font-size:32px;line-height:1.1;letter-spacing:-.035em;margin:16px 0 0;font-weight:800;max-width:12ch}
+  .ask{margin-top:16px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 14px;box-shadow:var(--shadow-card);min-height:48px}
+  .ask span{font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+  .ask .tail{margin-left:auto;display:flex;gap:8px;color:var(--ink-muted)}
+  .promo{margin-top:14px;position:relative;overflow:hidden;border-radius:22px;background:var(--lime-500);padding:16px}
+  .promo .ring{position:absolute;right:-26px;top:-26px;width:132px;height:132px;border-radius:999px;border:12px solid rgb(255 255 255/.4)}
+  .promo .head{display:flex;align-items:center;gap:10px;position:relative}
+  .promo .glyph{width:34px;height:34px;border-radius:10px;background:var(--forest-800);color:var(--lime-400);display:grid;place-items:center;flex:none}
+  .promo b{font-size:15px;letter-spacing:-.02em}
+  .promo p{position:relative;margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--forest-900);opacity:.88;max-width:26ch;font-weight:600}
+  .promo .cta{position:relative;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:999px;min-height:44px;font-size:13px;font-weight:800;color:var(--forest-900);box-shadow:0 6px 16px -10px rgb(0 0 0/.4)}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .tile{background:var(--surface);border-radius:18px;padding:12px 8px;text-align:center;box-shadow:var(--shadow-card)}
+  .tile .ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;margin:0 auto 8px}
+  .tile b{font-size:11.5px;font-weight:800;display:block;line-height:1.2}
+  .sect{margin-top:16px;display:flex;align-items:center;justify-content:space-between}
+  .sect b{font-size:14px}
+  .sect span{font-size:11px;font-weight:800;color:var(--ink-muted)}
+  .task{display:flex;align-items:center;gap:11px;background:var(--surface);border-radius:16px;padding:11px 13px;box-shadow:var(--shadow-card);margin-top:10px;min-height:64px}
+  .task .ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .task .t{min-width:0;flex:1}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:.04em;background:var(--mint-100);color:var(--forest-800);border-radius:999px;padding:3px 8px}
+  .task b{display:block;font-size:12.5px;margin-top:4px;letter-spacing:-.01em}
+  .task small{display:block;font-size:10.5px;color:var(--ink-muted);font-weight:600;margin-top:1px}
+  .chev{color:var(--ink-muted);flex:none}
+  .nav{position:absolute;left:14px;right:14px;bottom:14px;background:#fff;border-radius:999px;box-shadow:var(--shadow-float);padding:7px;display:flex;align-items:center;gap:2px}
+  .nav a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:999px;font-size:9px;font-weight:800;color:var(--ink-muted)}
+  .nav a.on{background:var(--forest-800);color:#fff}
+  .nav .plus{flex:none;width:44px;height:44px;border-radius:999px;background:var(--lime-500);color:var(--forest-900);display:grid;place-items:center;margin:0 4px}
+
+  /* ask screen */
+  .askscreen{background:linear-gradient(180deg,#f4fbff 0%,#fbfdf6 42%,#ffffff 100%);height:100%;display:flex;flex-direction:column}
+  .asktop{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 0}
+  .asktop .title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+  .orb{width:130px;height:130px;border-radius:999px;margin:54px auto 0;background:radial-gradient(circle at 34% 28%,#f8ffd9,var(--lime-400) 46%,var(--lime-600));display:grid;place-items:center;
+       box-shadow:0 0 0 18px rgb(199 240 74/.18),0 0 0 40px rgb(199 240 74/.08),0 22px 40px -22px rgb(120 180 40/.6)}
+  .askq{margin:44px 24px 0;text-align:center;font-size:29px;line-height:1.16;letter-spacing:-.035em;font-weight:800}
+  .chips{display:flex;gap:8px;padding:0 18px;margin-top:auto;flex-wrap:wrap;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800;color:var(--ink-soft);box-shadow:var(--shadow-card)}
+  .chip i{width:14px;height:14px;border-radius:999px;display:block}
+  .composer{margin:14px 14px 16px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:var(--shadow-float)}
+  .composer .row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-muted);font-weight:700;min-height:26px}
+  .composer .tools{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .composer .tools .send{margin-left:auto;width:38px;height:38px;border-radius:999px;background:var(--lime-500);display:grid;place-items:center;color:var(--forest-900)}
+
+  /* profile screen */
+  .pcard{background:#fff;border-radius:20px;box-shadow:var(--shadow-card);padding:14px;margin-top:14px}
+  .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .prow:last-child{border-bottom:0}
+  .prow .ri{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;flex:none}
+  .prow span{font-size:10.5px;color:var(--ink-muted);font-weight:700}
+  .prow b{display:block;font-size:13px;margin-top:1px}
+  .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .stat{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);padding:12px 10px;text-align:center}
+  .stat .si{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;margin:0 auto 6px}
+  .stat b{display:block;font-size:17px;letter-spacing:-.02em}
+  .stat span{display:block;font-size:9.5px;color:var(--ink-muted);font-weight:800;margin-top:1px}
+  .bigcard{display:flex;align-items:center;gap:11px;background:#fff;border-radius:18px;padding:13px;box-shadow:var(--shadow-card);margin-top:12px}
+  .bigcard .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .bigcard b{display:block;font-size:12.5px}
+  .bigcard small{display:block;font-size:10.5px;color:var(--ink-muted);font-weight:600;margin-top:1px}
+  .lv{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;color:var(--leaf-700);background:var(--leaf-50);border-radius:999px;padding:3px 8px;margin-top:6px}
+  .caption{width:392px;margin:12px auto 0;text-align:center;font-size:11.5px;color:#4b5a45;font-weight:700}
+  .stagehdr{max-width:1520px;margin:0 auto;padding:26px 40px 0;color:#243a22}
+  .stagehdr h1{font-size:22px;margin:0;max-width:none;letter-spacing:-.03em}
+  .stagehdr p{margin:6px 0 0;font-size:12.5px;font-weight:600;color:#3c5136;max-width:120ch}
+</style>
+</head>
+<body>
+<div class="stagehdr">
+  <h1>NABTA — Reference match</h1>
+  <p>Same three-screen composition as the reference: dashboard, AI companion, profile. NABTA content and rules only — no Brainly branding, no Pro upsell, no streak (the product has no streak field).</p>
+</div>
+<div class="stage">
+
+  <!-- 1. HOME -->
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="r">▮▮▮ ⌾ ▰</span></div>
+    <div class="body">
+      <div class="toprow">
+        <span class="av">S</span>
+        <span class="hi">Hello, student
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+        </span>
+        <span style="margin-left:auto;display:flex;gap:8px">
+          <span class="iconbtn lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 4.7 3.4 7.2 8.1 8.1-4.7.9-7.2 3.4-8.1 8.1-.9-4.7-3.4-7.2-8.1-8.1 4.7-.9 7.2-3.4 8.1-8.1Z"/></svg></span>
+          <span class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+        </span>
+      </div>
+
+      <h1>Need help learning today?</h1>
+
+      <div class="ask">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 3.6 3.6"/></svg>
+        <span>Ask a question</span>
+        <span class="tail">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="14" rx="3"/><path d="m4.4 7 7.6 5.4L19.6 7"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="6.4" width="17.2" height="12.2" rx="3"/><circle cx="12" cy="12.5" r="3"/><path d="M8.4 6.4 9.6 4.6h4.8l1.2 1.8"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.4" width="6" height="10.4" rx="3"/><path d="M6 11.4a6 6 0 0 0 12 0M12 17.6V20.6"/></svg>
+        </span>
+      </div>
+
+      <div class="promo">
+        <div class="ring"></div>
+        <div class="head">
+          <span class="glyph"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.6A2.6 2.6 0 0 1 7.6 3H19v14.4H7.6A2.6 2.6 0 0 0 5 20V5.6Z"/></svg></span>
+          <b>Food chains and energy transfer</b>
+        </div>
+        <p>Grade 8 Science · Ecosystems — next on your stem.</p>
+        <div class="cta">Start lesson
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.8 12 13 17.5"/></svg>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><span class="ico" style="background:var(--mint-100);color:var(--plant-700)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg></span><b>Your stem</b></div>
+        <div class="tile"><span class="ico" style="background:var(--gold-100);color:var(--gold-700)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4h8v5.8a4 4 0 0 1-8 0V3.4Z"/></svg></span><b>Achievements</b></div>
+        <div class="tile"><span class="ico" style="background:var(--water-50);color:var(--water-700)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 7.4a2.6 2.6 0 0 0-2.6-2.6H7a2.6 2.6 0 0 0-2.6 2.6v5.6A2.6 2.6 0 0 0 7 15.6h1.2v3.2l4.2-3.2h4.6a2.6 2.6 0 0 0 2.6-2.6V7.4Z"/></svg></span><b>Ask NABTA</b></div>
+      </div>
+
+      <div class="sect"><b>Today’s learning</b><span>View all</span></div>
+
+      <div class="task">
+        <span class="ico" style="background:var(--leaf-50);color:var(--leaf-700)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.6A2.6 2.6 0 0 1 7.6 3H19v14.4H7.6A2.6 2.6 0 0 0 5 20V5.6Z"/></svg></span>
+        <span class="t"><span class="tag">LESSON</span><b>Food chains and energy transfer</b><small>Grade 8 Science · 2 challenges</small></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <div class="task" style="opacity:.96">
+        <span class="ico" style="background:var(--lav-100);color:var(--lav-700)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.9l6-.9Z"/></svg></span>
+        <span class="t"><span class="tag" style="background:var(--lav-100);color:var(--lav-700)">ACHIEVEMENT</span><b>Decomposers</b><small>Locked until Ecosystems is complete</small></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10.5" width="12" height="9" rx="2.4"/><path d="M8.6 10.5V8a3.4 3.4 0 0 1 6.8 0v2.5"/></svg>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Student">
+      <a class="on" href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>Home</a>
+      <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg>Learn</a>
+      <span class="plus" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></span>
+      <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 7.4a2.6 2.6 0 0 0-2.6-2.6H7a2.6 2.6 0 0 0-2.6 2.6v5.6A2.6 2.6 0 0 0 7 15.6h1.2v3.2l4.2-3.2h4.6a2.6 2.6 0 0 0 2.6-2.6V7.4Z"/></svg>Ask</a>
+      <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2ZM4.8 20.4a7.2 7.2 0 0 1 14.4 0"/></svg>Profile</a>
+    </nav>
+  </div></div>
+
+  <!-- 2. ASK -->
+  <div class="phone"><div class="screen"><div class="askscreen">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="r">▮▮▮ ⌾ ▰</span></div>
+    <div class="asktop">
+      <span class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.4 12 11 17.5"/></svg></span>
+      <span class="title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--plant-600)"><path d="M12 3c.9 4.7 3.4 7.2 8.1 8.1-4.7.9-7.2 3.4-8.1 8.1-.9-4.7-3.4-7.2-8.1-8.1 4.7-.9 7.2-3.4 8.1-8.1Z"/></svg>NABTA companion</span>
+      <span class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+    </div>
+
+    <div class="orb" aria-hidden="true">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#0f2e24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg>
+    </div>
+
+    <p class="askq">How can we grow your learning today?</p>
+
+    <div class="chips">
+      <span class="chip"><i style="background:var(--leaf-600)"></i>Science</span>
+      <span class="chip"><i style="background:var(--water-700)"></i>Math</span>
+      <span class="chip"><i style="background:var(--peach-700)"></i>English</span>
+      <span class="chip"><i style="background:var(--lav-700)"></i>History</span>
+    </div>
+
+    <div class="composer">
+      <div class="row">Ask a question…</div>
+      <div class="tools">
+        <span class="iconbtn" style="width:34px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></span>
+        <span style="font-size:11px;font-weight:800;color:var(--ink-soft);display:inline-flex;align-items:center;gap:5px">Think deeper
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+        </span>
+        <span class="iconbtn" style="width:34px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.4" width="6" height="10.4" rx="3"/><path d="M6 11.4a6 6 0 0 0 12 0M12 17.6V20.6"/></svg></span>
+        <span class="send"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.8 12 13 17.5"/></svg></span>
+      </div>
+    </div>
+  </div></div></div>
+
+  <!-- 3. PROFILE -->
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="r">▮▮▮ ⌾ ▰</span></div>
+    <div class="body">
+      <div class="toprow" style="padding-top:6px">
+        <span class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.4 12 11 17.5"/></svg></span>
+        <b style="font-size:15px;margin:0 auto">Profile</b>
+        <span class="iconbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.2M12 18.4v2.2M4.6 12H2.4M21.6 12h-2.2M6.7 6.7 5.2 5.2M18.8 18.8l-1.5-1.5M17.3 6.7l1.5-1.5M5.2 18.8l1.5-1.5"/></svg></span>
+      </div>
+
+      <div class="pcard">
+        <div class="head" style="display:flex;align-items:center;gap:12px">
+          <span class="av" style="width:52px;height:52px;font-size:18px">S</span>
+          <div>
+            <b style="font-size:15px;display:block">Student</b>
+            <span class="lv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg>Level 2 learner</span>
+          </div>
+        </div>
+        <div class="prow" style="margin-top:10px">
+          <span class="ri" style="background:var(--mint-100);color:var(--plant-700)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.6A2.6 2.6 0 0 1 7.6 3H19v14.4H7.6A2.6 2.6 0 0 0 5 20V5.6Z"/></svg></span>
+          <div><span>Lessons on your stem</span><b>3</b></div>
+          <span style="margin-left:auto;color:var(--ink-muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="prow">
+          <span class="ri" style="background:var(--gold-100);color:var(--gold-700)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4h8v5.8a4 4 0 0 1-8 0V3.4Z"/></svg></span>
+          <div><span>Achievements earned</span><b>3</b></div>
+          <span style="margin-left:auto;color:var(--ink-muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+      </div>
+
+      <div class="tri">
+        <div class="stat"><span class="si" style="background:var(--lav-100);color:var(--lav-700)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 3 6.6 13.2h4.4l-.8 7.8 6.8-10.2h-4.4l.8-7.8Z"/></svg></span><b>102</b><span>XP</span></div>
+        <div class="stat"><span class="si" style="background:var(--mint-100);color:var(--plant-700)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5M12 19V5M20 19v-6.5"/></svg></span><b>2</b><span>Level</span></div>
+        <div class="stat"><span class="si" style="background:var(--gold-100);color:var(--gold-700)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4h8v5.8a4 4 0 0 1-8 0V3.4Z"/></svg></span><b>3</b><span>Awards</span></div>
+      </div>
+
+      <div class="promo" style="margin-top:12px;padding:14px">
+        <div class="ring"></div>
+        <div class="head"><span class="glyph"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg></span><b>Keep growing</b></div>
+        <p>Your next lesson is one challenge away.</p>
+        <div class="cta" style="min-height:42px">Continue</div>
+      </div>
+
+      <div class="bigcard">
+        <span class="ico" style="background:var(--mint-50);color:var(--plant-700)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.6A2.6 2.6 0 0 1 7.6 3H19v14.4H7.6A2.6 2.6 0 0 0 5 20V5.6Z"/></svg></span>
+        <div><b>Saved material</b><small>3 items to read</small></div>
+        <svg class="chev" style="margin-left:auto" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <div class="bigcard">
+        <span class="ico" style="background:var(--water-50);color:var(--water-700)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5M12 19V5M20 19v-6.5"/></svg></span>
+        <div><b>What your answers show</b><small>Accuracy appears after 3 answers</small></div>
+        <svg class="chev" style="margin-left:auto" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Student">
+      <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>Home</a>
+      <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg>Learn</a>
+      <span class="plus" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></span>
+      <a href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 7.4a2.6 2.6 0 0 0-2.6-2.6H7a2.6 2.6 0 0 0-2.6 2.6v5.6A2.6 2.6 0 0 0 7 15.6h1.2v3.2l4.2-3.2h4.6a2.6 2.6 0 0 0 2.6-2.6V7.4Z"/></svg>Ask</a>
+      <a class="on" href="#"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2ZM4.8 20.4a7.2 7.2 0 0 1 14.4 0"/></svg>Profile</a>
+    </nav>
+  </div></div>
+</div>
+</body>
+</html>

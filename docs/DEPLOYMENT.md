@@ -23,10 +23,20 @@ Create `.env.local` locally, and the same keys in the host's dashboard for produ
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | `https://xxxx.supabase.co` | Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | `sb_publishable_...` | Safe to expose; RLS does the work |
 | `SUPABASE_SERVICE_ROLE_KEY` | **no** | — | Do **not** set this unless a server task needs it. It bypasses RLS. |
-| `AI_PROVIDER` | no | `openai-compatible` \| `gemini` | Omit to stay in mock mode |
-| `AI_BASE_URL` | with provider | `https://api.openai.com/v1` | OpenAI-compatible endpoints only |
-| `AI_MODEL` | with provider | `gpt-4o-mini` | **Must be a real model id.** A wrong value becomes a 404 at request time. |
-| `AI_API_KEY` | with provider | `sk-...` | Server-side only. Never prefix with `NEXT_PUBLIC_`. |
+| `AI_PROVIDER` | no | `mock` \| `openai` \| `gemini` | Explicit provider. Unset means mock. A requested live provider with missing settings fails closed; it never silently falls back to mock. |
+| `AI_API_KEY` | for live | `sk-...` | Server-side key. Canonical setting; never use `NEXT_PUBLIC_`. |
+| `AI_MODEL` | for live | model ID verified in official docs | Required exact model ID; no default model is assumed. |
+| `AI_BASE_URL` | no | `https://api.openai.com/v1` | OpenAI-compatible endpoint; lesson-context validates the official host. |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` / `OPENAI_BASE_URL` | legacy aliases | — | Accepted only when the canonical variable is absent. Conflicting canonical/legacy values fail closed. |
+| `OPENAI_MAX_OUTPUT_TOKENS` | no | `2500` | Bounded 256–16 000. |
+| `OPENAI_MAX_RESPONSE_BYTES` | no | `524288` (512 KiB) | Bounded 16 KiB–4 MiB; hard response-body cap. |
+| `OPENAI_TIMEOUT_MS` | no | `45000` | Bounded 1 000–120 000. |
+| `OPENAI_MAX_ATTEMPTS` | no | `2` | Bounded 1–5; retries only 429/5xx/network/timeout. |
+| `OPENAI_PRICE_INPUT_PER_M` / `OPENAI_PRICE_OUTPUT_PER_M` | no | — | Operator-supplied pricing; set both or neither. |
+
+Canonical provider behavior is documented in
+[AI Provider Configuration](./AI_PROVIDER_CONFIGURATION.md).
+| `LESSON_CONTEXT_PROVENANCE_SECRET` | with B1 applied | — | **Server-only, mandatory for lesson-context generation after migration 020.** Minimum 32 bytes; must exactly match the Supabase Vault secret `lesson_context_provenance_hmac_v1`. Used for HMAC-SHA256 provenance signing. Never `NEXT_PUBLIC_`, never in source/migrations/reports; generation fails closed when absent. |
 
 Rules:
 
@@ -34,6 +44,24 @@ Rules:
 - `.env.local` is git-ignored. Confirm with `git check-ignore -v .env.local`.
 - After changing any env value, **restart the dev server**. Next.js does not hot-reload
   server environment variables.
+
+### B1 provenance secret (Vault + server env)
+
+Migration 020 (B1) signs lesson-context writes with HMAC-SHA256. The signing key lives in **both** places and must match exactly:
+
+1. Supabase Vault secret named `lesson_context_provenance_hmac_v1` (read only by the SECURITY DEFINER RPC; authenticated/anon have no Vault access).
+2. Server-only environment variable `LESSON_CONTEXT_PROVENANCE_SECRET` (min 32 bytes) used by the server action to sign.
+
+Provisioning is an **ops step performed only after migration 020 is approved and applied**; it must never be committed or embedded in a migration. Example (run in the Supabase SQL editor as an admin/owner, with a generated high-entropy value kept in the deployment secret manager):
+
+```sql
+-- OPS STEP ONLY — do not commit the secret value.
+select vault.create_secret('<generated-secret>', 'lesson_context_provenance_hmac_v1', 'B1 lesson-context provenance HMAC key');
+```
+
+- **Rotation:** update the Vault secret (new value) and `LESSON_CONTEXT_PROVENANCE_SECRET` together, then restart the server. A mismatch fails closed: new signed writes are rejected until both match; existing approved contexts are unaffected.
+- **Emergency revocation:** update the Vault secret to a new random value without updating the server (or remove it). All signed lesson-context writes fail closed immediately; reads/approval of existing contexts continue. Rotate the server env value to restore.
+- No `SUPABASE_SERVICE_ROLE_KEY` is used by B1.
 
 ## 3. Database
 

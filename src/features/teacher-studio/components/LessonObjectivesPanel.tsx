@@ -58,9 +58,7 @@ export function LessonObjectivesPanel({
         </form>
       </div>
 
-      <p className={`rounded-lg px-3 py-2 text-xs leading-5 ${setup.isMock ? "bg-surface-muted text-ink-soft" : "bg-surface-muted text-ink-soft"}`}>
-        <span className="font-bold uppercase tracking-wide">{setup.isMock ? "Mock mode" : "Live AI"}</span> · {setup.note}
-      </p>
+      <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">AI-assisted draft. Review before approval.</p>
 
       {lastRun && (
         <p

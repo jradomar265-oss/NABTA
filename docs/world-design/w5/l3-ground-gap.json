@@ -1,0 +1,74 @@
+{
+ "gap_id": "GAP-08",
+ "status": "OPEN",
+ "cells": [
+  [
+   19,
+   1
+  ],
+  [
+   19,
+   2
+  ],
+  [
+   19,
+   3
+  ],
+  [
+   19,
+   4
+  ],
+  [
+   20,
+   1
+  ],
+  [
+   20,
+   2
+  ],
+  [
+   20,
+   3
+  ],
+  [
+   20,
+   4
+  ],
+  [
+   21,
+   1
+  ],
+  [
+   21,
+   2
+  ],
+  [
+   21,
+   3
+  ],
+  [
+   21,
+   4
+  ],
+  [
+   22,
+   1
+  ],
+  [
+   22,
+   3
+  ],
+  [
+   22,
+   4
+  ]
+ ],
+ "count": 15,
+ "assignable_assets": [],
+ "rejected_assets": [
+  "terrain_plateau_01",
+  "terrain_plateau_03"
+ ],
+ "reason": "both existing plateau assets are oversize blocks, not flat ground tops",
+ "action": "cells marked BASE_ASSET_ABSENT; no substitute assigned"
+}

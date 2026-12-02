@@ -1,0 +1,217 @@
+{
+ "fix": "R<->B channel swap applied to all 11 C1 tiles",
+ "reason": "PIL coerced integer colours as 0xBBGGRR; swap is the exact inverse",
+ "originals": "preserved unchanged in c1-ground-tiles/",
+ "corrected": "c1-ground-tiles/corrected/",
+ "verification": {
+  "g1_natural_a": {
+   "before": [
+    76.4,
+    115.4,
+    89.0
+   ],
+   "after": [
+    89.0,
+    115.4,
+    76.4
+   ],
+   "r_minus_b_before": -12.6,
+   "r_minus_b_after": 12.6,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "g1_natural_b": {
+   "before": [
+    76.6,
+    115.8,
+    89.3
+   ],
+   "after": [
+    89.3,
+    115.8,
+    76.6
+   ],
+   "r_minus_b_before": -12.8,
+   "r_minus_b_after": 12.8,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "g2_dark_a": {
+   "before": [
+    76.0,
+    93.5,
+    70.3
+   ],
+   "after": [
+    70.3,
+    93.5,
+    76.0
+   ],
+   "r_minus_b_before": 5.7,
+   "r_minus_b_after": -5.7,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "g2_dark_b": {
+   "before": [
+    77.6,
+    95.7,
+    72.2
+   ],
+   "after": [
+    72.2,
+    95.7,
+    77.6
+   ],
+   "r_minus_b_before": 5.4,
+   "r_minus_b_after": -5.4,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "m1_moss": {
+   "before": [
+    71.0,
+    116.6,
+    97.1
+   ],
+   "after": [
+    97.1,
+    116.6,
+    71.0
+   ],
+   "r_minus_b_before": -26.1,
+   "r_minus_b_after": 26.1,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "m2_moss_stones": {
+   "before": [
+    71.8,
+    116.9,
+    97.6
+   ],
+   "after": [
+    97.6,
+    116.9,
+    71.8
+   ],
+   "r_minus_b_before": -25.8,
+   "r_minus_b_after": 25.8,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "d1_dirt": {
+   "before": [
+    67.2,
+    85.5,
+    104.7
+   ],
+   "after": [
+    104.7,
+    85.5,
+    67.2
+   ],
+   "r_minus_b_before": -37.5,
+   "r_minus_b_after": 37.5,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "d2_dirt_rough": {
+   "before": [
+    62.6,
+    80.2,
+    98.9
+   ],
+   "after": [
+    98.9,
+    80.2,
+    62.6
+   ],
+   "r_minus_b_before": -36.3,
+   "r_minus_b_after": 36.3,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "t1_grass_to_dirt": {
+   "before": [
+    69.3,
+    97.8,
+    94.1
+   ],
+   "after": [
+    94.1,
+    97.8,
+    69.3
+   ],
+   "r_minus_b_before": -24.8,
+   "r_minus_b_after": 24.8,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "t2_dirt_to_grass": {
+   "before": [
+    70.0,
+    98.7,
+    94.2
+   ],
+   "after": [
+    94.2,
+    98.7,
+    70.0
+   ],
+   "r_minus_b_before": -24.2,
+   "r_minus_b_after": 24.2,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  },
+  "t3_moss_to_dirt": {
+   "before": [
+    65.9,
+    97.7,
+    96.7
+   ],
+   "after": [
+    96.7,
+    97.7,
+    65.9
+   ],
+   "r_minus_b_before": -30.8,
+   "r_minus_b_after": 30.8,
+   "dims": [
+    140,
+    140
+   ],
+   "alpha_preserved": true
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "ground_cells_painted": 132,
+ "exposed_pixels_in_regions": 0,
+ "corner_cases": [
+  {
+   "tiles": [
+    "g1_natural_a",
+    "g1_natural_b",
+    "g2_dark_a",
+    "m1_moss"
+   ],
+   "gap_px": 0
+  },
+  {
+   "tiles": [
+    "m1_moss",
+    "m2_moss_stones",
+    "d1_dirt",
+    "t1_grass_to_dirt"
+   ],
+   "gap_px": 0
+  }
+ ],
+ "corner_gap_free": 2
+}

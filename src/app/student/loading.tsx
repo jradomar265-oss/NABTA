@@ -13,6 +13,10 @@ export default function StudentLoading() {
         <Skeleton className="h-16 w-72 rounded-xl" />
       </div>
       <Skeleton className="h-56 w-full rounded-2xl" />
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-28 w-full rounded-2xl" />
+      </div>
       <div className="space-y-3 border-t border-line pt-5">
         <Skeleton className="h-4 w-32" />
         {[0, 1, 2].map((row) => <Skeleton className="mx-auto h-20 w-full max-w-md rounded-xl" key={row} />)}

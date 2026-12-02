@@ -9,6 +9,11 @@ create temp table tr (id serial, name text, ok boolean, detail text);
 grant all on tr to public;
 grant all on sequence tr_id_seq to public;
 
+-- Existing data may already contain XP rows. Record the isolated starting count so
+-- G1 proves this harness only adds its own two fixture rows and never mutates others.
+create temp table baseline as
+select count(*)::int as xp_start from public.xp_transactions;
+
 create function pg_temp.chk(p_name text, p_ok boolean, p_detail text default '') returns void
 language plpgsql as $$
 begin
@@ -49,10 +54,24 @@ insert into public.lessons (id, teacher_id, title, content) values
  ('11110000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Lesson A1','c'),
  ('11110000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Lesson A2','c');
 
-insert into public.assessments (id, lesson_id, teacher_id, title, status, kind) values
- ('22220000-0000-4000-8000-000000000001','11110000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Challenge A1','published','challenge'),
- ('22220000-0000-4000-8000-000000000002','11110000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Challenge A2','published','challenge'),
- ('22220000-0000-4000-8000-000000000003','11110000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Draft A1','draft','practice');
+-- Phase 5 requires practice/follow-up assessments to belong to an intervention.
+-- This draft intervention exists only to make the L2 practice fixture valid.
+insert into public.interventions (
+  id, teacher_id, classroom_id, lesson_id, title, rationale, status
+) values (
+  '99990000-0000-4000-8000-000000000001',
+  '11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-0000-4000-8000-000000000001',
+  '11110000-0000-4000-8000-000000000001',
+  'Draft practice fixture',
+  'Fixture only: supports the L2 non-published practice assessment check.',
+  'draft'
+);
+
+insert into public.assessments (id, lesson_id, teacher_id, title, status, kind, intervention_id) values
+ ('22220000-0000-4000-8000-000000000001','11110000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Challenge A1','published','challenge', null),
+ ('22220000-0000-4000-8000-000000000002','11110000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Challenge A2','published','challenge', null),
+ ('22220000-0000-4000-8000-000000000003','11110000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Draft A1','draft','practice','99990000-0000-4000-8000-000000000001');
 
 insert into public.lesson_assignments (lesson_id, classroom_id) values
  ('11110000-0000-4000-8000-000000000001','aaaaaaaa-0000-4000-8000-000000000001'),
@@ -419,7 +438,8 @@ rollback to savepoint del;
 reset role;
 do $$ declare n int; begin
   select count(*) into n from public.xp_transactions;
-  perform pg_temp.chk('G1 xp_transactions unaffected', n=2, 'n='||n);
+  perform pg_temp.chk('G1 xp_transactions only fixture rows added',
+    n = (select xp_start from baseline) + 2, 'n='||n||', start='||(select xp_start from baseline));
   perform pg_temp.chk('G2 submit_challenge still present',
     exists(select 1 from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace where ns.nspname='public' and p.proname='submit_challenge'));
   perform pg_temp.chk('G3 competition tables have no DML grant for authenticated',

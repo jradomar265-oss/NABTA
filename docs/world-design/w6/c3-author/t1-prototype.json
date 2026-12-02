@@ -1,0 +1,36 @@
+{
+ "transition": "T1 (6,10) L1 -> (6,11) L0",
+ "direction": "south-facing",
+ "canvas": [
+  256,
+  128
+ ],
+ "tile_scale": 16,
+ "lip_line": "42 +/- 14 px",
+ "face_bottom": "96 +/- 12 px",
+ "palette": {
+  "grass": [
+   "#30412D",
+   "#384B34",
+   "#41573B",
+   "#4A6343",
+   "#556F4C"
+  ],
+  "lip_highlight": "#637E57",
+  "shadow": "#1E271E",
+  "soil": [
+   "#362A20",
+   "#423428",
+   "#4E3E30",
+   "#5A4938",
+   "#675441"
+  ],
+  "stone": [
+   "#44433D",
+   "#514F47",
+   "#5E5C52",
+   "#6B685C"
+  ]
+ },
+ "provenance": "authored from scratch for this prototype; not derived from any pack"
+}

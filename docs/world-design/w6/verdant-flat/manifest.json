@@ -1,0 +1,772 @@
+{
+ "canvas_px": [
+  768,
+  576
+ ],
+ "tiles": [
+  48,
+  36
+ ],
+ "tile_px": 16,
+ "fills": {
+  "grass": {
+   "file": "Water_tiles.png",
+   "tile": [
+    2,
+    1
+   ],
+   "rgb": [
+    51,
+    117,
+    4
+   ]
+  },
+  "water": {
+   "file": "Water_tiles.png",
+   "tile": [
+    1,
+    8
+   ],
+   "rgb": [
+    67,
+    145,
+    207
+   ]
+  },
+  "sand": {
+   "file": "Floors_Tiles.png",
+   "tile": [
+    6,
+    22
+   ],
+   "rgb": [
+    236,
+    181,
+    132
+   ]
+  },
+  "dirt": {
+   "file": "Floors_Tiles.png",
+   "tile": [
+    12,
+    10
+   ],
+   "rgb": [
+    157,
+    106,
+    61
+   ]
+  }
+ },
+ "placements": [
+  {
+   "label": "cottage (Roofs.png)",
+   "src_box": [
+    0,
+    80,
+    128,
+    174,
+    6092
+   ],
+   "at": [
+    416,
+    144
+   ],
+   "size": [
+    128,
+    94
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    2,
+    99,
+    45,
+    142,
+    1399
+   ],
+   "at": [
+    79,
+    104
+   ],
+   "size": [
+    43,
+    43
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    50,
+    99,
+    93,
+    142,
+    1399
+   ],
+   "at": [
+    73,
+    77
+   ],
+   "size": [
+    43,
+    43
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    98,
+    99,
+    141,
+    142,
+    1399
+   ],
+   "at": [
+    36,
+    123
+   ],
+   "size": [
+    43,
+    43
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    146,
+    99,
+    189,
+    142,
+    1399
+   ],
+   "at": [
+    592,
+    54
+   ],
+   "size": [
+    43,
+    43
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    3,
+    32,
+    45,
+    96,
+    1778
+   ],
+   "at": [
+    579,
+    53
+   ],
+   "size": [
+    42,
+    64
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    99,
+    32,
+    141,
+    96,
+    1778
+   ],
+   "at": [
+    28,
+    422
+   ],
+   "size": [
+    42,
+    64
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    196,
+    98,
+    235,
+    144,
+    636
+   ],
+   "at": [
+    642,
+    462
+   ],
+   "size": [
+    39,
+    46
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    197,
+    65,
+    231,
+    96,
+    422
+   ],
+   "at": [
+    599,
+    491
+   ],
+   "size": [
+    34,
+    31
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    112,
+    166,
+    144,
+    192,
+    455
+   ],
+   "at": [
+    404,
+    505
+   ],
+   "size": [
+    32,
+    26
+   ]
+  },
+  {
+   "label": "tree (Vegetation.png)",
+   "src_box": [
+    112,
+    214,
+    144,
+    240,
+    455
+   ],
+   "at": [
+    378,
+    504
+   ],
+   "size": [
+    32,
+    26
+   ]
+  },
+  {
+   "label": "bush (Vegetation.png)",
+   "src_box": [
+    80,
+    147,
+    111,
+    172,
+    485
+   ],
+   "at": [
+    286,
+    485
+   ],
+   "size": [
+    31,
+    25
+   ]
+  },
+  {
+   "label": "bush (Vegetation.png)",
+   "src_box": [
+    80,
+    195,
+    111,
+    220,
+    485
+   ],
+   "at": [
+    448,
+    310
+   ],
+   "size": [
+    31,
+    25
+   ]
+  },
+  {
+   "label": "bush (Vegetation.png)",
+   "src_box": [
+    50,
+    5,
+    79,
+    32,
+    576
+   ],
+   "at": [
+    419,
+    224
+   ],
+   "size": [
+    29,
+    27
+   ]
+  },
+  {
+   "label": "bush (Vegetation.png)",
+   "src_box": [
+    98,
+    5,
+    127,
+    32,
+    576
+   ],
+   "at": [
+    711,
+    269
+   ],
+   "size": [
+    29,
+    27
+   ]
+  },
+  {
+   "label": "rock (Rocks.png)",
+   "src_box": [
+    2,
+    19,
+    30,
+    62,
+    881
+   ],
+   "at": [
+    241,
+    428
+   ],
+   "size": [
+    28,
+    43
+   ]
+  },
+  {
+   "label": "rock (Rocks.png)",
+   "src_box": [
+    98,
+    19,
+    126,
+    62,
+    881
+   ],
+   "at": [
+    433,
+    432
+   ],
+   "size": [
+    28,
+    43
+   ]
+  },
+  {
+   "label": "rock (Rocks.png)",
+   "src_box": [
+    35,
+    19,
+    61,
+    46,
+    515
+   ],
+   "at": [
+    575,
+    268
+   ],
+   "size": [
+    26,
+    27
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    366,
+    79,
+    388,
+    99,
+    358
+   ],
+   "at": [
+    528,
+    304
+   ],
+   "size": [
+    22,
+    20
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    80,
+    46,
+    96,
+    64,
+    194
+   ],
+   "at": [
+    560,
+    304
+   ],
+   "size": [
+    16,
+    18
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    16,
+    15,
+    32,
+    193
+   ],
+   "at": [
+    592,
+    304
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    256,
+    16,
+    271,
+    32,
+    193
+   ],
+   "at": [
+    624,
+    304
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    48,
+    15,
+    64,
+    193
+   ],
+   "at": [
+    528,
+    336
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    80,
+    15,
+    96,
+    193
+   ],
+   "at": [
+    560,
+    336
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    112,
+    15,
+    128,
+    193
+   ],
+   "at": [
+    592,
+    336
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    144,
+    15,
+    160,
+    193
+   ],
+   "at": [
+    624,
+    336
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    176,
+    15,
+    192,
+    193
+   ],
+   "at": [
+    528,
+    368
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    208,
+    15,
+    224,
+    193
+   ],
+   "at": [
+    560,
+    368
+   ],
+   "size": [
+    15,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    128,
+    48,
+    144,
+    64,
+    191
+   ],
+   "at": [
+    592,
+    368
+   ],
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    96,
+    46,
+    112,
+    64,
+    186
+   ],
+   "at": [
+    624,
+    368
+   ],
+   "size": [
+    16,
+    18
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    2,
+    16,
+    14,
+    182
+   ],
+   "at": [
+    528,
+    400
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    256,
+    2,
+    272,
+    14,
+    182
+   ],
+   "at": [
+    560,
+    400
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    34,
+    16,
+    46,
+    182
+   ],
+   "at": [
+    592,
+    400
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    66,
+    16,
+    78,
+    182
+   ],
+   "at": [
+    624,
+    400
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    98,
+    16,
+    110,
+    182
+   ],
+   "at": [
+    528,
+    432
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    130,
+    16,
+    142,
+    182
+   ],
+   "at": [
+    560,
+    432
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    162,
+    16,
+    174,
+    182
+   ],
+   "at": [
+    592,
+    432
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "crop (Farm.png)",
+   "src_box": [
+    0,
+    194,
+    16,
+    206,
+    182
+   ],
+   "at": [
+    624,
+    432
+   ],
+   "size": [
+    16,
+    12
+   ]
+  },
+  {
+   "label": "character (Body_A Idle_Down)",
+   "src_box": [
+    24,
+    18,
+    40,
+    48
+   ],
+   "at": [
+    384,
+    400
+   ],
+   "size": [
+    16,
+    30
+   ]
+  }
+ ],
+ "sources": {
+  "ground_water_sand_dirt": "Environment/Tilesets/Floors_Tiles.png + Water_tiles.png",
+  "trees_bushes": "Environment/Props/Static/Vegetation.png",
+  "rocks": "Environment/Props/Static/Rocks.png",
+  "crops": "Environment/Props/Static/Farm.png",
+  "cottage": "Environment/Structures/Buildings/Roofs.png",
+  "character": "Entities/Characters/Body_A/Animations/Idle_Base/Idle_Down-Sheet.png"
+ }
+}

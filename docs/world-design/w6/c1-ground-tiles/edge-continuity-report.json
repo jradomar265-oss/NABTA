@@ -1,0 +1,87 @@
+{
+ "g1_natural_a": {
+  "kind": "ground",
+  "h_seam": 1.5,
+  "h_interior": 2.52,
+  "v_seam": 0.62,
+  "v_interior": 1.59,
+  "verdict": "PASS"
+ },
+ "g1_natural_b": {
+  "kind": "ground",
+  "h_seam": 2.24,
+  "h_interior": 1.98,
+  "v_seam": 1.58,
+  "v_interior": 1.38,
+  "verdict": "PASS"
+ },
+ "g2_dark_a": {
+  "kind": "ground",
+  "h_seam": 0.59,
+  "h_interior": 1.26,
+  "v_seam": 1.06,
+  "v_interior": 0.85,
+  "verdict": "PASS"
+ },
+ "g2_dark_b": {
+  "kind": "ground",
+  "h_seam": 1.93,
+  "h_interior": 1.25,
+  "v_seam": 0.81,
+  "v_interior": 0.96,
+  "verdict": "PASS"
+ },
+ "m1_moss": {
+  "kind": "ground",
+  "h_seam": 0.57,
+  "h_interior": 1.19,
+  "v_seam": 0.21,
+  "v_interior": 0.86,
+  "verdict": "PASS"
+ },
+ "m2_moss_stones": {
+  "kind": "ground",
+  "h_seam": 0.2,
+  "h_interior": 0.75,
+  "v_seam": 1.7,
+  "v_interior": 0.68,
+  "verdict": "PASS"
+ },
+ "d1_dirt": {
+  "kind": "ground",
+  "h_seam": 0.38,
+  "h_interior": 0.78,
+  "v_seam": 1.11,
+  "v_interior": 0.95,
+  "verdict": "PASS"
+ },
+ "d2_dirt_rough": {
+  "kind": "ground",
+  "h_seam": 2.18,
+  "h_interior": 1.17,
+  "v_seam": 1.35,
+  "v_interior": 1.3,
+  "verdict": "PASS"
+ },
+ "t1_grass_to_dirt": {
+  "kind": "transition",
+  "h_seam": 0.18,
+  "h_interior": 0.71,
+  "verdict": "PASS",
+  "note": "vertical self-tiling N/A by design"
+ },
+ "t2_dirt_to_grass": {
+  "kind": "transition",
+  "h_seam": 1.09,
+  "h_interior": 0.68,
+  "verdict": "PASS",
+  "note": "vertical self-tiling N/A by design"
+ },
+ "t3_moss_to_dirt": {
+  "kind": "transition",
+  "h_seam": 0.2,
+  "h_interior": 0.72,
+  "verdict": "PASS",
+  "note": "vertical self-tiling N/A by design"
+ }
+}

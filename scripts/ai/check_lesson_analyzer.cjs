@@ -10,7 +10,7 @@
  * any model is trusted: structured-output validation, honest failure,
  * deterministic mock output, and provider resolution.
  */
-const { resolveLessonAnalyzer } = require("../../.check-build/ai/index.js");
+const { resolveLessonAnalyzer, resolveChallengeGenerator, resolveLearningAnalyst, resolveCompanion } = require("../../.check-build/ai/index.js");
 const { mockLessonAnalyzer } = require("../../.check-build/ai/mock-analyzer.js");
 const { parseAnalysis } = require("../../.check-build/ai/schema.js");
 const { AiAnalysisError } = require("../../.check-build/ai/types.js");
@@ -79,19 +79,35 @@ const LESSON =
   check(!/^mock\b/i.test(mockByDefault.setup.note), `the note must not repeat the badge label: "${mockByDefault.setup.note}"`);
   check(!/mock mode:/i.test(mockByDefault.setup.note), "the note must not contain a second 'Mock mode:' prefix");
 
-  const halfConfigured = resolveLessonAnalyzer({ AI_PROVIDER: "openai-compatible", AI_BASE_URL: "https://example.invalid/v1" });
-  check(halfConfigured.setup.isMock, "a half-configured provider must fall back to mock");
-  check(/AI_API_KEY/.test(halfConfigured.setup.note), "the fallback note must name the missing variable");
-  check(!/^mock\b/i.test(halfConfigured.setup.note), "the fallback note must not repeat the badge label");
+  const expectThrow = (fn, pattern, label) => {
+    try { fn(); check(false, `${label}: expected a configuration error`); }
+    catch (error) {
+      check(error instanceof AiAnalysisError, `${label}: expected AiAnalysisError, got ${error?.constructor?.name}`);
+      check(pattern.test(error?.message ?? ""), `${label}: error must mention ${pattern}: ${error?.message}`);
+    }
+  };
 
-  const live = resolveLessonAnalyzer({ AI_PROVIDER: "openai-compatible", AI_BASE_URL: "https://example.invalid/v1", AI_API_KEY: "test", AI_MODEL: "test-model" });
-  check(live.setup.isMock === false, "a fully configured provider must resolve to live");
-  check(live.setup.provider === "openai-compatible", "live provider id must be reported");
+  const halfConfigured = { AI_PROVIDER: "openai-compatible", AI_BASE_URL: "https://example.invalid/v1" };
+  expectThrow(() => resolveLessonAnalyzer(halfConfigured), /AI_API_KEY|AI_MODEL/, "half-configured provider");
+  expectThrow(() => resolveLessonAnalyzer({ AI_PROVIDER: "openai", AI_MODEL: "test-model" }), /AI_API_KEY/, "missing API key");
+  expectThrow(() => resolveLessonAnalyzer({ AI_PROVIDER: "openai", AI_API_KEY: "test-key" }), /AI_MODEL/, "missing model");
+  expectThrow(() => resolveLessonAnalyzer({ AI_PROVIDER: "unknown-provider" }), /AI_PROVIDER/, "invalid provider");
 
-  // Gemini preset: only a key + model are needed, the compatible base URL is filled in.
-  const geminiIncomplete = resolveLessonAnalyzer({ AI_PROVIDER: "gemini" });
-  check(geminiIncomplete.setup.isMock, "the gemini preset with no key must fall back to mock");
-  check(/AI_API_KEY/.test(geminiIncomplete.setup.note) && /AI_MODEL/.test(geminiIncomplete.setup.note), `the gemini fallback must name both missing values: ${geminiIncomplete.setup.note}`);
+  const secret = "sk-test-secret-value";
+  try {
+    resolveLessonAnalyzer({ AI_PROVIDER: "openai", AI_API_KEY: secret, AI_MODEL: "one", OPENAI_MODEL: "two" });
+    check(false, "conflicting canonical/legacy model must throw");
+  } catch (error) {
+    check(error instanceof AiAnalysisError, "conflict must raise AiAnalysisError");
+    check(/Conflicting/.test(error.message), "conflict error must explain the conflict");
+    check(!error.message.includes(secret) && !String(error.detail ?? "").includes(secret), "configuration errors must not expose secrets");
+  }
+
+  const liveAlias = resolveLessonAnalyzer({ AI_PROVIDER: "openai", AI_API_KEY: "test-key", OPENAI_MODEL: "legacy-model" });
+  check(liveAlias.setup.isMock === false && liveAlias.setup.provider === "openai-compatible", "legacy OPENAI_MODEL must work with canonical AI_API_KEY");
+
+  // Gemini preset: missing credentials fail closed, not silently to mock.
+  expectThrow(() => resolveLessonAnalyzer({ AI_PROVIDER: "gemini" }), /AI_API_KEY|GEMINI_API_KEY|AI_MODEL/, "incomplete gemini preset");
 
   const geminiViaAlias = resolveLessonAnalyzer({ AI_PROVIDER: "gemini", GEMINI_API_KEY: "test-key", AI_MODEL: "test-model" });
   check(geminiViaAlias.setup.isMock === false, "the gemini preset must go live with GEMINI_API_KEY and AI_MODEL only");
@@ -100,6 +116,18 @@ const LESSON =
 
   const geminiKeyed = resolveLessonAnalyzer({ AI_PROVIDER: "gemini", AI_API_KEY: "test-key", AI_MODEL: "test-model" });
   check(geminiKeyed.setup.isMock === false, "AI_API_KEY must work for the gemini preset too");
+
+  const mockEnv = { AI_PROVIDER: "mock" };
+  check(resolveLessonAnalyzer(mockEnv).setup.isMock, "explicit mock: analyzer");
+  check(resolveChallengeGenerator(mockEnv).setup.isMock, "explicit mock: challenge generator");
+  check(resolveLearningAnalyst(mockEnv).setup.isMock, "explicit mock: learning analyst");
+  check(resolveCompanion(mockEnv).setup.isMock, "explicit mock: companion");
+
+  const liveEnv = { AI_PROVIDER: "openai", AI_API_KEY: "test-key", AI_MODEL: "test-model" };
+  check(resolveLessonAnalyzer(liveEnv).setup.isMock === false, "one config: analyzer live");
+  check(resolveChallengeGenerator(liveEnv).setup.isMock === false, "one config: challenge generator live");
+  check(resolveLearningAnalyst(liveEnv).setup.isMock === false, "one config: learning analyst live");
+  check(resolveCompanion(liveEnv).setup.isMock === false, "one config: companion live");
 
   if (failures.length) {
     console.log("FAILED");

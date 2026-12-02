@@ -1,0 +1,73 @@
+{
+ "transition": "T1 (6,10) L1 -> (6,11) L0",
+ "wall_tiles_used": [
+  [
+   "Wall_Tiles.png",
+   4,
+   8
+  ],
+  [
+   "Wall_Tiles.png",
+   2,
+   9
+  ],
+  [
+   "Wall_Tiles.png",
+   5,
+   8
+  ],
+  [
+   "Wall_Tiles.png",
+   8,
+   9
+  ],
+  [
+   "Wall_Variations.png",
+   6,
+   9
+  ],
+  [
+   "Wall_Variations.png",
+   6,
+   19
+  ]
+ ],
+ "grass_tiles_used": [
+  [
+   "Water_tiles.png",
+   2,
+   1
+  ],
+  [
+   "Water_tiles.png",
+   8,
+   1
+  ],
+  [
+   "Water_tiles.png",
+   14,
+   1
+  ],
+  [
+   "Water_tiles.png",
+   20,
+   1
+  ],
+  [
+   "Water_tiles.png",
+   3,
+   2
+  ],
+  [
+   "Water_tiles.png",
+   9,
+   2
+  ]
+ ],
+ "layout": {
+  "upper_grass_rows": 4,
+  "wall_face_rows": 2,
+  "lower_grass_rows": 4
+ },
+ "finding": "all wall tiles have soil/rock in the TOP quadrants and grass in the BOTTOM, i.e. side-view walls with grass at their foot"
+}

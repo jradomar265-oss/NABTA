@@ -9,16 +9,30 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:world": "node --experimental-strip-types scripts/student-world/check_systems.mjs",
-    "check:ai": "tsc -p scripts/ai/tsconfig.check.json && node scripts/ai/check_lesson_analyzer.cjs && node scripts/ai/check_challenge_generator.cjs && node scripts/ai/check_learning_analyst.cjs && node scripts/ai/check_companion_and_compare.cjs && node scripts/ai/check_comparability.cjs && node scripts/ai/check_education_context.cjs",
+    "check:ai": "tsc -p scripts/ai/tsconfig.check.json && node scripts/ai/check_lesson_analyzer.cjs && node scripts/ai/check_challenge_generator.cjs && node scripts/ai/check_learning_analyst.cjs && node scripts/ai/check_companion_and_compare.cjs && node scripts/ai/check_comparability.cjs && node scripts/ai/check_education_context.cjs && node scripts/ai/check_lesson_context.cjs && node scripts/ai/check_lesson_context_provenance.cjs && node scripts/ai/check_assessment_regeneration.cjs && node scripts/ai/check_orchestrator.cjs && node scripts/ai/check_orchestrator_execution.cjs && node scripts/ai/check_teacher_orchestration.cjs && node scripts/ai/check_difficulty_director.cjs && node scripts/ai/check_analysis_privacy.cjs && node scripts/ai/check_difficulty_integration.cjs && node scripts/ai/check_classroom_evidence.cjs && node scripts/ai/check_teacher_student_names.cjs && node scripts/ai/check_intervention_plan.cjs && node scripts/ai/check_intervention_comparability.cjs && node scripts/ai/check_learning_improvement.cjs && node scripts/ai/check_learning_improvement_ui.cjs && node scripts/ai/check_lesson_reference.cjs",
     "check:smoke": "node scripts/smoke/run.mjs",
-    "check:live": "tsc -p scripts/ai/tsconfig.check.json && node scripts/ai/check_live_provider.cjs"
+    "check:live": "tsc -p scripts/ai/tsconfig.check.json && node scripts/ai/check_live_provider.cjs",
+    "check:progression": "node --experimental-strip-types scripts/world/check_progression.mjs",
+    "check:analytics": "node --experimental-strip-types scripts/teacher/check_analytics.mjs",
+    "check:competitions": "node scripts/competitions/run.mjs",
+    "check:phase8": "node --experimental-strip-types scripts/phase8/check_economy_ui.mjs",
+    "check:ocr": "tsx scripts/phase9/check_ocr.ts",
+    "check:formats": "tsx scripts/phase9/check_formats.ts",
+    "check:teacher-shop": "node --experimental-strip-types scripts/phase8/check_teacher_shop_settings.mjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@openai/agents": "^0.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
-    "next": "16.4.3",
+    "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "mammoth": "^1.13.0",
+    "next": "^16.4.6",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "tesseract.js": "^7.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -28,7 +42,12 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.56.1",
+    "supabase": "^3.1.0",
     "tailwindcss": "^4",
+    "tsx": "^4.20.6",
     "typescript": "^5"
   }
 }

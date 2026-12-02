@@ -1,0 +1,24 @@
+{
+  "teacherLogin": "http://localhost:3001/login",
+  "before": {
+    "url": "http://localhost:3001/teacher/chapters",
+    "hasCreate": true
+  },
+  "afterCreate": {
+    "url": "http://localhost:3001/teacher/chapters?notice=Chapter%20created.",
+    "hasChapter": true,
+    "title": "QA Chapter 1795536673492"
+  },
+  "afterAdd": {
+    "added": true,
+    "url": "http://localhost:3001/teacher/chapters?notice=Lesson%20added%20to%20chapter.",
+    "text": "NABTA\nMs. Layla\nSign out\n\nCURRICULUM\n\nChapters\n\nOrganize your lessons into ordered chapters. Lessons and student progress stay exactly as they are.\n\nBack to dashboard\n\nLesson added to chapter.\n\nCreate a chapter\nCreate chapter\nChapter 1\n100 XP target\nQA Chapter 1795536673492\n\nA temporary QA chapter for verification.\n\n1 lessons · 0 classroom assignments across this page\n\n↑\n↓\nB1 signed Mock fixture\nRemove\nAdd an existing lesson…\nProducers and consumers\nEnergy pyramids\nFood chains and energy transfer\nAdd lesson\nEdit chapter\nOverview\nLearning analytics\nMy classrooms\nLessons"
+  },
+  "studentLogin": "http://localhost:3001/student",
+  "student": {
+    "url": "http://localhost:3001/student/chapters",
+    "hasChapter": false,
+    "text": "YOUR LEARNING PATH\n\nChapters\n\nMove through each chapter one lesson at a time. Your progress and XP are kept across every class.\n\n62 XP total\n\nChapters are coming together\n\nYour teacher has not organized lessons into chapters yet. All assigned lessons are still available from your dashboard.\n\nSee assigned lessons\nMore lessons\n\nAssigned lessons that are not in a chapter yet.\n\nFood chains and energy transfer\nGrade 8 Science — Ecosystems · Studied\nProducers and consumers\nGrade 8 Science — Ecosystems · Studied\nEnergy pyramids\nGrade 8 Science — Ecosystems · Studied\nChapters"
+  },
+  "createdTitle": "QA Chapter 1795536673492"
+}

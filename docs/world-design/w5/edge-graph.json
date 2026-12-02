@@ -1,0 +1,8754 @@
+{
+ "edges": 728,
+ "passable": 161,
+ "blocked": 567,
+ "by_reason": {
+  "blocked_class_FRAME": 145,
+  "elevation_unresolved": 334,
+  "same_level_open": 158,
+  "blocked_class_PROP": 29,
+  "blocked_class_WATER": 57,
+  "T4": 1,
+  "elevation_non_transition": 2,
+  "T3": 1,
+  "T1": 1
+ },
+ "list": [
+  {
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    1,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    0,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    0
+   ],
+   "b": [
+    2,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    0
+   ],
+   "b": [
+    1,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    2,
+    0
+   ],
+   "b": [
+    3,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    2,
+    0
+   ],
+   "b": [
+    2,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    3,
+    0
+   ],
+   "b": [
+    4,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    3,
+    0
+   ],
+   "b": [
+    3,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    4,
+    0
+   ],
+   "b": [
+    5,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    4,
+    0
+   ],
+   "b": [
+    4,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    5,
+    0
+   ],
+   "b": [
+    6,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    5,
+    0
+   ],
+   "b": [
+    5,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    6,
+    0
+   ],
+   "b": [
+    7,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    6,
+    0
+   ],
+   "b": [
+    6,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    7,
+    0
+   ],
+   "b": [
+    8,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    7,
+    0
+   ],
+   "b": [
+    7,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    8,
+    0
+   ],
+   "b": [
+    9,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    8,
+    0
+   ],
+   "b": [
+    8,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    9,
+    0
+   ],
+   "b": [
+    10,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    9,
+    0
+   ],
+   "b": [
+    9,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    10,
+    0
+   ],
+   "b": [
+    11,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    10,
+    0
+   ],
+   "b": [
+    10,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    11,
+    0
+   ],
+   "b": [
+    12,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    11,
+    0
+   ],
+   "b": [
+    11,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    12,
+    0
+   ],
+   "b": [
+    13,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    12,
+    0
+   ],
+   "b": [
+    12,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    13,
+    0
+   ],
+   "b": [
+    14,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    13,
+    0
+   ],
+   "b": [
+    13,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    14,
+    0
+   ],
+   "b": [
+    15,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    14,
+    0
+   ],
+   "b": [
+    14,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    15,
+    0
+   ],
+   "b": [
+    16,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    15,
+    0
+   ],
+   "b": [
+    15,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    16,
+    0
+   ],
+   "b": [
+    17,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    16,
+    0
+   ],
+   "b": [
+    16,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    17,
+    0
+   ],
+   "b": [
+    18,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    17,
+    0
+   ],
+   "b": [
+    17,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    18,
+    0
+   ],
+   "b": [
+    19,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    18,
+    0
+   ],
+   "b": [
+    18,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    19,
+    0
+   ],
+   "b": [
+    20,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    19,
+    0
+   ],
+   "b": [
+    19,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    20,
+    0
+   ],
+   "b": [
+    21,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    20,
+    0
+   ],
+   "b": [
+    20,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    21,
+    0
+   ],
+   "b": [
+    22,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    21,
+    0
+   ],
+   "b": [
+    21,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    0
+   ],
+   "b": [
+    23,
+    0
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    0
+   ],
+   "b": [
+    22,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    23,
+    0
+   ],
+   "b": [
+    23,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    1
+   ],
+   "b": [
+    1,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    1
+   ],
+   "b": [
+    0,
+    2
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    1
+   ],
+   "b": [
+    2,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    1
+   ],
+   "b": [
+    1,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    1
+   ],
+   "b": [
+    3,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    1
+   ],
+   "b": [
+    2,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    1
+   ],
+   "b": [
+    4,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    1
+   ],
+   "b": [
+    3,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    1
+   ],
+   "b": [
+    5,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    1
+   ],
+   "b": [
+    4,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    1
+   ],
+   "b": [
+    6,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    1
+   ],
+   "b": [
+    5,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    1
+   ],
+   "b": [
+    7,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    1
+   ],
+   "b": [
+    6,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    7,
+    1
+   ],
+   "b": [
+    8,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    7,
+    1
+   ],
+   "b": [
+    7,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    1
+   ],
+   "b": [
+    9,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    1
+   ],
+   "b": [
+    8,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    1
+   ],
+   "b": [
+    10,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    1
+   ],
+   "b": [
+    9,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    1
+   ],
+   "b": [
+    11,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    1
+   ],
+   "b": [
+    10,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    1
+   ],
+   "b": [
+    12,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    1
+   ],
+   "b": [
+    11,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    1
+   ],
+   "b": [
+    13,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    1
+   ],
+   "b": [
+    12,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    1
+   ],
+   "b": [
+    14,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    1
+   ],
+   "b": [
+    13,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    1
+   ],
+   "b": [
+    15,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    1
+   ],
+   "b": [
+    14,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    1
+   ],
+   "b": [
+    16,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    1
+   ],
+   "b": [
+    15,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    1
+   ],
+   "b": [
+    17,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    1
+   ],
+   "b": [
+    16,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    1
+   ],
+   "b": [
+    18,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    1
+   ],
+   "b": [
+    17,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    1
+   ],
+   "b": [
+    19,
+    1
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    1
+   ],
+   "b": [
+    18,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    1
+   ],
+   "b": [
+    20,
+    1
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    1
+   ],
+   "b": [
+    19,
+    2
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    1
+   ],
+   "b": [
+    21,
+    1
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    1
+   ],
+   "b": [
+    20,
+    2
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    21,
+    1
+   ],
+   "b": [
+    22,
+    1
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    21,
+    1
+   ],
+   "b": [
+    21,
+    2
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    22,
+    1
+   ],
+   "b": [
+    23,
+    1
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    1
+   ],
+   "b": [
+    22,
+    2
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    23,
+    1
+   ],
+   "b": [
+    23,
+    2
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    2
+   ],
+   "b": [
+    1,
+    2
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    2
+   ],
+   "b": [
+    0,
+    3
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    2
+   ],
+   "b": [
+    2,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    2
+   ],
+   "b": [
+    1,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    2
+   ],
+   "b": [
+    3,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    2
+   ],
+   "b": [
+    2,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    2
+   ],
+   "b": [
+    4,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    2
+   ],
+   "b": [
+    3,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    2
+   ],
+   "b": [
+    5,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    2
+   ],
+   "b": [
+    4,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    2
+   ],
+   "b": [
+    6,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    2
+   ],
+   "b": [
+    5,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    2
+   ],
+   "b": [
+    7,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    2
+   ],
+   "b": [
+    6,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    7,
+    2
+   ],
+   "b": [
+    8,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    7,
+    2
+   ],
+   "b": [
+    7,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    2
+   ],
+   "b": [
+    9,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    2
+   ],
+   "b": [
+    8,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    2
+   ],
+   "b": [
+    10,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    2
+   ],
+   "b": [
+    9,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    2
+   ],
+   "b": [
+    11,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    2
+   ],
+   "b": [
+    10,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    2
+   ],
+   "b": [
+    12,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    2
+   ],
+   "b": [
+    11,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    2
+   ],
+   "b": [
+    13,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    2
+   ],
+   "b": [
+    12,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    2
+   ],
+   "b": [
+    14,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    2
+   ],
+   "b": [
+    13,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    2
+   ],
+   "b": [
+    15,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    2
+   ],
+   "b": [
+    14,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    2
+   ],
+   "b": [
+    16,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    2
+   ],
+   "b": [
+    15,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    2
+   ],
+   "b": [
+    17,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    2
+   ],
+   "b": [
+    16,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    2
+   ],
+   "b": [
+    18,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    2
+   ],
+   "b": [
+    17,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    2
+   ],
+   "b": [
+    19,
+    2
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    2
+   ],
+   "b": [
+    18,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    2
+   ],
+   "b": [
+    20,
+    2
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    2
+   ],
+   "b": [
+    19,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    2
+   ],
+   "b": [
+    21,
+    2
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    2
+   ],
+   "b": [
+    20,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    21,
+    2
+   ],
+   "b": [
+    22,
+    2
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    21,
+    2
+   ],
+   "b": [
+    21,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    22,
+    2
+   ],
+   "b": [
+    23,
+    2
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    22,
+    2
+   ],
+   "b": [
+    22,
+    3
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    23,
+    2
+   ],
+   "b": [
+    23,
+    3
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    3
+   ],
+   "b": [
+    1,
+    3
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    3
+   ],
+   "b": [
+    0,
+    4
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    3
+   ],
+   "b": [
+    2,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    3
+   ],
+   "b": [
+    1,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    3
+   ],
+   "b": [
+    3,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    3
+   ],
+   "b": [
+    2,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    3
+   ],
+   "b": [
+    4,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    3
+   ],
+   "b": [
+    3,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    3
+   ],
+   "b": [
+    5,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    3
+   ],
+   "b": [
+    4,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    3
+   ],
+   "b": [
+    6,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    3
+   ],
+   "b": [
+    5,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    3
+   ],
+   "b": [
+    7,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    3
+   ],
+   "b": [
+    6,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    3
+   ],
+   "b": [
+    8,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    3
+   ],
+   "b": [
+    7,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    3
+   ],
+   "b": [
+    9,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    3
+   ],
+   "b": [
+    8,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    3
+   ],
+   "b": [
+    10,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    3
+   ],
+   "b": [
+    9,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    10,
+    3
+   ],
+   "b": [
+    11,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    10,
+    3
+   ],
+   "b": [
+    10,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    11,
+    3
+   ],
+   "b": [
+    12,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    3
+   ],
+   "b": [
+    11,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    3
+   ],
+   "b": [
+    13,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    3
+   ],
+   "b": [
+    12,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    3
+   ],
+   "b": [
+    14,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    3
+   ],
+   "b": [
+    13,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    3
+   ],
+   "b": [
+    15,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    3
+   ],
+   "b": [
+    14,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    3
+   ],
+   "b": [
+    16,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    3
+   ],
+   "b": [
+    15,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    3
+   ],
+   "b": [
+    17,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    3
+   ],
+   "b": [
+    16,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    3
+   ],
+   "b": [
+    18,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    3
+   ],
+   "b": [
+    17,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    3
+   ],
+   "b": [
+    19,
+    3
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    3
+   ],
+   "b": [
+    18,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    3
+   ],
+   "b": [
+    20,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    3
+   ],
+   "b": [
+    19,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    3
+   ],
+   "b": [
+    21,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    3
+   ],
+   "b": [
+    20,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    21,
+    3
+   ],
+   "b": [
+    22,
+    3
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    21,
+    3
+   ],
+   "b": [
+    21,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    22,
+    3
+   ],
+   "b": [
+    23,
+    3
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    3
+   ],
+   "b": [
+    22,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    23,
+    3
+   ],
+   "b": [
+    23,
+    4
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    4
+   ],
+   "b": [
+    1,
+    4
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    4
+   ],
+   "b": [
+    0,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    4
+   ],
+   "b": [
+    2,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    4
+   ],
+   "b": [
+    1,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    4
+   ],
+   "b": [
+    3,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    4
+   ],
+   "b": [
+    2,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    4
+   ],
+   "b": [
+    4,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    4
+   ],
+   "b": [
+    3,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    4
+   ],
+   "b": [
+    5,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    4
+   ],
+   "b": [
+    4,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    4
+   ],
+   "b": [
+    6,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    4
+   ],
+   "b": [
+    5,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    4
+   ],
+   "b": [
+    7,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    4
+   ],
+   "b": [
+    6,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    4
+   ],
+   "b": [
+    8,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    4
+   ],
+   "b": [
+    7,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    4
+   ],
+   "b": [
+    9,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    4
+   ],
+   "b": [
+    8,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    4
+   ],
+   "b": [
+    10,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    4
+   ],
+   "b": [
+    9,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    10,
+    4
+   ],
+   "b": [
+    11,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    10,
+    4
+   ],
+   "b": [
+    10,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    11,
+    4
+   ],
+   "b": [
+    12,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    4
+   ],
+   "b": [
+    11,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    4
+   ],
+   "b": [
+    13,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    4
+   ],
+   "b": [
+    12,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    4
+   ],
+   "b": [
+    14,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    4
+   ],
+   "b": [
+    13,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    4
+   ],
+   "b": [
+    15,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    4
+   ],
+   "b": [
+    14,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    4
+   ],
+   "b": [
+    16,
+    4
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    4
+   ],
+   "b": [
+    15,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    4
+   ],
+   "b": [
+    17,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    4
+   ],
+   "b": [
+    16,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    17,
+    4
+   ],
+   "b": [
+    18,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    17,
+    4
+   ],
+   "b": [
+    17,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    18,
+    4
+   ],
+   "b": [
+    19,
+    4
+   ],
+   "passable": true,
+   "reason": "T4"
+  },
+  {
+   "a": [
+    18,
+    4
+   ],
+   "b": [
+    18,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    4
+   ],
+   "b": [
+    20,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    4
+   ],
+   "b": [
+    19,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    4
+   ],
+   "b": [
+    21,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    20,
+    4
+   ],
+   "b": [
+    20,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    4
+   ],
+   "b": [
+    22,
+    4
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    21,
+    4
+   ],
+   "b": [
+    21,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    4
+   ],
+   "b": [
+    23,
+    4
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    4
+   ],
+   "b": [
+    22,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    4
+   ],
+   "b": [
+    23,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    5
+   ],
+   "b": [
+    1,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    5
+   ],
+   "b": [
+    0,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    5
+   ],
+   "b": [
+    2,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    5
+   ],
+   "b": [
+    1,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    5
+   ],
+   "b": [
+    3,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    5
+   ],
+   "b": [
+    2,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    5
+   ],
+   "b": [
+    4,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    5
+   ],
+   "b": [
+    3,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    5
+   ],
+   "b": [
+    5,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    5
+   ],
+   "b": [
+    4,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    5
+   ],
+   "b": [
+    6,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    5
+   ],
+   "b": [
+    5,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    5
+   ],
+   "b": [
+    7,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    5
+   ],
+   "b": [
+    6,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    5
+   ],
+   "b": [
+    8,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    5
+   ],
+   "b": [
+    7,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    5
+   ],
+   "b": [
+    9,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    8,
+    5
+   ],
+   "b": [
+    8,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    5
+   ],
+   "b": [
+    10,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    9,
+    5
+   ],
+   "b": [
+    9,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    10,
+    5
+   ],
+   "b": [
+    11,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    10,
+    5
+   ],
+   "b": [
+    10,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    11,
+    5
+   ],
+   "b": [
+    12,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    5
+   ],
+   "b": [
+    11,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    5
+   ],
+   "b": [
+    13,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    5
+   ],
+   "b": [
+    12,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    5
+   ],
+   "b": [
+    14,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    5
+   ],
+   "b": [
+    13,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    14,
+    5
+   ],
+   "b": [
+    15,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    5
+   ],
+   "b": [
+    14,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    15,
+    5
+   ],
+   "b": [
+    16,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    5
+   ],
+   "b": [
+    15,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    5
+   ],
+   "b": [
+    17,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    5
+   ],
+   "b": [
+    16,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    17,
+    5
+   ],
+   "b": [
+    18,
+    5
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    17,
+    5
+   ],
+   "b": [
+    17,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    18,
+    5
+   ],
+   "b": [
+    19,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    5
+   ],
+   "b": [
+    18,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    5
+   ],
+   "b": [
+    20,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    5
+   ],
+   "b": [
+    19,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    5
+   ],
+   "b": [
+    21,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    5
+   ],
+   "b": [
+    20,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    5
+   ],
+   "b": [
+    22,
+    5
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    5
+   ],
+   "b": [
+    21,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    5
+   ],
+   "b": [
+    23,
+    5
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    5
+   ],
+   "b": [
+    22,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    5
+   ],
+   "b": [
+    23,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    6
+   ],
+   "b": [
+    1,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    6
+   ],
+   "b": [
+    0,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    6
+   ],
+   "b": [
+    2,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    6
+   ],
+   "b": [
+    1,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    6
+   ],
+   "b": [
+    3,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    6
+   ],
+   "b": [
+    2,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    6
+   ],
+   "b": [
+    4,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    6
+   ],
+   "b": [
+    3,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    6
+   ],
+   "b": [
+    5,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    6
+   ],
+   "b": [
+    4,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    6
+   ],
+   "b": [
+    6,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    6
+   ],
+   "b": [
+    5,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    6
+   ],
+   "b": [
+    7,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    6
+   ],
+   "b": [
+    6,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    6
+   ],
+   "b": [
+    8,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    6
+   ],
+   "b": [
+    7,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    6
+   ],
+   "b": [
+    9,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    6
+   ],
+   "b": [
+    8,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    6
+   ],
+   "b": [
+    10,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    6
+   ],
+   "b": [
+    9,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    6
+   ],
+   "b": [
+    11,
+    6
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    10,
+    6
+   ],
+   "b": [
+    10,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    6
+   ],
+   "b": [
+    12,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    6
+   ],
+   "b": [
+    11,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    6
+   ],
+   "b": [
+    13,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    6
+   ],
+   "b": [
+    12,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    6
+   ],
+   "b": [
+    14,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    13,
+    6
+   ],
+   "b": [
+    13,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    14,
+    6
+   ],
+   "b": [
+    15,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    14,
+    6
+   ],
+   "b": [
+    14,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    15,
+    6
+   ],
+   "b": [
+    16,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    15,
+    6
+   ],
+   "b": [
+    15,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    6
+   ],
+   "b": [
+    17,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    16,
+    6
+   ],
+   "b": [
+    16,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    17,
+    6
+   ],
+   "b": [
+    18,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    17,
+    6
+   ],
+   "b": [
+    17,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    18,
+    6
+   ],
+   "b": [
+    19,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    6
+   ],
+   "b": [
+    18,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    6
+   ],
+   "b": [
+    20,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    6
+   ],
+   "b": [
+    19,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    6
+   ],
+   "b": [
+    21,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    6
+   ],
+   "b": [
+    20,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    6
+   ],
+   "b": [
+    22,
+    6
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    6
+   ],
+   "b": [
+    21,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    6
+   ],
+   "b": [
+    23,
+    6
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    6
+   ],
+   "b": [
+    22,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    6
+   ],
+   "b": [
+    23,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    7
+   ],
+   "b": [
+    1,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    7
+   ],
+   "b": [
+    0,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    7
+   ],
+   "b": [
+    2,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    7
+   ],
+   "b": [
+    1,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    7
+   ],
+   "b": [
+    3,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    7
+   ],
+   "b": [
+    2,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    7
+   ],
+   "b": [
+    4,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    7
+   ],
+   "b": [
+    3,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    7
+   ],
+   "b": [
+    5,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    7
+   ],
+   "b": [
+    4,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    7
+   ],
+   "b": [
+    6,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    7
+   ],
+   "b": [
+    5,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    7
+   ],
+   "b": [
+    7,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    7
+   ],
+   "b": [
+    6,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    7
+   ],
+   "b": [
+    8,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    7
+   ],
+   "b": [
+    7,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    7
+   ],
+   "b": [
+    9,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    7
+   ],
+   "b": [
+    8,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    7
+   ],
+   "b": [
+    10,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    7
+   ],
+   "b": [
+    9,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    7
+   ],
+   "b": [
+    11,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    7
+   ],
+   "b": [
+    10,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    7
+   ],
+   "b": [
+    12,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    7
+   ],
+   "b": [
+    11,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    7
+   ],
+   "b": [
+    13,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    7
+   ],
+   "b": [
+    12,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    7
+   ],
+   "b": [
+    14,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    13,
+    7
+   ],
+   "b": [
+    13,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    7
+   ],
+   "b": [
+    15,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    7
+   ],
+   "b": [
+    14,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    15,
+    7
+   ],
+   "b": [
+    16,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_non_transition"
+  },
+  {
+   "a": [
+    15,
+    7
+   ],
+   "b": [
+    15,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    7
+   ],
+   "b": [
+    17,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    7
+   ],
+   "b": [
+    16,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    17,
+    7
+   ],
+   "b": [
+    18,
+    7
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    17,
+    7
+   ],
+   "b": [
+    17,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    18,
+    7
+   ],
+   "b": [
+    19,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    7
+   ],
+   "b": [
+    18,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    19,
+    7
+   ],
+   "b": [
+    20,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    7
+   ],
+   "b": [
+    19,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    7
+   ],
+   "b": [
+    21,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    7
+   ],
+   "b": [
+    20,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    7
+   ],
+   "b": [
+    22,
+    7
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    7
+   ],
+   "b": [
+    21,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    7
+   ],
+   "b": [
+    23,
+    7
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    7
+   ],
+   "b": [
+    22,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    7
+   ],
+   "b": [
+    23,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    8
+   ],
+   "b": [
+    1,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    8
+   ],
+   "b": [
+    0,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    8
+   ],
+   "b": [
+    2,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    8
+   ],
+   "b": [
+    1,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    8
+   ],
+   "b": [
+    3,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    8
+   ],
+   "b": [
+    2,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    8
+   ],
+   "b": [
+    4,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    8
+   ],
+   "b": [
+    3,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    8
+   ],
+   "b": [
+    5,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    8
+   ],
+   "b": [
+    4,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    8
+   ],
+   "b": [
+    6,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    8
+   ],
+   "b": [
+    5,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    8
+   ],
+   "b": [
+    7,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    8
+   ],
+   "b": [
+    6,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    8
+   ],
+   "b": [
+    8,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    8
+   ],
+   "b": [
+    7,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    8
+   ],
+   "b": [
+    9,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    8
+   ],
+   "b": [
+    8,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    8
+   ],
+   "b": [
+    10,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    8
+   ],
+   "b": [
+    9,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    8
+   ],
+   "b": [
+    11,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    8
+   ],
+   "b": [
+    10,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    8
+   ],
+   "b": [
+    12,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    11,
+    8
+   ],
+   "b": [
+    11,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    8
+   ],
+   "b": [
+    13,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    12,
+    8
+   ],
+   "b": [
+    12,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    8
+   ],
+   "b": [
+    14,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    13,
+    8
+   ],
+   "b": [
+    13,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    8
+   ],
+   "b": [
+    15,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    8
+   ],
+   "b": [
+    14,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    15,
+    8
+   ],
+   "b": [
+    16,
+    8
+   ],
+   "passable": true,
+   "reason": "T3"
+  },
+  {
+   "a": [
+    15,
+    8
+   ],
+   "b": [
+    15,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    8
+   ],
+   "b": [
+    17,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    8
+   ],
+   "b": [
+    16,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    8
+   ],
+   "b": [
+    18,
+    8
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    17,
+    8
+   ],
+   "b": [
+    17,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    8
+   ],
+   "b": [
+    19,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    8
+   ],
+   "b": [
+    18,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    8
+   ],
+   "b": [
+    20,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    8
+   ],
+   "b": [
+    19,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    8
+   ],
+   "b": [
+    21,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    8
+   ],
+   "b": [
+    20,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    8
+   ],
+   "b": [
+    22,
+    8
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    8
+   ],
+   "b": [
+    21,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    8
+   ],
+   "b": [
+    23,
+    8
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    8
+   ],
+   "b": [
+    22,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    8
+   ],
+   "b": [
+    23,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    9
+   ],
+   "b": [
+    1,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    9
+   ],
+   "b": [
+    0,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    9
+   ],
+   "b": [
+    2,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    9
+   ],
+   "b": [
+    1,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    9
+   ],
+   "b": [
+    3,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    9
+   ],
+   "b": [
+    2,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    9
+   ],
+   "b": [
+    4,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    9
+   ],
+   "b": [
+    3,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    9
+   ],
+   "b": [
+    5,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    9
+   ],
+   "b": [
+    4,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    9
+   ],
+   "b": [
+    6,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    9
+   ],
+   "b": [
+    5,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    9
+   ],
+   "b": [
+    7,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    9
+   ],
+   "b": [
+    6,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    9
+   ],
+   "b": [
+    8,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    9
+   ],
+   "b": [
+    7,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    9
+   ],
+   "b": [
+    9,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    8,
+    9
+   ],
+   "b": [
+    8,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    9
+   ],
+   "b": [
+    10,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    9,
+    9
+   ],
+   "b": [
+    9,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    9
+   ],
+   "b": [
+    11,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    10,
+    9
+   ],
+   "b": [
+    10,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    9
+   ],
+   "b": [
+    12,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    9
+   ],
+   "b": [
+    11,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    9
+   ],
+   "b": [
+    13,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    9
+   ],
+   "b": [
+    12,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    9
+   ],
+   "b": [
+    14,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    13,
+    9
+   ],
+   "b": [
+    13,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    9
+   ],
+   "b": [
+    15,
+    9
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    9
+   ],
+   "b": [
+    14,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    15,
+    9
+   ],
+   "b": [
+    16,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    9
+   ],
+   "b": [
+    15,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    16,
+    9
+   ],
+   "b": [
+    17,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    9
+   ],
+   "b": [
+    16,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    9
+   ],
+   "b": [
+    18,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    9
+   ],
+   "b": [
+    17,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    9
+   ],
+   "b": [
+    19,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    9
+   ],
+   "b": [
+    18,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    9
+   ],
+   "b": [
+    20,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    9
+   ],
+   "b": [
+    19,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    9
+   ],
+   "b": [
+    21,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    9
+   ],
+   "b": [
+    20,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    9
+   ],
+   "b": [
+    22,
+    9
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    9
+   ],
+   "b": [
+    21,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    9
+   ],
+   "b": [
+    23,
+    9
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    9
+   ],
+   "b": [
+    22,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    9
+   ],
+   "b": [
+    23,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    10
+   ],
+   "b": [
+    1,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    10
+   ],
+   "b": [
+    0,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    10
+   ],
+   "b": [
+    2,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    1,
+    10
+   ],
+   "b": [
+    1,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    10
+   ],
+   "b": [
+    3,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    2,
+    10
+   ],
+   "b": [
+    2,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    10
+   ],
+   "b": [
+    4,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    3,
+    10
+   ],
+   "b": [
+    3,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    10
+   ],
+   "b": [
+    5,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    4,
+    10
+   ],
+   "b": [
+    4,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    5,
+    10
+   ],
+   "b": [
+    6,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    10
+   ],
+   "b": [
+    5,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_non_transition"
+  },
+  {
+   "a": [
+    6,
+    10
+   ],
+   "b": [
+    7,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    10
+   ],
+   "b": [
+    6,
+    11
+   ],
+   "passable": true,
+   "reason": "T1"
+  },
+  {
+   "a": [
+    7,
+    10
+   ],
+   "b": [
+    8,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    10
+   ],
+   "b": [
+    7,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    10
+   ],
+   "b": [
+    9,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    10
+   ],
+   "b": [
+    8,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    10
+   ],
+   "b": [
+    10,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    10
+   ],
+   "b": [
+    9,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    10
+   ],
+   "b": [
+    11,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    10,
+    10
+   ],
+   "b": [
+    10,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    10
+   ],
+   "b": [
+    12,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    11,
+    10
+   ],
+   "b": [
+    11,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    10
+   ],
+   "b": [
+    13,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    12,
+    10
+   ],
+   "b": [
+    12,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    13,
+    10
+   ],
+   "b": [
+    14,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    13,
+    10
+   ],
+   "b": [
+    13,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    10
+   ],
+   "b": [
+    15,
+    10
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    14,
+    10
+   ],
+   "b": [
+    14,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    10
+   ],
+   "b": [
+    16,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    10
+   ],
+   "b": [
+    15,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    10
+   ],
+   "b": [
+    17,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    10
+   ],
+   "b": [
+    16,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    10
+   ],
+   "b": [
+    18,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    10
+   ],
+   "b": [
+    17,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    10
+   ],
+   "b": [
+    19,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    10
+   ],
+   "b": [
+    18,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    10
+   ],
+   "b": [
+    20,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    10
+   ],
+   "b": [
+    19,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    10
+   ],
+   "b": [
+    21,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    10
+   ],
+   "b": [
+    20,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    10
+   ],
+   "b": [
+    22,
+    10
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    10
+   ],
+   "b": [
+    21,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    10
+   ],
+   "b": [
+    23,
+    10
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    10
+   ],
+   "b": [
+    22,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    10
+   ],
+   "b": [
+    23,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    11
+   ],
+   "b": [
+    1,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    11
+   ],
+   "b": [
+    0,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    11
+   ],
+   "b": [
+    2,
+    11
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    1,
+    11
+   ],
+   "b": [
+    1,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    2,
+    11
+   ],
+   "b": [
+    3,
+    11
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    2,
+    11
+   ],
+   "b": [
+    2,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    3,
+    11
+   ],
+   "b": [
+    4,
+    11
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    3,
+    11
+   ],
+   "b": [
+    3,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    11
+   ],
+   "b": [
+    5,
+    11
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    11
+   ],
+   "b": [
+    4,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    11
+   ],
+   "b": [
+    6,
+    11
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    11
+   ],
+   "b": [
+    5,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    11
+   ],
+   "b": [
+    7,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    11
+   ],
+   "b": [
+    6,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    11
+   ],
+   "b": [
+    8,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    11
+   ],
+   "b": [
+    7,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    11
+   ],
+   "b": [
+    9,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    11
+   ],
+   "b": [
+    8,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    11
+   ],
+   "b": [
+    10,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    11
+   ],
+   "b": [
+    9,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    11
+   ],
+   "b": [
+    11,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    11
+   ],
+   "b": [
+    10,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    11
+   ],
+   "b": [
+    12,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    11
+   ],
+   "b": [
+    11,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    11
+   ],
+   "b": [
+    13,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    11
+   ],
+   "b": [
+    12,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    11
+   ],
+   "b": [
+    14,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    11
+   ],
+   "b": [
+    13,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    11
+   ],
+   "b": [
+    15,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    11
+   ],
+   "b": [
+    14,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    11
+   ],
+   "b": [
+    16,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    11
+   ],
+   "b": [
+    15,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    11
+   ],
+   "b": [
+    17,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    11
+   ],
+   "b": [
+    16,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    11
+   ],
+   "b": [
+    18,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    11
+   ],
+   "b": [
+    17,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    11
+   ],
+   "b": [
+    19,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    11
+   ],
+   "b": [
+    18,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    11
+   ],
+   "b": [
+    20,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    11
+   ],
+   "b": [
+    19,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    11
+   ],
+   "b": [
+    21,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    11
+   ],
+   "b": [
+    20,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    11
+   ],
+   "b": [
+    22,
+    11
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    11
+   ],
+   "b": [
+    21,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    11
+   ],
+   "b": [
+    23,
+    11
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    11
+   ],
+   "b": [
+    22,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    11
+   ],
+   "b": [
+    23,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    12
+   ],
+   "b": [
+    1,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    12
+   ],
+   "b": [
+    0,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    12
+   ],
+   "b": [
+    2,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    1,
+    12
+   ],
+   "b": [
+    1,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    2,
+    12
+   ],
+   "b": [
+    3,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    2,
+    12
+   ],
+   "b": [
+    2,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    3,
+    12
+   ],
+   "b": [
+    4,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    3,
+    12
+   ],
+   "b": [
+    3,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    12
+   ],
+   "b": [
+    5,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    12
+   ],
+   "b": [
+    4,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    12
+   ],
+   "b": [
+    6,
+    12
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    12
+   ],
+   "b": [
+    5,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    12
+   ],
+   "b": [
+    7,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    12
+   ],
+   "b": [
+    6,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    7,
+    12
+   ],
+   "b": [
+    8,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    12
+   ],
+   "b": [
+    7,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    12
+   ],
+   "b": [
+    9,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    12
+   ],
+   "b": [
+    8,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    12
+   ],
+   "b": [
+    10,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    12
+   ],
+   "b": [
+    9,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    12
+   ],
+   "b": [
+    11,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    12
+   ],
+   "b": [
+    10,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    12
+   ],
+   "b": [
+    12,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    12
+   ],
+   "b": [
+    11,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    12
+   ],
+   "b": [
+    13,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    12
+   ],
+   "b": [
+    12,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    12
+   ],
+   "b": [
+    14,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    12
+   ],
+   "b": [
+    13,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    12
+   ],
+   "b": [
+    15,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    12
+   ],
+   "b": [
+    14,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    12
+   ],
+   "b": [
+    16,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    12
+   ],
+   "b": [
+    15,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    12
+   ],
+   "b": [
+    17,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    12
+   ],
+   "b": [
+    16,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    12
+   ],
+   "b": [
+    18,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    12
+   ],
+   "b": [
+    17,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    12
+   ],
+   "b": [
+    19,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    12
+   ],
+   "b": [
+    18,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    12
+   ],
+   "b": [
+    20,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    12
+   ],
+   "b": [
+    19,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    12
+   ],
+   "b": [
+    21,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    12
+   ],
+   "b": [
+    20,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    12
+   ],
+   "b": [
+    22,
+    12
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    12
+   ],
+   "b": [
+    21,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    12
+   ],
+   "b": [
+    23,
+    12
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    12
+   ],
+   "b": [
+    22,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    12
+   ],
+   "b": [
+    23,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    13
+   ],
+   "b": [
+    1,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    13
+   ],
+   "b": [
+    0,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    13
+   ],
+   "b": [
+    2,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    1,
+    13
+   ],
+   "b": [
+    1,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_PROP"
+  },
+  {
+   "a": [
+    2,
+    13
+   ],
+   "b": [
+    3,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    2,
+    13
+   ],
+   "b": [
+    2,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    3,
+    13
+   ],
+   "b": [
+    4,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    3,
+    13
+   ],
+   "b": [
+    3,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    13
+   ],
+   "b": [
+    5,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    13
+   ],
+   "b": [
+    4,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    13
+   ],
+   "b": [
+    6,
+    13
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    5,
+    13
+   ],
+   "b": [
+    5,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    6,
+    13
+   ],
+   "b": [
+    7,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    6,
+    13
+   ],
+   "b": [
+    6,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    13
+   ],
+   "b": [
+    8,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    13
+   ],
+   "b": [
+    7,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    13
+   ],
+   "b": [
+    9,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    13
+   ],
+   "b": [
+    8,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    9,
+    13
+   ],
+   "b": [
+    10,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    13
+   ],
+   "b": [
+    9,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    13
+   ],
+   "b": [
+    11,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    13
+   ],
+   "b": [
+    10,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    13
+   ],
+   "b": [
+    12,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    13
+   ],
+   "b": [
+    11,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    13
+   ],
+   "b": [
+    13,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    13
+   ],
+   "b": [
+    12,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    13
+   ],
+   "b": [
+    14,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    13
+   ],
+   "b": [
+    13,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    13
+   ],
+   "b": [
+    15,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    13
+   ],
+   "b": [
+    14,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    13
+   ],
+   "b": [
+    16,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    13
+   ],
+   "b": [
+    15,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    13
+   ],
+   "b": [
+    17,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    13
+   ],
+   "b": [
+    16,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    13
+   ],
+   "b": [
+    18,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    13
+   ],
+   "b": [
+    17,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    13
+   ],
+   "b": [
+    19,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    13
+   ],
+   "b": [
+    18,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    13
+   ],
+   "b": [
+    20,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    13
+   ],
+   "b": [
+    19,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    13
+   ],
+   "b": [
+    21,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    13
+   ],
+   "b": [
+    20,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    13
+   ],
+   "b": [
+    22,
+    13
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    13
+   ],
+   "b": [
+    21,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    22,
+    13
+   ],
+   "b": [
+    23,
+    13
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    13
+   ],
+   "b": [
+    22,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    23,
+    13
+   ],
+   "b": [
+    23,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    14
+   ],
+   "b": [
+    1,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    14
+   ],
+   "b": [
+    0,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    14
+   ],
+   "b": [
+    2,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    1,
+    14
+   ],
+   "b": [
+    1,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    2,
+    14
+   ],
+   "b": [
+    3,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    2,
+    14
+   ],
+   "b": [
+    2,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    3,
+    14
+   ],
+   "b": [
+    4,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    3,
+    14
+   ],
+   "b": [
+    3,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    4,
+    14
+   ],
+   "b": [
+    5,
+    14
+   ],
+   "passable": true,
+   "reason": "same_level_open"
+  },
+  {
+   "a": [
+    4,
+    14
+   ],
+   "b": [
+    4,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    5,
+    14
+   ],
+   "b": [
+    6,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    5,
+    14
+   ],
+   "b": [
+    5,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    6,
+    14
+   ],
+   "b": [
+    7,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    6,
+    14
+   ],
+   "b": [
+    6,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    14
+   ],
+   "b": [
+    8,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    7,
+    14
+   ],
+   "b": [
+    7,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_WATER"
+  },
+  {
+   "a": [
+    8,
+    14
+   ],
+   "b": [
+    9,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    8,
+    14
+   ],
+   "b": [
+    8,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    9,
+    14
+   ],
+   "b": [
+    10,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    9,
+    14
+   ],
+   "b": [
+    9,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    10,
+    14
+   ],
+   "b": [
+    11,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    10,
+    14
+   ],
+   "b": [
+    10,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    11,
+    14
+   ],
+   "b": [
+    12,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    11,
+    14
+   ],
+   "b": [
+    11,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    12,
+    14
+   ],
+   "b": [
+    13,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    12,
+    14
+   ],
+   "b": [
+    12,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    13,
+    14
+   ],
+   "b": [
+    14,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    13,
+    14
+   ],
+   "b": [
+    13,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    14,
+    14
+   ],
+   "b": [
+    15,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    14,
+    14
+   ],
+   "b": [
+    14,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    15,
+    14
+   ],
+   "b": [
+    16,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    15,
+    14
+   ],
+   "b": [
+    15,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    16,
+    14
+   ],
+   "b": [
+    17,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    16,
+    14
+   ],
+   "b": [
+    16,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    17,
+    14
+   ],
+   "b": [
+    18,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    17,
+    14
+   ],
+   "b": [
+    17,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    18,
+    14
+   ],
+   "b": [
+    19,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    18,
+    14
+   ],
+   "b": [
+    18,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    19,
+    14
+   ],
+   "b": [
+    20,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    19,
+    14
+   ],
+   "b": [
+    19,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    20,
+    14
+   ],
+   "b": [
+    21,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    20,
+    14
+   ],
+   "b": [
+    20,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    21,
+    14
+   ],
+   "b": [
+    22,
+    14
+   ],
+   "passable": false,
+   "reason": "elevation_unresolved"
+  },
+  {
+   "a": [
+    21,
+    14
+   ],
+   "b": [
+    21,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    14
+   ],
+   "b": [
+    23,
+    14
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    14
+   ],
+   "b": [
+    22,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    23,
+    14
+   ],
+   "b": [
+    23,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    0,
+    15
+   ],
+   "b": [
+    1,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    1,
+    15
+   ],
+   "b": [
+    2,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    2,
+    15
+   ],
+   "b": [
+    3,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    3,
+    15
+   ],
+   "b": [
+    4,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    4,
+    15
+   ],
+   "b": [
+    5,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    5,
+    15
+   ],
+   "b": [
+    6,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    6,
+    15
+   ],
+   "b": [
+    7,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    7,
+    15
+   ],
+   "b": [
+    8,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    8,
+    15
+   ],
+   "b": [
+    9,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    9,
+    15
+   ],
+   "b": [
+    10,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    10,
+    15
+   ],
+   "b": [
+    11,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    11,
+    15
+   ],
+   "b": [
+    12,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    12,
+    15
+   ],
+   "b": [
+    13,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    13,
+    15
+   ],
+   "b": [
+    14,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    14,
+    15
+   ],
+   "b": [
+    15,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    15,
+    15
+   ],
+   "b": [
+    16,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    16,
+    15
+   ],
+   "b": [
+    17,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    17,
+    15
+   ],
+   "b": [
+    18,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    18,
+    15
+   ],
+   "b": [
+    19,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    19,
+    15
+   ],
+   "b": [
+    20,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    20,
+    15
+   ],
+   "b": [
+    21,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    21,
+    15
+   ],
+   "b": [
+    22,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  },
+  {
+   "a": [
+    22,
+    15
+   ],
+   "b": [
+    23,
+    15
+   ],
+   "passable": false,
+   "reason": "blocked_class_FRAME"
+  }
+ ]
+}

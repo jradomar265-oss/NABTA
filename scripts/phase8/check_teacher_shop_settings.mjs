@@ -1,0 +1,85 @@
+/**
+ * Teacher Classroom Shop Settings UI checks.
+ *
+ * Static/local only. No database, RPC execution or mutation.
+ */
+import fs from "node:fs";
+
+const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
+const page = read("../../src/app/teacher/classrooms/[classroomId]/page.tsx");
+const action = read("../../src/app/actions/economy.ts");
+const panel = read("../../src/features/economy/components/classroom-shop-settings-panel.tsx");
+
+let pass = 0;
+let fail = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    pass += 1;
+    console.log(`PASS ${name}`);
+  } catch (error) {
+    fail += 1;
+    console.error(`FAIL ${name}: ${error.message}`);
+  }
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function includes(source, needle, label) {
+  assert(source.includes(needle), `${label} missing ${needle}`);
+}
+
+test("teacher page loads the owning classroom's shop setting", () => {
+  includes(page, 'from("classroom_shop_settings")', "settings query");
+  includes(page, '.eq("classroom_id", classroomId)', "classroom filter");
+  includes(page, '.eq("teacher_id", user.id)', "teacher ownership filter");
+  includes(page, "ClassroomShopSettingsPanel", "settings panel");
+});
+
+test("settings panel is default-off and explicit about scope", () => {
+  includes(panel, "Shop off", "off label");
+  includes(panel, "Shop on", "on label");
+  includes(panel, "off by default", "default-off copy");
+  includes(panel, "does not add items, prices, purchases or Wallet XP", "scope boundary");
+});
+
+test("settings change requires explicit confirmation", () => {
+  includes(panel, 'name="confirm"', "confirmation field");
+  includes(panel, "required", "required confirmation");
+  includes(panel, "I understand", "confirmation copy");
+});
+
+test("settings panel calls only the existing RPC through the server action", () => {
+  includes(panel, "setClassroomShopEnabled", "server action import");
+  includes(action, ".rpc(\"set_classroom_shop_enabled\"", "existing RPC call");
+  assert(!panel.includes(".rpc("), "client panel must not call RPC directly");
+  assert(!action.includes("purchase_shop_item"), "settings must not purchase");
+  assert(!action.includes("fund_event"), "settings must not fund wallets");
+});
+
+test("server action rechecks teacher role and classroom ownership", () => {
+  includes(action, 'requireActionRole("teacher")', "teacher action guard");
+  includes(action, '.eq("teacher_id", user.id)', "server-side ownership filter");
+  includes(action, 'z.literal("on")', "confirmation validation");
+  includes(action, "p_classroom_id", "RPC classroom argument");
+  includes(action, "p_enabled", "RPC boolean argument");
+});
+
+test("settings load failure has a retry action", () => {
+  includes(panel, "retryHref", "retry prop");
+  includes(panel, "Try loading the classroom shop setting again", "retry accessible name");
+  includes(page, "isRetryableLoadError", "retry classification");
+});
+
+test("settings UI has no catalogue, purchase or XP data", () => {
+  for (const forbidden of ["shop_items", "shop_purchases", "wallet_transactions", "student_wallets", "xp_transactions"]) {
+    assert(!panel.includes(forbidden), `panel unexpectedly reads ${forbidden}`);
+    assert(!action.includes(forbidden), `action unexpectedly reads ${forbidden}`);
+  }
+});
+
+console.log(`\nTEACHER SHOP SETTINGS CHECKS: ${pass} passed, ${fail} failed`);
+if (fail > 0) process.exit(1);

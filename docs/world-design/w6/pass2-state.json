@@ -1,0 +1,9 @@
+{
+ "plateau_edge_pieces": 18,
+ "transitions": {
+  "T3": "(15,8)+(16,8)",
+  "T4": "(18,4)+(19,4)"
+ },
+ "shoreline": "UNCHANGED - held per instruction",
+ "vegetation": 54
+}

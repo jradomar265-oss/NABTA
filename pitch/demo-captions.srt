@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:05,500
+Hi, I'm [your name], founder of NABTA.
+
+2
+00:00:05,500 --> 00:00:09,000
+This is Ms. Layla's Grade 8 science class — one hundred and ten students.
+
+3
+00:00:09,000 --> 00:00:14,000
+Preparing one lesson's challenge takes her about forty minutes.
+
+4
+00:00:14,000 --> 00:00:22,000
+Watch what the agent does — and what it deliberately refuses to do.
+
+5
+00:00:22,000 --> 00:00:27,000
+Goal: prepare this lesson.
+
+6
+00:00:27,000 --> 00:00:33,000
+The agent plans: read the lesson, read the class context,
+
+7
+00:00:33,000 --> 00:00:38,000
+check which objectives the teacher has approved.
+
+8
+00:00:38,000 --> 00:00:46,000
+Three read-only tool calls — all of them logged in this run trace.
+
+9
+00:00:46,000 --> 00:00:53,000
+It drafts objectives, each tied to a quote from the lesson.
+
+10
+00:00:53,000 --> 00:01:00,000
+Now the same flow on a thin lesson: it refuses,
+
+11
+00:01:00,000 --> 00:01:06,000
+and the trace says why.
+
+12
+00:01:06,000 --> 00:01:16,000
+It will not invent objectives for content that isn't there.
+
+13
+00:01:16,000 --> 00:01:22,000
+Nothing reaches a student yet.
+
+14
+00:01:22,000 --> 00:01:28,000
+The teacher approves the objectives, generates the challenge, publishes it.
+
+15
+00:01:28,000 --> 00:01:34,000
+Then the agent prepares an assignment — she confirms it.
+
+16
+00:01:34,000 --> 00:01:40,000
+Press confirm twice: one assignment. The server enforces that, not the prompt.
+
+17
+00:01:40,000 --> 00:01:46,000
+The student answers on her quest page.
+
+18
+00:01:46,000 --> 00:01:52,000
+The database grades it, awards XP once, and records evidence per objective.
+
+19
+00:01:52,000 --> 00:01:56,000
+The answer key is never readable by a student.
+
+20
+00:01:56,000 --> 00:02:00,000
+Live model today, mock is one config away. Demo account open until the Championship ends.

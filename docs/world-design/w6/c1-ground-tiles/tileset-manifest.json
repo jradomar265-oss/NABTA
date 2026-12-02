@@ -1,0 +1,93 @@
+{
+ "tile_size": [
+  140,
+  140
+ ],
+ "logical": [
+  70,
+  70
+ ],
+ "pixel_scale": 2,
+ "count": 11,
+ "tuning": "pass 1",
+ "tiles": [
+  "d1_dirt",
+  "d2_dirt_rough",
+  "g1_natural_a",
+  "g1_natural_b",
+  "g2_dark_a",
+  "g2_dark_b",
+  "m1_moss",
+  "m2_moss_stones",
+  "t1_grass_to_dirt",
+  "t2_dirt_to_grass",
+  "t3_moss_to_dirt"
+ ],
+ "palette": [
+  "#415366",
+  "#45725F",
+  "#50795E",
+  "#476C52",
+  "#4C5D46",
+  "#364658",
+  "#4D6175",
+  "#51826C",
+  "#556A51",
+  "#43523C",
+  "#3A6352",
+  "#5A876B",
+  "#3F6047",
+  "#71A287",
+  "#68876B",
+  "#5E927B",
+  "#2B3A4A",
+  "#69A08A",
+  "#5F6767",
+  "#596F85",
+  "#60775D",
+  "#3A4633",
+  "#2F5446",
+  "#798585",
+  "#39523C",
+  "#68967A"
+ ],
+ "palette_ramps": {
+  "grass": [
+   "#3C5239",
+   "#47603F",
+   "#526C47",
+   "#5E7950",
+   "#6B875A",
+   "#7A9668"
+  ],
+  "dark_grass": [
+   "#33463A",
+   "#3C5243",
+   "#465D4C",
+   "#516A55",
+   "#5D7760"
+  ],
+  "moss": [
+   "#46542F",
+   "#52633A",
+   "#5F7245",
+   "#6C8251",
+   "#7B925E"
+  ],
+  "dirt": [
+   "#4A3A2B",
+   "#584636",
+   "#665341",
+   "#75614D",
+   "#856F59"
+  ],
+  "stone": [
+   "#5A5A54",
+   "#67675F",
+   "#75756C",
+   "#858579"
+  ]
+ },
+ "detail_rule": "detail marks kept >=2 logical px from all edges",
+ "provenance": "procedurally generated for C1 - not derived from source assets"
+}

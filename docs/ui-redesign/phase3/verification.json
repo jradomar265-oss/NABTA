@@ -1,0 +1,150 @@
+{
+  "pages": {},
+  "keyboard": [
+    {
+      "tag": "A",
+      "text": "N",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "A",
+      "text": "◆\nLearn",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sign out",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "A",
+      "text": "Continue",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "A",
+      "text": "GRADE 6 MATHS - FRACTIONS\n\nFractions\nIn ",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "A",
+      "text": "GRADE 8 SCIENCE — ECOSYSTEMS\n\nFood chain",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "text": "Read the lesson material",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "text": "Read the lesson material",
+      "outlineWidth": "2px",
+      "outlineStyle": "solid",
+      "outlineColor": "rgb(46, 169, 159)",
+      "focusVisible": true
+    },
+    {
+      "tag": "NEXTJS-PORTAL",
+      "text": "",
+      "outlineWidth": "3px",
+      "outlineStyle": "none",
+      "outlineColor": "rgb(255, 255, 255)",
+      "focusVisible": false
+    },
+    {
+      "tag": "BODY",
+      "text": "N\n\nNABTA\n\nLearn. Play. Grow.\n\n◆\nLearn\nCO",
+      "outlineWidth": "3px",
+      "outlineStyle": "none",
+      "outlineColor": "rgb(20, 40, 31)",
+      "focusVisible": false
+    }
+  ],
+  "overflow": [
+    {
+      "page": "learn",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false
+    },
+    {
+      "page": "learn",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false
+    },
+    {
+      "page": "learn",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false
+    },
+    {
+      "page": "quest-open",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false
+    },
+    {
+      "page": "quest-open",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false
+    },
+    {
+      "page": "quest-open",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false
+    },
+    {
+      "page": "quest-completed",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false
+    },
+    {
+      "page": "quest-completed",
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overflow": false
+    },
+    {
+      "page": "quest-completed",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "overflow": false
+    }
+  ]
+}

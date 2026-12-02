@@ -1,0 +1,25 @@
+{
+  "teacherLogin": "http://localhost:3001/teacher",
+  "before": {
+    "hasSource": true,
+    "sourceHasFood": true,
+    "targetAddHasFood": false,
+    "targetMoveHasFood": true
+  },
+  "moveSubmitted": true,
+  "afterText": "NABTA\nMs. Layla\nSign out\n\nCURRICULUM\n\nChapters\n\nOrganize your lessons into ordered chapters. Lessons and student progress stay exactly as they are.\n\nBack to dashboard\n\nLesson moved to this chapter.\n\nCreate a chapter\nCreate chapter\nChapter 1\n100 XP target\nQA Final Source\n\nSource chapter\n\n0 lessons · 1 classroom assignments across this page\n\n↑\n↓\n\nNo lessons in this chapter yet.\n\nAdd an existing lesson…\nB1 signed Mock fixture\nProducers and consumers\nEnergy pyramids\nAdd lesson\nMove a lesson from another chapter…\nFood chains and energy transfer — QA Final Target\nMove here\nEdit chapter\nChapter 2\n100 XP target\nQA Final Target\n\nTarget chapter\n\n1 lessons · 1 classroom assignments across this page\n\n↑\n↓\nFood chains and energy transfer\nRemove\nAdd an existing lesson…\nB1 signed Mock fixture\nProducers and consumers\nEnergy pyramids\nAdd lesson\nEdit chapter\nChapter 3\n100 XP target\nQA Final Other\n\nOther chapter\n\n0 lessons · 1 classroom assignments across this page\n\n↑\n↓\n\nNo lessons in this chapter yet.\n\nAdd an existing lesson…\nB1 signed Mock fixture\nProducers and consumers\nEnergy pyramids\nAdd lesson\nMove a lesson from another chapter…\nFood chains and energy transfer — QA Final Target\nMove here\nEdit chapter\nOverview\nLearning analytics\nMy classrooms\nLessons",
+  "afterUrl": "http://localhost:3001/teacher/chapters?notice=Lesson%20moved%20to%20this%20chapter.",
+  "studentLogin": "http://localhost:3001/student",
+  "studentDesktop": {
+    "url": "http://localhost:3001/student/chapters",
+    "text": "YOUR LEARNING PATH\n\nChapters\n\nMove through each chapter one lesson at a time. Your progress and XP are kept across every class.\n\n62 XP total\nCHAPTER 1\n1/1 studied · 100 XP target\nQA Final Target\n\nTarget chapter\n\nFood chains and energy transfer\nGrade 8 Science — Ecosystems · Studied\nMore lessons\n\nAssigned lessons that are not in a chapter yet.\n\nProducers and consumers\nGrade 8 Science — Ecosystems · Studied\nEnergy pyramids\nGrade 8 Science — Ecosystems · Studied\nChapters"
+  },
+  "studentMobile": {
+    "text": "YOUR LEARNING PATH\n\nChapters\n\nMove through each chapter one lesson at a time. Your progress and XP are kept across every class.\n\n62 XP total\nCHAPTER 1\n1/1 studied · 100 XP target\nQA Final Target\n\nTarget chapter\n\nFood chains and energy transfer\nGrade 8 Science — Ecosystems · Studied\nMore lessons\n\nAssigned lessons that are not in a chapter yet.\n\nProducers and consumers\nGrade 8 Science — Ecosystems · Studied\nEnergy pyramids\nGrade 8 Science — Ecosystems · Studied\nChapters",
+    "links": [
+      "/student/quest/7a10604f-2fef-4b88-8315-b5f31898c3b6",
+      "/student/quest/5a5a97be-1a6c-4228-8f5d-e9c5f08229ff",
+      "/student/quest/40c5500c-a428-4196-8df6-e662869c41da"
+    ]
+  }
+}

@@ -5,9 +5,6 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActionRole } from "@/lib/auth/action-role";
-import { AiAnalysisError, resolveChallengeGenerator } from "@/lib/ai";
-import { contextFromClassroom } from "@/lib/education/context";
-
 
 /** Only relative /teacher paths may be used as a redirect target. */
 function safeReturnTo(value: unknown): string {
@@ -44,154 +41,38 @@ async function resetToDraft(
  * `answer_keys`, which students cannot read. Regenerating replaces questions and
  * always returns the assessment to draft.
  */
-export async function generateChallenges(formData: FormData) {
+
+import { isCoreActionSignal } from "@/lib/server/ai-actions/signals";
+import { runChallengeGeneration } from "@/lib/server/ai-actions/assessments-core";
+
+export async function generateChallenges(formData: FormData): Promise<never> {
   const returnTo = safeReturnTo(formData.get("returnTo"));
-  const parsed = z.object({ lessonId: z.string().uuid() }).safeParse({ lessonId: formData.get("lessonId") });
+  const optionalUuid = z.preprocess((value) => (value === "" || value === null ? undefined : value), z.string().uuid().optional());
+  const parsed = z
+    .object({ lessonId: z.string().uuid(), classroomId: optionalUuid, confirmDifficulty: z.boolean() })
+    .safeParse({
+      lessonId: formData.get("lessonId"),
+      classroomId: formData.get("classroomId"),
+      confirmDifficulty: formData.get("confirmDifficulty") === "true",
+    });
   if (!parsed.success) teacherError(returnTo, "Choose a lesson first.");
   const { supabase, user } = await requireActionRole("teacher");
-
-  const { data: lesson } = await supabase
-    .from("lessons")
-    .select("id, title, content")
-    .eq("id", parsed.data.lessonId)
-    .eq("teacher_id", user.id)
-    .maybeSingle();
-  if (!lesson) teacherError(returnTo, "That lesson could not be found.");
-
-  const { data: objectiveRows } = await supabase
-    .from("lesson_objectives")
-    .select("id, statement, skills, approved")
-    .eq("lesson_id", lesson.id)
-    .eq("teacher_id", user.id)
-    .eq("approved", true)
-    .order("position", { ascending: true });
-
-  const objectives = (objectiveRows ?? []) as { id: string; statement: string; skills: string[] | null }[];
-  if (objectives.length === 0) {
-    teacherError(returnTo, "Approve at least one learning objective before generating challenges.");
-  }
-
-  // A lesson may be assigned to several classes; use the first assignment to infer
-  // the grade and subject. Absent context means neutral wording, never Grade 6.
-  const { data: assignment } = await supabase
-    .from("lesson_assignments")
-    .select("classroom_id, classrooms(grade_level, subject, curriculum)")
-    .eq("lesson_id", lesson.id)
-    .limit(1)
-    .maybeSingle();
-  const classroomRow = assignment ? (Array.isArray(assignment.classrooms) ? assignment.classrooms[0] : assignment.classrooms) : null;
-  const context = contextFromClassroom(classroomRow as { grade_level?: number | null; subject?: string | null; curriculum?: string | null } | null);
-
-  const { generator } = resolveChallengeGenerator();
-  const started = Date.now();
-
-  let outcome: { ok: true; run: Awaited<ReturnType<typeof generator.generate>> } | { ok: false; message: string; detail?: string };
   try {
-    const run = await generator.generate({
-      title: lesson.title,
-      content: lesson.content ?? "",
-      context,
-      objectives: objectives.map((objective) => ({ id: objective.id, statement: objective.statement, skills: objective.skills ?? [] })),
+    await runChallengeGeneration({
+      supabase,
+      user,
+      lessonId: parsed.data.lessonId,
+      returnTo,
+      difficultyClassroomId: parsed.data.confirmDifficulty ? parsed.data.classroomId : undefined,
+      confirmDifficulty: parsed.data.confirmDifficulty,
     });
-    outcome = { ok: true, run };
   } catch (error) {
-    outcome = {
-      ok: false,
-      message: error instanceof AiAnalysisError ? error.message : "Challenges could not be generated. Nothing was saved.",
-      detail: error instanceof AiAnalysisError ? error.detail : undefined,
-    };
+    if (!isCoreActionSignal(error)) throw error;
+    revalidatePath(returnTo);
+    redirect(error.url);
   }
-
-  if (!outcome.ok) {
-    await supabase.from("agent_runs").insert({
-      teacher_id: user.id,
-      lesson_id: lesson.id,
-      kind: "challenge_generation",
-      provider: generator.id,
-      model: generator.isMock ? "deterministic-templates" : "",
-      status: "failed",
-      duration_ms: Date.now() - started,
-      input_chars: (lesson.content ?? "").length,
-      objective_count: 0,
-      error_message: outcome.message.slice(0, 400),
-    });
-    revalidatePath("/teacher");
-    teacherError(returnTo, outcome.message, outcome.detail);
-  }
-
-  const run = outcome.run;
-
-  const { data: runRow } = await supabase
-    .from("agent_runs")
-    .insert({
-      teacher_id: user.id,
-      lesson_id: lesson.id,
-      kind: "challenge_generation",
-      provider: run.provider,
-      model: run.model,
-      status: "succeeded",
-      duration_ms: run.durationMs,
-      input_chars: (lesson.content ?? "").length,
-      objective_count: run.challenge.questions.length,
-      repaired: run.repaired,
-    })
-    .select("id")
-    .single();
-
-  // One assessment per lesson: replace its questions wholesale.
-  const { data: assessment, error: assessmentError } = await supabase
-    .from("assessments")
-    .upsert(
-      {
-        lesson_id: lesson.id,
-        teacher_id: user.id,
-        title: `${lesson.title} — challenge`,
-        kind: "challenge" as const,
-        status: "draft",
-        approved_at: null,
-        published_at: null,
-        agent_run_id: runRow?.id ?? null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "lesson_id,kind" },
-    )
-    .select("id")
-    .single();
-
-  if (assessmentError || !assessment) teacherError(returnTo, "The challenge set could not be created. Please try again.");
-
-  const { error: clearError } = await supabase.from("questions").delete().eq("assessment_id", assessment.id);
-  if (clearError) teacherError(returnTo, "Previous questions could not be replaced. Please try again.");
-
-  for (const [index, question] of run.challenge.questions.entries()) {
-    const { data: inserted, error: questionError } = await supabase
-      .from("questions")
-      .insert({
-        assessment_id: assessment.id,
-        position: index,
-        kind: question.kind,
-        prompt: question.prompt,
-        options: question.options,
-        objective_id: question.objectiveId,
-        difficulty: question.difficulty,
-      })
-      .select("id")
-      .single();
-
-    if (questionError || !inserted) teacherError(returnTo, "The questions could not be saved. Please try again.");
-
-    const { error: keyError } = await supabase.from("answer_keys").insert({
-      question_id: inserted.id,
-      correct_index: question.correctIndex,
-      explanation: question.explanation,
-    });
-    if (keyError) teacherError(returnTo, "The answer key could not be saved. Nothing was published.");
-  }
-
-  revalidatePath("/teacher");
-  teacherNotice(returnTo, "challenges-generated");
+  throw new Error("Challenge-generation core finished without a redirect signal.");
 }
-
 const questionInput = z.object({
   questionId: z.string().uuid(),
   prompt: z.string().trim().min(10).max(600),

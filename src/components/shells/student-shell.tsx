@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { signOut } from "@/app/actions/auth";
+import { BrandLockup } from "@/components/brand/nabta-logo";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Avatar, XPMeter, cx } from "@/components/ui";
 
@@ -29,12 +30,10 @@ type NavItem = {
   available: boolean;
 };
 
-const UPCOMING = [
-  { href: "/student/leaderboards", label: "Leaderboards" },
-  { href: "/student/competitions", label: "Competitions" },
-  { href: "/student/shop", label: "Shop" },
-  { href: "/student/profile", label: "Profile" },
-  { href: "/student/more", label: "More" },
+const EXPLORE = [
+  { href: "/student/competitions", label: "Competitions", icon: "trophy" as const },
+  { href: "/student/leaderboards", label: "Leaderboards", icon: "progress" as const },
+  { href: "/student/shop", label: "Shop", icon: "spark" as const },
 ];
 
 /** Section id → nav key. Ids live on the page, not here. */
@@ -100,13 +99,8 @@ export function StudentShell({
     <div className="surface-gradient min-h-screen overflow-x-clip text-ink" data-surface="student">
       {/* ---------- desktop rail ---------- */}
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-line bg-surface lg:flex">
-        <div className="flex items-center gap-2.5 px-5 py-5">
-          <Link aria-label="NABTA home" className="grid size-11 place-items-center rounded-lg" href="/">
-            <span className="grid size-9 place-items-center rounded-lg bg-plant-600 text-white">
-              <Icon name="leaf" size={20} />
-            </span>
-          </Link>
-          <p className="text-[17px] font-extrabold tracking-[-0.02em] text-forest-800">NABTA</p>
+        <div className="px-5 py-5">
+          <BrandLockup size={40} />
         </div>
 
         <nav aria-label="Student" className="flex-1 space-y-1 px-3">
@@ -134,10 +128,18 @@ export function StudentShell({
 
         <div className="px-3 pb-3">
           <div className="rounded-lg bg-mint-50 px-3 py-2.5">
-            <p className="t-micro">Not available yet</p>
-            <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-              {UPCOMING.map((item) => (
-                <li className="text-[11px] font-semibold text-ink-muted" key={item.href}>{item.label}</li>
+            <p className="t-micro">Explore</p>
+            <ul className="mt-1.5 space-y-0.5">
+              {EXPLORE.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    className="press flex min-h-9 items-center gap-2 rounded-md px-1 text-[11px] font-semibold text-ink-soft hover:bg-white"
+                    href={item.href}
+                  >
+                    <Icon name={item.icon} size={16} />
+                    {item.label}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
@@ -163,10 +165,7 @@ export function StudentShell({
       {/* ---------- mobile / tablet top bar ---------- */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">
-          <Link aria-label="NABTA home" className="flex min-h-11 items-center gap-2" href="/">
-            <span className="grid size-8 place-items-center rounded-lg bg-plant-600 text-white"><Icon name="leaf" size={16} /></span>
-            <span className="text-[15px] font-extrabold tracking-[-0.02em] text-forest-800">NABTA</span>
-          </Link>
+          <BrandLockup size={30} wordmarkClassName="text-[15px]" />
           <div className="flex min-w-0 items-center gap-2">
             <XPMeter level={level} tone="lime" xp={xp} />
             <Avatar className="shadow-[0_0_0_2px_var(--color-lime-600)]" name={displayName} size={30} tone="lime" />
@@ -178,10 +177,18 @@ export function StudentShell({
                 <Icon name="more" size={20} />
               </summary>
               <div className="absolute end-0 z-40 mt-2 w-60 rounded-xl border border-line bg-surface p-2 shadow-[0_18px_40px_-20px_rgba(20,35,27,.45)]">
-                <p className="t-micro px-2 pb-1.5 pt-1">Not available yet</p>
-                <ul className="flex flex-wrap gap-x-3 gap-y-1 px-2 pb-2">
-                  {UPCOMING.map((item) => (
-                    <li className="text-[11px] font-semibold text-ink-muted" key={item.href}>{item.label}</li>
+                <p className="t-micro px-2 pb-1.5 pt-1">Explore</p>
+                <ul className="space-y-0.5 px-1 pb-2">
+                  {EXPLORE.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        className="press flex min-h-10 items-center gap-2 rounded-md px-2 text-[12px] font-semibold text-ink-soft hover:bg-mint-50"
+                        href={item.href}
+                      >
+                        <Icon name={item.icon} size={16} />
+                        {item.label}
+                      </Link>
+                    </li>
                   ))}
                 </ul>
                 <form action={signOut}>
@@ -216,7 +223,7 @@ export function StudentShell({
                   tabIndex={item.available ? undefined : -1}
                   className={cx(
                     "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-[10px] font-bold",
-                    active ? "bg-forest-800 text-white" : "text-ink-muted",
+                    active ? "bg-white text-forest-800 ring-1 ring-lime-500/50 shadow-soft" : "text-ink-muted",
                     item.available ? "" : "pointer-events-none opacity-45",
                   )}
                   href={item.href}

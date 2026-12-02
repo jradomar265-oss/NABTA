@@ -1,0 +1,50 @@
+{
+ "river shoreline": {
+  "per_pixel_error": 85.794,
+  "sheet": "Environment\\Tilesets\\Water_tiles.png",
+  "x": 375,
+  "y": 146,
+  "ref_patch": [
+   150,
+   360,
+   166,
+   376
+  ]
+ },
+ "grass interior": {
+  "per_pixel_error": 949.197,
+  "sheet": "Environment\\Tilesets\\Wall_Variations.png",
+  "x": 327,
+  "y": 148,
+  "ref_patch": [
+   330,
+   250,
+   346,
+   266
+  ]
+ },
+ "dirt path/grass": {
+  "per_pixel_error": 3338.48,
+  "sheet": "MockUps\\Tavern.png",
+  "x": 1863,
+  "y": 352,
+  "ref_patch": [
+   600,
+   300,
+   616,
+   316
+  ]
+ },
+ "water interior": {
+  "per_pixel_error": 1408.648,
+  "sheet": "Environment\\Tilesets\\Water_tiles.png",
+  "x": 192,
+  "y": 25,
+  "ref_patch": [
+   170,
+   500,
+   186,
+   516
+  ]
+ }
+}

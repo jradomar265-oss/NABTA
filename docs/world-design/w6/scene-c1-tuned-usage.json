@@ -1,0 +1,19 @@
+{
+ "ground_counts": {
+  "g1_natural_a": 48,
+  "g2_dark_a": 46,
+  "g1_natural_b": 50,
+  "g2_dark_b": 23,
+  "m1_moss": 23,
+  "m2_moss_stones": 7,
+  "d2_dirt_rough": 3,
+  "d1_dirt": 4,
+  "t3_moss_to_dirt": 4,
+  "t1_grass_to_dirt": 4
+ },
+ "water": "W08 muted x0.60/x0.86 (+rot90)",
+ "falls": "W05 muted",
+ "cliff_bands": 3,
+ "vegetation": 54,
+ "prop_cells": "ground painted, no prop asset placed (GAP-01..05)"
+}

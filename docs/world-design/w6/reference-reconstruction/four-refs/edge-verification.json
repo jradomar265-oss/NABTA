@@ -1,0 +1,95 @@
+{
+ "patches": [
+  {
+   "ref_px": [
+    1456,
+    1056
+   ],
+   "energy": 27.89,
+   "source": "Environment\\Props\\Static\\Trees\\Model_01\\Size_03.png",
+   "src_px": [
+    180,
+    168
+   ],
+   "n": 24,
+   "zncc": 0.8213,
+   "edge_mse": 1089.83
+  },
+  {
+   "ref_px": [
+    1456,
+    1136
+   ],
+   "energy": 27.75,
+   "source": "Environment\\Props\\Static\\Trees\\Model_01\\Size_03.png",
+   "src_px": [
+    180,
+    168
+   ],
+   "n": 24,
+   "zncc": 0.8265,
+   "edge_mse": 1086.26,
+   "reverse": {
+    "zncc": 0.959,
+    "ref_px": [
+     1524,
+     1387
+    ],
+    "lands_at_original": false
+   }
+  },
+  {
+   "ref_px": [
+    1296,
+    32
+   ],
+   "energy": 26.61,
+   "source": "Environment\\Tilesets\\Dungeon_Tiles.png",
+   "src_px": [
+    260,
+    24
+   ],
+   "n": 24,
+   "zncc": 0.5859,
+   "edge_mse": 1147.01
+  },
+  {
+   "ref_px": [
+    416,
+    576
+   ],
+   "energy": 26.53,
+   "source": "Environment\\Structures\\Buildings\\Interior\\Interior_Walls_01.png",
+   "src_px": [
+    230,
+    204
+   ],
+   "n": 24,
+   "zncc": 0.5327,
+   "edge_mse": 775.57
+  }
+ ],
+ "best": {
+  "ref_px": [
+   1456,
+   1136
+  ],
+  "energy": 27.75,
+  "source": "Environment\\Props\\Static\\Trees\\Model_01\\Size_03.png",
+  "src_px": [
+   180,
+   168
+  ],
+  "n": 24,
+  "zncc": 0.8265,
+  "edge_mse": 1086.26,
+  "reverse": {
+   "zncc": 0.959,
+   "ref_px": [
+    1524,
+    1387
+   ],
+   "lands_at_original": false
+  }
+ }
+}

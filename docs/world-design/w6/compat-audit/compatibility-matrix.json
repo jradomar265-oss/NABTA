@@ -1,0 +1,29 @@
+{
+ "matrix": {
+  "full-bleed": {
+   "full-bleed": "COMPATIBLE",
+   "curved/tapered": "OVERLAY-ONLY",
+   "partially-transparent": "OVERLAY-ONLY",
+   "vignette": "OVERLAY-ONLY"
+  },
+  "curved/tapered": {
+   "full-bleed": "OVERLAY-ONLY",
+   "curved/tapered": "INCOMPATIBLE",
+   "partially-transparent": "INCOMPATIBLE",
+   "vignette": "INCOMPATIBLE"
+  },
+  "partially-transparent": {
+   "full-bleed": "OVERLAY-ONLY",
+   "curved/tapered": "INCOMPATIBLE",
+   "partially-transparent": "INCOMPATIBLE",
+   "vignette": "INCOMPATIBLE"
+  },
+  "vignette": {
+   "full-bleed": "OVERLAY-ONLY",
+   "curved/tapered": "INCOMPATIBLE",
+   "partially-transparent": "INCOMPATIBLE",
+   "vignette": "INCOMPATIBLE"
+  }
+ },
+ "rule": "two edges butt cleanly only if BOTH are full-bleed (>=98% opaque on the outermost line); anything else must be an overlay on top of a full-bleed base, never a neighbour"
+}

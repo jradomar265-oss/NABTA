@@ -1,0 +1,26 @@
+{
+ "falls_asset": {
+  "id": "W05",
+  "w": 174,
+  "h": 247,
+  "std": 57.81081789547602
+ },
+ "surface_asset": {
+  "id": "WB5",
+  "w": 340,
+  "h": 189,
+  "std": 36.47444529955986
+ },
+ "rot90_variant": "WB5_muted_rot90.png",
+ "water_roles": {
+  "falls": 1,
+  "river_vertical_rot90": 4,
+  "stream": 7,
+  "still_bodies": 6
+ },
+ "ground_window_px": 128,
+ "ground_windows": 43,
+ "vegetation": 54,
+ "cliff_bands": 3,
+ "note": "rot90 is a lossless pixel-grid rotation of the muted variant; original untouched"
+}

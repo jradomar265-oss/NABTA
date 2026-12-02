@@ -1,0 +1,1008 @@
+{
+ "classification": {
+  "g1_natural_a": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "g1_natural_b": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "g2_dark_a": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "g2_dark_b": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "m1_moss": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "m2_moss_stones": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "d1_dirt": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "d2_dirt_rough": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "t1_grass_to_dirt": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "t2_dirt_to_grass": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "t3_moss_to_dirt": {
+   "group": "C1",
+   "class": "full-bleed",
+   "edges": {
+    "W": 1.0,
+    "E": 1.0,
+    "N": 1.0,
+    "S": 1.0
+   },
+   "size": [
+    140,
+    140
+   ]
+  },
+  "terrain_grass_01": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    142,
+    141
+   ]
+  },
+  "terrain_grass_02": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    151,
+    141
+   ]
+  },
+  "terrain_grass_03": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    148,
+    140
+   ]
+  },
+  "terrain_grass_04": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    133,
+    139
+   ]
+  },
+  "terrain_grass_05": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    142,
+    140
+   ]
+  },
+  "terrain_grass_06": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    144,
+    139
+   ]
+  },
+  "terrain_grass_07": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    146,
+    141
+   ]
+  },
+  "terrain_grass_08": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    151,
+    141
+   ]
+  },
+  "terrain_grass_09": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    147,
+    140
+   ]
+  },
+  "terrain_cliff_tall_01": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    119,
+    136
+   ]
+  },
+  "terrain_cliff_tall_02": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    130,
+    136
+   ]
+  },
+  "terrain_cliff_tall_03": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    80,
+    136
+   ]
+  },
+  "terrain_cliff_tall_05": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    97,
+    127
+   ]
+  },
+  "terrain_plateau_01": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    217,
+    213
+   ]
+  },
+  "terrain_plateau_03": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    176,
+    212
+   ]
+  },
+  "terrain_cliff_lip_a_02_split3": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.563,
+    "S": 0.0
+   },
+   "size": [
+    87,
+    115
+   ]
+  },
+  "terrain_cliff_lip_a_02_split4": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.007,
+    "E": 0.0,
+    "N": 0.898,
+    "S": 0.74
+   },
+   "size": [
+    127,
+    136
+   ]
+  },
+  "terrain_cliff_lip_b_02_split1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.613,
+    "S": 0.0
+   },
+   "size": [
+    106,
+    130
+   ]
+  },
+  "terrain_cliff_lip_b_02_split2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.583,
+    "S": 0.0
+   },
+   "size": [
+    108,
+    128
+   ]
+  },
+  "terrain_cliff_lip_b_03_split1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.96,
+    "S": 0.0
+   },
+   "size": [
+    125,
+    121
+   ]
+  },
+  "terrain_cliff_lip_b_03_split2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.741,
+    "S": 0.0
+   },
+   "size": [
+    116,
+    104
+   ]
+  },
+  "terrain_cliff_lip_b_03_split3": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.915,
+    "S": 0.575
+   },
+   "size": [
+    106,
+    134
+   ]
+  },
+  "terrain_cliff_lip_b_03_split5": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.212
+   },
+   "size": [
+    137,
+    134
+   ]
+  },
+  "terrain_transition_03_split1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    123,
+    122
+   ]
+  },
+  "terrain_transition_03_split2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    100,
+    122
+   ]
+  },
+  "terrain_transition_03_split3": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    136,
+    122
+   ]
+  },
+  "terrain_transition_05_split1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    124,
+    125
+   ]
+  },
+  "terrain_transition_05_split2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    132,
+    126
+   ]
+  },
+  "terrain_transition_05_split3": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    130,
+    126
+   ]
+  },
+  "A1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    147,
+    101
+   ]
+  },
+  "A2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.014,
+    "S": 0.347
+   },
+   "size": [
+    147,
+    100
+   ]
+  },
+  "A3": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.267,
+    "N": 0.0,
+    "S": 0.0
+   },
+   "size": [
+    137,
+    101
+   ]
+  },
+  "A5": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.008,
+    "N": 0.088,
+    "S": 0.059
+   },
+   "size": [
+    102,
+    131
+   ]
+  },
+  "A6": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.0,
+    "N": 0.089,
+    "S": 0.0
+   },
+   "size": [
+    112,
+    127
+   ]
+  },
+  "B1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.125,
+    "E": 0.0,
+    "N": 0.109,
+    "S": 0.309
+   },
+   "size": [
+    55,
+    112
+   ]
+  },
+  "B2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.158,
+    "E": 0.0,
+    "N": 0.0,
+    "S": 0.013
+   },
+   "size": [
+    149,
+    120
+   ]
+  },
+  "C1": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.0,
+    "E": 0.053,
+    "N": 0.044,
+    "S": 0.088
+   },
+   "size": [
+    137,
+    131
+   ]
+  },
+  "C2": {
+   "group": "SOURCE",
+   "class": "vignette",
+   "edges": {
+    "W": 0.035,
+    "E": 0.204,
+    "N": 0.008,
+    "S": 0.0
+   },
+   "size": [
+    118,
+    113
+   ]
+  }
+ },
+ "c1_x_c1": {
+  "h": {
+   "max_gap": 0,
+   "combos": 121,
+   "worst": null
+  },
+  "v": {
+   "max_gap": 0,
+   "combos": 121,
+   "worst": null
+  }
+ },
+ "source_vs_c1": [
+  {
+   "source": "terrain_grass_01",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_02",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_03",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_04",
+   "class": "vignette",
+   "gap_px": 139,
+   "of": 139,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_05",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_06",
+   "class": "vignette",
+   "gap_px": 139,
+   "of": 139,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_07",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_08",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_grass_09",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_tall_01",
+   "class": "vignette",
+   "gap_px": 136,
+   "of": 136,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_tall_02",
+   "class": "vignette",
+   "gap_px": 136,
+   "of": 136,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_tall_03",
+   "class": "vignette",
+   "gap_px": 136,
+   "of": 136,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_tall_05",
+   "class": "vignette",
+   "gap_px": 127,
+   "of": 127,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_plateau_01",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_plateau_03",
+   "class": "vignette",
+   "gap_px": 140,
+   "of": 140,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_a_02_split3",
+   "class": "vignette",
+   "gap_px": 115,
+   "of": 115,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_a_02_split4",
+   "class": "vignette",
+   "gap_px": 136,
+   "of": 136,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_b_02_split1",
+   "class": "vignette",
+   "gap_px": 130,
+   "of": 130,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_b_02_split2",
+   "class": "vignette",
+   "gap_px": 128,
+   "of": 128,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_b_03_split1",
+   "class": "vignette",
+   "gap_px": 121,
+   "of": 121,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_b_03_split2",
+   "class": "vignette",
+   "gap_px": 104,
+   "of": 104,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_b_03_split3",
+   "class": "vignette",
+   "gap_px": 134,
+   "of": 134,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_cliff_lip_b_03_split5",
+   "class": "vignette",
+   "gap_px": 134,
+   "of": 134,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_transition_03_split1",
+   "class": "vignette",
+   "gap_px": 122,
+   "of": 122,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_transition_03_split2",
+   "class": "vignette",
+   "gap_px": 122,
+   "of": 122,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_transition_03_split3",
+   "class": "vignette",
+   "gap_px": 122,
+   "of": 122,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_transition_05_split1",
+   "class": "vignette",
+   "gap_px": 125,
+   "of": 125,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_transition_05_split2",
+   "class": "vignette",
+   "gap_px": 126,
+   "of": 126,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "terrain_transition_05_split3",
+   "class": "vignette",
+   "gap_px": 126,
+   "of": 126,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "A1",
+   "class": "vignette",
+   "gap_px": 101,
+   "of": 101,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "A2",
+   "class": "vignette",
+   "gap_px": 100,
+   "of": 100,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "A6",
+   "class": "vignette",
+   "gap_px": 127,
+   "of": 127,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "B1",
+   "class": "vignette",
+   "gap_px": 112,
+   "of": 112,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "B2",
+   "class": "vignette",
+   "gap_px": 120,
+   "of": 120,
+   "gap_frac": 1.0,
+   "seam_delta": null
+  },
+  {
+   "source": "A5",
+   "class": "vignette",
+   "gap_px": 130,
+   "of": 131,
+   "gap_frac": 0.992,
+   "seam_delta": 14.3
+  },
+  {
+   "source": "C1",
+   "class": "vignette",
+   "gap_px": 124,
+   "of": 131,
+   "gap_frac": 0.947,
+   "seam_delta": 14.6
+  },
+  {
+   "source": "C2",
+   "class": "vignette",
+   "gap_px": 90,
+   "of": 113,
+   "gap_frac": 0.796,
+   "seam_delta": 13.9
+  },
+  {
+   "source": "A3",
+   "class": "vignette",
+   "gap_px": 74,
+   "of": 101,
+   "gap_frac": 0.733,
+   "seam_delta": 18.7
+  }
+ ]
+}

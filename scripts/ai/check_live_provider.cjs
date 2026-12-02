@@ -1,18 +1,24 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node check script loads the compiled CommonJS build */
 /**
- * Live provider smoke test.
+ * LIVE provider smoke test — real paid requests.
  *
- *   npm run check:live
+ *   npm run check:live -- --confirm-live
  *
- * Reads .env.local (the same file the app uses), makes exactly ONE lesson
- * analysis and ONE challenge generation against the configured provider, prints
- * what came back, and stores nothing. It never touches Supabase.
+ * Makes exactly ONE lesson analysis and ONE challenge generation against the
+ * configured provider. This is not a zero-cost check.
  *
- * Use it to prove the provider works before a demo depends on it. It costs a few
- * thousand tokens; do not run it in a loop.
+ * Guard: requires explicit `--confirm-live`; without it, exits before resolving
+ * a provider or making any request. Never run in normal test/CI commands.
  */
 const fs = require("node:fs");
 const path = require("node:path");
+
+if (!process.argv.includes("--confirm-live")) {
+  console.log("REFUSED: live provider test requires explicit --confirm-live.");
+  console.log("This script makes real paid requests. No request was made.");
+  console.log("Run only within an authorized budget: npm run check:live -- --confirm-live");
+  process.exit(1);
+}
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const { resolveLessonAnalyzer, resolveChallengeGenerator, geminiSurfaceInUse } = require("../../.check-build/ai/index.js");

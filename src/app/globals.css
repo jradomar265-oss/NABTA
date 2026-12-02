@@ -333,8 +333,8 @@ input[type="radio"] {
 }
 .nb-btn:active { transform: scale(.98); }
 .nb-btn:disabled { cursor: not-allowed; opacity: .55; }
-.nb-btn-dark { background: var(--forest); color: #fff; }
-.nb-btn-dark:hover { background: #000; }
+.nb-btn-dark { background: #fff; color: var(--forest); border: 1px solid rgb(31 44 37 / 0.14); box-shadow: 0 8px 18px -14px rgb(31 44 37 / 0.6); }
+.nb-btn-dark:hover { background: var(--lime-soft); }
 .nb-btn-light { background: #fff; color: var(--ink); box-shadow: 0 8px 18px -14px rgb(31 44 37 / .6); }
 .nb-btn-light:hover { background: #f7fbf2; }
 .nb-btn-lime { background: var(--lime); color: var(--ink); }
@@ -363,7 +363,7 @@ input[type="radio"] {
   font-size: .875rem; font-weight: 700; color: var(--ink);
 }
 .nb-nav a:hover { background: rgb(31 44 37 / .06); }
-.nb-nav a[aria-current="page"] { background: var(--forest); color: #fff; padding: 0 1.1rem; }
+.nb-nav a[aria-current="page"] { background: #fff; color: var(--forest); padding: 0 1.1rem; box-shadow: inset 0 0 0 1px rgb(150 220 79 / .55); }
 
 
 /* ------------------------------- student experience layer (reference match) */
@@ -388,6 +388,69 @@ input[type="radio"] {
   color: var(--ink);
 }
 .s-title em { font-style: normal; color: var(--muted); font-weight: 500; }
+
+/*
+ * Student hero: a restrained per-letter float for the word "something".
+ * Four alternating letter patterns move up/down and rotate by different amounts,
+ * with a staggered phase so the word ripples gently and continuously (not on
+ * hover). Transform-only motion, relative units, and a reduced-motion fallback.
+ */
+.s-title .s-float { display: inline-block; position: relative; }
+.s-title .s-float-word { display: inline-block; white-space: nowrap; }
+.s-title .s-float-letter {
+  display: inline-block;
+  will-change: transform;
+  text-shadow:
+    0 0 0.2em rgb(255 255 255 / 0.55),
+    0 0 0.5em rgb(199 240 74 / 0.32);
+  animation-duration: 7s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--i) * -0.32s);
+}
+.s-title .s-float-letter:nth-child(4n + 1) { animation-name: s-float-letter-1; }
+.s-title .s-float-letter:nth-child(4n + 2) { animation-name: s-float-letter-2; }
+.s-title .s-float-letter:nth-child(4n + 3) { animation-name: s-float-letter-3; }
+.s-title .s-float-letter:nth-child(4n + 4) { animation-name: s-float-letter-4; }
+@keyframes s-float-letter-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -0.055em, 0) rotate(-1.2deg); }
+}
+@keyframes s-float-letter-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 0.04em, 0) rotate(0.9deg); }
+}
+@keyframes s-float-letter-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -0.04em, 0) rotate(-0.7deg); }
+}
+@keyframes s-float-letter-4 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 0.032em, 0) rotate(0.8deg); }
+}
+
+/* Tiny decorative sparkles around the word; purely ornamental and aria-hidden. */
+.s-title .s-sparkle {
+  position: absolute;
+  z-index: 1;
+  color: #9bdc4a;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 0.55em rgb(199 240 74 / 0.7);
+  animation: s-sparkle 5.2s ease-in-out infinite;
+}
+.s-title .s-sparkle-a { top: -0.16em; right: -0.62em; font-size: 0.23em; }
+.s-title .s-sparkle-b { bottom: -0.24em; left: -0.38em; font-size: 0.16em; animation-delay: -2.1s; }
+.s-title .s-sparkle-c { top: 0.42em; left: -0.72em; font-size: 0.13em; color: #7fbf3c; animation-delay: -3.8s; }
+@keyframes s-sparkle {
+  0%, 100% { opacity: 0.45; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.9); }
+  50% { opacity: 1; transform: translate3d(0, -0.09em, 0) rotate(18deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-title .s-float-letter { animation: none; transform: none; will-change: auto; }
+  .s-title .s-sparkle { animation: none; opacity: 0.55; transform: none; }
+}
 .s-hero {
   position: relative; overflow: hidden; border-radius: 1.6rem; color: var(--forest);
   background: linear-gradient(140deg, #d9fa96 0%, #c6f467 48%, #b0e94c 100%);
@@ -422,3 +485,169 @@ input[type="radio"] {
 }
 .s-nav a[aria-current="page"] { background: var(--lime); color: var(--forest); padding: 0 1.1rem; font-weight: 800; }
 @media (min-width: 1024px) { .s-nav-shell { display: none; } }
+
+/* ---------------------------------------------------------------------------
+   404 — the "4 eye 4" mark. The middle zero is one curious eye that follows
+   the pointer (see components/not-found-eye.tsx) and blinks now and then.
+   All sizes are in em so the mark scales with the clamp() font-size.
+   --------------------------------------------------------------------------- */
+.nf-eye-big {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0 0.06em;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 36%, #ffffff 0%, #ffffff 60%, var(--color-mint-50) 100%);
+  box-shadow:
+    inset 0 0 0 0.062em rgb(31 44 37 / 0.26),
+    0 0.05em 0.18em -0.06em rgb(31 44 37 / 0.3);
+  transform: translateY(0.015em);
+}
+.nf-iris-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: nf-idle 11s ease-in-out infinite;
+}
+.nf-iris-wrap.is-tracking { animation: none; }
+.nf-iris {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 0.54em;
+  height: 0.54em;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 38%, #3f7146 0%, var(--forest) 70%);
+  box-shadow: inset 0 0 0.06em rgb(0 0 0 / 0.35);
+}
+.nf-pupil-big {
+  position: absolute;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 999px;
+  background: #0b1512;
+  transition: transform 0.08s linear;
+}
+.nf-glint {
+  position: absolute;
+  top: 0.075em;
+  right: 0.12em;
+  width: 0.095em;
+  height: 0.095em;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+}
+.nf-lid-big {
+  position: absolute;
+  inset: -0.01em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 56%, var(--color-mint-50) 100%);
+  transform: scaleY(0);
+  transform-origin: center;
+  animation: nf-blink 8.5s ease-in-out infinite;
+}
+.nf-word:hover .nf-iris { box-shadow: inset 0 0 0.06em rgb(0 0 0 / 0.35), 0 0 0 0.03em var(--color-lime-300, #d9f79a); }
+@keyframes nf-blink {
+  0%, 89%, 100% { transform: scaleY(0); }
+  92%, 96% { transform: scaleY(1); }
+}
+@keyframes nf-idle {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(-0.03em, 0.02em); }
+  62% { transform: translate(0.035em, -0.018em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-iris-wrap, .nf-lid-big { animation: none; }
+  .nf-pupil-big { transition: none; }
+}
+
+/* Action submit pending indicator (not a page-loading screen). */
+.nabta-button-spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.1em;
+  vertical-align: -0.12em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: rot55 0.8s linear infinite;
+}
+@keyframes rot55 { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .nabta-button-spinner { animation: none; }
+}
+/* Authentication and onboarding surfaces: NABTA's first scoped dark theme. */
+.auth-theme {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .auth-theme {
+    --color-canvas: #07140f;
+    --color-ink: #eef7ef;
+    --color-ink-soft: #c8dbce;
+    --color-ink-muted: #91aa9b;
+    --color-surface: #0d2118;
+    --color-surface-muted: #122b20;
+    --color-line: #294538;
+    --color-line-strong: #3b5a4a;
+    --color-lime-soft: #1b3a28;
+    --color-forest-800: #c7f04a;
+    --color-forest-900: #07140f;
+    color-scheme: dark;
+    background-color: var(--color-canvas) !important;
+    background-image: none !important;
+    color: var(--color-ink);
+  }
+
+  .auth-theme .nb-card,
+  .auth-theme .bg-white,
+  .auth-theme .bg-white\/80,
+  .auth-theme .bg-white\/5 {
+    background-color: #0d2118 !important;
+    border-color: var(--color-line) !important;
+  }
+
+  .auth-theme .bg-surface-muted,
+  .auth-theme .bg-lime-soft {
+    background-color: var(--color-surface-muted) !important;
+  }
+
+  .auth-theme .nb-input {
+    background-color: #10291d;
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+
+  .auth-theme .nb-input::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  .auth-theme .text-forest-800,
+  .auth-theme .text-forest-700 {
+    color: #c7f04a !important;
+  }
+
+  .auth-theme .text-ink-muted {
+    color: var(--color-ink-muted);
+  }
+
+  .auth-theme .bg-lime,
+  .auth-theme .bg-forest-800,
+  .auth-theme .bg-lime-500 {
+    color: #07140f;
+  }
+
+  .auth-theme .border-line,
+  .auth-theme .border-line-strong {
+    border-color: var(--color-line);
+  }
+
+  .auth-theme .shadow-\[0_30px_80px_-50px_rgba\(19\,58\,39\,0\.5\)\] {
+    box-shadow: 0 30px 80px -50px rgb(0 0 0 / 0.8);
+  }
+}

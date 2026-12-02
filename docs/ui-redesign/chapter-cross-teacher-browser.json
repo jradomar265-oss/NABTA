@@ -1,0 +1,14 @@
+{
+  "aLogin": "http://localhost:3001/teacher",
+  "failedMove": {
+    "submitted": true,
+    "url": "http://localhost:3001/teacher/chapters",
+    "text": "NABTA\nMs. Layla\nSign out\n\nCURRICULUM\n\nChapters\n\nOrganize your lessons into ordered chapters. Lessons and student progress stay exactly as they are.\n\nBack to dashboard\nCreate a chapter\nCreate chapter\nChapter 1\n100 XP target\nQA Sec A Source\n\nA source\n\n1 lessons · 1 classroom assignments across this page\n\n↑\n↓\nFood chains and energy transfer\nRemove\nAdd an existing lesson…\nB1 signed Mock fixture\nProducers and consumers\nEnergy pyramids\nAdd lesson\nEdit chapter\nChapter 2\n100 XP target\nQA Sec A Target\n\nA target\n\n0 lessons · 1 classroom assignments across this page\n\n↑\n↓\n\nNo lessons in this chapter yet.\n\nAdd an existing lesson…\nB1 signed Mock fixture\nProducers and consumers\nEnergy pyramids\nAdd lesson\nMove a lesson from another chapter…\nFood chains and energy transfer — QA Sec A Source\nMove here\nEdit chapter\nOverview\nLearning analytics\nMy classrooms\nLessons"
+  },
+  "bLogin": "http://localhost:3001/teacher",
+  "bView": {
+    "url": "http://localhost:3001/teacher/chapters",
+    "text": "NABTA\nteacherb-sec\nSign out\n\nCURRICULUM\n\nChapters\n\nOrganize your lessons into ordered chapters. Lessons and student progress stay exactly as they are.\n\nBack to dashboard\nCreate a chapter\nCreate chapter\nChapter 1\n100 XP target\nQA Sec B Chapter\n\nB chapter\n\n0 lessons · 0 classroom assignments across this page\n\n↑\n↓\n\nNo lessons in this chapter yet.\n\nAll available lessons are already organized.\n\nEdit chapter\nOverview\nLearning analytics\nMy classrooms\nLessons",
+    "hasA": false
+  }
+}

@@ -1,0 +1,1812 @@
+[
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Bricks_01-Sheet.png",
+  "w": 64,
+  "h": 96,
+  "g": 0.0,
+  "d": 0.413265306122449,
+  "k": 0.288265306122449,
+  "t": 0.04336734693877551,
+  "score": 0.6
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Bricks_03-Sheet.png",
+  "w": 96,
+  "h": 128,
+  "g": 0.0,
+  "d": 0.48086734693877553,
+  "k": 0.2193877551020408,
+  "t": 0.08545918367346939,
+  "score": 0.5693877551020408
+ },
+ {
+  "path": "Environment\\Tilesets\\Wall_Variations.png",
+  "w": 256,
+  "h": 480,
+  "g": 0.07397959183673469,
+  "d": 0.2423469387755102,
+  "k": 0.34183673469387754,
+  "t": 0.04591836734693878,
+  "score": 0.5663265306122449
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Bricks_02-Sheet.png",
+  "w": 96,
+  "h": 128,
+  "g": 0.0,
+  "d": 0.3252551020408163,
+  "k": 0.20408163265306123,
+  "t": 0.036989795918367346,
+  "score": 0.5293367346938775
+ },
+ {
+  "path": "MockUps\\Tavern.png",
+  "w": 1280,
+  "h": 1280,
+  "g": 0.01913265306122449,
+  "d": 0.2538265306122449,
+  "k": 0.4961734693877551,
+  "t": 0.1951530612244898,
+  "score": 0.5229591836734694
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Cooker\\Cooker_03-Sheet.png",
+  "w": 192,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.25,
+  "k": 0.4489795918367347,
+  "t": 0.03571428571428571,
+  "score": 0.5
+ },
+ {
+  "path": "Environment\\Tilesets\\Wall_Tiles.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.011479591836734694,
+  "d": 0.28188775510204084,
+  "k": 0.1747448979591837,
+  "t": 0.11096938775510204,
+  "score": 0.4681122448979592
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_01\\Size_05.png",
+  "w": 448,
+  "h": 368,
+  "g": 0.06377551020408163,
+  "d": 0.20153061224489796,
+  "k": 0.1568877551020408,
+  "t": 0.03316326530612245,
+  "score": 0.42219387755102045
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Sawmill\\Level_2-Sheet.png",
+  "w": 640,
+  "h": 512,
+  "g": 0.0,
+  "d": 0.20535714285714285,
+  "k": 0.20790816326530612,
+  "t": 0.0,
+  "score": 0.41326530612244894
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_01\\Size_03.png",
+  "w": 208,
+  "h": 192,
+  "g": 0.08163265306122448,
+  "d": 0.22193877551020408,
+  "k": 0.10714285714285714,
+  "t": 0.03826530612244898,
+  "score": 0.4107142857142857
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Warrior\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.18239795918367346,
+  "d": 0.06505102040816327,
+  "k": 0.14158163265306123,
+  "t": 0.007653061224489796,
+  "score": 0.389030612244898
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Sawmill\\Level_1.png",
+  "w": 32,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.20790816326530612,
+  "k": 0.17346938775510204,
+  "t": 0.0,
+  "score": 0.38137755102040816
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Alchemy\\Alchemy_Table_02-Sheet.png",
+  "w": 528,
+  "h": 320,
+  "g": 0.021683673469387755,
+  "d": 0.12755102040816327,
+  "k": 0.2181122448979592,
+  "t": 0.09948979591836735,
+  "score": 0.3673469387755102
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Alchemy\\Alchemy_Table_03-Sheet.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.026785714285714284,
+  "d": 0.14158163265306123,
+  "k": 0.1875,
+  "t": 0.061224489795918366,
+  "score": 0.35586734693877553
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.21173469387755103,
+  "d": 0.08163265306122448,
+  "k": 0.05739795918367347,
+  "t": 0.0,
+  "score": 0.350765306122449
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_01\\Size_04.png",
+  "w": 368,
+  "h": 256,
+  "g": 0.06377551020408163,
+  "d": 0.19770408163265307,
+  "k": 0.08418367346938775,
+  "t": 0.03571428571428571,
+  "score": 0.34566326530612246
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Rogue\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.14668367346938777,
+  "d": 0.14030612244897958,
+  "k": 0.05739795918367347,
+  "t": 0.0,
+  "score": 0.34438775510204084
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Cooker\\Cooker_04-Sheet.png",
+  "w": 320,
+  "h": 80,
+  "g": 0.0,
+  "d": 0.09311224489795919,
+  "k": 0.413265306122449,
+  "t": 0.017857142857142856,
+  "score": 0.3431122448979592
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Furnace.png",
+  "w": 192,
+  "h": 384,
+  "g": 0.0,
+  "d": 0.09311224489795919,
+  "k": 0.3022959183673469,
+  "t": 0.01020408163265306,
+  "score": 0.3431122448979592
+ },
+ {
+  "path": "Environment\\Structures\\Buildings\\Interior\\Interior_Walls_01.png",
+  "w": 656,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.1568877551020408,
+  "k": 0.1760204081632653,
+  "t": 0.02806122448979592,
+  "score": 0.33290816326530615
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Workbench\\Workbench.png",
+  "w": 192,
+  "h": 352,
+  "g": 0.002551020408163265,
+  "d": 0.07397959183673469,
+  "k": 0.3469387755102041,
+  "t": 0.0012755102040816326,
+  "score": 0.326530612244898
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Sawmill\\Level_3-Sheet.png",
+  "w": 896,
+  "h": 640,
+  "g": 0.0,
+  "d": 0.1760204081632653,
+  "k": 0.14923469387755103,
+  "t": 0.0,
+  "score": 0.3252551020408163
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Butchery\\Butchery_04.png",
+  "w": 80,
+  "h": 80,
+  "g": 0.0,
+  "d": 0.18239795918367346,
+  "k": 0.1377551020408163,
+  "t": 0.044642857142857144,
+  "score": 0.3201530612244898
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_02\\Size_02.png",
+  "w": 128,
+  "h": 96,
+  "g": 0.11224489795918367,
+  "d": 0.03571428571428571,
+  "k": 0.14795918367346939,
+  "t": 0.06377551020408163,
+  "score": 0.29591836734693877
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Iron_01-Sheet.png",
+  "w": 64,
+  "h": 96,
+  "g": 0.0,
+  "d": 0.04336734693877551,
+  "k": 0.6301020408163265,
+  "t": 0.05612244897959184,
+  "score": 0.29336734693877553
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Iron_02-Sheet.png",
+  "w": 96,
+  "h": 128,
+  "g": 0.0,
+  "d": 0.04336734693877551,
+  "k": 0.48214285714285715,
+  "t": 0.02040816326530612,
+  "score": 0.29336734693877553
+ },
+ {
+  "path": "Environment\\Tilesets\\Dungeon_Tiles.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.007653061224489796,
+  "d": 0.02806122448979592,
+  "k": 0.31505102040816324,
+  "t": 0.044642857142857144,
+  "score": 0.2857142857142857
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Alchemy\\Alchemy_Table_01-Sheet.png",
+  "w": 192,
+  "h": 704,
+  "g": 0.003826530612244898,
+  "d": 0.08163265306122448,
+  "k": 0.19642857142857142,
+  "t": 0.03826530612244898,
+  "score": 0.2818877551020408
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Sawmill\\Base.png",
+  "w": 256,
+  "h": 144,
+  "g": 0.0,
+  "d": 0.13903061224489796,
+  "k": 0.14158163265306123,
+  "t": 0.0,
+  "score": 0.2806122448979592
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_02\\Size_05.png",
+  "w": 288,
+  "h": 320,
+  "g": 0.17219387755102042,
+  "d": 0.008928571428571428,
+  "k": 0.09693877551020408,
+  "t": 0.09311224489795919,
+  "score": 0.2780612244897959
+ },
+ {
+  "path": "Environment\\Structures\\Buildings\\Interior\\Interior_Props_01.png",
+  "w": 608,
+  "h": 384,
+  "g": 0.01020408163265306,
+  "d": 0.0778061224489796,
+  "k": 0.19005102040816327,
+  "t": 0.07270408163265306,
+  "score": 0.2780612244897959
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Anvil\\Anvil_02-Sheet.png",
+  "w": 480,
+  "h": 480,
+  "g": 0.0,
+  "d": 0.09948979591836735,
+  "k": 0.17346938775510204,
+  "t": 0.0012755102040816326,
+  "score": 0.2729591836734694
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_01-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.021683673469387755,
+  "k": 0.3520408163265306,
+  "t": 0.04974489795918367,
+  "score": 0.27168367346938777
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_02-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.02040816326530612,
+  "k": 0.3163265306122449,
+  "t": 0.04591836734693878,
+  "score": 0.27040816326530615
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Rogue\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.12372448979591837,
+  "k": 0.14540816326530612,
+  "t": 0.12755102040816327,
+  "score": 0.26913265306122447
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Iron_03-Sheet.png",
+  "w": 96,
+  "h": 128,
+  "g": 0.0,
+  "d": 0.01913265306122449,
+  "k": 0.7168367346938775,
+  "t": 0.04974489795918367,
+  "score": 0.26913265306122447
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Mage\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.18877551020408162,
+  "k": 0.07908163265306123,
+  "t": 0.05739795918367347,
+  "score": 0.26785714285714285
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_02\\Size_04.png",
+  "w": 192,
+  "h": 224,
+  "g": 0.1556122448979592,
+  "d": 0.011479591836734694,
+  "k": 0.10076530612244898,
+  "t": 0.07397959183673469,
+  "score": 0.26785714285714285
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_03-export.png",
+  "w": 192,
+  "h": 288,
+  "g": 0.04591836734693878,
+  "d": 0.09183673469387756,
+  "k": 0.1288265306122449,
+  "t": 0.09948979591836735,
+  "score": 0.26658163265306123
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_03.png",
+  "w": 192,
+  "h": 288,
+  "g": 0.04591836734693878,
+  "d": 0.09183673469387756,
+  "k": 0.1288265306122449,
+  "t": 0.09948979591836735,
+  "score": 0.26658163265306123
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Stone_01-Sheet.png",
+  "w": 64,
+  "h": 96,
+  "g": 0.0,
+  "d": 0.015306122448979591,
+  "k": 0.6135204081632653,
+  "t": 0.039540816326530615,
+  "score": 0.2653061224489796
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Shaman\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.10076530612244898,
+  "d": 0.08801020408163265,
+  "k": 0.07397959183673469,
+  "t": 0.0625,
+  "score": 0.2627551020408163
+ },
+ {
+  "path": "Environment\\Props\\Static\\Pan.png",
+  "w": 160,
+  "h": 176,
+  "g": 0.0,
+  "d": 0.011479591836734694,
+  "k": 0.26403061224489793,
+  "t": 0.007653061224489796,
+  "score": 0.2614795918367347
+ },
+ {
+  "path": "Environment\\Structures\\Buildings\\Roofs.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.09311224489795919,
+  "d": 0.1364795918367347,
+  "k": 0.03188775510204082,
+  "t": 0.006377551020408163,
+  "score": 0.2614795918367347
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Stone_03-Sheet.png",
+  "w": 96,
+  "h": 128,
+  "g": 0.0,
+  "d": 0.008928571428571428,
+  "k": 0.5714285714285714,
+  "t": 0.026785714285714284,
+  "score": 0.25892857142857145
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_02\\Size_03.png",
+  "w": 144,
+  "h": 160,
+  "g": 0.1760204081632653,
+  "d": 0.01913265306122449,
+  "k": 0.0625,
+  "t": 0.0778061224489796,
+  "score": 0.25765306122448983
+ },
+ {
+  "path": "Environment\\Props\\Animated\\Pan_02-Sheet.png",
+  "w": 64,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.006377551020408163,
+  "k": 0.29464285714285715,
+  "t": 0.02040816326530612,
+  "score": 0.25637755102040816
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Furnace\\Stone_02-Sheet.png",
+  "w": 96,
+  "h": 128,
+  "g": 0.0,
+  "d": 0.006377551020408163,
+  "k": 0.39285714285714285,
+  "t": 0.02423469387755102,
+  "score": 0.25637755102040816
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_10-Sheet.png",
+  "w": 192,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.002551020408163265,
+  "k": 0.4145408163265306,
+  "t": 0.08801020408163265,
+  "score": 0.25255102040816324
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_09-Sheet.png",
+  "w": 320,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.0012755102040816326,
+  "k": 0.43494897959183676,
+  "t": 0.08163265306122448,
+  "score": 0.2512755102040816
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_02.png",
+  "w": 128,
+  "h": 160,
+  "g": 0.036989795918367346,
+  "d": 0.07397959183673469,
+  "k": 0.13903061224489796,
+  "t": 0.07653061224489796,
+  "score": 0.25
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Base\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.11607142857142858,
+  "k": 0.13010204081632654,
+  "t": 0.012755102040816327,
+  "score": 0.2461734693877551
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_05.png",
+  "w": 384,
+  "h": 512,
+  "g": 0.03188775510204082,
+  "d": 0.09566326530612244,
+  "k": 0.11734693877551021,
+  "t": 0.08163265306122448,
+  "score": 0.24489795918367346
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_04-export-export.png",
+  "w": 288,
+  "h": 416,
+  "g": 0.04336734693877551,
+  "d": 0.09311224489795919,
+  "k": 0.10076530612244898,
+  "t": 0.11607142857142858,
+  "score": 0.2372448979591837
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_04-export.png",
+  "w": 288,
+  "h": 416,
+  "g": 0.04336734693877551,
+  "d": 0.09311224489795919,
+  "k": 0.10076530612244898,
+  "t": 0.11607142857142858,
+  "score": 0.2372448979591837
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Cooking Station.png",
+  "w": 288,
+  "h": 224,
+  "g": 0.0,
+  "d": 0.07397959183673469,
+  "k": 0.16326530612244897,
+  "t": 0.02295918367346939,
+  "score": 0.23724489795918366
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_03-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.14285714285714285,
+  "k": 0.08163265306122448,
+  "t": 0.061224489795918366,
+  "score": 0.22448979591836732
+ },
+ {
+  "path": "Environment\\Props\\Animated\\Pan_04-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.0778061224489796,
+  "k": 0.1441326530612245,
+  "t": 0.0,
+  "score": 0.22193877551020408
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Warrior\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.03316326530612245,
+  "k": 0.1875,
+  "t": 0.05994897959183673,
+  "score": 0.22066326530612246
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_01\\Size_02.png",
+  "w": 256,
+  "h": 128,
+  "g": 0.03188775510204082,
+  "d": 0.07270408163265306,
+  "k": 0.1096938775510204,
+  "t": 0.02040816326530612,
+  "score": 0.2142857142857143
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Anvil\\Anvil_01-Sheet.png",
+  "w": 512,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.09948979591836735,
+  "k": 0.11352040816326531,
+  "t": 0.0,
+  "score": 0.21301020408163265
+ },
+ {
+  "path": "Environment\\Tilesets\\Floors_Tiles.png",
+  "w": 400,
+  "h": 416,
+  "g": 0.04591836734693878,
+  "d": 0.12755102040816327,
+  "k": 0.03826530612244898,
+  "t": 0.044642857142857144,
+  "score": 0.211734693877551
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Anvil\\Anvil_03-Sheet.png",
+  "w": 768,
+  "h": 560,
+  "g": 0.0,
+  "d": 0.011479591836734694,
+  "k": 0.1836734693877551,
+  "t": 0.00510204081632653,
+  "score": 0.1951530612244898
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Butchery\\Butchery_03.png",
+  "w": 80,
+  "h": 80,
+  "g": 0.0,
+  "d": 0.11352040816326531,
+  "k": 0.08163265306122448,
+  "t": 0.03571428571428571,
+  "score": 0.19515306122448978
+ },
+ {
+  "path": "Entities\\Npc's\\Knight\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.030612244897959183,
+  "k": 0.15433673469387754,
+  "t": 0.0,
+  "score": 0.18494897959183673
+ },
+ {
+  "path": "Weapons\\Wood\\Wood.png",
+  "w": 192,
+  "h": 112,
+  "g": 0.0,
+  "d": 0.14158163265306123,
+  "k": 0.039540816326530615,
+  "t": 0.0,
+  "score": 0.18112244897959184
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Estructure.png",
+  "w": 288,
+  "h": 224,
+  "g": 0.0,
+  "d": 0.06377551020408163,
+  "k": 0.11607142857142858,
+  "t": 0.00510204081632653,
+  "score": 0.17984693877551022
+ },
+ {
+  "path": "Environment\\Structures\\Buildings\\Walls.png",
+  "w": 672,
+  "h": 800,
+  "g": 0.0,
+  "d": 0.10841836734693877,
+  "k": 0.07015306122448979,
+  "t": 0.030612244897959183,
+  "score": 0.17857142857142855
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Grill\\Grill_04-Sheet.png",
+  "w": 320,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.07142857142857142,
+  "k": 0.10714285714285714,
+  "t": 0.00510204081632653,
+  "score": 0.17857142857142855
+ },
+ {
+  "path": "Environment\\Props\\Static\\Trees\\Model_03\\Size_04.png",
+  "w": 400,
+  "h": 416,
+  "g": 0.036989795918367346,
+  "d": 0.06377551020408163,
+  "k": 0.07653061224489796,
+  "t": 0.07908163265306123,
+  "score": 0.17729591836734693
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Anvil\\Anvil.png",
+  "w": 272,
+  "h": 160,
+  "g": 0.0,
+  "d": 0.061224489795918366,
+  "k": 0.11479591836734694,
+  "t": 0.0,
+  "score": 0.1760204081632653
+ },
+ {
+  "path": "Weapons\\Hands\\Hands.png",
+  "w": 32,
+  "h": 96,
+  "g": 0.0625,
+  "d": 0.05229591836734694,
+  "k": 0.058673469387755105,
+  "t": 0.01020408163265306,
+  "score": 0.17346938775510204
+ },
+ {
+  "path": "Environment\\Props\\Animated\\Pan_03-Sheet.png",
+  "w": 384,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.05994897959183673,
+  "k": 0.10714285714285714,
+  "t": 0.0,
+  "score": 0.16709183673469385
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_07-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.026785714285714284,
+  "k": 0.1377551020408163,
+  "t": 0.04974489795918367,
+  "score": 0.1645408163265306
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire.png",
+  "w": 64,
+  "h": 384,
+  "g": 0.0,
+  "d": 0.04846938775510204,
+  "k": 0.11352040816326531,
+  "t": 0.008928571428571428,
+  "score": 0.16198979591836735
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Butchery\\Butchery_02.png",
+  "w": 64,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.10076530612244898,
+  "k": 0.058673469387755105,
+  "t": 0.016581632653061226,
+  "score": 0.15943877551020408
+ },
+ {
+  "path": "Environment\\Props\\Animated\\Pan_01-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.006377551020408163,
+  "k": 0.14923469387755103,
+  "t": 0.02040816326530612,
+  "score": 0.1556122448979592
+ },
+ {
+  "path": "Entities\\Npc's\\Wizzard\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.07015306122448979,
+  "k": 0.07653061224489796,
+  "t": 0.1913265306122449,
+  "score": 0.14668367346938777
+ },
+ {
+  "path": "Entities\\Npc's\\Rogue\\Idle\\Idle-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.09438775510204081,
+  "t": 0.22321428571428573,
+  "score": 0.14030612244897958
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_04-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.09056122448979592,
+  "k": 0.03571428571428571,
+  "t": 0.13392857142857142,
+  "score": 0.12627551020408162
+ },
+ {
+  "path": "Environment\\Structures\\Buildings\\Props.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.003826530612244898,
+  "d": 0.061224489795918366,
+  "k": 0.05739795918367347,
+  "t": 0.007653061224489796,
+  "score": 0.12244897959183673
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Grill\\Grill_03-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.039540816326530615,
+  "k": 0.08290816326530612,
+  "t": 0.00510204081632653,
+  "score": 0.12244897959183673
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Slice_Base\\Slice_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.06505102040816327,
+  "k": 0.05357142857142857,
+  "t": 0.0,
+  "score": 0.11862244897959184
+ },
+ {
+  "path": "Environment\\Props\\Static\\Meat.png",
+  "w": 192,
+  "h": 144,
+  "g": 0.0,
+  "d": 0.07142857142857142,
+  "k": 0.044642857142857144,
+  "t": 0.011479591836734694,
+  "score": 0.11607142857142858
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Grill\\Grill_01-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.0625,
+  "k": 0.05229591836734694,
+  "t": 0.0,
+  "score": 0.11479591836734694
+ },
+ {
+  "path": "Environment\\Props\\Static\\Rocks.png",
+  "w": 208,
+  "h": 304,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.06760204081632654,
+  "t": 0.007653061224489796,
+  "score": 0.11352040816326531
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_08-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.025510204081632654,
+  "k": 0.08290816326530612,
+  "t": 0.06505102040816327,
+  "score": 0.10841836734693877
+ },
+ {
+  "path": "Environment\\Props\\Static\\Vegetation.png",
+  "w": 400,
+  "h": 432,
+  "g": 0.02295918367346939,
+  "d": 0.05102040816326531,
+  "k": 0.03316326530612245,
+  "t": 0.03826530612244898,
+  "score": 0.10714285714285715
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Grill\\Grill_02-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.03316326530612245,
+  "k": 0.07142857142857142,
+  "t": 0.00510204081632653,
+  "score": 0.10459183673469388
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Butchery\\Butchery_01-Sheet.png",
+  "w": 64,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.061224489795918366,
+  "k": 0.04081632653061224,
+  "t": 0.003826530612244898,
+  "score": 0.10204081632653061
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Pierce_Base\\Pierce_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05357142857142857,
+  "k": 0.04591836734693878,
+  "t": 0.0,
+  "score": 0.09948979591836735
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Warrior\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.042091836734693876,
+  "d": 0.008928571428571428,
+  "k": 0.04591836734693878,
+  "t": 0.00510204081632653,
+  "score": 0.09693877551020408
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Slice_Base\\Slice_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.044642857142857144,
+  "k": 0.05102040816326531,
+  "t": 0.0,
+  "score": 0.09566326530612246
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Fishing_Base\\Fishing_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.03443877551020408,
+  "k": 0.061224489795918366,
+  "t": 0.0,
+  "score": 0.09566326530612244
+ },
+ {
+  "path": "Entities\\Npc's\\Knight\\Death\\Death-Sheet.png",
+  "w": 288,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.016581632653061226,
+  "k": 0.0778061224489796,
+  "t": 0.0,
+  "score": 0.09438775510204082
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Watering_Base\\Watering_Up-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.04591836734693878,
+  "t": 0.0,
+  "score": 0.09183673469387756
+ },
+ {
+  "path": "Environment\\Tilesets\\Water_tiles.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.061224489795918366,
+  "d": 0.030612244897959183,
+  "k": 0.0,
+  "t": 0.0,
+  "score": 0.09183673469387754
+ },
+ {
+  "path": "Entities\\Npc's\\Wizzard\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.047193877551020405,
+  "k": 0.04336734693877551,
+  "t": 0.0778061224489796,
+  "score": 0.09056122448979592
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Crush_Base\\Crush_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.039540816326530615,
+  "k": 0.04974489795918367,
+  "t": 0.0012755102040816326,
+  "score": 0.08928571428571429
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Watering_Base\\Watering_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.03826530612244898,
+  "k": 0.05102040816326531,
+  "t": 0.0,
+  "score": 0.08928571428571429
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Watering_Base\\Watering_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04846938775510204,
+  "k": 0.03826530612244898,
+  "t": 0.0,
+  "score": 0.08673469387755102
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Rogue\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.017857142857142856,
+  "d": 0.042091836734693876,
+  "k": 0.026785714285714284,
+  "t": 0.0,
+  "score": 0.08673469387755102
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_05-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.030612244897959183,
+  "k": 0.05612244897959184,
+  "t": 0.04591836734693878,
+  "score": 0.08673469387755102
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Fishing_Base\\Fishing_Up-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.039540816326530615,
+  "t": 0.0,
+  "score": 0.08545918367346939
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Collect_Base\\Collect_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05229591836734694,
+  "k": 0.03188775510204082,
+  "t": 0.0,
+  "score": 0.08418367346938777
+ },
+ {
+  "path": "Entities\\Npc's\\Rogue\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.016581632653061226,
+  "k": 0.06760204081632654,
+  "t": 0.061224489795918366,
+  "score": 0.08418367346938777
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Collect_Base\\Collect_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.0548469387755102,
+  "k": 0.02806122448979592,
+  "t": 0.0,
+  "score": 0.08290816326530612
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Run\\Carry_Run_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.044642857142857144,
+  "k": 0.036989795918367346,
+  "t": 0.0,
+  "score": 0.0816326530612245
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Pierce_Base\\Pierce_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.047193877551020405,
+  "k": 0.03443877551020408,
+  "t": 0.0,
+  "score": 0.08163265306122448
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.05229591836734694,
+  "d": 0.007653061224489796,
+  "k": 0.02040816326530612,
+  "t": 0.0,
+  "score": 0.08035714285714286
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Mage\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04081632653061224,
+  "k": 0.039540816326530615,
+  "t": 0.02295918367346939,
+  "score": 0.08035714285714285
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Death_Base\\Death_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05612244897959184,
+  "k": 0.02295918367346939,
+  "t": 0.0,
+  "score": 0.07908163265306123
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Run_Base\\Run_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.047193877551020405,
+  "k": 0.03188775510204082,
+  "t": 0.0,
+  "score": 0.07908163265306123
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Walk\\Carry_Walk_Up-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.06887755102040816,
+  "k": 0.01020408163265306,
+  "t": 0.0,
+  "score": 0.07908163265306122
+ },
+ {
+  "path": "Environment\\Props\\Static\\Farm.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.02295918367346939,
+  "d": 0.021683673469387755,
+  "k": 0.03316326530612245,
+  "t": 0.03571428571428571,
+  "score": 0.0778061224489796
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Cooker\\Cooker_01.png",
+  "w": 64,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.021683673469387755,
+  "k": 0.05612244897959184,
+  "t": 0.0,
+  "score": 0.0778061224489796
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Run\\Carry_Run_Up-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05994897959183673,
+  "k": 0.016581632653061226,
+  "t": 0.0,
+  "score": 0.07653061224489796
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Death_Base\\Death_Up-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05357142857142857,
+  "k": 0.02295918367346939,
+  "t": 0.0,
+  "score": 0.07653061224489796
+ },
+ {
+  "path": "Environment\\Props\\Animated\\Pan_05-Sheet.png",
+  "w": 256,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.0,
+  "k": 0.07653061224489796,
+  "t": 0.0,
+  "score": 0.07653061224489796
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Crush_Base\\Crush_Up-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.039540816326530615,
+  "k": 0.03571428571428571,
+  "t": 0.0,
+  "score": 0.07525510204081633
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Walk\\Carry_Walk_Down-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05102040816326531,
+  "k": 0.02295918367346939,
+  "t": 0.0,
+  "score": 0.07397959183673469
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Run_Base\\Run_Up-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05357142857142857,
+  "k": 0.02040816326530612,
+  "t": 0.0,
+  "score": 0.07397959183673469
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Walk_Base\\Walk_Down-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04974489795918367,
+  "k": 0.02423469387755102,
+  "t": 0.0,
+  "score": 0.07397959183673469
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Walk_Base\\Walk_Up-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05612244897959184,
+  "k": 0.017857142857142856,
+  "t": 0.0,
+  "score": 0.07397959183673469
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Run\\Carry_Run_Down-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05229591836734694,
+  "k": 0.02040816326530612,
+  "t": 0.0,
+  "score": 0.07270408163265306
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Walk\\Carry_Walk_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.0548469387755102,
+  "k": 0.017857142857142856,
+  "t": 0.0,
+  "score": 0.07270408163265306
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Collect_Base\\Collect_Up-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04974489795918367,
+  "k": 0.02295918367346939,
+  "t": 0.0,
+  "score": 0.07270408163265306
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.04974489795918367,
+  "d": 0.008928571428571428,
+  "k": 0.01403061224489796,
+  "t": 0.0012755102040816326,
+  "score": 0.07270408163265306
+ },
+ {
+  "path": "Weapons\\Bone\\Bone.png",
+  "w": 224,
+  "h": 144,
+  "g": 0.0,
+  "d": 0.05229591836734694,
+  "k": 0.02040816326530612,
+  "t": 0.03316326530612245,
+  "score": 0.07270408163265306
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Hit_Base\\Hit_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04974489795918367,
+  "k": 0.021683673469387755,
+  "t": 0.0,
+  "score": 0.07142857142857142
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Cooking Station\\Cooker\\Cooker_02.png",
+  "w": 64,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.0,
+  "k": 0.07142857142857142,
+  "t": 0.0,
+  "score": 0.07142857142857142
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Death_Base\\Death_Side-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.042091836734693876,
+  "k": 0.026785714285714284,
+  "t": 0.0,
+  "score": 0.06887755102040816
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Walk_Base\\Walk_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.039540816326530615,
+  "k": 0.02806122448979592,
+  "t": 0.0,
+  "score": 0.06760204081632654
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Rogue\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.02806122448979592,
+  "d": 0.02295918367346939,
+  "k": 0.016581632653061226,
+  "t": 0.0,
+  "score": 0.06760204081632654
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Crush_Base\\Crush_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.039540816326530615,
+  "k": 0.026785714285714284,
+  "t": 0.0,
+  "score": 0.0663265306122449
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Fishing_Base\\Fishing_Down-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.042091836734693876,
+  "k": 0.02423469387755102,
+  "t": 0.0,
+  "score": 0.06632653061224489
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Idle\\Carry_Idle_Up-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.01913265306122449,
+  "t": 0.0,
+  "score": 0.06505102040816327
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Idle_Base\\Idle_Up-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.01913265306122449,
+  "t": 0.0,
+  "score": 0.06505102040816327
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Run_Base\\Run_Down-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04336734693877551,
+  "k": 0.021683673469387755,
+  "t": 0.0,
+  "score": 0.06505102040816327
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Base\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.026785714285714284,
+  "k": 0.03826530612244898,
+  "t": 0.0,
+  "score": 0.06505102040816327
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_A\\Walk_Hold\\Walk_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.007653061224489796,
+  "k": 0.05739795918367347,
+  "t": 0.01913265306122449,
+  "score": 0.06505102040816327
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_B\\Walk_Hold\\Walk_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.007653061224489796,
+  "k": 0.05739795918367347,
+  "t": 0.01913265306122449,
+  "score": 0.06505102040816327
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Rogue\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.01403061224489796,
+  "k": 0.04974489795918367,
+  "t": 0.02423469387755102,
+  "score": 0.06377551020408163
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Warrior\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 48,
+  "g": 0.0,
+  "d": 0.021683673469387755,
+  "k": 0.04081632653061224,
+  "t": 0.016581632653061226,
+  "score": 0.0625
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Peasant_A\\Walk\\Walk-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.016581632653061226,
+  "k": 0.044642857142857144,
+  "t": 0.011479591836734694,
+  "score": 0.061224489795918366
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Fire_01-Sheet.png",
+  "w": 128,
+  "h": 48,
+  "g": 0.0,
+  "d": 0.05994897959183673,
+  "k": 0.0,
+  "t": 0.07397959183673469,
+  "score": 0.05994897959183673
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Slice_Base\\Slice_Up-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.030612244897959183,
+  "k": 0.02806122448979592,
+  "t": 0.0,
+  "score": 0.0586734693877551
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Shaman\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.008928571428571428,
+  "d": 0.02295918367346939,
+  "k": 0.02423469387755102,
+  "t": 0.02295918367346939,
+  "score": 0.05612244897959184
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Rogue\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.021683673469387755,
+  "k": 0.03443877551020408,
+  "t": 0.04081632653061224,
+  "score": 0.05612244897959183
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Warrior\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.008928571428571428,
+  "k": 0.047193877551020405,
+  "t": 0.015306122448979591,
+  "score": 0.05612244897959183
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Idle\\Carry_Idle_Down-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.008928571428571428,
+  "t": 0.0,
+  "score": 0.05484693877551021
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Hit_Base\\Hit_Down-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.008928571428571428,
+  "t": 0.0,
+  "score": 0.05484693877551021
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Hit_Base\\Hit_Up-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.008928571428571428,
+  "t": 0.0,
+  "score": 0.05484693877551021
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Idle_Base\\Idle_Down-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.04591836734693878,
+  "k": 0.008928571428571428,
+  "t": 0.0,
+  "score": 0.05484693877551021
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Carry_Idle\\Carry_Idle_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05102040816326531,
+  "k": 0.003826530612244898,
+  "t": 0.0,
+  "score": 0.0548469387755102
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Idle_Base\\Idle_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.05102040816326531,
+  "k": 0.003826530612244898,
+  "t": 0.0,
+  "score": 0.0548469387755102
+ },
+ {
+  "path": "Entities\\Npc's\\Rogue\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.006377551020408163,
+  "k": 0.047193877551020405,
+  "t": 0.05739795918367347,
+  "score": 0.05357142857142857
+ },
+ {
+  "path": "Entities\\Characters\\Body_A\\Animations\\Pierce_Base\\Pierce_Top-Sheet.png",
+  "w": 512,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.03188775510204082,
+  "k": 0.02040816326530612,
+  "t": 0.0,
+  "score": 0.05229591836734694
+ },
+ {
+  "path": "Entities\\Npc's\\Knight\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.002551020408163265,
+  "k": 0.04974489795918367,
+  "t": 0.0,
+  "score": 0.05229591836734694
+ },
+ {
+  "path": "Environment\\Props\\Static\\Furniture.png",
+  "w": 800,
+  "h": 864,
+  "g": 0.0012755102040816326,
+  "d": 0.026785714285714284,
+  "k": 0.02423469387755102,
+  "t": 0.011479591836734694,
+  "score": 0.05229591836734694
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Mage\\Death\\Death-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.029336734693877552,
+  "k": 0.021683673469387755,
+  "t": 0.02423469387755102,
+  "score": 0.05102040816326531
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_A\\Walk\\Walk_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.008928571428571428,
+  "k": 0.042091836734693876,
+  "t": 0.02295918367346939,
+  "score": 0.05102040816326531
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_B\\Walk\\Walk_Side-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.008928571428571428,
+  "k": 0.042091836734693876,
+  "t": 0.02295918367346939,
+  "score": 0.05102040816326531
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Shaman\\Death\\Death-Sheet.png",
+  "w": 448,
+  "h": 64,
+  "g": 0.017857142857142856,
+  "d": 0.01403061224489796,
+  "k": 0.017857142857142856,
+  "t": 0.006377551020408163,
+  "score": 0.04974489795918367
+ },
+ {
+  "path": "Environment\\Props\\Static\\Tools.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.01020408163265306,
+  "k": 0.039540816326530615,
+  "t": 0.0,
+  "score": 0.04974489795918367
+ },
+ {
+  "path": "Entities\\Mobs\\Orc Crew\\Orc - Warrior\\Death\\Death-Sheet.png",
+  "w": 576,
+  "h": 80,
+  "g": 0.02806122448979592,
+  "d": 0.00510204081632653,
+  "k": 0.015306122448979591,
+  "t": 0.002551020408163265,
+  "score": 0.04846938775510204
+ },
+ {
+  "path": "Entities\\Npc's\\Wizzard\\Run\\Run-Sheet.png",
+  "w": 384,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.015306122448979591,
+  "k": 0.03316326530612245,
+  "t": 0.06760204081632654,
+  "score": 0.04846938775510204
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_A\\Idle_Hold\\Idle_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.00510204081632653,
+  "k": 0.042091836734693876,
+  "t": 0.029336734693877552,
+  "score": 0.047193877551020405
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_B\\Idle_Hold\\Idle_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.00510204081632653,
+  "k": 0.042091836734693876,
+  "t": 0.029336734693877552,
+  "score": 0.047193877551020405
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Bonfire_06-Sheet.png",
+  "w": 128,
+  "h": 32,
+  "g": 0.0,
+  "d": 0.026785714285714284,
+  "k": 0.015306122448979591,
+  "t": 0.04974489795918367,
+  "score": 0.042091836734693876
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Peasant_A\\Idle\\Idle-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.016581632653061226,
+  "k": 0.021683673469387755,
+  "t": 0.011479591836734694,
+  "score": 0.03826530612244898
+ },
+ {
+  "path": "Entities\\Mobs\\Skeleton Crew\\Skeleton - Base\\Death\\Death-Sheet.png",
+  "w": 768,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.01913265306122449,
+  "k": 0.01403061224489796,
+  "t": 0.006377551020408163,
+  "score": 0.03316326530612245
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_A\\Idle\\Idle_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.00510204081632653,
+  "k": 0.025510204081632654,
+  "t": 0.029336734693877552,
+  "score": 0.030612244897959183
+ },
+ {
+  "path": "Entities\\Npc's\\Citizen_F\\Tavern_B\\Idle\\Idle_Side-Sheet.png",
+  "w": 256,
+  "h": 64,
+  "g": 0.0,
+  "d": 0.00510204081632653,
+  "k": 0.025510204081632654,
+  "t": 0.029336734693877552,
+  "score": 0.030612244897959183
+ },
+ {
+  "path": "Environment\\Structures\\Buildings\\Shadows.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.0,
+  "k": 0.029336734693877552,
+  "t": 0.0,
+  "score": 0.029336734693877552
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Fire_02-Sheet.png",
+  "w": 128,
+  "h": 48,
+  "g": 0.0,
+  "d": 0.02040816326530612,
+  "k": 0.0,
+  "t": 0.04336734693877551,
+  "score": 0.02040816326530612
+ },
+ {
+  "path": "Environment\\Props\\Static\\Dungeon_Props.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.0012755102040816326,
+  "d": 0.0,
+  "k": 0.017857142857142856,
+  "t": 0.0012755102040816326,
+  "score": 0.01913265306122449
+ },
+ {
+  "path": "Environment\\Props\\Static\\Esoteric.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.003826530612244898,
+  "k": 0.015306122448979591,
+  "t": 0.0012755102040816326,
+  "score": 0.01913265306122449
+ },
+ {
+  "path": "Environment\\Props\\Static\\Resources.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.006377551020408163,
+  "k": 0.01020408163265306,
+  "t": 0.0,
+  "score": 0.016581632653061222
+ },
+ {
+  "path": "Environment\\Props\\Static\\Shadows.png",
+  "w": 400,
+  "h": 400,
+  "g": 0.0,
+  "d": 0.0,
+  "k": 0.0,
+  "t": 0.0,
+  "score": 0.0
+ },
+ {
+  "path": "Environment\\Structures\\Stations\\Bonfire\\Smoke-Sheet.png",
+  "w": 128,
+  "h": 48,
+  "g": 0.0,
+  "d": 0.0,
+  "k": 0.0,
+  "t": 0.0,
+  "score": 0.0
+ }
+]

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { requireActionRole } from "@/lib/auth/action-role";
 import { AiAnalysisError, resolveCompanion } from "@/lib/ai";
 import { contextFromClassroom } from "@/lib/education/context";
+import { resolveLessonReference, questionWithReferencedLesson, type ReferenceLesson } from "@/lib/learning/lesson-reference";
 
 const MAX_QUESTION = 600;
 
@@ -32,8 +33,14 @@ export async function askCompanion(formData: FormData) {
     back(rawAssignmentId, "askError", "Ask a question between 3 and 600 characters.");
   }
 
+  const returnToBuddy = formData.get("returnTo") === "buddy";
   const { supabase, user } = await requireActionRole("student");
-  const page = `/student/quest/${parsed.data.assignmentId}`;
+  const fail = (key: "error" | "askError", message: string): never =>
+    redirect(
+      returnToBuddy
+        ? `/student/buddy?${key}=${encodeURIComponent(message)}`
+        : `/student/quest/${parsed.data.assignmentId}?${key}=${encodeURIComponent(message)}`,
+    );
 
   // RLS already scopes this to the student's own assignments.
   const { data: assignment } = await supabase
@@ -41,16 +48,87 @@ export async function askCompanion(formData: FormData) {
     .select("id, lesson_id, lessons(title, content), classrooms(name, grade_level, subject, curriculum)")
     .eq("id", parsed.data.assignmentId)
     .maybeSingle();
-  if (!assignment) back(parsed.data.assignmentId, "askError", "That lesson could not be found.");
+  if (!assignment) {
+    fail("askError", "That lesson could not be found.");
+    return;
+  }
 
-  const lesson = Array.isArray(assignment.lessons) ? assignment.lessons[0] : assignment.lessons;
-  const lessonTitle = (lesson?.title as string | undefined) ?? "This lesson";
-  const lessonContent = (lesson?.content as string | undefined) ?? "";
+  let targetAssignmentId = parsed.data.assignmentId;
+  let targetLesson = Array.isArray(assignment.lessons) ? assignment.lessons[0] : assignment.lessons;
+  let targetLessonId = assignment.lesson_id;
+  let targetClassroom: {
+    name: string;
+    grade_level: number | null;
+    subject: string | null;
+    curriculum: string | null;
+  } | null = (Array.isArray(assignment.classrooms) ? assignment.classrooms[0] : assignment.classrooms) as {
+    name: string;
+    grade_level: number | null;
+    subject: string | null;
+    curriculum: string | null;
+  } | null;
+  let targetQuestion = parsed.data.question;
+
+  if (parsed.data.question.includes("@")) {
+    // Only the signed-in student's RLS-visible assignments are candidates. A title
+    // from another classroom can therefore never resolve.
+    const { data: referenceRows } = await supabase
+      .from("lesson_assignments")
+      .select("id, lesson_id, lessons(title, content), classrooms(name, grade_level, subject, curriculum)")
+      .order("assigned_at", { ascending: true });
+    const rows = (referenceRows ?? []) as Array<{
+      id: string;
+      lesson_id: string;
+      lessons: { title: string; content: string } | { title: string; content: string }[] | null;
+      classrooms: { name: string; grade_level: number | null; subject: string | null; curriculum: string | null } | Array<{
+        name: string;
+        grade_level: number | null;
+        subject: string | null;
+        curriculum: string | null;
+      }> | null;
+    }>;
+    const lessonTitleOf = (row: (typeof rows)[number]) => {
+      const lessonRow = Array.isArray(row.lessons) ? row.lessons[0] : row.lessons;
+      return lessonRow?.title ?? "";
+    };
+    const references: ReferenceLesson[] = rows
+      .filter((row) => lessonTitleOf(row))
+      .map((row) => ({ assignmentId: row.id, lessonId: row.lesson_id, title: lessonTitleOf(row) }));
+    const resolved = resolveLessonReference(parsed.data.question, references);
+
+    if (resolved.status === "ambiguous") {
+      fail("askError", "More than one lesson has that name. Please include more of the title.");
+    }
+    if (resolved.status === "not_found") {
+      fail("askError", "I could not find that lesson in your classes. Check the title and try again.");
+    }
+    if (resolved.status === "resolved") {
+      const target = rows.find((row) => row.id === resolved.lesson.assignmentId);
+      const targetLessonRow = target ? (Array.isArray(target.lessons) ? target.lessons[0] : target.lessons) : null;
+      const targetClassroomRow = target
+        ? (Array.isArray(target.classrooms) ? target.classrooms[0] : target.classrooms)
+        : null;
+      if (!target || !targetLessonRow) {
+        fail("askError", "That lesson is not available right now.");
+        return;
+      }
+      targetAssignmentId = target.id;
+      targetLessonId = target.lesson_id;
+      targetLesson = targetLessonRow;
+      targetClassroom = targetClassroomRow;
+      const cleanedQuestion = resolved.question.trim();
+      targetQuestion = questionWithReferencedLesson(cleanedQuestion, resolved.referencedTitle);
+    }
+  }
+
+  const lessonTitle = (targetLesson?.title as string | undefined) ?? "This lesson";
+  const lessonContent = (targetLesson?.content as string | undefined) ?? "";
+  const page = `/student/quest/${targetAssignmentId}#ask`;
 
   const { data: objectiveRows } = await supabase
     .from("lesson_objectives")
     .select("statement")
-    .eq("lesson_id", assignment.lesson_id)
+    .eq("lesson_id", targetLessonId)
     .eq("approved", true)
     .order("position", { ascending: true });
   const objectives = ((objectiveRows ?? []) as { statement: string }[]).map((row) => row.statement);
@@ -59,13 +137,12 @@ export async function askCompanion(formData: FormData) {
     .from("companion_messages")
     .select("question, answer")
     .eq("student_id", user.id)
-    .eq("assignment_id", parsed.data.assignmentId)
+    .eq("assignment_id", targetAssignmentId)
     .order("created_at", { ascending: false })
     .limit(3);
   const recentTurns = ((recentRows ?? []) as { question: string; answer: string }[]).reverse();
 
-  const classroomRow = Array.isArray(assignment.classrooms) ? assignment.classrooms[0] : assignment.classrooms;
-  const context = contextFromClassroom(classroomRow as { grade_level?: number | null; subject?: string | null; curriculum?: string | null } | null);
+  const context = contextFromClassroom(targetClassroom as { grade_level?: number | null; subject?: string | null; curriculum?: string | null } | null);
 
   const { companion } = resolveCompanion();
 
@@ -77,7 +154,7 @@ export async function askCompanion(formData: FormData) {
         lessonTitle,
         lessonContent,
         objectives,
-        question: parsed.data.question,
+        question: targetQuestion,
         recentTurns,
         context,
       }),
@@ -89,12 +166,15 @@ export async function askCompanion(formData: FormData) {
     };
   }
 
-  if (!outcome.ok) back(parsed.data.assignmentId, "askError", outcome.message);
+  if (!outcome.ok) {
+    fail("askError", outcome.message);
+    return;
+  }
 
   const { error: insertError } = await supabase.from("companion_messages").insert({
     student_id: user.id,
-    lesson_id: assignment.lesson_id,
-    assignment_id: parsed.data.assignmentId,
+    lesson_id: targetLessonId,
+    assignment_id: targetAssignmentId,
     question: parsed.data.question,
     answer: outcome.run.result.answer,
     refused: outcome.run.result.refused,
@@ -103,8 +183,10 @@ export async function askCompanion(formData: FormData) {
     context_missing: outcome.run.contextMissing,
   });
 
-  if (insertError) back(parsed.data.assignmentId, "askError", "Your question was answered but could not be saved, so nothing was stored.");
+  if (insertError) fail("askError", "Your question was answered but could not be saved, so nothing was stored.");
 
   revalidatePath(page);
+  revalidatePath("/student/buddy");
+  if (returnToBuddy) redirect("/student/buddy#study-buddy");
   redirect(page);
 }

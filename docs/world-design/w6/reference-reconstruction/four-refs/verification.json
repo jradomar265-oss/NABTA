@@ -1,0 +1,89 @@
+{
+ "forward": [
+  {
+   "ref_px": [
+    480,
+    320
+   ],
+   "source": "MockUps\\Tavern.png",
+   "src_px": [
+    374,
+    608
+   ],
+   "n": 20,
+   "mse": 136.84,
+   "mad": 6.02
+  },
+  {
+   "ref_px": [
+    1152,
+    448
+   ],
+   "source": "Environment\\Tilesets\\Floors_Tiles.png",
+   "src_px": [
+    20,
+    172
+   ],
+   "n": 20,
+   "mse": 37.42,
+   "mad": 4.38
+  },
+  {
+   "ref_px": [
+    800,
+    960
+   ],
+   "source": "Environment\\Tilesets\\Water_tiles.png",
+   "src_px": [
+    22,
+    20
+   ],
+   "n": 20,
+   "mse": 46.09,
+   "mad": 2.45
+  },
+  {
+   "ref_px": [
+    240,
+    1200
+   ],
+   "source": "Environment\\Props\\Static\\Trees\\Model_02\\Size_04.png",
+   "src_px": [
+    84,
+    191
+   ],
+   "n": 20,
+   "mse": 318.08,
+   "mad": 10.96
+  },
+  {
+   "ref_px": [
+    1360,
+    720
+   ],
+   "source": "Environment\\Tilesets\\Wall_Variations.png",
+   "src_px": [
+    120,
+    95
+   ],
+   "n": 20,
+   "mse": 63.78,
+   "mad": 4.33
+  }
+ ],
+ "reverse_check": {
+  "source": "Environment\\Tilesets\\Floors_Tiles.png",
+  "src_px": [
+   54,
+   178
+  ],
+  "ref_px": [
+   158,
+   722
+  ],
+  "n": 20,
+  "mse": 689.92,
+  "mad": 21.88
+ },
+ "bug_fixed": "window x axis was 3x pixel axis; only channel-aligned windows now searched"
+}

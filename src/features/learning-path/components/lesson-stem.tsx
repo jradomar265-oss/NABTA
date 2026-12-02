@@ -84,7 +84,7 @@ function LessonFocus({ quest }: { quest: WorldQuest }) {
           </dl>
 
           <Link
-            className="press mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-forest-800 px-6 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(15,46,36,.55)] hover:bg-forest-700"
+            className="press mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-lime-500 px-6 text-[15px] font-bold text-forest-900 shadow-[0_10px_24px_-14px_rgba(150,220,79,.9)] hover:bg-lime-600"
             href={`/student/quest/${quest.id}`}
           >
             {started ? "Continue lesson" : "Start lesson"}

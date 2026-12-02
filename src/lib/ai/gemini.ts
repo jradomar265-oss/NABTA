@@ -232,12 +232,12 @@ export function createGeminiChallengeGenerator(config: GeminiConfig): ChallengeG
       const ask = (repairReason?: string) =>
         callGemini(config, challengeSystemPrompt(input.context), challengeUserPrompt(input, repairReason));
 
-      const first = parseChallenge(await ask(), allowed);
+      const first = parseChallenge(await ask(), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix });
       if (first.ok) {
         return { challenge: first.value, provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: false };
       }
 
-      const second = parseChallenge(await ask(first.reason), allowed);
+      const second = parseChallenge(await ask(first.reason), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix });
       if (second.ok) {
         return { challenge: second.value, provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: true };
       }

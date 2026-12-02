@@ -2,8 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { submitChallenge } from "@/app/actions/challenges";
-import { askCompanion } from "@/app/actions/companion";
-import { markLessonStudiedFromForm } from "@/app/actions/learning";
+import { askCompanion } from "@/app/actions/companion";import { markLessonStudiedFromForm } from "@/app/actions/learning";
 import { Icon } from "@/components/ui/icon";
 import { LessonText } from "@/features/learning-path/components/lesson-text";
 import { CompanionJump } from "@/features/learning-path/components/companion-jump";
@@ -11,7 +10,7 @@ import { ScrollToHash } from "@/features/learning-path/components/scroll-to-hash
 import { requireRole } from "@/lib/auth/require-role";
 import { decideLessonAccess } from "@/lib/world/progression";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { resolveCompanion } from "@/lib/ai";
+
 import { xpForQuestions } from "@/lib/learning/xp";
 
 type Params = Promise<{ assignmentId: string }>;
@@ -172,7 +171,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
     .order("created_at", { ascending: false })
     .limit(4);
   const companionTurns = ((companionRows ?? []) as { question: string; answer: string; refused: boolean; created_at: string }[]).reverse();
-  const { setup: companionSetup } = resolveCompanion();
+
 
   const studied = Boolean(studyRow);
   const challenge = assessments.find((assessment) => assessment.kind === "challenge");
@@ -221,47 +220,62 @@ export default async function QuestPage({ params, searchParams }: { params: Para
             </li>
           </ul>
         </div>
-      
+
 
           <ScrollToHash id="ask" />
-      <section className="relative scroll-mt-6 overflow-hidden rounded-2xl border border-line bg-surface p-6" id="ask">
-        <svg aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 hidden sm:block" fill="none" height="240" viewBox="0 0 240 240" width="240">
-          <circle cx="120" cy="120" fill="none" r="114" stroke="var(--color-mint-100)" strokeWidth="22" />
-          <circle cx="120" cy="120" fill="none" r="70" stroke="var(--color-mint-100)" strokeWidth="22" />
-        </svg>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="relative flex flex-col items-center text-center">
-          <span aria-hidden="true" className="grid size-24 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--color-lime-400)_0%,var(--color-lime-600)_62%,#8fce2d_100%)] shadow-[0_18px_40px_-18px_rgba(143,206,45,.85)]">
-            <span className="grid size-14 place-items-center rounded-full bg-white/85 text-forest-900"><Icon name="spark" size={28} /></span>
+      <section className="relative scroll-mt-6 overflow-hidden rounded-[1.75rem] border border-white bg-white/90 p-5 shadow-[0_18px_40px_-30px_rgba(13,26,19,.35)] backdrop-blur" id="ask">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-forest-700">
+            <Icon name="spark" size={16} />
+            Study buddy
           </span>
-          <h2 className="t-page mt-4 max-w-[18ch] text-balance">How can NABTA help you today?</h2>
-          <p className="t-body mt-1.5 max-w-[44ch]">It explains this lesson and gives hints. It will not tell you the answer to a challenge question, and your teacher can see these questions.</p>
+          <span className="rounded-full bg-lime-soft px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-forest-800">
+            Study Buddy
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-col items-center text-center">
+          <div className="relative grid size-28 place-items-center">
+            <span aria-hidden="true" className="absolute inset-0 rounded-full border border-lime-400/50 bg-lime-400/25" />
+            <span aria-hidden="true" className="absolute inset-5 rounded-full border border-lime-400/60 bg-lime-400/35" />
+            <span aria-hidden="true" className="relative grid size-14 place-items-center rounded-full bg-white text-forest-800 ring-1 ring-lime-500/60 shadow-[0_14px_28px_-16px_rgba(150,220,79,.85)]">
+              <Icon name="spark" size={24} />
+            </span>
+          </div>
+          <h2 className="mt-4 max-w-[20ch] text-balance text-[1.6rem] font-semibold leading-[1.1] tracking-[-0.03em]">
+            How can NABTA help you today?
+          </h2>
+          <p className="mt-2 max-w-[42ch] text-[13px] leading-6 text-ink-muted">
+            It explains this lesson and gives hints. It never hands over challenge answers, and your teacher can see what you ask.
+          </p>
           {objectiveRows && objectiveRows.length > 0 ? (
             <ul aria-label="This lesson covers" className="mt-4 flex flex-wrap justify-center gap-1.5">
               {(objectiveRows as { statement: string }[]).slice(0, 3).map((objective) => (
-                <li className="max-w-[15rem] truncate rounded-full border border-line bg-canvas px-3 py-1 text-[11px] font-semibold text-ink-soft" key={objective.statement}>
-                  {objective.statement}
+                <li className="inline-flex h-8 max-w-[16rem] items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[11px] font-bold text-ink-soft" key={objective.statement}>
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-lime-500" />
+                  <span className="truncate">{objective.statement}</span>
                 </li>
               ))}
             </ul>
           ) : null}
         </div>
-        <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${companionSetup.isMock ? "bg-amber-50 text-amber-700" : "bg-fresh-50 text-fresh-600"}`}>
-          {companionSetup.isMock ? "Mock companion" : "Live AI"}
-        </span>
-      </div>
-      
 
-      {query.askError && <p className="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{query.askError}</p>}
+        {query.askError && <p className="mt-4 rounded-2xl bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{query.askError}</p>}
 
-      <form action={askCompanion} className="mt-4">
-        <input name="assignmentId" type="hidden" value={assignment.id} />
-        <label className="block text-sm font-semibold text-ink">
-          Your question
-          <textarea className="mt-1 min-h-20 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-normal" maxLength={600} name="question" placeholder="Why does the denominator not get added?" required />
-        </label>
-        <button className="press mt-3 min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700" type="submit">Ask</button>
-      </form>
+        <form action={askCompanion} className="mt-5 rounded-[1.25rem] border border-line bg-white p-3">
+          <input name="assignmentId" type="hidden" value={assignment.id} />
+          <label className="block">
+            <span className="sr-only">Your question</span>
+            <textarea className="min-h-20 w-full resize-none rounded-xl bg-mint-50/70 px-3 py-2 text-sm font-normal outline-none focus:ring-4 focus:ring-lime-500/25" maxLength={600} name="question" placeholder="Ask a question… or reference a lesson with @Lesson title" required />
+          </label>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-ink-muted">Hints only · use @Lesson title</span>
+            <button className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-lime-500 px-4 text-[13px] font-extrabold text-forest-900 hover:bg-lime-600" type="submit">
+              Ask NABTA
+              <Icon name="arrow-right" size={16} />
+            </button>
+          </div>
+        </form>
 
       {companionTurns.length > 0 && (
         <ol className="mt-4 space-y-3">
@@ -281,21 +295,32 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
     <article className="rounded-2xl border border-lime-400/40 bg-surface p-6 shadow-soft">
       <h2 className="t-section">The lesson</h2>
-      <LessonText className="mt-4" content={lesson?.content ?? ""} />
-      {!studied && !challengeSubmitted && (
+      {lesson?.content?.trim() ? (
+        <LessonText className="mt-4" content={lesson.content} />
+      ) : (
+        <p className="mt-4 rounded-xl border border-dashed border-line-strong p-4 text-[13px] leading-6 text-ink-muted">
+          This lesson has no written material yet. You can still ask NABTA about the topic below.
+        </p>
+      )}
+      {!studied && (
         <form action={markLessonStudiedFromForm} className="mt-5">
           <input name="assignmentId" type="hidden" value={assignment.id} />
           <button className="press min-h-11 rounded-xl border border-brand-600 px-4 text-sm font-bold text-brand-700 hover:bg-fresh-50" type="submit">
             Mark this lesson studied
           </button>
+          <p className="mt-2 text-xs leading-5 text-ink-muted">
+            {challengeSubmitted
+              ? "You already submitted the challenge — you can still mark the lesson studied."
+              : "Study progress is separate from the challenge. Marking it studied never scores the challenge for you."}
+          </p>
         </form>
       )}
-      {studied && !challengeSubmitted && <p className="mt-4 text-xs font-semibold text-fresh-600">Studied ✓</p>}
+      {studied && <p className="mt-4 text-xs font-semibold text-fresh-600">Studied ✓</p>}
     </article>
 
     {/* Learning Companion — grounded in this lesson, never in the answer key */}
     <CompanionJump />
-    
+
 
     {assessments.length === 0 && (
       <p className="mt-5 rounded-lg border border-dashed border-line-strong p-6 text-sm leading-6 text-ink-muted">
@@ -309,8 +334,10 @@ export default async function QuestPage({ params, searchParams }: { params: Para
       const answers = submission ? answersBySubmission.get(submission.id) : undefined;
       const label = KIND_LABEL[assessment.kind];
       const maxXp = xpForQuestions(items.length, items.length);
-
-      if (items.length === 0) return null;
+      // A published activity can legitimately have no readable questions yet (the
+      // teacher is still writing them, or the bank was emptied). The card must still
+      // render so the student sees the activity and any existing submission.
+      const awaitingQuestions = items.length === 0;
 
       return <section className="rounded-2xl border border-line bg-surface p-6 shadow-soft" key={assessment.id}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -320,7 +347,15 @@ export default async function QuestPage({ params, searchParams }: { params: Para
           </p>
         </div>
 
-        {!submission && (
+        {awaitingQuestions && (
+          <p className="mt-2 rounded-xl border border-dashed border-line-strong p-4 text-[13px] leading-6 text-ink-muted">
+            {submission
+              ? "Your submission is saved. This activity has no reviewable questions right now."
+              : "This activity is published, but its questions are not available yet. Check back soon."}
+          </p>
+        )}
+
+        {!submission && !awaitingQuestions && (
           <>
             <p className="mt-1 text-xs leading-5 text-ink-muted">{label.hint}</p>
             <form action={submitChallenge} className="mt-4">

@@ -1,0 +1,80 @@
+{
+  "home": {
+    "390": {
+      "path": "/student",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 15,
+      "under44": 0
+    },
+    "768": {
+      "path": "/student",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 15,
+      "under44": 0
+    },
+    "1440": {
+      "path": "/student",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 15,
+      "under44": 0
+    }
+  },
+  "buddy": {
+    "390": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 8,
+      "under44": 0
+    },
+    "768": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 8,
+      "under44": 0
+    },
+    "1440": {
+      "path": "/student/buddy",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 8,
+      "under44": 8
+    }
+  },
+  "profile": {
+    "390": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 4,
+      "under44": 4
+    },
+    "768": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 5,
+      "under44": 0
+    },
+    "1440": {
+      "path": "/student/profile",
+      "overflowX": 0,
+      "nav": true,
+      "navItems": 4,
+      "links": 5,
+      "under44": 0
+    }
+  }
+}

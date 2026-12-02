@@ -1,0 +1,242 @@
+[
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 1,
+  "ty": 0,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 2,
+  "ty": 0,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 3,
+  "ty": 0,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 0,
+  "ty": 1,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 4,
+  "ty": 1,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 4,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 4,
+  "ty": 3,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 3,
+  "ty": 4,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 1,
+  "ty": 5,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 3,
+  "ty": 5,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 0,
+  "ty": 6,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 4,
+  "ty": 6,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 4,
+  "ty": 8,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 3,
+  "ty": 9,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 1,
+  "ty": 10,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 2,
+  "ty": 10,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 3,
+  "ty": 10,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 1,
+  "ty": 11,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 2,
+  "ty": 11,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Floors_Tiles.png",
+  "tx": 3,
+  "ty": 11,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 2,
+  "ty": 1,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 8,
+  "ty": 1,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 14,
+  "ty": 1,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 20,
+  "ty": 1,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 1,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 2,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 3,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 7,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 8,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 9,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 13,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 14,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 15,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 19,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 20,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 21,
+  "ty": 2,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 2,
+  "ty": 3,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 8,
+  "ty": 3,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 14,
+  "ty": 3,
+  "pat": "GGGG"
+ },
+ {
+  "sheet": "Water_tiles.png",
+  "tx": 20,
+  "ty": 3,
+  "pat": "GGGG"
+ }
+]

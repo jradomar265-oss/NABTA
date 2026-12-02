@@ -1,13 +1,14 @@
+import type { CSSProperties } from "react";
+
 import { joinClassroom, saveStudentOnboarding } from "@/app/actions/learning";
+import { getStudentLearningRecommendations } from "@/lib/server/learning/improvement";
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildWorldQuests } from "@/lib/world/loader";
-import { KnowledgeStem } from "@/features/learning-path/components/lesson-stem";
+import { StudentRecommendations } from "@/features/learning-path/components/recommendations";
 import { Icon } from "@/components/ui/icon";
-import { Alert, Avatar, Button, Card, Field, Input, ProgressBar } from "@/components/ui";
 
-type SearchParams = Promise<{ error?: string; notice?: string }>;
-type Membership = { classroom_id: string; classrooms: { name: string } | null };
+type SearchParams = Promise<{ error?: string; notice?: string; recommendationError?: string }>;
 type LessonRow = { title: string; learning_objective: string; content: string } | null;
 type AssignmentRow = {
   id: string;
@@ -27,63 +28,36 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
   const profile = await requireRole("student");
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
-  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  const { data: student } = user && supabase
-    ? await supabase.from("profiles").select("display_name, xp, level, avatar_key, onboarding_completed").eq("id", user.id).maybeSingle()
-    : { data: null };
-  const { data: memberships } = user && supabase
-    ? await supabase.from("classroom_memberships").select("classroom_id, classrooms(name)").eq("student_id", user.id)
-    : { data: [] };
-  const { data: assignmentRows } = user && supabase
-    ? await supabase
+  if (!supabase) return null;
+
+  const recommendationPromise = getStudentLearningRecommendations({
+    supabase,
+    user: { id: profile.id },
+  }).then(
+    (recommendations) => ({ ok: true as const, recommendations }),
+    () => ({ ok: false as const, error: "Recommendations could not be loaded." }),
+  );
+
+  const [
+    { data: assignmentRows },
+    { data: studyRows },
+    { data: objectiveRows },
+    { data: assessmentRows },
+    { data: questionRows },
+    { data: submissionRows },
+    { data: locationRows },
+  ] = await Promise.all([
+    supabase
       .from("lesson_assignments")
       .select("id, classroom_id, lesson_id, assigned_at, lessons(title, learning_objective, content), classrooms(name)")
-      .order("assigned_at", { ascending: true })
-    : { data: [] };
-  const { data: studyRows } = user && supabase
-    ? await supabase.from("lesson_study_progress").select("assignment_id").eq("student_id", user.id)
-    : { data: [] };
-  const { data: objectiveRows } = user && supabase
-    ? await supabase.from("lesson_objectives").select("id, lesson_id, statement").eq("approved", true).order("position", { ascending: true })
-    : { data: [] };
-  const { data: assessmentRows } = user && supabase
-    ? await supabase.from("assessments").select("id, lesson_id").eq("status", "published").eq("kind", "challenge")
-    : { data: [] };
-  const { data: questionRows } = user && supabase
-    ? await supabase.from("questions").select("assessment_id")
-    : { data: [] };
-  const { data: submissionRows } = user && supabase
-    ? await supabase.from("submissions").select("id, assessment_id, score, total").eq("student_id", user.id)
-    : { data: [] };
-  const { data: achievementRows } = user && supabase
-    ? await supabase.from("achievements").select("code, earned_at").eq("student_id", user.id).order("earned_at", { ascending: true })
-    : { data: [] };
-
-  const submissionIds = ((submissionRows ?? []) as { id: string }[]).map((row) => row.id);
-  const { data: ownAnswerRows } = submissionIds.length && supabase
-    ? await supabase.from("student_answers").select("question_id, is_correct").in("submission_id", submissionIds)
-    : { data: [] };
-  const ownQuestionIds = Array.from(new Set(((ownAnswerRows ?? []) as { question_id: string }[]).map((row) => row.question_id)));
-  const { data: ownQuestionRows } = ownQuestionIds.length && supabase
-    ? await supabase.from("questions").select("id, objective_id").in("id", ownQuestionIds)
-    : { data: [] };
-  const objectiveIdByQuestion = new Map(((ownQuestionRows ?? []) as { id: string; objective_id: string | null }[]).map((row) => [row.id, row.objective_id]));
-  const statementByObjectiveId = new Map(((objectiveRows ?? []) as { id: string; statement: string }[]).map((row) => [row.id, row.statement]));
-
-  const objectiveProgress = new Map<string, { correct: number; total: number }>();
-  for (const answer of (ownAnswerRows ?? []) as { question_id: string; is_correct: boolean }[]) {
-    const objectiveId = objectiveIdByQuestion.get(answer.question_id);
-    if (!objectiveId) continue;
-    const bucket = objectiveProgress.get(objectiveId) ?? { correct: 0, total: 0 };
-    bucket.total += 1;
-    if (answer.is_correct) bucket.correct += 1;
-    objectiveProgress.set(objectiveId, bucket);
-  }
-  const objectiveSummary = Array.from(objectiveProgress.entries())
-    .map(([objectiveId, counts]) => ({ statement: statementByObjectiveId.get(objectiveId) ?? "", ...counts }))
-    .filter((entry) => entry.statement && entry.total > 0)
-    .slice(0, 4);
-
+      .order("assigned_at", { ascending: true }),
+    supabase.from("lesson_study_progress").select("assignment_id").eq("student_id", profile.id),
+    supabase.from("lesson_objectives").select("id, lesson_id, statement").eq("approved", true).order("position", { ascending: true }),
+    supabase.from("assessments").select("id, lesson_id").eq("status", "published").eq("kind", "challenge"),
+    supabase.from("questions").select("assessment_id"),
+    supabase.from("submissions").select("id, assessment_id, score, total").eq("student_id", profile.id),
+    supabase.from("world_locations").select("sort_order").order("sort_order", { ascending: true }),
+  ]);
   const challengeCountByLesson = new Map<string, number>();
   {
     const questionsPerAssessment = new Map<string, number>();
@@ -118,10 +92,6 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
     objective: approvedObjectiveByLesson.get(assignment.lesson_id) ?? "",
   }));
 
-  const { data: locationRows } = supabase
-    ? await supabase.from("world_locations").select("sort_order").order("sort_order", { ascending: true })
-    : { data: null };
-
   const quests = buildWorldQuests({
     locationOrder: ((locationRows ?? []) as { sort_order: number }[]).map((row) => row.sort_order),
     assignments: assignments.map((assignment) => ({
@@ -137,19 +107,10 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
     })),
   });
 
-  const isOnboarded = Boolean(student?.onboarding_completed);
-  const level = student?.level ?? 1;
-  const xp = student?.xp ?? 0;
-  const displayName = student?.display_name ?? profile.display_name;
-  const completedCount = quests.filter((quest) => quest.status === "completed").length;
-  const activeQuest =
-      quests.find((quest) => quest.status === "studied") ??
-      quests.find((quest) => quest.status === "available") ??
-      quests.find((quest) => quest.status === "waiting");
-  const achievements = (achievementRows ?? []) as { code: string; earned_at: string }[];
-  const pct = quests.length ? Math.round((completedCount / quests.length) * 100) : 0;
-
+  const isOnboarded = profile.onboarding_completed;
+  const displayName = profile.display_name;
   const nextQuest = quests.find((q) => q.status === "available") ?? quests.find((q) => q.status === "studied") ?? null;
+  const recommendationResult = await recommendationPromise;
 
   return (
     <section>
@@ -171,9 +132,31 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
         </div>
       </div>
 
-      <h1 className="s-title mt-6">Ready to grow<br /><em>something</em> today?</h1>
+      <h1 className="s-title mt-6">
+        Ready to grow<br />
+        <em className="s-float">
+          <span aria-hidden="true" className="s-sparkle s-sparkle-a">✦</span>
+          <span aria-hidden="true" className="s-sparkle s-sparkle-b">✦</span>
+          <span aria-hidden="true" className="s-sparkle s-sparkle-c">✧</span>
+          <span className="sr-only">something</span>
+          <span aria-hidden="true" className="s-float-word">
+            {"something".split("").map((letter, index) => (
+              <span
+                aria-hidden="true"
+                className="s-float-letter"
+                key={`${letter}-${index}`}
+                style={{ "--i": index } as CSSProperties}
+              >
+                {letter}
+              </span>
+            ))}
+          </span>
+        </em>{" "}
+        today?
+      </h1>
 
       {params.error ? <p className="mt-4 rounded-2xl bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}</p> : null}
+      {params.recommendationError ? <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700" role="alert">{params.recommendationError}</p> : null}
       {params.notice ? <p className="mt-4 rounded-2xl bg-lime-50 px-4 py-3 text-sm font-semibold text-forest-800" role="status">{params.notice === "class-joined" ? "Class joined. Your assigned lessons will appear below." : "Your learning profile is saved."}</p> : null}
 
       <div className="mt-5 flex items-center gap-2">
@@ -198,6 +181,11 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
           </a>
         </div>
       ) : null}
+
+      <StudentRecommendations
+        error={recommendationResult.ok ? undefined : recommendationResult.error}
+        recommendations={recommendationResult.ok ? recommendationResult.recommendations : []}
+      />
 
       <div className="mt-4 grid grid-cols-3 gap-2.5">
         <a className="s-tile flex flex-col items-center gap-2 px-2 py-4 text-center" href="/student#lessons">
@@ -283,9 +271,3 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
     </section>
   );
 }
-
-const ACHIEVEMENTS: Record<string, { title: string; description: string }> = {
-  first_quest: { title: "First Quest", description: "Submitted your first challenge." },
-  perfect_score: { title: "Perfect Score", description: "Every answer correct on a challenge." },
-  steady_learner: { title: "Steady Learner", description: "Completed three different challenges." },
-};

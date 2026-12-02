@@ -5,245 +5,207 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActionRole } from "@/lib/auth/action-role";
-import { AiAnalysisError, resolveChallengeGenerator } from "@/lib/ai";
-import { contextFromClassroom } from "@/lib/education/context";
+import { parseInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
+import { runInterventionCreation } from "@/lib/server/ai-actions/interventions-core";
+import { isCoreActionSignal } from "@/lib/server/ai-actions/signals";
+import { evaluateInterventionComparable } from "@/lib/server/interventions/evaluate";
 
 function back(classroomId: string, kind: "error" | "notice", message: string): never {
   redirect(`/teacher/classrooms/${classroomId}?${kind}=${encodeURIComponent(message)}`);
 }
 
-/**
- * Creates a draft intervention for one learning objective, with targeted practice and
- * a separate follow-up check.
- *
- * Nothing here is visible to students: the intervention is a draft and both
- * assessments are created unpublished. Teacher approval and assignment are separate,
- * explicitly gated steps.
- */
+/** Create a draft intervention owned by one approved objective. */
 export async function createIntervention(formData: FormData) {
   const parsed = z.object({
     classroomId: z.string().uuid(),
     lessonId: z.string().uuid(),
     objectiveId: z.string().uuid(),
+    scope: z.enum(["class", "student"]).default("class"),
+    studentId: z.string().uuid().optional(),
   }).safeParse({
     classroomId: formData.get("classroomId"),
     lessonId: formData.get("lessonId"),
     objectiveId: formData.get("objectiveId"),
+    scope: formData.get("scope") ?? "class",
+    studentId: formData.get("studentId") || undefined,
   });
   if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("Choose an objective to build practice for."));
-  const { classroomId, lessonId, objectiveId } = parsed.data;
-
+  const { classroomId, lessonId, objectiveId, scope, studentId } = parsed.data;
   const { supabase, user } = await requireActionRole("teacher");
-
-  const { data: classroom } = await supabase.from("classrooms").select("id, name, grade_level, subject, curriculum").eq("id", classroomId).eq("teacher_id", user.id).maybeSingle();
-  if (!classroom) back(classroomId, "error", "That class could not be found.");
-
-  const { data: lesson } = await supabase.from("lessons").select("id, title, content").eq("id", lessonId).eq("teacher_id", user.id).maybeSingle();
-  if (!lesson) back(classroomId, "error", "That lesson could not be found.");
-
-  const { data: objective } = await supabase
-    .from("lesson_objectives")
-    .select("id, statement, skills")
-    .eq("id", objectiveId)
-    .eq("teacher_id", user.id)
-    .eq("approved", true)
-    .maybeSingle();
-  if (!objective) back(classroomId, "error", "That objective is not approved, so it cannot be the target of an intervention.");
-
-  const { generator } = resolveChallengeGenerator();
-  const objectives = [{ id: objective.id as string, statement: objective.statement as string, skills: (objective.skills as string[] | null) ?? [] }];
-
-  async function generate(requirements?: { questionCount?: number; difficultyMix?: Record<string, number>; avoidPrompts?: string[] }) {
-    try {
-      const run = await generator.generate({
-        title: lesson!.title as string,
-        content: lesson!.content as string,
-        objectives,
-        context: contextFromClassroom(classroom),
-        requirements,
-      });
-      return { questions: run.challenge.questions, provider: run.provider, model: run.model, durationMs: run.durationMs };
-    } catch (error) {
-      const message = error instanceof AiAnalysisError ? error.message : "The practice could not be generated. Nothing was saved.";
-      back(classroomId, "error", message);
-    }
+  try {
+    await runInterventionCreation({
+      supabase, user, classroomId, lessonId, objectiveId,
+      scope, studentId: studentId ?? null,
+    });
+  } catch (error) {
+    if (!isCoreActionSignal(error)) throw error;
+    revalidatePath(`/teacher/classrooms/${classroomId}`);
+    redirect(error.url);
   }
-
-  // Practice teaches, then the follow-up is requested with the same shape so a
-  // comparison has a chance of being fair. Mock mode cannot reword its templates, so
-  // such a pair will honestly read as "not directly comparable".
-  const practice = await generate();
-
-  const difficultyMix: Record<string, number> = {};
-  for (const question of practice.questions) {
-    difficultyMix[question.difficulty] = (difficultyMix[question.difficulty] ?? 0) + 1;
-  }
-
-  const followUp = await generate({
-    questionCount: practice.questions.length,
-    difficultyMix,
-    avoidPrompts: practice.questions.map((question) => question.prompt),
-  });
-
-  const { data: runRow } = await supabase
-    .from("agent_runs")
-    .insert({
-      teacher_id: user.id,
-      lesson_id: lesson.id,
-      kind: "intervention_generation",
-      provider: practice.provider,
-      model: practice.model,
-      status: "succeeded",
-      duration_ms: practice.durationMs + followUp.durationMs,
-      input_chars: (lesson.content ?? "").length,
-      objective_count: practice.questions.length + followUp.questions.length,
-      repaired: false,
-    })
-    .select("id")
-    .single();
-
-  async function writeAssessment(kind: "practice" | "follow_up", title: string, items: typeof practice.questions): Promise<string> {
-    const { data: assessment, error } = await supabase
-      .from("assessments")
-      .upsert(
-        {
-          lesson_id: lesson!.id,
-          teacher_id: user!.id,
-          title,
-          kind,
-          status: "draft",
-          approved_at: null,
-          published_at: null,
-          agent_run_id: runRow?.id ?? null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "lesson_id,kind" },
-      )
-      .select("id")
-      .single();
-    if (error || !assessment) back(classroomId, "error", `The ${kind.replace("_", "-")} activity could not be created.`);
-
-    await supabase.from("questions").delete().eq("assessment_id", assessment.id);
-
-    for (const [index, question] of items.entries()) {
-      const { data: inserted, error: questionError } = await supabase
-        .from("questions")
-        .insert({
-          assessment_id: assessment.id,
-          position: index,
-          kind: question.kind,
-          prompt: question.prompt,
-          options: question.options,
-          objective_id: objective!.id,
-          difficulty: question.difficulty,
-        })
-        .select("id")
-        .single();
-      if (questionError || !inserted) back(classroomId, "error", "The practice questions could not be saved.");
-
-      const { error: keyError } = await supabase.from("answer_keys").insert({
-        question_id: inserted.id,
-        correct_index: question.correctIndex,
-        explanation: question.explanation,
-      });
-      if (keyError) back(classroomId, "error", "The answer keys could not be saved. Nothing was assigned.");
-    }
-
-    return assessment.id as string;
-  }
-
-  const practiceId = await writeAssessment("practice", `${lesson.title} — targeted practice`, practice.questions);
-  const followUpId = await writeAssessment("follow_up", `${lesson.title} — follow-up check`, followUp.questions);
-
-  const { error: insertError } = await supabase.from("interventions").insert({
-    teacher_id: user.id,
-    classroom_id: classroomId,
-    lesson_id: lesson.id,
-    objective_id: objective.id,
-    title: `Practice: ${(objective.statement as string).slice(0, 120)}`,
-    rationale: `Created from the class analysis for ${classroom.name as string}. Target objective: ${objective.statement as string}. This practice is assigned to the whole class; it is not tailored to each student's individual gap.`,
-    status: "draft",
-    scope: "class" as const,
-    practice_assessment_id: practiceId,
-    follow_up_assessment_id: followUpId,
-    agent_run_id: runRow?.id ?? null,
-  });
-
-  if (insertError) back(classroomId, "error", "The intervention could not be saved, so nothing was assigned.");
-
-  revalidatePath(`/teacher/classrooms/${classroomId}`);
-  back(classroomId, "notice", "Draft intervention created. Review the questions, then approve it — students cannot see it yet.");
 }
 
-/** Teacher approval. Required before an intervention can be assigned. */
+/** Save teacher review text and review marker. Any edit invalidates an earlier approval. */
+export async function reviewIntervention(formData: FormData) {
+  const parsed = z.object({
+    interventionId: z.string().uuid(),
+    classroomId: z.string().uuid(),
+    title: z.string().trim().min(1).max(160),
+    rationale: z.string().trim().max(1000),
+  }).safeParse({
+    interventionId: formData.get("interventionId"),
+    classroomId: formData.get("classroomId"),
+    title: formData.get("title"),
+    rationale: formData.get("rationale"),
+  });
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be reviewed."));
+  const { supabase, user } = await requireActionRole("teacher");
+  const { data: intervention } = await supabase
+    .from("interventions")
+    .select("id, classroom_id, status, plan")
+    .eq("id", parsed.data.interventionId)
+    .eq("teacher_id", user.id)
+    .maybeSingle();
+  if (!intervention || intervention.classroom_id !== parsed.data.classroomId) {
+    redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+  }
+  if (intervention.status !== "draft") {
+    redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent("Only a draft can be reviewed.")}`);
+  }
+  const plan = parseInterventionPlan(intervention.plan);
+  if (!plan) {
+    redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent("The stored intervention plan is invalid.")}`);
+  }
+
+  const { error } = await supabase
+    .from("interventions")
+    .update({
+      title: parsed.data.title,
+      rationale: parsed.data.rationale,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: user.id,
+      reviewed_revision: planRevision(plan),
+    })
+    .eq("id", intervention.id);
+  if (error) redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent("The review could not be saved.")}`);
+
+  revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
+  revalidatePath(`/teacher/interventions/${intervention.id}`);
+  redirect(`/teacher/interventions/${intervention.id}?notice=${encodeURIComponent("Review saved. Approve when the plan is ready.")}`);
+}
+
+/** Save teacher-edited intervention questions. The RPC invalidates review/approval. */
+export async function saveInterventionQuestions(formData: FormData) {
+  const parsed = z.object({
+    interventionId: z.string().uuid(),
+    classroomId: z.string().uuid(),
+  }).safeParse({
+    interventionId: formData.get("interventionId"),
+    classroomId: formData.get("classroomId"),
+  });
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+
+  const questionIds = formData.getAll("questionId").filter((value): value is string => typeof value === "string" && value.length > 0);
+  if (questionIds.length === 0 || questionIds.length > 50 || new Set(questionIds).size !== questionIds.length) {
+    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent("The question set is invalid.")}`);
+  }
+
+  const questions = questionIds.map((id) => {
+    const options = String(formData.get(`options_${id}`) ?? "")
+      .split(/\r?\n/)
+      .map((option) => option.trim());
+    return {
+      id,
+      prompt: String(formData.get(`prompt_${id}`) ?? ""),
+      options,
+      correctIndex: Number(formData.get(`correct_${id}`)),
+      position: Number(formData.get(`position_${id}`)),
+      explanation: String(formData.get(`explanation_${id}`) ?? ""),
+    };
+  });
+
+  const { supabase } = await requireActionRole("teacher");
+  const { error } = await supabase.rpc("save_intervention_questions", {
+    p_intervention: parsed.data.interventionId,
+    p_questions: questions,
+  });
+  if (error) {
+    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent("The question changes could not be saved. Nothing was changed.")}`);
+  }
+
+  revalidatePath(`/teacher/interventions/${parsed.data.interventionId}`);
+  revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
+  redirect(`/teacher/interventions/${parsed.data.interventionId}?notice=${encodeURIComponent("Questions saved. Review and approval were invalidated; review the updated plan before approving.")}`);
+}
+
+/** Teacher approval after review. Enforced again by the database transition guard. */
 export async function approveIntervention(formData: FormData) {
   const parsed = z.object({ interventionId: z.string().uuid(), classroomId: z.string().uuid() }).safeParse({
     interventionId: formData.get("interventionId"),
     classroomId: formData.get("classroomId"),
   });
   if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
-  const { classroomId } = parsed.data;
-
   const { supabase, user } = await requireActionRole("teacher");
   const { data: intervention } = await supabase
     .from("interventions")
-    .select("id, status")
+    .select("id, status, reviewed_at, reviewed_by, reviewed_revision")
     .eq("id", parsed.data.interventionId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!intervention) back(classroomId, "error", "That intervention could not be found.");
-  if (intervention.status !== "draft") back(classroomId, "error", "Only a draft intervention can be approved.");
+  if (!intervention) back(parsed.data.classroomId, "error", "That intervention could not be found.");
+  if (intervention.status !== "draft") back(parsed.data.classroomId, "error", "Only a draft intervention can be approved.");
+  if (!intervention.reviewed_at || intervention.reviewed_by !== user.id || !intervention.reviewed_revision) {
+    back(parsed.data.classroomId, "error", "Review the intervention before approving it.");
+  }
 
   const { error } = await supabase
     .from("interventions")
     .update({ status: "approved", approved_at: new Date().toISOString() })
     .eq("id", intervention.id);
-  if (error) back(classroomId, "error", "That intervention could not be approved.");
+  if (error) back(parsed.data.classroomId, "error", "That intervention could not be approved.");
 
-  revalidatePath(`/teacher/classrooms/${classroomId}`);
-  back(classroomId, "notice", "Intervention approved. Assign it when you are ready for students to see it.");
+  revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
+  revalidatePath(`/teacher/interventions/${intervention.id}`);
+  back(parsed.data.classroomId, "notice", "Intervention approved. Assign it when you are ready for students to see it.");
 }
 
-/**
- * Assignment publishes the practice and follow-up assessments for the class.
- *
- * Publishing is what makes them readable by students (RLS requires
- * `status = 'published'`), so an approved-but-unassigned intervention stays invisible.
- */
+/** Atomic assignment: verify review/ownership then publish both activities. */
 export async function assignIntervention(formData: FormData) {
   const parsed = z.object({ interventionId: z.string().uuid(), classroomId: z.string().uuid() }).safeParse({
     interventionId: formData.get("interventionId"),
     classroomId: formData.get("classroomId"),
   });
   if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
-  const { classroomId } = parsed.data;
-
   const { supabase, user } = await requireActionRole("teacher");
   const { data: intervention } = await supabase
     .from("interventions")
-    .select("id, status, practice_assessment_id, follow_up_assessment_id")
+    .select("id, status, classroom_id")
     .eq("id", parsed.data.interventionId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!intervention) back(classroomId, "error", "That intervention could not be found.");
-  if (intervention.status !== "approved") back(classroomId, "error", "Approve the intervention before assigning it.");
-
-  const ids = [intervention.practice_assessment_id, intervention.follow_up_assessment_id].filter(Boolean) as string[];
-  if (ids.length !== 2) back(classroomId, "error", "This intervention is missing its practice or follow-up activity.");
-
-  const { error: publishError } = await supabase
-    .from("assessments")
-    .update({ status: "published", published_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-    .in("id", ids);
-  if (publishError) back(classroomId, "error", "The activities could not be published, so nothing was assigned.");
-
-  const { error } = await supabase
-    .from("interventions")
-    .update({ status: "assigned", assigned_at: new Date().toISOString() })
-    .eq("id", intervention.id);
-  if (error) back(classroomId, "error", "The activities were published but the intervention could not be marked as assigned.");
-
-  revalidatePath(`/teacher/classrooms/${classroomId}`);
+  if (!intervention || intervention.classroom_id !== parsed.data.classroomId) {
+    back(parsed.data.classroomId, "error", "That intervention could not be found.");
+  }
+  if (intervention.status !== "approved") back(parsed.data.classroomId, "error", "Approve the intervention before assigning it.");
+  const { error } = await supabase.rpc("assign_intervention", { p_intervention: intervention.id });
+  if (error) back(parsed.data.classroomId, "error", "The intervention could not be assigned safely.");
+  revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
+  revalidatePath(`/teacher/interventions/${intervention.id}`);
   revalidatePath("/student");
-  back(classroomId, "notice", "Intervention assigned. Students now see the practice and the follow-up check on that quest.");
+  back(parsed.data.classroomId, "notice", "Intervention assigned. Practice is visible to the assigned students; follow-up unlocks after complete practice.");
+}
+
+/** Persist descriptive before/after evidence after follow-up submissions arrive. */
+export async function evaluateIntervention(formData: FormData) {
+  const parsed = z.object({ interventionId: z.string().uuid() }).safeParse({
+    interventionId: formData.get("interventionId"),
+  });
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+  const { supabase, user } = await requireActionRole("teacher");
+  try {
+    await evaluateInterventionComparable({ supabase, user, interventionId: parsed.data.interventionId });
+  } catch {
+    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent("The evaluation could not be saved.")}`);
+  }
+  revalidatePath(`/teacher/interventions/${parsed.data.interventionId}`);
+  redirect(`/teacher/interventions/${parsed.data.interventionId}?notice=${encodeURIComponent("Evaluation saved.")}`);
 }

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NABTA — Iconography specimen (proposal only)</title>
+<style>
+  :root{
+    --canvas:#fbfaf6; --surface:#fff; --surface-muted:#f1efe8; --line:#e3dfd4; --line-strong:#cfcabd;
+    --ink:#141c18; --ink-soft:#3e4a44; --ink-muted:#66736d;
+    --plant-50:#edf7f1; --plant-600:#227a55; --plant-700:#1a5f43; --forest-800:#0f2e24;
+    --lime-400:#d4f56b; --lime-50:#edf8d9; --leaf-700:#2f7a3a; --mint-50:#f4f9f5;
+    --font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
+  h1{font-size:30px;letter-spacing:-.03em;margin:0}
+  h2{font-size:16px;letter-spacing:-.01em;margin:36px 0 4px;padding-top:20px;border-top:1px solid var(--line)}
+  p.note{margin:6px 0 0;font-size:13px;line-height:1.65;color:var(--ink-muted);max-width:78ch}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--plant-600);margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);font-weight:800}
+  td.name{font-size:13px;font-weight:700;width:190px}
+  td.sizes{font-family:ui-monospace,monospace;font-size:12px;color:var(--ink-muted);width:120px}
+  td.use{font-size:12.5px;color:var(--ink-soft)}
+  .cell{display:flex;align-items:center;gap:18px;color:var(--ink)}
+  .on-dark{background:var(--forest-800);color:#fff;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:18px;margin-top:12px}
+  .on-lime{background:var(--lime-50);color:var(--forest-800);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:18px;margin-top:12px}
+  .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+  .rule{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .rule b{display:block;font-size:13px;margin-bottom:4px}
+  .rule span{font-size:12.5px;line-height:1.6;color:var(--ink-muted)}
+  .bad{color:#8e2b20;font-weight:700}
+  .good{color:var(--leaf-700);font-weight:700}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px;background:var(--surface-muted);color:var(--ink-soft)}
+  .tag.new{background:var(--lime-50);color:var(--forest-800)}
+  .tag.cur{background:var(--plant-50);color:var(--plant-700)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Proposal only — not implemented</p>
+  <h1>NABTA Iconography Specimen</h1>
+  <p class="note">One family: 24 px grid, 2 px safe area, 1.8 stroke, round caps and joins, <code>currentColor</code>. Rendered at the four permitted optical sizes. Icons marked <span class="tag cur">current</span> exist today; <span class="tag new">proposed</span> are additions driven by real product needs.</p>
+
+  <div class="legend">
+    <span class="tag cur">current</span><span class="tag new">proposed</span>
+    <span class="tag">16 — inline with text</span><span class="tag">20 — controls & nav</span><span class="tag">24 — feature</span><span class="tag">28 — empty states</span>
+  </div>
+
+  <h2>Navigation & system</h2>
+  <table>
+    <thead><tr><th>Icon</th><th>Name</th><th>16 · 20 · 24 · 28</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="name">home <span class="tag cur">cur</span></td>
+        <td class="sizes">nav</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2M6.6 10.4V20h10.8v-9.6"/></svg>
+        </td>
+        <td class="use">Primary navigation, both roles</td>
+      </tr>
+      <tr>
+        <td class="name">path <span class="tag cur">cur</span></td>
+        <td class="sizes">learning</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-4 12-4 12-8S6 8 6 4"/></svg>
+        </td>
+        <td class="use">Learning path, progression</td>
+      </tr>
+      <tr>
+        <td class="name">chevron-down <span class="tag new">new</span></td>
+        <td class="sizes">system</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+        </td>
+        <td class="use">Disclosure, selects, menus</td>
+      </tr>
+      <tr>
+        <td class="name">copy <span class="tag new">new</span></td>
+        <td class="sizes">action</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.4"/><path d="M16 8V6.4A2.4 2.4 0 0 0 13.6 4H6.4A2.4 2.4 0 0 0 4 6.4v7.2A2.4 2.4 0 0 0 6.4 16H8"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.4"/><path d="M16 8V6.4A2.4 2.4 0 0 0 13.6 4H6.4A2.4 2.4 0 0 0 4 6.4v7.2A2.4 2.4 0 0 0 6.4 16H8"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.4"/><path d="M16 8V6.4A2.4 2.4 0 0 0 13.6 4H6.4A2.4 2.4 0 0 0 4 6.4v7.2A2.4 2.4 0 0 0 6.4 16H8"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.4"/><path d="M16 8V6.4A2.4 2.4 0 0 0 13.6 4H6.4A2.4 2.4 0 0 0 4 6.4v7.2A2.4 2.4 0 0 0 6.4 16H8"/></svg>
+        </td>
+        <td class="use">Copy join code (classroom detail) — replaces the text button</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Learning, assessment & evidence</h2>
+  <table>
+    <thead><tr><th>Icon</th><th>Name</th><th>16 · 20 · 24 · 28</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="name">check <span class="tag cur">cur</span></td>
+        <td class="sizes">status</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg>
+        </td>
+        <td class="use">Completed lessons, correct answers</td>
+      </tr>
+      <tr>
+        <td class="name">evidence <span class="tag new">new</span></td>
+        <td class="sizes">teacher</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9.5 11h5M9.5 14.5h5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9.5 11h5M9.5 14.5h5"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9.5 11h5M9.5 14.5h5"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9.5 11h5M9.5 14.5h5"/></svg>
+        </td>
+        <td class="use">Evidence sufficiency, objective evidence blocks</td>
+      </tr>
+      <tr>
+        <td class="name">intervention <span class="tag new">new</span></td>
+        <td class="sizes">teacher</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5M12 19V5M20 19v-6.5"/><path d="M4 15.5 12 11l8 3.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5M12 19V5M20 19v-6.5"/><path d="M4 15.5 12 11l8 3.5"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5M12 19V5M20 19v-6.5"/><path d="M4 15.5 12 11l8 3.5"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9.5M12 19V5M20 19v-6.5"/><path d="M4 15.5 12 11l8 3.5"/></svg>
+        </td>
+        <td class="use">Targeted practice, follow-up comparisons</td>
+      </tr>
+      <tr>
+        <td class="name">publish / draft <span class="tag new">new</span></td>
+        <td class="sizes">workflow</td>
+        <td class="cell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M8 12.5 12 8.5l4 4"/><path d="M4 17.5V20h16v-2.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M8 12.5 12 8.5l4 4"/><path d="M4 17.5V20h16v-2.5"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M8 12.5 12 8.5l4 4"/><path d="M4 17.5V20h16v-2.5"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M8 12.5 12 8.5l4 4"/><path d="M4 17.5V20h16v-2.5"/></svg>
+        </td>
+        <td class="use">Draft vs published state (mirrored for draft with an inward arrow)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Contrast on the three surface contexts</h2>
+  <p class="note">Every icon uses <code>currentColor</code>; the surface decides the colour. Verified pairs: ink on canvas, white on forest, forest on lime-50.</p>
+
+  <div class="on-dark">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19V10M9.5 19V5M14.5 19v-6M19.5 19V8"/></svg>
+    <span style="font-size:13px;font-weight:700">Deep forest surface — white icons</span>
+  </div>
+  <div class="on-lime">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 9.6 17 19 7.4"/></svg>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5V11M12 13.5C7 13.5 4 10.5 4 5.5c5 0 8 3 8 8ZM12 10c4-1 6-4 6-8-4 0-6 3-6 8Z"/></svg>
+    <span style="font-size:13px;font-weight:700">Lime tint surface — forest-800 icons</span>
+  </div>
+
+  <h2>Rules</h2>
+  <div class="rules">
+    <div class="rule"><b>One stroke weight</b><span>1.8 at every size. Never scale a 16 px icon up; redraw is not needed — the grid is shared.</span></div>
+    <div class="rule"><b>Optical, not illustrative</b><span>Icons must read at 16 px. Detail that disappears at 16 does not belong in the glyph.</span></div>
+    <div class="rule"><b>Filled means state</b><span>Only <em>play</em>, <em>star</em>, <em>spark</em> and the active nav pill may be filled. Never mix filled and outline in one row.</span></div>
+    <div class="rule"><b>No text glyphs as affordances</b><span class="bad">✗ ← → ✓ ◇</span> <span class="good">✓ use icons</span> — emoji and arrows drift across platforms.</span></div>
+    <div class="rule"><b>Pixel-art exception</b><span>The world renderer keeps its own palette and never uses UI icons; HUD overlays use this family at 20 px only.</span></div>
+    <div class="rule"><b>Direction is a rule, not a patch</b><span>Chevrons and arrows carry <code>data-dir</code>; one RTL rule mirrors them.</span></div>
+  </div>
+</div>
+</body>
+</html>

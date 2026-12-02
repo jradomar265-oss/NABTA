@@ -1,0 +1,374 @@
+{
+ "node_map": [
+  {
+   "id": "N1",
+   "cell": [
+    3,
+    12
+   ],
+   "name": "Notice Board",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N2",
+   "cell": [
+    5,
+    13
+   ],
+   "name": "Hearth Circle",
+   "status": "GAP",
+   "asset_family": "fire/prop"
+  },
+  {
+   "id": "N3",
+   "cell": [
+    2,
+    14
+   ],
+   "name": "Pond Stones",
+   "status": "MAPPED",
+   "asset_family": "stone_prop"
+  },
+  {
+   "id": "N4",
+   "cell": [
+    6,
+    12
+   ],
+   "name": "Garden Gate",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N5",
+   "cell": [
+    8,
+    5
+   ],
+   "name": "Moss Archive",
+   "status": "MAPPED",
+   "asset_family": "stone_prop_moss"
+  },
+  {
+   "id": "N6",
+   "cell": [
+    10,
+    4
+   ],
+   "name": "Canopy Platform",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N7",
+   "cell": [
+    6,
+    5
+   ],
+   "name": "Fallen Log",
+   "status": "MAPPED",
+   "asset_family": "wood_prop_log"
+  },
+  {
+   "id": "N8",
+   "cell": [
+    11,
+    9
+   ],
+   "name": "Fern Overlook",
+   "status": "MAPPED",
+   "asset_family": "fern"
+  },
+  {
+   "id": "N9",
+   "cell": [
+    9,
+    9
+   ],
+   "name": "Sparkle Path",
+   "status": "GAP",
+   "asset_family": "effect"
+  },
+  {
+   "id": "N10",
+   "cell": [
+    13,
+    7
+   ],
+   "name": "Falls Ledge",
+   "status": "MAPPED",
+   "asset_family": "stone_prop"
+  },
+  {
+   "id": "N11",
+   "cell": [
+    14,
+    9
+   ],
+   "name": "Bridge Keystone",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N12",
+   "cell": [
+    15,
+    9
+   ],
+   "name": "Spray Basin",
+   "status": "GAP",
+   "asset_family": "effect"
+  },
+  {
+   "id": "N13",
+   "cell": [
+    16,
+    5
+   ],
+   "name": "Scree Shelf",
+   "status": "MAPPED",
+   "asset_family": "stone_prop"
+  },
+  {
+   "id": "N14",
+   "cell": [
+    17,
+    7
+   ],
+   "name": "Chimney Crack",
+   "status": "MAPPED",
+   "asset_family": "stone_prop"
+  },
+  {
+   "id": "N15",
+   "cell": [
+    18,
+    6
+   ],
+   "name": "Step Cairns",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N16",
+   "cell": [
+    19,
+    3
+   ],
+   "name": "Wind Table",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N17",
+   "cell": [
+    20,
+    2
+   ],
+   "name": "Shelf of Works",
+   "status": "GAP",
+   "asset_family": "architecture"
+  },
+  {
+   "id": "N18",
+   "cell": [
+    21,
+    3
+   ],
+   "name": "Gate Threshold",
+   "status": "GAP",
+   "asset_family": "gate"
+  }
+ ],
+ "nodes_mapped": 7,
+ "nodes_gap": 11,
+ "prop_validation": [
+  {
+   "landmark": "Whisper Grove ancient tree",
+   "cells": [
+    [
+     9,
+     5
+    ]
+   ],
+   "status": "VALIDATED",
+   "evidence": "tree sprites 227-234 x 250-265 px = 1.6-1.7 x 1.8-1.9 cells; trunk base ~1 cell; canopy overhang declared"
+  },
+  {
+   "landmark": "Falls gorge rocks",
+   "cells": [
+    [
+     13,
+     6
+    ],
+    [
+     14,
+     6
+    ]
+   ],
+   "status": "VALIDATED",
+   "evidence": "vegetation stone_sprites are sub-cell to ~1 cell; one rock per cell is consistent"
+  },
+  {
+   "landmark": "Cliff Steps cairns",
+   "cells": [
+    [
+     16,
+     6
+    ],
+    [
+     17,
+     6
+    ]
+   ],
+   "status": "BLOCKED",
+   "evidence": "no cairn asset exists; nearest substitute is stone_prop - substitution NOT made"
+  },
+  {
+   "landmark": "Willowmere cottage",
+   "cells": [
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     2,
+     12
+    ]
+   ],
+   "status": "BLOCKED",
+   "evidence": "no architecture asset extracted"
+  },
+  {
+   "landmark": "Plateau Gate structure",
+   "cells": [
+    [
+     22,
+     2
+    ]
+   ],
+   "status": "BLOCKED",
+   "evidence": "no architecture asset extracted"
+  }
+ ],
+ "proposals_validated": 2,
+ "proposals_blocked": 3,
+ "gaps": [
+  {
+   "id": "GAP-01",
+   "family": "architecture",
+   "missing": "cottage/cabin",
+   "blocks": [
+    "landmark Willowmere",
+    "node N4"
+   ]
+  },
+  {
+   "id": "GAP-02",
+   "family": "architecture",
+   "missing": "stone gate/shrine",
+   "blocks": [
+    "landmark Stone Gate",
+    "node N18"
+   ]
+  },
+  {
+   "id": "GAP-03",
+   "family": "architecture",
+   "missing": "bridge",
+   "blocks": [
+    "T2 visual",
+    "node N11"
+   ]
+  },
+  {
+   "id": "GAP-04",
+   "family": "architecture",
+   "missing": "stone steps",
+   "blocks": [
+    "T4 visual",
+    "node N15"
+   ]
+  },
+  {
+   "id": "GAP-05",
+   "family": "architecture",
+   "missing": "fences, banners, lamps, braziers, well, ladder, signposts",
+   "blocks": [
+    "settlement dressing",
+    "node N1,N2"
+   ]
+  },
+  {
+   "id": "GAP-06",
+   "family": "character",
+   "missing": "player sprite + idle/walk, 4-directional",
+   "blocks": [
+    "ALL traversal",
+    "Plan 9.7 mandatory"
+   ]
+  },
+  {
+   "id": "GAP-07",
+   "family": "ui",
+   "missing": "quest medallion, 4 states",
+   "blocks": [
+    "node state legibility"
+   ],
+   "note": "deferred to W6 CSS/Canvas prototype"
+  },
+  {
+   "id": "GAP-08",
+   "family": "terrain",
+   "missing": "flat plateau ground tops",
+   "blocks": [
+    "L3 ground (15 cells)"
+   ],
+   "evidence": "only terrain_plateau_01/03 exist and are 217x213 / 176x212 = oversize blocks, not flat tops"
+  },
+  {
+   "id": "GAP-09",
+   "family": "terrain",
+   "missing": "seamless grass tileset",
+   "blocks": [
+    "L1 visual variety"
+   ],
+   "evidence": "terrain_grass_01..09 are 133-151 px wide (irregular), avg 6.67 uses each on L1"
+  },
+  {
+   "id": "GAP-10",
+   "family": "terrain",
+   "missing": "confirmed ramp (T1) and scree (T3) tiles",
+   "blocks": [
+    "transition readability"
+   ],
+   "evidence": "6 transition_ tiles exist but none is verified as ramp or scree"
+  },
+  {
+   "id": "GAP-11",
+   "family": "node",
+   "missing": "7 of 18 node base objects",
+   "blocks": [
+    "node identity for N1,N2,N4,N6,N9,N11,N12,N15,N16,N17,N18"
+   ]
+  },
+  {
+   "id": "GAP-12",
+   "family": "unassigned",
+   "missing": "elevation + terrain design for 251 unassigned cells",
+   "blocks": [
+    "full-world traversal"
+   ],
+   "note": "never invented - left UNRESOLVED in the manifest"
+  }
+ ],
+ "gap_count": 12,
+ "w5_status": "APPROVED AND CLOSED",
+ "gaps_resolved_by_closure": 0,
+ "note": "No gap is resolved by W5 closure. All documented gaps remain OPEN."
+}

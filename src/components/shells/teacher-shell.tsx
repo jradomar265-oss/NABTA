@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { signOut } from "@/app/actions/auth";
+import { BrandLockup } from "@/components/brand/nabta-logo";
 import { Avatar, cx } from "@/components/ui";
 
 /**
@@ -18,6 +19,7 @@ import { Avatar, cx } from "@/components/ui";
 export const TEACHER_NAV = [
   { href: "/teacher", label: "Dashboard", glyph: "â–¦", available: true },
   { href: "/teacher", label: "Classrooms", glyph: "â–¤", available: true, match: "/teacher/classrooms" },
+  { href: "/teacher/chapters", label: "Chapters", glyph: "#", available: true },
 ] as const;
 
 function isActive(pathname: string, href: string, match?: string) {
@@ -32,14 +34,8 @@ export function TeacherShell({ displayName, children }: { displayName: string; c
   return (
     <div className="min-h-screen overflow-x-hidden bg-canvas text-ink">
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-line bg-surface lg:flex">
-        <div className="flex items-center gap-3 px-5 py-5">
-          <Link aria-label="NABTA home" className="grid size-10 place-items-center rounded-md bg-brand-800 text-lg font-bold text-white" href="/">
-            N
-          </Link>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold">NABTA</p>
-            <p className="truncate text-xs text-ink-muted">Teacher workspace</p>
-          </div>
+        <div className="px-5 py-5">
+          <BrandLockup size={40} subtitle="Teacher workspace" />
         </div>
 
         <nav aria-label="Teacher" className="flex-1 space-y-1 px-3">
@@ -86,9 +82,7 @@ export function TeacherShell({ displayName, children }: { displayName: string; c
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Link aria-label="NABTA home" className="grid size-9 place-items-center rounded-md bg-brand-800 text-base font-bold text-white" href="/">
-              N
-            </Link>
+            <BrandLockup size={34} wordmarkClassName="text-sm" />
             <span className="text-sm font-bold">Teacher</span>
           </div>
           <div className="flex items-center gap-2">

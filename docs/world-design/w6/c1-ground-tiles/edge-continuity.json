@@ -1,0 +1,68 @@
+{
+ "g1_natural_a": {
+  "h_seam": 3.68,
+  "h_interior": 1.35,
+  "v_seam": 2.88,
+  "v_interior": 0.87
+ },
+ "g1_natural_b": {
+  "h_seam": 2.68,
+  "h_interior": 1.18,
+  "v_seam": 1.12,
+  "v_interior": 0.85
+ },
+ "g2_dark_a": {
+  "h_seam": 2.3,
+  "h_interior": 0.68,
+  "v_seam": 0.78,
+  "v_interior": 0.53
+ },
+ "g2_dark_b": {
+  "h_seam": 1.26,
+  "h_interior": 0.85,
+  "v_seam": 1.24,
+  "v_interior": 0.7
+ },
+ "m1_moss": {
+  "h_seam": 0.8,
+  "h_interior": 0.79,
+  "v_seam": 1.0,
+  "v_interior": 0.64
+ },
+ "m2_moss_stones": {
+  "h_seam": 1.99,
+  "h_interior": 0.64,
+  "v_seam": 0.5,
+  "v_interior": 0.57
+ },
+ "d1_dirt": {
+  "h_seam": 1.35,
+  "h_interior": 0.63,
+  "v_seam": 0.89,
+  "v_interior": 0.65
+ },
+ "d2_dirt_rough": {
+  "h_seam": 3.12,
+  "h_interior": 1.23,
+  "v_seam": 4.43,
+  "v_interior": 1.33
+ },
+ "t1_grass_to_dirt": {
+  "h_seam": 1.44,
+  "h_interior": 0.72,
+  "v_seam": 15.99,
+  "v_interior": 0.82
+ },
+ "t2_dirt_to_grass": {
+  "h_seam": 2.22,
+  "h_interior": 0.67,
+  "v_seam": 17.92,
+  "v_interior": 0.75
+ },
+ "t3_moss_to_dirt": {
+  "h_seam": 0.9,
+  "h_interior": 0.62,
+  "v_seam": 13.7,
+  "v_interior": 0.73
+ }
+}
