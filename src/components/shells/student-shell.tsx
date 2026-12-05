@@ -133,7 +133,7 @@ export function StudentShell({
               {EXPLORE.map((item) => (
                 <li key={item.href}>
                   <Link
-                    className="press flex min-h-9 items-center gap-2 rounded-md px-1 text-[11px] font-semibold text-ink-soft hover:bg-white"
+                    className="press flex min-h-11 items-center gap-2 rounded-md px-1 text-xs font-semibold text-ink-soft hover:bg-surface"
                     href={item.href}
                   >
                     <Icon name={item.icon} size={16} />
@@ -149,8 +149,8 @@ export function StudentShell({
           <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
             <Avatar className="shadow-[0_0_0_2px_var(--color-lime-600)]" name={displayName} size={34} tone="lime" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">{displayName}</p>
-              <p className="text-[11px] text-ink-muted">Level {level}</p>
+              <p className="truncate text-sm font-semibold">{displayName}</p>
+              <p className="text-xs text-ink-muted">Level {level}</p>
             </div>
           </div>
           <div className="mt-2"><XPMeter level={level} tone="lime" xp={xp} /></div>
@@ -165,7 +165,7 @@ export function StudentShell({
       {/* ---------- mobile / tablet top bar ---------- */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">
-          <BrandLockup size={30} wordmarkClassName="text-[15px]" />
+          <BrandLockup size={30} wordmarkClassName="text-base" />
           <div className="flex min-w-0 items-center gap-2">
             <XPMeter level={level} tone="lime" xp={xp} />
             <Avatar className="shadow-[0_0_0_2px_var(--color-lime-600)]" name={displayName} size={30} tone="lime" />
@@ -182,7 +182,7 @@ export function StudentShell({
                   {EXPLORE.map((item) => (
                     <li key={item.href}>
                       <Link
-                        className="press flex min-h-10 items-center gap-2 rounded-md px-2 text-[12px] font-semibold text-ink-soft hover:bg-mint-50"
+                        className="press flex min-h-11 items-center gap-2 rounded-md px-2 text-xs font-semibold text-ink-soft hover:bg-mint-50"
                         href={item.href}
                       >
                         <Icon name={item.icon} size={16} />
@@ -222,8 +222,8 @@ export function StudentShell({
                   aria-disabled={item.available ? undefined : true}
                   tabIndex={item.available ? undefined : -1}
                   className={cx(
-                    "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-[10px] font-bold",
-                    active ? "bg-white text-forest-800 ring-1 ring-lime-500/50 shadow-soft" : "text-ink-muted",
+                    "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-xs font-semibold",
+                    active ? "bg-surface text-forest-800 ring-1 ring-lime-500/50 shadow-soft" : "text-ink-muted",
                     item.available ? "" : "pointer-events-none opacity-45",
                   )}
                   href={item.href}

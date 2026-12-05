@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { signOut } from "@/app/actions/auth";
 import { updateStudentProfile } from "@/app/actions/learning";
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icon";
 
 const ACHIEVEMENTS: Record<string, { title: string; description: string }> = {
   first_quest: { title: "First Quest", description: "Submitted your first challenge." },
@@ -56,169 +55,103 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
   const studiedLessons = (studyRows ?? []).length;
   const challenges = (submissionRows ?? []).length;
 
+  const rooms = (memberships ?? []) as MembershipRow[];
+
   return (
     <section>
-      <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">
-        <Link aria-label="Back" className="grid size-11 place-items-center rounded-full border border-line bg-white text-ink-soft" href="/student">
-          <Icon name="chevron-left" size={20} />
-        </Link>
-        <h1 className="truncate text-center text-base font-bold tracking-[-0.01em]">Profile</h1>
-        <span />
-      </div>
+      <h1 className="sr-only">Profile</h1>
+      {params.notice === "profile-updated" ? <p className="mb-4 rounded-lg bg-lime-100 px-4 py-3 text-sm font-medium text-forest-700" role="status">Profile updated.</p> : null}
+      {params.error ? <p className="mb-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}</p> : null}
 
-      <div className="nb-card mt-5 p-5">
-        {params.notice === "profile-updated" ? (
-          <p className="mb-4 rounded-xl bg-lime-soft px-3 py-2 text-sm font-semibold text-forest-800" role="status">Profile updated.</p>
-        ) : null}
-        {params.error ? (
-          <p className="mb-4 rounded-xl bg-peach px-3 py-2 text-sm font-semibold text-ink" role="alert">{params.error}</p>
-        ) : null}
-        <div className="flex items-center gap-4">
-          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-lime-soft text-2xl font-extrabold text-forest-800 ring-2 ring-white">
-            {displayName.trim().charAt(0).toUpperCase() || "N"}
+      <div className="rounded-xl bg-forest-700 p-5 text-white sm:p-7">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+          <span className="grid size-20 shrink-0 place-items-center rounded-full bg-gold-300 text-charcoal">
+            <Icon name={avatarKey === "sun" || avatarKey === "leaf" ? avatarKey : "sprout"} size={28} />
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-xl font-extrabold tracking-[-0.02em]">{displayName}</p>
-            <span className="mt-1 inline-flex rounded-full bg-lime-soft px-2.5 py-0.5 text-xs font-extrabold text-forest-800">Level {level} learner</span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-3xl font-semibold">{displayName}</p>
+            <p className="text-base text-white">Level {level}</p>
           </div>
-        </div>
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-xs font-bold text-ink-muted">
-            <span>{intoLevel} / 100 XP to level {level + 1}</span>
-            <span>{xp} XP total</span>
-          </div>
-          <div
-            aria-label={"Level progress: " + intoLevel + "%"}
-            aria-valuemax={100}
-            aria-valuemin={0}
-            aria-valuenow={intoLevel}
-            className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-mint"
-            role="progressbar"
-          >
-            <span className="block h-full rounded-full bg-gradient-to-r from-lime-600 to-lime-500" style={{ width: intoLevel + "%" }} />
-          </div>
-        </div>
-      </div>
-
-      <form action={updateStudentProfile} className="nb-card mt-4 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-base font-extrabold tracking-[-0.02em]">Edit profile</h2>
-            <p className="mt-1 text-[12.5px] leading-5 text-ink-muted">Your name and learner marker are visible in your learning space.</p>
-          </div>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-lime-soft text-forest-800"><Icon name="user" size={16} /></span>
-        </div>
-        <label className="mt-4 block text-xs font-bold text-ink-soft" htmlFor="profile-display-name">Display name</label>
-        <input
-          className="mt-1 min-h-11 w-full rounded-xl border border-line-strong bg-white px-3 text-sm outline-none focus:border-plant-500"
-          defaultValue={displayName}
-          id="profile-display-name"
-          maxLength={80}
-          name="displayName"
-          required
-        />
-        <fieldset className="mt-4">
-          <legend className="text-xs font-bold text-ink-soft">Learner marker</legend>
-          <div className="mt-2 flex gap-2">
-            {[
-              { key: "sprout", label: "Sprout", glyph: "🌱" },
-              { key: "sun", label: "Sun", glyph: "☀️" },
-              { key: "leaf", label: "Leaf", glyph: "🍃" },
-            ].map((marker) => (
-              <label className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-white px-2 text-sm font-bold text-ink-soft has-[:checked]:border-plant-500 has-[:checked]:bg-lime-soft" key={marker.key}>
-                <input className="sr-only" defaultChecked={avatarKey === marker.key} name="avatarKey" type="radio" value={marker.key} />
-                <span aria-hidden="true">{marker.glyph}</span>
-                {marker.label}
-              </label>
+          <dl className="flex gap-6 sm:gap-8">
+            {[[xp, "XP"], [challenges, "Challenges"], [`${studiedLessons}/${totalLessons}`, "Lessons"]].map(([value, label]) => (
+              <div className="flex flex-col-reverse" key={label}>
+                <dt className="text-sm text-white">{label}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+              </div>
             ))}
-          </div>
-        </fieldset>
-        <button className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-plant-600 px-4 text-sm font-bold text-white hover:bg-plant-700" type="submit">
-          Save profile
-        </button>
-      </form>
+          </dl>
+        </div>
+        <div aria-label="XP in this level" aria-valuemax={100} aria-valuemin={0} aria-valuenow={intoLevel} className="mt-6 h-4 overflow-hidden rounded-full bg-forest-900" role="progressbar">
+          <div className="fill-in h-full rounded-full bg-gold-300" style={{ width: `${intoLevel}%` }} />
+        </div>
+        <p className="mt-2 text-sm text-white">{100 - intoLevel} XP to level {level + 1}</p>
+      </div>
 
-      <div className="nb-card mt-4 grid grid-cols-3 gap-2 p-5">
-        <div className="flex flex-col items-center gap-1 text-center">
-          <span className="grid size-9 place-items-center rounded-full bg-lavender text-forest-800"><Icon name="sparkles" size={16} /></span>
-          <span className="text-xl font-extrabold leading-none">{xp}</span>
-          <span className="text-[11px] font-semibold text-ink-muted">XP points</span>
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <section className="rounded-xl border border-line bg-surface p-5">
+            <h2 className="text-lg font-semibold text-ink">Achievements</h2>
+            <ul className="mt-4 grid grid-cols-3 gap-3 text-center">
+              {Object.entries(ACHIEVEMENTS).map(([code, meta]) => {
+                const earned = achievements.some((achievement) => achievement.code === code);
+                return (
+                  <li key={code}>
+                    <span className={`mx-auto grid size-16 place-items-center rounded-full ${earned ? "bg-gold-300 text-charcoal" : "bg-mint-100 text-ink-muted"}`}>
+                      <Icon name={earned ? "trophy" : "lock"} size={24} />
+                    </span>
+                    <span className="mt-2 block text-sm font-medium text-ink">{meta.title}<span className="sr-only">{earned ? ", earned" : ", not earned yet"}</span></span>
+                    <span className="mt-1 block text-xs leading-5 text-ink-muted">{meta.description}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          <section className="rounded-xl border border-line bg-surface p-5">
+            <h2 className="text-lg font-semibold text-ink">My classes</h2>
+            {rooms.length > 0 ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {rooms.map((room) => <li className="rounded-full bg-lime-100 px-4 py-2 text-sm font-medium text-forest-700" key={room.classroom_id}>{first(room.classrooms)?.name ?? "Class"}</li>)}
+              </ul>
+            ) : <p className="mt-2 text-sm text-ink-muted">You have not joined a class yet. Enter your class code on Home.</p>}
+          </section>
         </div>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <span className="grid size-9 place-items-center rounded-full bg-peach text-forest-800"><Icon name="award" size={16} /></span>
-          <span className="text-xl font-extrabold leading-none">{challenges}</span>
-          <span className="text-[11px] font-semibold text-ink-muted">Challenges</span>
-        </div>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <span className="grid size-9 place-items-center rounded-full bg-sky text-forest-800"><Icon name="book" size={16} /></span>
-          <span className="text-xl font-extrabold leading-none">{studiedLessons}/{totalLessons}</span>
-          <span className="text-[11px] font-semibold text-ink-muted">Lessons started</span>
+        <div className="space-y-4">
+          <form action={updateStudentProfile} className="rounded-xl border border-line bg-surface p-5">
+            <h2 className="text-lg font-semibold text-ink">Edit profile</h2>
+            <label className="mt-4 block text-sm font-medium text-ink-soft" htmlFor="profile-display-name">Display name</label>
+            <input
+              className="mt-1 min-h-12 w-full rounded-lg border border-line-strong bg-surface px-4 text-base"
+              defaultValue={displayName}
+              id="profile-display-name"
+              maxLength={80}
+              name="displayName"
+              required
+            />
+            <fieldset className="mt-4">
+              <legend className="text-sm font-medium text-ink-soft">Learner marker</legend>
+              <div className="mt-2 flex gap-2">
+                {([
+                  { key: "sprout", label: "Sprout" },
+                  { key: "sun", label: "Sun" },
+                  { key: "leaf", label: "Leaf" },
+                ] as const).map((marker) => (
+                  <label className="press flex min-h-20 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-line bg-surface px-2 text-sm font-medium text-ink-soft has-[:checked]:border-plant-600 has-[:checked]:bg-lime-100 has-[:checked]:text-forest-700 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-plant-600" key={marker.key}>
+                    <input className="sr-only" defaultChecked={avatarKey === marker.key} name="avatarKey" type="radio" value={marker.key} />
+                    <Icon name={marker.key} size={24} />
+                    {marker.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button className="pop mt-5 w-full" type="submit">
+              Save profile
+            </button>
+          </form>
+          <form action={signOut}>
+            <button className="press flex min-h-12 w-full items-center justify-center rounded-full border border-line-strong bg-surface text-sm font-medium text-ink-soft" type="submit">Sign out</button>
+          </form>
         </div>
       </div>
-      <p className="mt-3 px-2 text-center text-[11px] leading-5 text-ink-muted">
-        XP is awarded once per challenge and calculated on the server. Understanding earns more than speed.
-      </p>
-
-      <h2 className="mt-7 text-base font-extrabold tracking-[-0.02em]">Achievements</h2>
-      {achievements.length === 0 ? (
-        <p className="nb-card mt-3 p-5 text-sm text-ink-muted">Nothing yet. Complete a challenge to earn your first badge.</p>
-      ) : (
-        <ul className="mt-3 space-y-2.5">
-          {achievements.map((achievement) => {
-            const meta = ACHIEVEMENTS[achievement.code] ?? { title: achievement.code, description: "" };
-            return (
-              <li className="s-tile flex items-center gap-3 p-3" key={achievement.code}>
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lime-soft text-forest-800"><Icon name="award" size={20} /></span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-bold">{meta.title}</span>
-                  <span className="block text-[13px] text-ink-muted">{meta.description}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <h2 className="mt-7 text-base font-extrabold tracking-[-0.02em]">Saved</h2>
-      <ul className="mt-3 space-y-2.5">
-        <li className="s-tile flex items-center gap-3 p-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-lime-soft text-forest-800"><Icon name="book" size={20} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold">Saved resources</span>
-            <span className="block text-[13px] text-ink-muted">Your bookmarked notes &amp; lessons</span>
-          </span>
-          <Icon className="shrink-0 text-ink-muted" name="chevron-right" size={20} />
-        </li>
-        <li className="s-tile flex items-center gap-3 p-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky text-forest-800"><Icon name="target" size={20} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold">Practice history</span>
-            <span className="block text-[13px] text-ink-muted">What you have completed so far</span>
-          </span>
-          <Icon className="shrink-0 text-ink-muted" name="chevron-right" size={20} />
-        </li>
-      </ul>
-
-      <h2 className="mt-7 text-base font-extrabold tracking-[-0.02em]">My classes</h2>
-      {((memberships ?? []) as MembershipRow[]).length > 0 ? (
-        <ul className="mt-3 space-y-2.5">
-          {((memberships ?? []) as MembershipRow[]).map((membership) => (
-            <li className="s-tile flex items-center gap-3 p-3" key={membership.classroom_id}>
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky text-forest-800"><Icon name="layers" size={20} /></span>
-              <span className="text-[15px] font-bold">{first(membership.classrooms)?.name ?? "Class"}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="nb-card mt-3 p-5 text-sm text-ink-muted">You have not joined a class yet. Enter your class code on Home.</p>
-      )}
-
-      <form action={signOut} className="mt-8">
-        <button className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-white text-sm font-bold text-ink-soft" type="submit">
-          <Icon name="log-out" size={16} />
-          Sign out
-        </button>
-      </form>
     </section>
   );
 }

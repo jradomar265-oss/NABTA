@@ -10,6 +10,8 @@ import { isRetryableLoadError } from "@/features/economy/economy-state";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 import { challengeCompletion, challengeOpportunities } from "@/lib/teacher/analytics";
+import { classHasFeature } from "@/lib/schools/features";
+import { taughtClasses } from "@/lib/teacher/taught-classes";
 import { notFound } from "next/navigation";
 
 import { generateLearningAnalysis } from "@/app/actions/analysis";
@@ -44,11 +46,17 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
   const { data: classroom } = await supabase
     .from("classrooms")
-    .select("id, name, join_code, grade_level, subject")
+    .select("id, name, join_code, grade_level, subject, teacher_id")
     .eq("id", classroomId)
-    .eq("teacher_id", user.id)
+    .or(await taughtClasses(supabase, user.id))
     .maybeSingle();
   if (!classroom) notFound();
+  // A colleague who shares the class teaches their own lessons in it. The lead runs everything else.
+  const leads = classroom.teacher_id === user.id;
+  const [hasAnalysis, hasPractice] = await Promise.all([classHasFeature(supabase, classroomId, "advanced_ai"), classHasFeature(supabase, classroomId, "interventions")]);
+
+  // Read on its own: before the school migrations are applied this column is missing, and the class keeps its code.
+  const { data: schoolScope } = await supabase.from("classrooms").select("school_id").eq("id", classroomId).maybeSingle();
 
   const { data: shopSettings, error: shopSettingsError } = await supabase
     .from("classroom_shop_settings")
@@ -231,10 +239,8 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       <ClassroomHeader
         classroomId={classroomId}
         gradeLevel={(classroom.grade_level as number | null) ?? null}
-        joinCode={classroom.join_code as string}
-        lessonCount={lessons.length}
+        leads={leads}
         name={classroom.name as string}
-        studentCount={students.length}
         subject={(classroom.subject as string | null) ?? null}
       />
 
@@ -243,18 +249,10 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       {query.notice === "challenges-generated" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Adapted challenge draft generated. The approved difficulty mix was applied to the next draft only; review and approve it from the teacher studio.</p>}
       {query.notice === "Classroom shop setting saved." && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Classroom shop setting saved.</p>}
 
-      <section className="scroll-mt-28" id="shop-settings">
-        <ClassroomShopSettingsPanel
-          classroomId={classroomId}
-          retryHref={isRetryableLoadError(shopSettingsError) ? `/teacher/classrooms/${classroomId}` : undefined}
-          shopEnabled={shopSettings?.shop_enabled === true}
-          unavailable={Boolean(shopSettingsError)}
-        />
-      </section>
-
-      <div className="scroll-mt-28" id="overview">
+      <div className="scroll-mt-32" id="overview">
       <ClassroomSnapshot
         completion={completion}
+        joinCode={schoolScope?.school_id ? null : (classroom.join_code as string)}
         lessonCount={lessons.length}
         objectivesNeedingEvidence={objectivesNeedingEvidence}
         objectiveTotal={objectives.length}
@@ -262,107 +260,72 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Link className="nb-btn nb-btn-light !min-h-10" href={`/teacher/classrooms/${classroomId}/competitions`}>
-          Competitions
-        </Link>
-        <span className="text-[11.5px] font-semibold text-ink-muted">One published challenge per competition · XP and marks from the closed snapshot</span>
-      </div>
-      <nav aria-label="Classroom sections" className="sticky top-[4.5rem] z-20 mt-4 rounded-full border border-line bg-white/95 px-1.5 py-1.5 shadow-soft backdrop-blur">
-        <ul className="flex items-center gap-1 overflow-x-auto">
+      <nav aria-label="Classroom sections" className="sticky top-16 z-20 mt-4 border-b border-line bg-canvas lg:top-0">
+        <ul className="flex overflow-x-auto">
           {[
-            { href: "#overview", label: "Overview" },
             { href: "#lessons", label: "Lessons" },
-            { href: "#evidence", label: "Evidence" },
-            { href: "#analysis", label: "Analysis" },
-            { href: "#interventions", label: "Practice" },
-            { href: "#shop-settings", label: "Shop" },
+            { href: "#evidence", label: "Understanding" },
+            ...(leads ? [{ href: "#analysis", label: "Analysis" }, { href: "#interventions", label: "Practice" }, { href: "#shop-settings", label: "Shop" }] : []),
           ].map((item) => (
             <li className="shrink-0" key={item.href}>
-              <a className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[12.5px] font-bold text-ink-soft hover:bg-mint-50 hover:text-forest-800" href={item.href}>{item.label}</a>
+              <a className="inline-flex min-h-12 items-center px-3 text-sm text-ink-muted underline-offset-8 hover:text-ink hover:underline" href={item.href}>{item.label}</a>
             </li>
           ))}
         </ul>
       </nav>
 
-
-      <section className="mt-5 scroll-mt-28 rounded-2xl border border-line bg-white p-6 shadow-soft" id="lessons">
-        <p className="t-micro">Section 1</p>
-        <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">Assigned lessons</h2>
-        <p className="mt-1 text-xs leading-5 text-ink-muted">
-          Each lesson shows its objective and challenge state, plus the next step for this class.
-        </p>
-        <div className="mt-4">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section className="scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="lessons">
+          <h2 className="text-lg font-semibold text-ink">Assigned lessons</h2>
           <AssignedLessons classroomId={classroomId} lessons={lessonCards} />
-        </div>
-      </section>
+        </section>
 
-      <section className="mt-5 scroll-mt-28 rounded-2xl border border-line bg-white p-6 shadow-soft" id="evidence">
-        <p className="t-micro">Section 2</p>
-        <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">Objectives &amp; evidence</h2>
-        <p className="mt-1 text-xs leading-5 text-ink-muted">
-          Accuracy appears only once an objective has three or more recorded answers. Detailed per-student
-          performance lives in analytics.
-        </p>
-        <div className="mt-3">
+        <section className="scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="evidence">
+          <h2 className="text-lg font-semibold text-ink">Understanding by objective</h2>
           <ObjectiveEvidence objectives={facts.objectives} />
-        </div>
-      </section>
+        </section>
+      </div>
 
+      {leads ? <>
       {/* INTERPRETATION — clearly separated */}
       {/* GENERATION — the one place that runs the analysis on recorded answers */}
-      <section className="mt-5 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="analysis">
-        <h2 className="text-base font-extrabold tracking-[-0.01em]">Generate learning analysis</h2>
-        <p className="mt-1 max-w-[72ch] text-xs leading-5 text-ink-muted">
-          Runs on the answers already recorded for this class and writes observations about them. It never changes
-          grades, XP or assignments. Objectives and challenges are generated from each lesson card above.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <form action={generateLearningAnalysis}>
+      <section className="mt-4 scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="analysis">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-[62ch]">
+            <h2 className="text-lg font-semibold text-ink">Learning analysis</h2>
+            <p className="mt-1 text-sm leading-6 text-ink-muted">
+              AI-assisted observations about this class&rsquo;s recorded answers. Check them against the numbers above. They never change grades, XP or assignments.
+            </p>
+          </div>
+          {hasAnalysis ? <form action={generateLearningAnalysis}>
             <input name="classroomId" type="hidden" value={classroom.id as string} />
-            <PendingSubmitButton
-              className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-4 text-[13px] font-bold text-forest-900 hover:bg-lime-600 disabled:opacity-70"
-              pendingLabel="Analysing…"
-            >
+            <PendingSubmitButton className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700 disabled:opacity-70" pendingLabel="Analysing…">
               {latest ? "Re-run analysis" : "Generate analysis"}
             </PendingSubmitButton>
-          </form>
-          <p className="text-[11px] font-semibold text-ink-muted">
-            {facts.totals.answers} answer{facts.totals.answers === 1 ? "" : "s"} on record
-            {latest ? " · last run " + analysedAt : " · not run yet"}
-          </p>
+          </form> : <p className="max-w-64 text-sm text-ink-muted">Your school&rsquo;s plan does not include new analyses. They are part of Growth and Scale.</p>}
         </div>
-      </section>
-      <section className="mt-3 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="interpretation">
-        <h2 className="text-base font-extrabold tracking-[-0.01em]">Interpretation</h2>
-        <p className="mt-1 text-xs leading-5 text-ink-muted">
-          Generated observations about the recorded answers. They are hypotheses about this class, not measurements.
+        <p className="mt-3 text-sm text-ink-muted" id="interpretation">
+          {facts.totals.answers} answer{facts.totals.answers === 1 ? "" : "s"} on record{latest ? ", last run " + analysedAt : ", not run yet"}
         </p>
-
-        <p className="mt-3 rounded-lg bg-mint-50 px-3 py-2 text-xs leading-5 text-leaf-700">
-          AI-assisted interpretation. Review the measured evidence before drawing conclusions.
-        </p>
-
-        {!latest && <p className="mt-4 text-sm text-ink-muted">No interpretation yet. The measured numbers above are complete without one.</p>}
 
         {latest && (
           <div className="mt-4 space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="text-ink-muted">{latest.provider}{latest.model ? ` · ${latest.model}` : ""}</span>
               <span className="text-ink-muted">{analysedAt}</span>
-              {latest.insufficient_evidence && <span className="rounded bg-danger-50 px-2 py-0.5 uppercase text-danger-700">Insufficient evidence</span>}
+              {latest.insufficient_evidence && <span className="rounded-full bg-danger-50 px-3 py-1 text-danger-700">Insufficient evidence</span>}
             </div>
 
             <p className="text-sm leading-6 text-ink">{latest.observations.summary}</p>
 
             <ul className="space-y-2">
               {latest.observations.observations.map((observation, index) => (
-                <li className="rounded-lg border border-line bg-white px-3 py-2" key={`${observation.objectiveId ?? "none"}-${index}`}>
+                <li className="rounded-lg border border-line bg-surface px-3 py-2" key={`${observation.objectiveId ?? "none"}-${index}`}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${observation.kind === "strength" ? "bg-leaf-50 text-plant-700" : observation.kind === "gap" ? "bg-danger-50 text-danger-700" : "bg-mint-50 text-ink-muted"}`}>
+                    <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${observation.kind === "strength" ? "bg-leaf-50 text-plant-700" : observation.kind === "gap" ? "bg-danger-50 text-danger-700" : "bg-mint-50 text-ink-muted"}`}>
                       {observation.kind}
                     </span>
-                    <span className="text-[11px] font-bold uppercase text-ink-muted">{observation.confidence} confidence</span>
+                    <span className="text-xs text-ink-muted">{observation.confidence} confidence</span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-ink">{observation.statement}</p>
                   <p className="mt-1 text-xs italic text-ink-muted">Evidence: {observation.evidence}</p>
@@ -371,14 +334,14 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
             </ul>
 
             {latest.observations.challengeItems.length > 0 && (
-              <div className="rounded-lg border border-line bg-white px-3 py-2">
-                <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">How the questions behaved</p>
+              <div className="rounded-lg border border-line bg-surface px-3 py-2">
+                <p className="text-xs font-semibold text-ink-muted">How the questions behaved</p>
                 <ul className="mt-1 space-y-2">
                   {latest.observations.challengeItems.map((item, index) => (
                     <li key={`${item.questionId}-${index}`}>
                       <p className="text-sm font-semibold text-ink">{item.statement}</p>
                       <p className="text-xs italic text-ink-muted">Evidence: {item.evidence}</p>
-                      <p className="text-[11px] font-bold uppercase text-ink-muted">{item.confidence} confidence</p>
+                      <p className="text-xs text-ink-muted">{item.confidence} confidence</p>
                     </li>
                   ))}
                 </ul>
@@ -387,14 +350,14 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
             {latest.observations.difficultyRecommendation && (
               <p className="rounded-lg bg-mint-50 px-3 py-2 text-sm text-leaf-700">
-                <span className="font-bold uppercase tracking-wide">{latest.observations.difficultyRecommendation.direction}</span>{" "}
+                <span className="font-semibold">{latest.observations.difficultyRecommendation.direction}</span>{" "}
                 — {latest.observations.difficultyRecommendation.reason}
               </p>
             )}
 
             {latest.observations.limitations.length > 0 && (
               <div className="rounded-lg bg-surface-muted px-4 py-3 text-xs leading-5 text-ink-soft">
-                <p className="font-bold uppercase tracking-wide">What this analysis cannot tell you</p>
+                <p className="font-semibold">What this analysis cannot tell you</p>
                 <ul className="mt-1 list-disc pl-4">
                   {latest.observations.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
                 </ul>
@@ -423,39 +386,38 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
         studentsWithAnswers={facts.totals.studentsWithAnswers}
       />
       {/* INTERVENTIONS — teacher approval is mandatory before students see anything */}
-      <section className="mt-3 scroll-mt-28 rounded-2xl border border-line bg-white p-5" id="interventions">
-        <h2 className="text-base font-extrabold tracking-[-0.01em]">Targeted practice</h2>
-        <p className="mt-1 text-xs text-ink-muted">
-          Practice is generated for one objective, then a separate follow-up check measures movement. Nothing is visible to students until you
-          approve the intervention and assign it.
+      <section className="mt-4 scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="interventions">
+        <h2 className="text-lg font-semibold text-ink">Targeted practice</h2>
+        <p className="mt-1 max-w-[68ch] text-sm leading-6 text-ink-muted">
+          Practice for one objective, then a follow-up check. Students see nothing until you approve and assign it.
         </p>
 
-        {objectiveRows ? (
-          <div className="mt-4 flex flex-wrap gap-2">
+        {!hasPractice ? <p className="mt-4 text-sm text-ink-soft">Your school&rsquo;s plan does not include new practice. It is part of Growth and Scale.</p> : objectiveRows ? (
+          <div className="mt-4 divide-y divide-line border-y border-line">
             {facts.objectives
               .filter((objective) => objective.objectiveId && (objective.status === "gap" || objective.status === "needs-more-evidence"))
               .map((objective) => {
-                const lessonForObjective = lessons[0];
-                if (!lessonForObjective) return null;
+                const lessonId = allObjectiveRows.find((row) => row.id === objective.objectiveId)?.lesson_id;
+                if (!lessonId) return null;
                 return (
-                  <form action={createIntervention} className="flex flex-wrap items-end gap-2 rounded-lg border border-line p-2" key={objective.objectiveId}>
+                  <form action={createIntervention} className="flex flex-wrap items-center gap-3 py-4" key={objective.objectiveId}>
                     <input name="classroomId" type="hidden" value={classroom.id as string} />
-                    <input name="lessonId" type="hidden" value={lessonForObjective.id} />
+                    <input name="lessonId" type="hidden" value={lessonId} />
                     <input name="objectiveId" type="hidden" value={objective.objectiveId as string} />
-                    <p className="w-full text-[11px] font-bold text-ink-soft">“{objective.statement.slice(0, 60)}{objective.statement.length > 60 ? "…" : ""}”</p>
-                    <label className="text-[10px] font-bold uppercase tracking-wide text-ink-muted">Student scope
-                      <select className="mt-1 block min-h-9 rounded-lg border border-line bg-white px-2 text-[12px] font-normal" defaultValue="" name="studentId">
+                    <p className="min-w-0 basis-full text-sm leading-6 text-ink lg:flex-1 lg:basis-0">{objective.statement}</p>
+                    <label><span className="sr-only">Who gets this practice</span>
+                      <select className="min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm text-ink" defaultValue="" name="studentId">
                         <option value="">Whole class</option>
                         {students.map((student) => <option key={student.id} value={student.id}>{student.displayName}</option>)}
                       </select>
                     </label>
-                    <button className="press inline-flex min-h-9 items-center rounded-lg border border-plant-600 px-3 text-[11px] font-bold text-plant-700" name="scope" type="submit" value="class">Create class practice</button>
-                    <button className="press inline-flex min-h-9 items-center rounded-lg border border-plant-600 px-3 text-[11px] font-bold text-plant-700" name="scope" type="submit" value="student">Create for student</button>
+                    <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" name="scope" type="submit" value="class">Create class practice</button>
+                    <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" name="scope" type="submit" value="student">Create for student</button>
                   </form>
                 );
               })}
             {facts.objectives.every((objective) => objective.status !== "gap" && objective.status !== "needs-more-evidence") && (
-              <p className="text-xs text-ink-muted">No objective is currently flagged for practice. Generate a learning analysis after more answers arrive.</p>
+              <p className="py-4 text-sm text-ink-muted">No objective is currently flagged for practice. Generate a learning analysis after more answers arrive.</p>
             )}
           </div>
         ) : null}
@@ -463,17 +425,17 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
         {interventions.length > 0 && (
           <ul className="mt-4 space-y-2">
             {interventions.map((intervention) => (
-              <li className="rounded-lg border border-line px-3 py-2" key={intervention.id}>
+              <li className="rounded-lg bg-canvas p-4" key={intervention.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-forest-800">{intervention.title}</p>
-                  <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${intervention.status === "assigned" ? "bg-leaf-50 text-plant-700" : intervention.status === "approved" ? "bg-water-50 text-water-700" : "bg-amber-50 text-amber-700"}`}>
+                  <p className="text-base font-semibold text-ink">{intervention.title}</p>
+                  <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${intervention.status === "assigned" ? "bg-leaf-50 text-plant-700" : intervention.status === "approved" ? "bg-turquoise-50 text-turquoise-700" : "bg-gold-100 text-ink"}`}>
                     {intervention.status}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-ink-muted">{intervention.rationale}</p>
+                <p className="mt-1 max-w-[72ch] text-sm leading-6 text-ink-soft">{intervention.rationale}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {intervention.status === "draft" && (
-                    <Link className="press inline-flex min-h-11 items-center rounded-lg border border-plant-600 px-3 text-[12px] font-bold text-plant-700 hover:bg-mint-50" href={`/teacher/interventions/${intervention.id}`}>
+                    <Link className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" href={`/teacher/interventions/${intervention.id}`}>
                       {intervention.reviewed_at ? "Review and approve" : "Review questions"}
                     </Link>
                   )}
@@ -481,25 +443,29 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
                     <form action={assignIntervention}>
                       <input name="interventionId" type="hidden" value={intervention.id} />
                       <input name="classroomId" type="hidden" value={classroomId} />
-                      <button className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3 text-[12px] font-bold text-forest-900 hover:bg-lime-600" type="submit">Assign to class</button>
+                      <button className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700" type="submit">Assign to class</button>
                     </form>
                   )}
-                  {intervention.status === "assigned" && <Link className="press inline-flex min-h-11 items-center text-[12px] font-bold text-plant-700 underline" href={`/teacher/interventions/${intervention.id}`}>View evidence / evaluate</Link>}
+                  {intervention.status === "assigned" && <Link className="press inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline" href={`/teacher/interventions/${intervention.id}`}>View evidence / evaluate</Link>}
                 </div>
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-4 text-[11px] leading-5 text-ink-muted">
-          Detailed before-and-after evidence for practice and follow-up lives in Teacher Analytics.
-        </p>
-        <a
-          className="press mt-1 inline-flex min-h-11 items-center font-bold text-[12px] text-plant-700 underline"
-          href={"/teacher/analytics?classroom=" + classroomId}
-        >
-          Open Teacher Analytics
-        </a>
+        <Link className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-plant-700 underline underline-offset-4" href={"/teacher/analytics?classroom=" + classroomId}>
+          See before and after in analytics
+        </Link>
       </section>
+
+      <section className="mt-5 scroll-mt-32" id="shop-settings">
+        <ClassroomShopSettingsPanel
+          classroomId={classroomId}
+          retryHref={isRetryableLoadError(shopSettingsError) ? `/teacher/classrooms/${classroomId}` : undefined}
+          shopEnabled={shopSettings?.shop_enabled === true}
+          unavailable={Boolean(shopSettingsError)}
+        />
+      </section>
+      </> : null}
     </section>
   );
 }

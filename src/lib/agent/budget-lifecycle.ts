@@ -1,4 +1,5 @@
 import {
+  MODEL_PRICES,
   OPENAI_INPUT_USD_PER_MILLION,
   OPENAI_OUTPUT_USD_PER_MILLION,
 } from "./contracts";
@@ -33,15 +34,15 @@ export type BudgetedExecutionInput<T> = {
   onProviderStarted?: () => void;
 };
 
-export function providerUsageCost(usage: ProviderUsage): number {
+export function providerUsageCost(usage: ProviderUsage, model = ""): number {
   if (!Number.isInteger(usage.inputTokens) || usage.inputTokens < 0
     || !Number.isInteger(usage.outputTokens) || usage.outputTokens < 0
     || usage.inputTokens === 0 && usage.outputTokens === 0) {
     throw new BudgetServiceError("Provider usage is unavailable or invalid.", "usage_unavailable");
   }
   return Math.round((
-    (usage.inputTokens / 1_000_000) * OPENAI_INPUT_USD_PER_MILLION
-    + (usage.outputTokens / 1_000_000) * OPENAI_OUTPUT_USD_PER_MILLION
+    (usage.inputTokens / 1_000_000) * (MODEL_PRICES[model]?.input ?? OPENAI_INPUT_USD_PER_MILLION)
+    + (usage.outputTokens / 1_000_000) * (MODEL_PRICES[model]?.output ?? OPENAI_OUTPUT_USD_PER_MILLION)
   ) * 1_000_000) / 1_000_000;
 }
 
@@ -105,7 +106,7 @@ export async function executeBudgetedProvider<T>(
 
   let actualCostUsd: number;
   try {
-    actualCostUsd = providerUsageCost(result.usage);
+    actualCostUsd = providerUsageCost(result.usage, input.reservation.model);
   } catch {
     await input.budget.settleAmbiguous(reservation, claim.token);
     throw new BudgetServiceError("Provider usage is invalid.", "usage_unavailable");

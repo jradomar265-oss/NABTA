@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActionRole } from "@/lib/auth/action-role";
+import { schoolError } from "@/lib/schools/errors";
 
 function back(schoolId: string, notice: string, kind: "notice" | "error" = "notice"): never {
   redirect(`/teacher/school/students?school=${encodeURIComponent(schoolId)}&${kind}=${encodeURIComponent(notice)}`);
@@ -29,7 +30,7 @@ export async function enrollSchoolStudent(formData: FormData) {
     p_classroom_id: parsed.data.classroomId,
     p_student_id: parsed.data.studentId,
   });
-  if (error) back(parsed.data.schoolId, error.message.includes("membership") ? "The student does not have an active school membership." : "That enrollment was denied.", "error");
+  if (error) back(parsed.data.schoolId, schoolError(error, error.message.includes("membership") ? "The student does not have an active school membership." : "That enrollment was denied."), "error");
   redirect(`/teacher/school/students?school=${encodeURIComponent(parsed.data.schoolId)}&notice=${encodeURIComponent("Student enrolled.")}`);
 }
 
@@ -51,7 +52,7 @@ export async function addSchoolStudent(formData: FormData) {
     p_user_id: parsed.data.userId,
     p_school_role: "student",
   });
-  if (error) back(parsed.data.schoolId, "That student membership could not be created.", "error");
+  if (error) back(parsed.data.schoolId, schoolError(error, "That student membership could not be created."), "error");
   redirect(`/teacher/school/students?school=${encodeURIComponent(parsed.data.schoolId)}&notice=${encodeURIComponent("Student membership created.")}`);
 }
 

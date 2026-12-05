@@ -30,7 +30,7 @@ export function SignUpForm({ configured }: { configured: boolean }) {
       {state.error ? <p aria-live="polite" className="rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700">{state.error}</p> : null}
       {state.message ? <p aria-live="polite" className="rounded-lg bg-leaf-50 px-4 py-3 text-sm leading-6 text-leaf-700">{state.message}</p> : null}
       {!configured ? <p className="rounded-lg bg-leaf-50 px-4 py-3 text-sm leading-6 text-leaf-700">Registration is unavailable until Supabase is configured.</p> : null}
-      <button className="min-h-12 w-full rounded-full bg-lime-500 px-5 text-sm font-bold text-forest-900 disabled:cursor-not-allowed disabled:opacity-60" disabled={!configured || pending} type="submit">
+      <button className="min-h-12 w-full rounded-full bg-plant-600 px-5 text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60" disabled={!configured || pending} type="submit">
         {pending ? "Creating account..." : "Create account"}
       </button>
     </form>

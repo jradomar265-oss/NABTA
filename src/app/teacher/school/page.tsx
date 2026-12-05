@@ -1,95 +1,150 @@
-﻿import Link from "next/link";
-import { requestSchoolProvisioning } from "@/app/actions/schools";
-import { SchoolNav } from "@/features/schools/school-nav";
-import { requireRole } from "@/lib/auth/require-role";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-type SearchParams = Promise<{ notice?: string; error?: string }>;
+import { Alert, buttonClasses } from "@/components/ui";
+import { Icon } from "@/components/ui/icon";
+import { ClassComparison } from "@/features/schools/class-comparison";
+import { OperatorPanel } from "@/features/schools/operator-panel";
+import { NoSchool, SchoolFrame } from "@/features/schools/school-frame";
+import { SchoolInvitations } from "@/features/schools/school-invitations";
+import { StatStrip } from "@/features/teacher-analytics/components/stat-strip";
+import { findPlan } from "@/lib/plans";
+import { loadSchool } from "@/lib/schools/load";
+import { day, loadSchoolOverview, percent, type SchoolOverview } from "@/lib/schools/overview";
+
+type SearchParams = Promise<{ school?: string; notice?: string; error?: string }>;
+
+const WARNING_DAYS = 30;
 
 export default async function SchoolPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireRole("teacher");
   const params = await searchParams;
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+  const loaded = await loadSchool(params.school);
+  if (!loaded) return <NoSchool />;
+  const { supabase, context } = loaded;
+  const { data: isOperator } = await supabase.rpc("is_school_operator");
+  const operator = isOperator === true ? <OperatorPanel supabase={supabase} /> : null;
 
-  const { data: schools } = user && supabase
-    ? await supabase.from("schools").select("id, name, status, created_at").order("created_at", { ascending: false })
-    : { data: [] };
-  const { data: requests } = user && supabase
-    ? await supabase.from("school_provisioning_requests").select("id, school_name, status, created_at").order("created_at", { ascending: false }).limit(20)
-    : { data: [] };
+  if (!context) {
+    return (
+      <div className="space-y-6">
+        <h1 className="t-page text-ink">School workspace</h1>
+        {params.error ? <Alert tone="error">{params.error}</Alert> : null}
+        {params.notice ? <Alert tone="success">{params.notice}</Alert> : null}
+        <SchoolInvitations supabase={supabase} />
+        <NoSchool />
+        {operator}
+      </div>
+    );
+  }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700 dark:text-emerald-400">NABTA Axis</p>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">School workspace</h1>
-        <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">
-          School membership is separate from classroom enrollment. Existing standalone classrooms remain unchanged until explicitly mapped.
-        </p>
-      </header>
-
-      {schools?.[0] ? <SchoolNav schoolId={schools[0].id} /> : null}
-      {params.error ? <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200" role="alert">{params.error}</p> : null}
-      {params.notice ? <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200" role="status">{params.notice}</p> : null}
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Your schools</h2>
-        {schools?.length ? (
-          <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-            {schools.map((school) => (
-              <li key={school.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div>
-                  <p className="font-medium text-slate-900 dark:text-white">{school.name}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{school.status} Â· {school.id}</p>
-                </div>
-                <div className="flex items-center gap-2"><Link href={`/teacher/school/classes?school=${school.id}`} className="text-xs font-semibold text-emerald-700 hover:underline">Classes</Link><Link href={`/teacher/school/teachers?school=${school.id}`} className="text-xs font-semibold text-emerald-700 hover:underline">Teachers</Link><Link href={`/teacher/school/students?school=${school.id}`} className="text-xs font-semibold text-emerald-700 hover:underline">Students</Link><Link href={`/teacher/school/assignments?school=${school.id}`} className="text-xs font-semibold text-emerald-700 hover:underline">Assignments</Link></div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">No active school membership yet. Existing standalone classrooms are unaffected.</p>
-        )}
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Request school provisioning</h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Only trusted provisioning operators are authorized. The initial Owner must already be a teacher and must differ from the operator.
-        </p>
-        <form action={requestSchoolProvisioning} className="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
-            School name
-            <input name="schoolName" required maxLength={160} className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-slate-950 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
-          </label>
-          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
-            Initial Owner user ID
-            <input name="ownerUserId" required placeholder="UUID of an existing teacher" className="h-11 rounded-xl border border-slate-300 bg-white px-3 font-mono text-sm text-slate-950 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
-          </label>
-          <button type="submit" className="h-11 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800">Request</button>
-        </form>
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Provisioning requests</h2>
-        {requests?.length ? (
-          <ul className="mt-4 divide-y divide-slate-200 text-sm dark:divide-slate-800">
-            {requests.map((request) => (
-              <li key={request.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span className="font-medium text-slate-900 dark:text-white">{request.school_name}</span>
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{request.id}</span>
-                <span className="text-xs uppercase tracking-wide text-slate-500">{request.status}</span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">No requests yet.</p>}
-        <p className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">
-          Finalization and release activation are trusted server operations. Provisioning and activation are not exposed to student accounts.
-        </p>
-      </section>
-    </main>
+    <SchoolFrame context={context} error={params.error} notice={params.notice} title="School overview">
+      {context.canManage
+        ? <ManagerOverview schoolId={context.school.id} supabase={supabase} />
+        : <ClassComparison schoolId={context.school.id} supabase={supabase} />}
+      {operator}
+    </SchoolFrame>
   );
 }
 
+/** Things a school leader should act on, most serious first. */
+function attention(overview: SchoolOverview, link: (page: string) => string) {
+  const items: { text: string; action: string; href: string }[] = [];
+  if (!overview.plan) {
+    items.push({ text: "This school has no plan yet, so nobody new can be added.", action: "See plans", href: link("subscription") });
+  } else if (!overview.plan_active) {
+    items.push({ text: "The plan has ended. Members keep their access, but nobody new can be added.", action: "Open subscription", href: link("subscription") });
+  } else if (overview.valid_until && Date.parse(overview.valid_until) - new Date().getTime() < WARNING_DAYS * 86_400_000) {
+    items.push({ text: `The plan ends on ${day(overview.valid_until)}.`, action: "Open subscription", href: link("subscription") });
+  }
+  const orphans = overview.classes_without_teacher;
+  if (orphans.length > 0) {
+    items.push({
+      text: `${orphans.join(", ")} ${orphans.length === 1 ? "has" : "have"} no active teacher.`,
+      action: "Choose a teacher",
+      href: link("classes"),
+    });
+  }
+  if (overview.max_teachers !== null && overview.teachers >= overview.max_teachers) {
+    items.push({ text: "Every teacher place in the plan is used.", action: "Open subscription", href: link("subscription") });
+  }
+  if (overview.max_classes !== null && overview.classes >= overview.max_classes) {
+    items.push({ text: "Every class in the plan is used.", action: "Open subscription", href: link("subscription") });
+  }
+  if (overview.pending_invitations > 0) {
+    items.push({
+      text: `${overview.pending_invitations} invitation${overview.pending_invitations === 1 ? " is" : "s are"} waiting for an answer.`,
+      action: "See invitations",
+      href: link("invitations"),
+    });
+  }
+  return items;
+}
 
+async function ManagerOverview({ schoolId, supabase }: { schoolId: string; supabase: SupabaseClient }) {
+  const overview = await loadSchoolOverview(supabase, schoolId);
+  if (!overview) return <Alert tone="error">The school overview could not be loaded.</Alert>;
+  const link = (page: string) => `/teacher/school/${page}?school=${schoolId}`;
+  const items = attention(overview, link);
+  const plan = findPlan(overview.plan);
 
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {[
+          { label: "Students", value: overview.students, max: null, page: "students" },
+          { label: "Teachers", value: overview.teachers, max: overview.max_teachers, page: "teachers" },
+          { label: "Classes", value: overview.classes, max: overview.max_classes, page: "classes" },
+        ].map((total) => (
+          <Link className="press rounded-xl border border-line bg-surface p-5 hover:border-plant-600" href={link(total.page)} key={total.page}>
+            <span className="block text-sm text-ink-soft">{total.label}</span>
+            <span className="mt-2 block text-4xl font-medium tabular-nums text-ink">{total.value}</span>
+            <span className="mt-2 block text-sm text-ink-muted">{total.max === null ? "Active members" : `of ${total.max} in your plan`}</span>
+          </Link>
+        ))}
+        <Link className="press rounded-xl bg-forest-700 p-5 text-white hover:bg-forest-800" href={link("subscription")}>
+          <span className="block text-sm text-white/85">Plan</span>
+          <span className="mt-2 block text-4xl font-medium">{plan?.name ?? "None"}</span>
+          <span className="mt-2 block text-sm text-white/85">
+            {!plan ? "Choose a plan" : overview.valid_until ? `${overview.plan_active ? "Until" : "Ended"} ${day(overview.valid_until)}` : "No end date"}
+          </span>
+        </Link>
+      </div>
+
+      {items.length > 0 ? (
+        <section aria-labelledby="attention" className="rounded-xl border border-gold-500 bg-gold-50 p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-ink" id="attention">Needs your attention</h2>
+          <ul className="mt-2 divide-y divide-gold-300">
+            {items.map((item) => (
+              <li className="flex flex-wrap items-center justify-between gap-x-4 py-2 text-sm text-ink" key={item.text}>
+                <span className="min-w-0 flex-1 basis-64">{item.text}</span>
+                <Link className="inline-flex min-h-11 items-center gap-2 font-semibold text-plant-700 hover:underline" href={item.href}>
+                  {item.action}<Icon name="arrow-right" size={16} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="learning">
+        <h2 className="t-section mb-3" id="learning">How the school is learning</h2>
+        <StatStrip
+          stats={[
+            { label: "Active students", value: overview.active_students, note: "Last 7 days" },
+            { label: "Lessons assigned", value: overview.assigned_lessons, note: "In open classes" },
+            { label: "Lessons studied", value: percent(overview.study_rate), note: "Of all lessons given to students" },
+            { label: "Average best score", value: percent(overview.average_score), note: "On lesson challenges" },
+          ]}
+        />
+      </section>
+
+      {overview.features.includes("cross_class_reports") && overview.plan_active ? (
+        <>
+          <ClassComparison schoolId={schoolId} supabase={supabase} />
+          <Link className={buttonClasses("secondary")} href={link("analytics")}>Open analytics</Link>
+        </>
+      ) : null}
+    </>
+  );
+}

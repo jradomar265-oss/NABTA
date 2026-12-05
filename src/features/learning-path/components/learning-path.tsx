@@ -44,13 +44,13 @@ const STATE_META: Record<
 
 function Medallion({ state }: { state: State }) {
   const base =
-    "relative z-10 grid size-14 shrink-0 place-items-center rounded-full border-2 text-lg font-bold";
+    "relative z-10 grid size-14 shrink-0 place-items-center rounded-full border-2 text-lg font-semibold";
   if (state === "completed") {
-    return <span className={cx(base, "border-fresh-500 bg-fresh-500 text-white")}>{STATE_META.completed.glyph}</span>;
+    return <span className={cx(base, "border-leaf-500 bg-leaf-500 text-white")}>{STATE_META.completed.glyph}</span>;
   }
   if (state === "active") {
     return (
-      <span className={cx(base, "border-brand-600 bg-brand-600 text-white ring-4 ring-brand-100")}>
+      <span className={cx(base, "border-plant-600 bg-plant-600 text-white ring-4 ring-plant-100")}>
         {STATE_META.active.glyph}
       </span>
     );
@@ -84,7 +84,7 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
     <section aria-label="Learning path">
       <div className="mb-5 flex min-w-0 flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-4 shadow-soft">
         <div className="min-w-0">
-          <p className="t-micro text-brand-500">Your path</p>
+          <p className="t-micro text-plant-500">Your path</p>
           <h2 className="t-section mt-1">
             {next ? `Next: ${next.title}` : allDone ? "Every assigned lesson is complete" : "Your path"}
           </h2>
@@ -94,7 +94,7 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
         </div>
         {next ? (
           <Link
-            className="press inline-flex min-h-11 shrink-0 items-center rounded-md bg-brand-600 px-5 text-sm font-semibold text-white shadow-soft hover:bg-brand-700"
+            className="press inline-flex min-h-11 shrink-0 items-center rounded-md bg-plant-600 px-5 text-sm font-semibold text-white shadow-soft hover:bg-plant-700"
             href={`/student/quest/${next.id}`}
           >
             {STATE_META[STATE_OF[next.status]].cta}
@@ -113,7 +113,7 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
             <Card
               className={cx(
                 "min-w-0 flex-1 p-4",
-                clickable ? "press hover:border-brand-200 hover:bg-brand-50/40" : "",
+                clickable ? "press hover:border-plant-200 hover:bg-plant-50/40" : "",
               )}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -129,12 +129,12 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="t-meta">Step {index + 1}</span>
                 {quest.challengeQuestions > 0 ? <span className="t-meta">{quest.challengeQuestions} questions</span> : null}
-                {quest.challengeMaxXp > 0 ? <span className="t-meta text-amber-700">up to {quest.challengeMaxXp} XP</span> : null}
+                {quest.challengeMaxXp > 0 ? <span className="t-meta text-gold-700">up to {quest.challengeMaxXp} XP</span> : null}
               </div>
 
               {meta.hint ? <p className="t-meta mt-2">{meta.hint}</p> : null}
 
-              {clickable ? <p className="t-meta mt-3 font-bold text-brand-700">{meta.cta} →</p> : null}
+              {clickable ? <p className="t-meta mt-3 font-semibold text-plant-700">{meta.cta} →</p> : null}
             </Card>
           );
 
@@ -159,7 +159,7 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
       </ol>
 
       {allDone ? (
-        <p className="t-meta mt-4 rounded-md bg-fresh-50 px-3 py-2 text-fresh-600">
+        <p className="t-meta mt-4 rounded-md bg-leaf-50 px-3 py-2 text-plant-700">
           You have finished every lesson your teacher assigned. New lessons will appear here.
         </p>
       ) : null}

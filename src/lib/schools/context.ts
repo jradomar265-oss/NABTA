@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type SchoolContext = {
   school: { id: string; name: string; status: string };
   membership: { id: string; school_role: string; status: string };
-  memberships: Array<{ id: string; school_id: string; school_role: string; status: string }>;
+  memberships: Array<{ id: string; school_id: string; school_name: string; school_role: string; status: string }>;
   canManage: boolean;
 };
 
@@ -21,11 +21,11 @@ export async function resolveSchoolContext(
   if (!memberships?.length) return null;
 
   const selected = memberships.find((membership) => membership.school_id === requestedSchoolId) ?? memberships[0];
-  const { data: school } = await supabase
+  const { data: schools } = await supabase
     .from("schools")
     .select("id, name, status")
-    .eq("id", selected.school_id)
-    .maybeSingle();
+    .in("id", memberships.map((membership) => membership.school_id));
+  const school = schools?.find((row) => row.id === selected.school_id);
   if (!school) return null;
 
   return {
@@ -34,6 +34,7 @@ export async function resolveSchoolContext(
     memberships: memberships.map((membership) => ({
       id: membership.id as string,
       school_id: membership.school_id as string,
+      school_name: (schools?.find((row) => row.id === membership.school_id)?.name as string | undefined) ?? "School",
       school_role: membership.school_role as string,
       status: membership.status as string,
     })),

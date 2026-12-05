@@ -102,6 +102,67 @@ const TEMPLATES: Template[] = [
     kind: "multiple_choice",
     difficulty: "medium",
   },
+  // Enough questions on one skill for practice and a separate follow-up.
+  {
+    keywords: /compare|order|greater/i,
+    objectiveKeywords: /compare|order/i,
+    prompt: "Which fraction is the smallest?",
+    options: ["1/6","1/3","1/2","1/4"],
+    correctIndex: 0,
+    explanation: "The numerators are all 1, so the most parts give the smallest piece: sixths are smaller than quarters, thirds and halves.",
+    kind: "multiple_choice",
+    difficulty: "medium",
+  },
+  {
+    keywords: /compare|order|greater/i,
+    objectiveKeywords: /compare|order/i,
+    prompt: "Which list goes from smallest to largest?",
+    options: ["1/4, 1/2, 3/4","1/2, 1/4, 3/4","3/4, 1/2, 1/4","1/4, 3/4, 1/2"],
+    correctIndex: 0,
+    explanation: "In quarters the fractions are 1/4, 2/4 and 3/4, so that is the order.",
+    kind: "multiple_choice",
+    difficulty: "medium",
+  },
+  {
+    keywords: /compare|order|greater/i,
+    objectiveKeywords: /compare|order/i,
+    prompt: "Sara ate 2/3 of a pizza and Ali ate 2/5 of one the same size. Who ate more?",
+    options: ["Sara","Ali","They ate the same","It cannot be decided"],
+    correctIndex: 0,
+    explanation: "Both ate 2 pieces, and thirds are bigger pieces than fifths, so Sara ate more.",
+    kind: "multiple_choice",
+    difficulty: "medium",
+  },
+  {
+    keywords: /compare|order|greater/i,
+    objectiveKeywords: /compare|order/i,
+    prompt: "Which fraction is greater than 1/2?",
+    options: ["5/8","3/8","2/5","1/3"],
+    correctIndex: 0,
+    explanation: "Half of 8 is 4, so 5/8 is more than half. The others are less than half.",
+    kind: "multiple_choice",
+    difficulty: "medium",
+  },
+  {
+    keywords: /compare|order|greater/i,
+    objectiveKeywords: /compare|order/i,
+    prompt: "1/8 is greater than 1/5 because 8 is greater than 5.",
+    options: ["True","False"],
+    correctIndex: 1,
+    explanation: "More parts make smaller pieces, so 1/8 is smaller than 1/5.",
+    kind: "true_false",
+    difficulty: "medium",
+  },
+  {
+    keywords: /compare|order|greater/i,
+    objectiveKeywords: /compare|order/i,
+    prompt: "2/3 is greater than 1/2.",
+    options: ["True","False"],
+    correctIndex: 0,
+    explanation: "In sixths, 2/3 is 4/6 and 1/2 is 3/6, so 2/3 is greater.",
+    kind: "true_false",
+    difficulty: "medium",
+  },
 ];
 
 function pickObjective(input: ChallengeInput, template: Template): string {
@@ -112,6 +173,14 @@ function pickObjective(input: ChallengeInput, template: Template): string {
   });
   scored.sort((a, b) => b.score - a.score);
   return scored[0]?.id ?? input.objectives[0].id;
+}
+
+/** Puts the requested question types first. */
+function byKind(templates: Template[], mix?: Partial<Record<Template["kind"], number>>): Template[] {
+  if (!mix) return templates;
+  const left = { ...mix };
+  const wanted = templates.filter((template) => (left[template.kind] = (left[template.kind] ?? 0) - 1) >= 0);
+  return [...wanted, ...templates.filter((template) => !wanted.includes(template))];
 }
 
 export const mockChallengeGenerator: ChallengeGenerator = {
@@ -138,7 +207,15 @@ export const mockChallengeGenerator: ChallengeGenerator = {
     }
 
     const readable = `${content} ${input.title}`;
-    const matched = TEMPLATES.filter((template) => template.keywords.test(readable));
+    const avoid = new Set(input.requirements?.avoidPrompts ?? []);
+    const known = TEMPLATES.filter((template) => template.keywords.test(readable) && !avoid.has(template.prompt));
+    // Practice for one objective stays on that objective when there is enough to ask.
+    const [only] = input.objectives;
+    const onTopic = input.objectives.length === 1
+      ? known.filter((template) => template.objectiveKeywords.test(`${only.statement} ${only.skills.join(" ")}`))
+      : [];
+    const closest = onTopic.filter((template) => template.objectiveKeywords.source === onTopic[0].objectiveKeywords.source);
+    const matched = closest.length >= 3 ? byKind(closest, input.requirements?.kindMix) : onTopic.length >= 3 ? byKind(onTopic, input.requirements?.kindMix) : known;
 
     if (matched.length < 2) {
       throw new AiAnalysisError(

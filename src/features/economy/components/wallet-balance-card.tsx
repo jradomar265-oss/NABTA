@@ -27,36 +27,27 @@ export function WalletBalanceCard({
         <div className="bg-forest-800 p-5 text-white sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="t-micro text-lime-400">{copy.walletLabel}</p>
-              <p className="mt-2 text-[38px] font-extrabold leading-none tracking-[-0.04em] sm:text-[44px]">
+              <p className="text-sm font-medium text-white">{copy.walletLabel}</p>
+              <p className="mt-2 text-4xl font-semibold leading-none sm:text-5xl">
                 {walletAvailable ? formatEconomyNumber(wallet.value ?? 0, locale) : copy.unavailableValue}
               </p>
-              <p className="mt-2 text-[12.5px] font-medium text-mint-200">{copy.walletHint}</p>
+              <p className="mt-2 text-xs font-medium text-white">{copy.walletHint}</p>
             </div>
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-lime-400" aria-hidden="true">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold-300 text-charcoal" aria-hidden="true">
               <Icon name="gift" size={24} />
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="px-5 py-4 sm:px-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{copy.learningLabel}</p>
-            <p className="mt-1 text-xl font-extrabold text-ink">
+            <p className="text-xs font-semibold text-ink-muted">{copy.learningLabel}</p>
+            <p className="mt-1 text-xl font-semibold text-ink">
               {learningXp === null ? copy.unavailableValue : formatEconomyNumber(learningXp, locale)}
             </p>
-            <p className="mt-1 text-[11.5px] leading-5 text-ink-muted">
+            <p className="mt-1 text-xs leading-5 text-ink-muted">
               {learningXp === null ? copy.learningUnavailable : copy.learningHint}
             </p>
           </div>
-          <div className="px-5 py-4 sm:px-6">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{copy.walletLabel}</p>
-            <p className="mt-1 text-xl font-extrabold text-ink">
-              {walletAvailable ? formatEconomyNumber(wallet.value ?? 0, locale) : copy.unavailableValue}
-            </p>
-            <p className="mt-1 text-[11.5px] leading-5 text-ink-muted">{copy.walletHint}</p>
-          </div>
-        </div>
       </Card>
 
       {walletAvailable ? null : (
@@ -67,7 +58,7 @@ export function WalletBalanceCard({
           {retryHref ? (
             <Link
               aria-label={copy.retryAriaLabel(copy.walletLabel)}
-              className="inline-flex min-h-11 items-center text-[12px] font-bold text-brand-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plant-600"
               href={retryHref}
             >
               {copy.retryLabel}

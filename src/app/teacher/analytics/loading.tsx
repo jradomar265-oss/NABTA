@@ -11,12 +11,12 @@ export default function AnalyticsLoading() {
       </div>
       <Skeleton className="h-12 w-full max-w-xl rounded-xl" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((card) => <Skeleton className="h-28 w-full rounded-2xl" key={card} />)}
+        {[0, 1, 2, 3].map((card) => <Skeleton className="h-28 w-full rounded-xl" key={card} />)}
       </div>
-      <Skeleton className="h-72 w-full rounded-2xl" />
+      <Skeleton className="h-72 w-full rounded-xl" />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-64 w-full rounded-2xl" />
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
       <span className="sr-only">Loading classroom analytics</span>
     </div>

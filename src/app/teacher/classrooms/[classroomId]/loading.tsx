@@ -23,18 +23,18 @@ export default function ClassroomLoading() {
 
       {/* snapshot */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((card) => <Skeleton className="h-28 w-full rounded-2xl" key={card} />)}
+        {[0, 1, 2, 3].map((card) => <Skeleton className="h-28 w-full rounded-xl" key={card} />)}
       </div>
 
       {/* assigned lessons */}
-      <div className="rounded-2xl border border-line bg-surface p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="mt-2 h-4 w-72" />
         <Skeleton className="mt-4 h-20 w-full rounded-xl" />
       </div>
 
       {/* objectives & evidence */}
-      <div className="rounded-2xl border border-line bg-surface p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <Skeleton className="h-6 w-48" />
         <Skeleton className="mt-2 h-4 w-full max-w-lg" />
         <div className="mt-4 space-y-3">
@@ -43,14 +43,14 @@ export default function ClassroomLoading() {
       </div>
 
       {/* generate analysis */}
-      <div className="rounded-2xl border border-line bg-surface p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <Skeleton className="h-6 w-56" />
         <Skeleton className="mt-2 h-4 w-full max-w-xl" />
         <Skeleton className="mt-4 h-11 w-40 rounded-lg" />
       </div>
 
       {/* interpretation */}
-      <div className="rounded-2xl border border-line bg-surface p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <Skeleton className="h-6 w-32" />
         <Skeleton className="mt-2 h-4 w-full max-w-md" />
         <Skeleton className="mt-4 h-12 w-full rounded-lg" />
@@ -60,7 +60,7 @@ export default function ClassroomLoading() {
       </div>
 
       {/* targeted practice */}
-      <div className="rounded-2xl border border-line bg-surface p-6">
+      <div className="rounded-xl border border-line bg-surface p-6">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="mt-2 h-4 w-full max-w-lg" />
         <Skeleton className="mt-4 h-11 w-64 rounded-lg" />

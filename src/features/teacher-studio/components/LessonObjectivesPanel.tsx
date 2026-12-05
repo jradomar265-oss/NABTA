@@ -42,17 +42,17 @@ export function LessonObjectivesPanel({
   const approved = objectives.filter((objective) => objective.approved).length;
 
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-line bg-surface-muted p-4">
+    <div className="mt-4 space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-ink-soft">Learning objectives</p>
+          <h4 className="text-base font-semibold text-ink">Learning objectives</h4>
           <p className="text-xs text-ink-soft">
             {objectives.length === 0 ? "Nothing generated yet." : `${objectives.length} total · ${approved} approved · students only see approved objectives`}
           </p>
         </div>
         <form action={analyzeLesson}>
           <input name="lessonId" type="hidden" value={lessonId} />
-          <button className="min-h-11 rounded-lg bg-surface-muted px-4 text-sm font-bold text-white hover:bg-surface-muted" type="submit">
+          <button className="min-h-11 press rounded-full bg-plant-600 px-4 text-sm font-semibold text-white hover:bg-plant-700" type="submit">
             {objectives.length === 0 ? "Analyse lesson" : "Re-analyse lesson"}
           </button>
         </form>
@@ -62,7 +62,7 @@ export function LessonObjectivesPanel({
 
       {lastRun && (
         <p
-          className={`rounded-lg px-3 py-2 text-xs leading-5 ${lastRun.status === "failed" ? "bg-surface-muted text-ink-soft" : "bg-white text-ink-soft"}`}
+          className={`rounded-lg px-3 py-2 text-xs leading-5 ${lastRun.status === "failed" ? "bg-surface-muted text-ink-soft" : "bg-surface text-ink-soft"}`}
           role={lastRun.status === "failed" ? "alert" : "status"}
         >
           Last run {lastRun.status} · {lastRun.provider}
@@ -76,14 +76,14 @@ export function LessonObjectivesPanel({
       {objectives.length > 0 && (
         <div className="space-y-3">
           {objectives.map((objective, index) => (
-            <div className="rounded-lg border border-line bg-white p-3" key={objective.id}>
+            <div className="rounded-lg border border-line bg-surface p-3" key={objective.id}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-soft">#{index + 1}</span>
-                <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${objective.source === "ai" ? "bg-surface-muted text-ink-soft" : "bg-surface-muted text-ink-soft"}`}>
+                <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">#{index + 1}</span>
+                <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-soft">
                   {objective.source === "ai" ? "AI draft" : "Teacher edit"}
                 </span>
-                {objective.approved && <span className="rounded bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-soft">Approved</span>}
-                {!objective.approved && <span className="rounded bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-soft">Draft — hidden from students</span>}
+                {objective.approved && <span className="rounded-full bg-forest-700 px-3 py-1 text-xs font-medium text-white">Approved</span>}
+                {!objective.approved && <span className="rounded-full bg-gold-100 px-3 py-1 text-xs font-medium text-ink">Draft — hidden from students</span>}
               </div>
 
               {objective.evidence && (
@@ -105,7 +105,7 @@ export function LessonObjectivesPanel({
                     <input defaultChecked={objective.approved} name="approved" type="checkbox" />
                     Approved for students
                   </label>
-                  <button className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted" type="submit">
+                  <button className="min-h-11 press rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-mint-50" type="submit">
                     Save
                   </button>
                 </div>
@@ -123,7 +123,7 @@ export function LessonObjectivesPanel({
           {approved < objectives.length && (
             <form action={approveLessonObjectives}>
               <input name="lessonId" type="hidden" value={lessonId} />
-              <button className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted" type="submit">
+              <button className="min-h-11 press rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-mint-50" type="submit">
                 Approve all {objectives.length} objectives
               </button>
             </form>
@@ -137,7 +137,7 @@ export function LessonObjectivesPanel({
           Add your own objective
           <input className="mt-1 min-h-11 w-full rounded-lg border border-line px-2 text-sm font-normal" maxLength={500} name="statement" placeholder="Students can explain why 1/2 equals 2/4." required />
         </label>
-        <button className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted" type="submit">
+        <button className="min-h-11 press rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-mint-50" type="submit">
           Add draft
         </button>
       </form>

@@ -24,10 +24,10 @@ export function StudentsSection() {
       <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-10">
         <div className="max-w-[56ch]">
           <p className="t-micro text-plant-600">For students</p>
-          <h2 className="mt-3 text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[38px]" id="students-title">
+          <h2 className="mt-3 text-3xl font-semibold leading-[1.08] sm:text-4xl" id="students-title">
             A path you can see, and a companion you can ask.
           </h2>
-          <p className="mt-4 text-[15px] leading-7 text-ink-soft">
+          <p className="mt-4 text-base leading-7 text-ink-soft">
             Students see where they have been and what comes next. Each lesson opens a quest with the
             lesson material, a short challenge, and a study companion that explains the material
             without giving away answers.
@@ -36,12 +36,12 @@ export function StudentsSection() {
 
         <ul className="mt-8 grid gap-4 sm:grid-cols-3">
           {CARDS.map((card) => (
-            <li className="rounded-2xl border border-line bg-surface p-5" key={card.title}>
+            <li className="rounded-xl border border-line bg-surface p-5" key={card.title}>
               <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-plant-50 text-plant-700">
                 <Icon name={card.icon} size={20} />
               </span>
-              <h3 className="mt-4 text-[15px] font-bold tracking-[-0.01em]">{card.title}</h3>
-              <p className="mt-1.5 text-[13px] leading-6 text-ink-muted">{card.body}</p>
+              <h3 className="mt-4 text-base font-semibold">{card.title}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-ink-muted">{card.body}</p>
             </li>
           ))}
         </ul>

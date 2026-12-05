@@ -51,7 +51,7 @@ export function CompanionJump({ targetId = "ask" }: { targetId?: string }) {
 
   return (
     <a
-      className="press fixed bottom-24 end-4 z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-lime-400/60 bg-surface px-4 text-[13px] font-extrabold text-forest-900 shadow-[0_10px_28px_-12px_rgba(20,35,27,.45)] hover:border-lime-500 lg:bottom-6 lg:end-6"
+      className="press fixed z-20 hidden min-h-11 items-center gap-2 rounded-full border border-lime-400/60 bg-surface px-4 text-sm font-semibold text-forest-900 shadow-[0_10px_28px_-12px_rgba(20,35,27,.45)] hover:border-lime-500 lg:bottom-6 lg:end-6 lg:inline-flex"
       href={`#${targetId}`}
       onClick={jump}
     >

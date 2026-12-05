@@ -368,7 +368,7 @@ export function StudentWorld({
 
   return (
     <div className={fullBleed ? "h-[100dvh] w-full" : "mt-8"}>
-      <div className={fullBleed ? "relative h-full w-full overflow-hidden bg-[#1d3b33]" : "relative overflow-hidden rounded-3xl border-4 border-[#284c42] bg-[#1d3b33] shadow-[0_24px_70px_-32px_rgba(15,45,37,0.85)]"}>
+      <div className={fullBleed ? "relative h-full w-full overflow-hidden bg-[#1d3b33]" : "relative overflow-hidden rounded-xl border-4 border-[#284c42] bg-[#1d3b33] shadow-[0_24px_70px_-32px_rgba(15,45,37,0.85)]"}>
         <canvas
           aria-label="NABTA learning world. Use the quest list below the map to move between lessons."
           className={fullBleed ? "block h-full w-full touch-none select-none" : "block aspect-[3/2] w-full touch-none select-none"}
@@ -422,10 +422,10 @@ export function StudentWorld({
 
       {/* Selected quest */}
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="rounded-2xl border border-[#dce4d8] bg-white p-5">
+        <section className="rounded-xl border border-[#dce4d8] bg-surface p-5">
           {selected ? (
             <>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#b65e35]">
+              <p className="text-xs font-semibold text-[#b65e35]">
                 {selected.classroomName} ·{" "}
                 {selected.status === "completed"
                   ? "Challenge completed"
@@ -435,7 +435,7 @@ export function StudentWorld({
                       ? "Locked"
                       : "Ready to study"}
               </p>
-              <h2 className="mt-2 text-xl font-bold">{selected.title}</h2>
+              <h2 className="mt-2 text-xl font-semibold">{selected.title}</h2>
               {selected.objective && <p className="mt-2 text-sm font-semibold text-[#496451]">Goal: {selected.objective}</p>}
               {selected.challengeQuestions > 0 && (
                 <p className="mt-3 rounded-lg bg-[#f3f6ef] px-3 py-2 text-xs font-semibold text-[#3f6249]">
@@ -453,14 +453,14 @@ export function StudentWorld({
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
-                  className="min-h-11 rounded-lg bg-[#1f674a] px-5 py-3 text-sm font-bold text-white hover:bg-[#174f39]"
+                  className="min-h-11 rounded-lg bg-[#1f674a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#174f39]"
                   href={`/student/quest/${selected.id}`}
                 >
                   {selected.status === "completed" ? "Review my results" : selected.challengeQuestions > 0 ? "Open the challenge" : "Open this quest"}
                 </Link>
                 {selected.status === "available" && (
                   <button
-                    className="min-h-11 rounded-lg border border-[#1f674a] px-4 text-sm font-bold text-[#1f674a] hover:bg-[#edf3e9] disabled:opacity-60"
+                    className="min-h-11 rounded-lg border border-[#1f674a] px-4 text-sm font-semibold text-[#1f674a] hover:bg-[#edf3e9] disabled:opacity-60"
                     disabled={pending}
                     onClick={() => study(selected)}
                     type="button"
@@ -475,8 +475,8 @@ export function StudentWorld({
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#dce4d8] bg-white p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-[#b65e35]">Your quest path</h2>
+        <section className="rounded-xl border border-[#dce4d8] bg-surface p-5">
+          <h2 className="text-sm font-semibold text-[#b65e35]">Your quest path</h2>
           <p className="mt-1 text-xs text-[#62776d]">{studied} studied · {completed} completed</p>
           <ol className="mt-3 space-y-2">
             {quests.map((quest) => (
@@ -493,7 +493,7 @@ export function StudentWorld({
                   type="button"
                 >
                   <span className="font-semibold text-[#29483c]">{quest.title}</span>
-                  <span className="shrink-0 text-xs font-bold text-[#6a7d72]">
+                  <span className="shrink-0 text-xs font-semibold text-[#6a7d72]">
                     {quest.status === "completed"
                       ? "Completed"
                       : quest.status === "studied"

@@ -120,9 +120,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
   return (
     <section aria-labelledby="shop-title">
       <header>
-        <p className="t-micro text-brand-600">{copy.eyebrow}</p>
-        <h1 className="s-title mt-1" id="shop-title">{copy.title}</h1>
-        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-ink-muted">{copy.intro}</p>
+        <h1 className="s-title" id="shop-title">{copy.title}</h1>
+        <p className="mt-2 max-w-2xl text-base text-ink-muted">{copy.intro}</p>
       </header>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)]">
@@ -132,9 +131,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
           <Card className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="t-micro text-brand-600">{copy.eyebrow}</p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em] text-ink">{copy.catalogueTitle}</h2>
-                <p className="mt-1 text-[12.5px] leading-6 text-ink-muted">{copy.catalogueDescription}</p>
+                <h2 className="mt-1 text-xl font-semibold text-ink">{copy.catalogueTitle}</h2>
+                <p className="mt-1 text-xs leading-6 text-ink-muted">{copy.catalogueDescription}</p>
               </div>
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800" aria-hidden="true">
                 <Icon name="gift" size={20} />
@@ -150,7 +148,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
                   {statusRetryHref ? (
                     <Link
                       aria-label={copy.retryAriaLabel(copy.title)}
-                      className="mt-2 inline-flex min-h-11 items-center text-[12px] font-bold text-brand-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                      className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plant-600"
                       href={statusRetryHref}
                     >
                       {copy.retryLabel}
@@ -171,7 +169,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
                   {catalogueRetryHref ? (
                     <Link
                       aria-label={copy.retryAriaLabel(copy.catalogueTitle)}
-                      className="mt-2 inline-flex min-h-11 items-center text-[12px] font-bold text-brand-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                      className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plant-600"
                       href={catalogueRetryHref}
                     >
                       {copy.retryLabel}
@@ -189,14 +187,14 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
                   {catalogue.map((item) => (
                     <div className="rounded-lg border border-line bg-surface-muted p-4" key={item.id}>
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-extrabold text-ink">{item.title}</p>
+                        <p className="text-sm font-semibold text-ink">{item.title}</p>
                         <Badge tone="brand">{copy.kindLabel(item.kind)}</Badge>
                       </div>
-                      <p className="mt-2 text-[12.5px] leading-6 text-ink-muted">{item.description}</p>
-                      <p className="mt-3 text-[12px] font-bold text-forest-800">
+                      <p className="mt-2 text-xs leading-6 text-ink-muted">{item.description}</p>
+                      <p className="mt-3 text-xs font-semibold text-forest-800">
                         {copy.priceLabel}: {formatEconomyNumber(item.price_wallet_xp, locale)} {copy.walletLabel}
                       </p>
-                      <p className="mt-2 text-[11.5px] text-ink-muted">{copy.purchasesDeferred}</p>
+                      <p className="mt-2 text-xs text-ink-muted">{copy.purchasesDeferred}</p>
                     </div>
                   ))}
                 </div>

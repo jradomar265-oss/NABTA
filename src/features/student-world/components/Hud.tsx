@@ -36,8 +36,8 @@ export function WorldHud({
         <div className="flex items-center gap-3">
           <BrandMark size={36} />
           <div>
-            <p className="text-sm font-bold tracking-wide">NABTA</p>
-            <p className="text-[11px] text-[#cfe3d2]">
+            <p className="text-sm font-semibold">NABTA</p>
+            <p className="text-xs text-[#cfe3d2]">
               {displayName} · Lv. {level}
             </p>
             <span
@@ -45,12 +45,12 @@ export function WorldHud({
               aria-valuemax={100}
               aria-valuemin={0}
               aria-valuenow={percent}
-              className="mt-1 block h-2 w-28 overflow-hidden rounded-full bg-mint"
+              className="mt-1 block h-2 w-28 overflow-hidden rounded-full bg-mint-100"
               role="progressbar"
             >
               <span className="block h-full rounded-full bg-[#91d956]" style={{ width: `${percent}%` }} />
             </span>
-            <p className="mt-0.5 text-[10px] text-[#b9d3bd]">{xp} XP</p>
+            <p className="mt-0.5 text-xs text-[#b9d3bd]">{xp} XP</p>
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@ export function WorldHud({
         className="absolute right-3 flex items-center gap-2 sm:right-4"
         style={{ top: "calc(0.75rem + env(safe-area-inset-top, 0px))" }}
       >
-        <span className="rounded-xl border-2 border-[#6d8578] bg-[#22343a]/95 px-3 py-2 text-xs font-bold text-white">
+        <span className="rounded-xl border-2 border-[#6d8578] bg-[#22343a]/95 px-3 py-2 text-xs font-semibold text-white">
           {completed}/{total} completed
         </span>
       </div>

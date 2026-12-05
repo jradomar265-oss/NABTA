@@ -26,7 +26,8 @@ import {
   type Scope,
   type SubmissionRef,
 } from "@/lib/teacher/analytics";
-import { AnalyticsDashboard, type InterventionView } from "@/features/teacher-analytics/components/dashboard";
+import { withQuietDays, AnalyticsDashboard, type InterventionView } from "@/features/teacher-analytics/components/dashboard";
+import { taughtClasses } from "@/lib/teacher/taught-classes";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 
 type SearchParams = Promise<{ classroom?: string; range?: string }>;
@@ -42,7 +43,7 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
   /* --------------------------------------------------------------- reference */
 
   const { data: classroomRows } = user && supabase
-    ? await supabase.from("classrooms").select("id, name").eq("teacher_id", user.id).order("created_at", { ascending: false })
+    ? await supabase.from("classrooms").select("id, name").or(await taughtClasses(supabase, user.id)).order("created_at", { ascending: false })
     : { data: [] };
   const classrooms = (classroomRows ?? []) as { id: string; name: string }[];
   const classroomIds = classrooms.map((classroom) => classroom.id);
@@ -337,20 +338,14 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
 
   return (
     <section className="max-w-7xl">
-      <p className="t-micro text-plant-600">Teacher analytics</p>
-      <h1 className="mt-3 text-balance text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[42px]">
-        What your classes are learning
-      </h1>
-      <p className="mt-3 max-w-2xl text-[13.5px] leading-6 text-ink-muted">
-        Every figure below is counted from recorded answers, submissions and study events. Where the evidence is too thin
-        to judge, the dashboard says so instead of showing a number.
-      </p>
+      <h1 className="text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">What your classes are learning</h1>
+      <p className="mt-1 max-w-2xl text-base text-ink-muted">Counted from recorded answers and study. Where there is too little to judge, no number is shown.</p>
 
       <div className="mt-6">
         <AnalyticsDashboard
           classrooms={classrooms}
           completion={completion}
-          days={days}
+          days={withQuietDays(days, range, now)}
           enrolmentPlaces={enrolmentPlaces}
           interventions={interventionViews}
           objectives={objectiveRows}

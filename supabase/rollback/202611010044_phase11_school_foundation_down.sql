@@ -5,6 +5,20 @@
 
 begin;
 
+-- Later Phase 11 migrations depend on these objects. In particular, 047 and 048
+-- make core teacher policies depend on school_id: dropping the column with
+-- CASCADE while they are applied would delete those policies.
+do $$
+begin
+  if exists (
+    select 1 from supabase_migrations.schema_migrations
+     where version between '202611010045' and '202611010053'
+  ) then
+    raise exception 'roll back migrations 053 to 045, newest first, before 044';
+  end if;
+end;
+$$;
+
 drop policy if exists lesson_materials_storage_school_manager_select on storage.objects;
 drop trigger if exists classrooms_validate_school_scope on public.classrooms;
 drop trigger if exists lessons_validate_school_scope on public.lessons;

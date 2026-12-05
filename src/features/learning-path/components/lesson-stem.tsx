@@ -54,7 +54,7 @@ function LessonFocus({ quest }: { quest: WorldQuest }) {
   const state = STATE_OF[quest.status];
   const started = quest.status === "studied";
   return (
-    <section aria-labelledby="focus-title" className="overflow-hidden rounded-2xl border border-lime-400/60 bg-surface shadow-[0_1px_2px_rgba(20,35,27,.05),0_18px_40px_-28px_rgba(20,35,27,.45)]">
+    <section aria-labelledby="focus-title" className="overflow-hidden rounded-xl border border-lime-400/60 bg-surface shadow-[0_1px_2px_rgba(20,35,27,.05),0_18px_40px_-28px_rgba(20,35,27,.45)]">
       <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start sm:justify-between sm:p-7">
         <div className="min-w-0">
           <p className="t-micro text-plant-600">{quest.classroomName}</p>
@@ -84,7 +84,7 @@ function LessonFocus({ quest }: { quest: WorldQuest }) {
           </dl>
 
           <Link
-            className="press mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-lime-500 px-6 text-[15px] font-bold text-forest-900 shadow-[0_10px_24px_-14px_rgba(150,220,79,.9)] hover:bg-lime-600"
+            className="press mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-lime-500 px-6 text-base font-semibold text-forest-900 shadow-[0_10px_24px_-14px_rgba(150,220,79,.9)] hover:bg-lime-600"
             href={`/student/quest/${quest.id}`}
           >
             {started ? "Continue lesson" : "Start lesson"}
@@ -133,37 +133,37 @@ function Node({ quest, index, isLast }: { quest: WorldQuest; index: number; isLa
         <div className="mt-4 w-full max-w-[26rem] rounded-xl border border-mint-200 bg-surface p-4 text-start shadow-[0_8px_20px_-16px_rgba(20,35,27,.5)]">
           <div className="flex items-start justify-between gap-3">
             <h3 className="t-section leading-snug">{quest.title}</h3>
-            <span className="shrink-0 rounded-full bg-lime-50 px-2.5 py-0.5 text-[11px] font-bold text-forest-800">Current</span>
+            <span className="shrink-0 rounded-full bg-lime-50 px-2.5 py-0.5 text-xs font-semibold text-forest-800">Current</span>
           </div>
           {quest.objective ? <p className="t-body mt-1 line-clamp-2">{quest.objective}</p> : null}
           <div className="mt-3 flex items-center gap-4">
             {quest.challengeQuestions > 0 ? <span className="t-meta">{quest.challengeQuestions} questions</span> : null}
             {quest.challengeMaxXp > 0 ? <span className="t-meta text-forest-900/80">{quest.challengeMaxXp} XP</span> : null}
           </div>
-          <Link className="press mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-plant-700 hover:text-plant-800" href={href}>
+          <Link className="press mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-plant-700 hover:text-plant-800" href={href}>
             Continue <Icon name="chevron" size={16} />
           </Link>
         </div>
       ) : (
         <div className="mt-2 max-w-[18rem] text-center">
           {state === "completed" ? (
-            <Link className="press inline-flex min-h-11 items-center gap-1.5 py-2 text-[13px] font-semibold text-ink-soft hover:text-plant-700" href={href}>
+            <Link className="press inline-flex min-h-11 items-center gap-1.5 py-2 text-sm font-semibold text-ink-soft hover:text-plant-700" href={href}>
               {quest.title}
             </Link>
           ) : state === "waiting" ? (
               <>
-                <p className="text-[13px] font-semibold text-ink-soft">{quest.title}</p>
-                <p className="mt-0.5 text-[11px] font-semibold text-plant-600">Waiting for your teacher</p>
+                <p className="text-sm font-semibold text-ink-soft">{quest.title}</p>
+                <p className="mt-0.5 text-xs font-semibold text-plant-600">Waiting for your teacher</p>
               </>
             ) : locked ? (
             <>
-              <p className="text-[13px] font-semibold text-ink-muted">{quest.title}</p>
-              <p className="mt-0.5 text-[11px] leading-4 text-ink-muted">Finish the earlier lesson in this class to unlock</p>
+              <p className="text-sm font-semibold text-ink-muted">{quest.title}</p>
+              <p className="mt-0.5 text-xs leading-4 text-ink-muted">Finish the earlier lesson in this class to unlock</p>
             </>
           ) : (
             <>
-              <Link className="press text-[13px] font-semibold text-ink-soft hover:text-plant-700" href={href}>{quest.title}</Link>
-              <p className="mt-0.5 text-[11px] font-semibold text-plant-600">
+              <Link className="press text-sm font-semibold text-ink-soft hover:text-plant-700" href={href}>{quest.title}</Link>
+              <p className="mt-0.5 text-xs font-semibold text-plant-600">
                 {quest.challengeQuestions > 0 ? `${quest.challengeQuestions} questions` : "Start lesson"}
                 {quest.challengeMaxXp > 0 ? ` · ${quest.challengeMaxXp} XP` : ""}
               </p>
@@ -217,13 +217,13 @@ export function KnowledgeStem({ quests, activeId }: { quests: WorldQuest[]; acti
           <li className="w-full" key={`${section.name}-${sectionIndex}`}>
             <div className="mx-auto mb-5 flex w-full max-w-[30rem] items-center gap-3 rounded-xl border border-lime-400/50 bg-lime-50 px-4 py-2.5">
               <Icon className="shrink-0 text-forest-800" name="leaf" size={20} />
-              <p className="flex-1 truncate text-[12px] font-bold uppercase tracking-[0.08em] text-forest-800">{section.name}</p>
+              <p className="flex-1 truncate text-xs font-semibold text-forest-800">{section.name}</p>
               {section.continued ? (
-                <span className="shrink-0 rounded-full bg-lime-400/50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-forest-900">
+                <span className="shrink-0 rounded-full bg-lime-400/50 px-2 py-0.5 text-xs font-semibold text-forest-900">
                   Continued
                 </span>
               ) : null}
-              <span className="shrink-0 text-[11px] text-ink-soft">
+              <span className="shrink-0 text-xs text-ink-soft">
                 {section.items.filter((item) => item.quest.status === "completed").length} of {section.items.length}
               </span>
             </div>

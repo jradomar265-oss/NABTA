@@ -19,10 +19,10 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
             <Icon name="spark" size={20} />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-forest-700/70">
+            <p className="text-xs font-semibold text-forest-700/70">
               {presentation.eyebrow}
             </p>
-            <h3 className="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink">
+            <h3 className="mt-1 text-lg font-semibold leading-snug text-ink">
               {recommendation.statement || "A skill worth revisiting"}
             </h3>
           </div>
@@ -30,14 +30,14 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
         <Badge tone={presentation.statusTone}>{presentation.statusLabel}</Badge>
       </div>
 
-      <p className="mt-3 text-[13px] leading-6 text-ink-muted">{presentation.description}</p>
+      <p className="mt-3 text-sm leading-6 text-ink-muted">{presentation.description}</p>
       {recommendation.rationale ? (
-        <p className="mt-1 text-[13px] leading-6 text-ink-soft">{recommendation.rationale}</p>
+        <p className="mt-1 text-sm leading-6 text-ink-soft">{recommendation.rationale}</p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-3.5 py-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-muted">Try next</p>
+          <p className="text-xs font-semibold text-ink-muted">Try next</p>
           <p className="mt-0.5 truncate text-sm font-semibold text-ink">
             {recommendation.activityTitle ?? activityKindLabel(recommendation.activityKind)}
           </p>
@@ -51,7 +51,7 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
             </Button>
           </form>
         ) : (
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-forest-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-700">
             <Icon name="check" size={16} />
             Finished
           </span>
@@ -59,7 +59,7 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
       </div>
 
       {!presentation.isComplete ? (
-        <p className="mt-3 text-[11px] leading-5 text-ink-muted">
+        <p className="mt-3 text-xs leading-5 text-ink-muted">
           {recommendation.limitations[0] ?? "This is guidance to try another activity, not a label."}
         </p>
       ) : null}
@@ -75,42 +75,14 @@ export function StudentRecommendations({
   error?: string;
 }) {
   return (
-    <section aria-labelledby="practice-suggestions" className="mt-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-forest-700/70">
-            Personal practice
-          </p>
-          <h2 className="mt-1 text-base font-extrabold tracking-[-0.02em]" id="practice-suggestions">
-            A little more practice
-          </h2>
-        </div>
-        <div className="flex flex-col items-end gap-1.5">
-          <form action={refreshStudentRecommendations}>
-            <PendingSubmitButton
-              className={buttonClasses("secondary", "sm", "rounded-full")}
-              pendingLabel="Refreshing…"
-              title="Refresh practice suggestions from your latest saved evidence"
-            >
-              Refresh suggestions
-            </PendingSubmitButton>
-          </form>
-          <span className="text-[11px] text-ink-muted">Based on saved evidence</span>
-        </div>
-      </div>
-
+    <section aria-labelledby="practice-suggestions" className="rounded-xl border border-line bg-surface p-5">
+      <h2 className="text-lg font-semibold text-ink" id="practice-suggestions">Practice for you</h2>
       {error ? (
-        <Card className="mt-3 p-5">
-          <p className="text-sm leading-6 text-ink-muted">
-            Practice suggestions are not available right now. Your lessons and progress are still here.
-          </p>
-        </Card>
+        <p className="mt-2 text-sm leading-6 text-ink-muted">
+          Practice suggestions are not available right now. Your lessons and progress are still here.
+        </p>
       ) : recommendations.length === 0 ? (
-        <Card className="mt-3 p-5">
-          <p className="text-sm leading-6 text-ink-muted">
-            No extra practice is needed right now. Keep exploring your lessons.
-          </p>
-        </Card>
+        <p className="mt-2 text-sm leading-6 text-ink-muted">No extra practice is needed right now.</p>
       ) : (
         <ul className="mt-3 space-y-3">
           {recommendations.map((recommendation) => (
@@ -118,6 +90,11 @@ export function StudentRecommendations({
           ))}
         </ul>
       )}
+      <form action={refreshStudentRecommendations} className="mt-4">
+        <PendingSubmitButton className={buttonClasses("secondary", "sm", "rounded-full")} pendingLabel="Checking…">
+          Check for new practice
+        </PendingSubmitButton>
+      </form>
     </section>
   );
 }

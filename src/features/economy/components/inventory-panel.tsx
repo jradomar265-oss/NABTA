@@ -27,9 +27,8 @@ export function InventoryPanel({
     <Card className="p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="t-micro text-brand-600">{copy.eyebrow}</p>
-          <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em] text-ink">{copy.inventoryTitle}</h2>
-          <p className="mt-1 text-[12.5px] leading-6 text-ink-muted">{copy.inventoryDescription}</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">{copy.inventoryTitle}</h2>
+          <p className="mt-1 text-xs leading-6 text-ink-muted">{copy.inventoryDescription}</p>
         </div>
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800" aria-hidden="true">
           <Icon name="layers" size={20} />
@@ -45,7 +44,7 @@ export function InventoryPanel({
             {retryHref ? (
               <Link
                 aria-label={copy.retryAriaLabel(copy.inventoryTitle)}
-                className="mt-2 inline-flex min-h-11 items-center text-[12px] font-bold text-brand-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plant-600"
                 href={retryHref}
               >
                 {copy.retryLabel}
@@ -58,7 +57,7 @@ export function InventoryPanel({
           <div className="rounded-lg border border-line bg-surface-muted p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="lime">{copy.ownedCount(items?.length ?? 0)}</Badge>
-              <span className="text-[12px] text-ink-muted">{copy.inventoryDeferred}</span>
+              <span className="text-xs text-ink-muted">{copy.inventoryDeferred}</span>
             </div>
           </div>
         )}

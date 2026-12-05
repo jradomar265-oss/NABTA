@@ -19,7 +19,7 @@ export function CopyJoinCode({ value }: { value: string }) {
   return (
     <span className="inline-flex items-center">
       <button
-        className="press inline-flex min-h-11 items-center rounded-lg border border-line-strong px-2.5 text-[11px] font-bold text-ink-soft hover:bg-mint-50"
+        className="press inline-flex min-h-11 items-center rounded-full bg-charcoal px-5 text-sm font-semibold text-white hover:bg-charcoal-soft"
         onClick={copy}
         type="button"
       >

@@ -1,69 +1,57 @@
-import { Icon } from "@/components/ui/icon";
+import { StatStrip } from "@/features/teacher-analytics/components/stat-strip";
 import type { Completion } from "@/lib/teacher/analytics";
 
+import { CopyJoinCode } from "./copy-join-code";
+
 /**
- * Four compact facts about this classroom. The completion figure reuses the exact
- * definition from the shared analytics library so the two pages can never disagree.
+ * Four compact facts about this classroom, and the code students join with. The
+ * completion figure reuses the exact definition from the shared analytics library so
+ * the two pages can never disagree.
  */
 export function ClassroomSnapshot({
   completion,
+  joinCode,
   lessonCount,
   objectivesNeedingEvidence,
   objectiveTotal,
   studentCount,
 }: {
   completion: Completion;
+  /** Null for a school class: the school enrolls its students, so the code would be refused. */
+  joinCode: string | null;
   lessonCount: number;
   objectivesNeedingEvidence: number;
   objectiveTotal: number;
   studentCount: number;
 }) {
   return (
-    <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        <dt className="t-micro flex items-center gap-1.5">
-          <Icon className="text-ink-muted" name="profile" size={16} />
-          Students
-        </dt>
-        <dd className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">{studentCount}</dd>
-        <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">Enrolled in this classroom.</p>
-      </div>
-
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        <dt className="t-micro flex items-center gap-1.5">
-          <Icon className="text-ink-muted" name="book" size={16} />
-          Assigned lessons
-        </dt>
-        <dd className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">{lessonCount}</dd>
-        <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">Lessons this class can study.</p>
-      </div>
-
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        <dt className="t-micro flex items-center gap-1.5">
-          <Icon className="text-ink-muted" name="progress" size={16} />
-          Challenge completion
-        </dt>
-        <dd className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">
-          {completion.percent === null ? "No challenges yet" : completion.percent + "%"}
-        </dd>
-        <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">
-          {completion.denominator === 0
-            ? "No published challenge is assigned to this class yet."
-            : "Published challenges completed by currently enrolled students (" + completion.numerator + " of " + completion.denominator + ")."}
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        <dt className="t-micro flex items-center gap-1.5">
-          <Icon className="text-ink-muted" name="spark" size={16} />
-          Objectives needing evidence
-        </dt>
-        <dd className="mt-1.5 text-[26px] font-extrabold leading-none tabular-nums text-forest-800">
-          {objectivesNeedingEvidence}
-          <span className="text-[15px] font-bold text-ink-muted"> / {objectiveTotal}</span>
-        </dd>
-        <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">Approved objectives with fewer than 3 answers.</p>
-      </div>
-    </dl>
+    <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+      <StatStrip
+        stats={[
+          { label: "Students", value: studentCount },
+          { label: "Lessons", value: lessonCount },
+          {
+            label: "Challenges done",
+            value: completion.percent === null ? "None yet" : `${completion.percent}%`,
+            note: completion.denominator === 0 ? "No challenge is published." : `${completion.numerator} of ${completion.denominator} by current students`,
+          },
+          { label: "Objectives to watch", value: `${objectivesNeedingEvidence} of ${objectiveTotal}`, note: "Fewer than 3 answers so far" },
+        ]}
+      />
+      {joinCode === null ? (
+        <div className="rounded-xl bg-gold-300 p-5 text-charcoal sm:p-6">
+          <p className="text-lg font-medium">School class</p>
+          <p className="mt-1 text-sm leading-6">Your school adds students to this class.</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl bg-gold-300 p-5 text-charcoal sm:p-6">
+          <div>
+            <p className="text-sm">Class code</p>
+            <p className="mt-1 text-3xl font-medium"><code className="font-sans">{joinCode}</code></p>
+          </div>
+          <CopyJoinCode value={joinCode} />
+        </div>
+      )}
+    </div>
   );
 }

@@ -28,7 +28,7 @@ function first<T>(value: T | T[] | null): T | null {
 }
 
 export default async function StudyBuddyPage({ searchParams }: { searchParams: SearchParams }) {
-  const profile = await requireRole("student");
+  await requireRole("student");
   const query = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
@@ -62,78 +62,49 @@ export default async function StudyBuddyPage({ searchParams }: { searchParams: S
   const messages = ((messageRows ?? []) as MessageRow[]).reverse();
 
   return (
-    <section>
-      <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-3">
-        <Link aria-label="Back" className="grid size-11 place-items-center rounded-full border border-line bg-white text-ink-soft" href="/student">
-          <Icon name="chevron-left" size={20} />
-        </Link>
-        <h1 className="truncate text-center text-base font-bold tracking-[-0.01em]">Study buddy</h1>
-        <span />
-      </div>
-
-      <div className="mt-5 flex items-start gap-3 rounded-2xl bg-lime-50 p-4 ring-1 ring-lime-500/25">
-        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-forest-800 shadow-sm">
-          <Icon name="sparkles" size={22} />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-[1.35rem] font-extrabold leading-tight tracking-[-0.03em]">How can I help you learn?</h2>
-          <p className="mt-1 text-[13px] leading-6 text-forest-800/75">
-            Ask about a lesson, type <span className="font-bold">@Lesson title</span>, or use the microphone. I explain and give hints — never challenge answers. Your teacher can see what you ask.
-          </p>
+    <section className="mx-auto max-w-3xl">
+      <div className="flex items-center gap-4">
+        <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-lime-500 text-forest-700"><Icon name="bot" size={28} /></span>
+        <div>
+          <h1 className="s-title">What shall we figure out?</h1>
+          <p className="mt-1 text-sm text-ink-muted">I explain and give hints, never challenge answers. Your teacher can see what you ask.</p>
         </div>
       </div>
 
-      {query.askError ? (
-        <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-[13px] font-semibold leading-5 text-amber-800" role="alert">
-          {query.askError}
-        </p>
-      ) : null}
+      {query.askError ? <p className="mt-5 rounded-lg bg-gold-50 px-4 py-3 text-sm text-gold-700" role="alert">{query.askError}</p> : null}
 
       {messages.length > 0 ? (
-        <div className="mt-5 space-y-3" id="study-buddy-history">
+        <ol className="mt-6 space-y-4" id="study-buddy-history">
           {messages.map((message) => (
-            <article className="rounded-2xl border border-line bg-white p-4 shadow-soft" key={`${message.created_at}-${message.question}`}>
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted">
-                <Icon name="book" size={14} />
-                {titleByAssignment.get(message.assignment_id) ?? "Lesson"}
+            <li className="space-y-2" key={`${message.created_at}-${message.question}`}>
+              <p className="ms-auto w-fit max-w-[85%] rounded-xl rounded-ee-sm bg-forest-700 px-4 py-3 text-base text-white">{message.question}</p>
+              <div className="w-fit max-w-[85%] rounded-xl rounded-es-sm border border-line bg-surface px-4 py-3">
+                <p className="text-xs text-ink-muted">{titleByAssignment.get(message.assignment_id) ?? "Lesson"}{message.refused ? ", outside this lesson" : ""}</p>
+                <p className="mt-1 whitespace-pre-wrap text-base leading-7 text-ink">{message.answer}</p>
               </div>
-              <p className="mt-2 text-sm font-bold leading-6 text-ink">{message.question}</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-ink-soft">{message.answer}</p>
-              {message.refused ? (
-                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-amber-700">Outside this lesson</p>
-              ) : null}
-            </article>
+            </li>
           ))}
-        </div>
-      ) : (
-        <div className="mt-5 rounded-2xl border border-dashed border-line-strong bg-surface-muted p-5 text-center">
-          <p className="text-sm font-bold text-ink">Your lesson questions will appear here.</p>
-          <p className="mt-1 text-[13px] leading-6 text-ink-muted">Start with a question like “Help me understand @Energy pyramids”.</p>
-        </div>
-      )}
+        </ol>
+      ) : null}
 
-      {lessons.length > 0 ? (
-        <div className="mt-5">
+      <div className="mt-6">
+        {lessons.length > 0 ? (
           <StudyBuddyComposer action={askCompanion} defaultAssignmentId={lessons[0].id} lessons={lessons} />
-        </div>
-      ) : (
-        <div className="mt-5 rounded-2xl border border-dashed border-line-strong bg-surface-muted p-5 text-sm leading-6 text-ink-muted">
-          You have no lessons yet. Once your teacher assigns one, you can ask about it here.
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        {lessons.slice(0, 6).map((lesson) => (
-          <Link className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-ink-soft" href={`/student/quest/${lesson.id}#ask`} key={lesson.id}>
-            <Icon name="book" size={14} />
-            {lesson.title}
-          </Link>
-        ))}
+        ) : (
+          <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">You have no lessons yet. Once your teacher assigns one, you can ask about it here.</p>
+        )}
       </div>
 
-      <p className="mt-5 px-1 text-center text-[11px] font-semibold text-ink-muted">
-        Signed in as {profile.display_name}
-      </p>
+      {lessons.length > 0 ? (
+        <>
+          <h2 className="mt-6 text-sm font-medium text-ink-soft">Or ask inside a lesson</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {lessons.slice(0, 6).map((lesson) => (
+              <Link className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-sm text-ink" href={`/student/quest/${lesson.id}#ask`} key={lesson.id}>{lesson.title}</Link>
+            ))}
+          </div>
+        </>
+      ) : null}
     </section>
   );
 }

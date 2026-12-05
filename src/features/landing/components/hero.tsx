@@ -7,18 +7,18 @@ export function Hero() {
     <section className="pb-0 pt-10 text-center sm:pt-14 lg:pt-20">
       <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-10">
         <p className="t-micro text-plant-600">Learn. Play. Grow.</p>
-        <h1 className="mx-auto mt-4 max-w-[18ch] text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink sm:text-[56px] lg:text-[68px]">
+        <h1 className="mx-auto mt-4 max-w-[18ch] text-4xl font-semibold leading-[1.02] text-ink sm:text-6xl lg:text-6xl">
           One path. Every student. Visible progress.
         </h1>
-        <p className="mx-auto mt-5 max-w-[54ch] text-[15px] leading-7 text-ink-soft sm:text-[17px]">
+        <p className="mx-auto mt-5 max-w-[54ch] text-base leading-7 text-ink-soft sm:text-lg">
           NABTA turns each assigned lesson into the next step on a single learning path — with a
           companion beside the student and the evidence a teacher needs to help.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link className="press inline-flex min-h-12 items-center justify-center rounded-full bg-lime-500 px-6 text-[14px] font-extrabold text-forest-900 shadow-lift hover:bg-lime-600" href="/login">
+          <Link className="press inline-flex min-h-12 items-center justify-center rounded-full bg-lime-500 px-6 text-sm font-semibold text-forest-900 shadow-lift hover:bg-lime-600" href="/login">
             Enter NABTA
           </Link>
-          <a className="press inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-surface/70 px-6 text-[14px] font-extrabold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#how">
+          <a className="press inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-surface/70 px-6 text-sm font-semibold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#how">
             See how it works
           </a>
         </div>

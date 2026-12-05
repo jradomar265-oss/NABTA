@@ -60,11 +60,19 @@ export function describeFailure(status: number, rawBody: string): AiAnalysisErro
   return new AiAnalysisError("The AI provider could not complete the request.", detail);
 }
 
-export async function completeJson(
+export type ChatMessage = { role: "system" | "user"; content: string };
+export type ChatCompletion = { content: string; usage: { inputTokens: number; outputTokens: number } | null };
+
+export async function completeJson(config: ChatConfig, messages: ChatMessage[], timeoutMs = DEFAULT_TIMEOUT_MS): Promise<string> {
+  return (await completeChat(config, messages, { timeoutMs })).content;
+}
+
+/** Same request as `completeJson`, with the provider's token counts for callers that keep a budget. */
+export async function completeChat(
   config: ChatConfig,
-  messages: { role: "system" | "user"; content: string }[],
-  timeoutMs = DEFAULT_TIMEOUT_MS,
-): Promise<string> {
+  messages: ChatMessage[],
+  { timeoutMs = DEFAULT_TIMEOUT_MS, maxTokens }: { timeoutMs?: number; maxTokens?: number } = {},
+): Promise<ChatCompletion> {
   if (typeof window !== "undefined") {
     throw new Error("AI calls must run on the server only.");
   }
@@ -83,6 +91,7 @@ export async function completeJson(
         model: config.model,
         temperature: 0,
         response_format: { type: "json_object" },
+        ...(maxTokens ? { max_tokens: maxTokens } : {}),
         messages,
       }),
       signal: controller.signal,
@@ -92,12 +101,16 @@ export async function completeJson(
       throw describeFailure(response.status, await response.text().catch(() => ""));
     }
 
-    const body = (await response.json()) as { choices?: { message?: { content?: string } }[] };
+    const body = (await response.json()) as {
+      choices?: { message?: { content?: string } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
     const content = body.choices?.[0]?.message?.content;
     if (!content) {
       throw new AiAnalysisError("The AI provider returned an empty response.", "empty-completion");
     }
-    return content;
+    const { prompt_tokens: inputTokens, completion_tokens: outputTokens } = body.usage ?? {};
+    return { content, usage: typeof inputTokens === "number" && typeof outputTokens === "number" ? { inputTokens, outputTokens } : null };
   } catch (error) {
     if (error instanceof AiAnalysisError) throw error;
     if (error instanceof Error && error.name === "AbortError") {

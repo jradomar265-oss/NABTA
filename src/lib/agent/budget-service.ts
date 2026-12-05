@@ -1,5 +1,6 @@
 import {
   AGENT_MAX_RUN_COST_USD,
+  MODEL_PRICES,
   OPENAI_INPUT_USD_PER_MILLION,
   OPENAI_MAX_OUTPUT_TOKENS,
   OPENAI_OUTPUT_USD_PER_MILLION,
@@ -156,6 +157,7 @@ export function normalizeUsd(value: number): number {
 export function estimateRequestCost(input: {
   inputChars: number;
   maxOutputTokens?: number;
+  model?: string;
 }): number {
   if (!Number.isFinite(input.inputChars) || input.inputChars < 0) {
     throw new BudgetServiceError("Invalid input size.", "invalid_estimate");
@@ -164,8 +166,9 @@ export function estimateRequestCost(input: {
   if (!Number.isFinite(maxOutput) || maxOutput < 0) {
     throw new BudgetServiceError("Invalid output token limit.", "invalid_estimate");
   }
-  const inputCost = (input.inputChars / 4 / 1_000_000) * OPENAI_INPUT_USD_PER_MILLION;
-  const outputCost = (maxOutput / 1_000_000) * OPENAI_OUTPUT_USD_PER_MILLION;
+  const price = MODEL_PRICES[input.model ?? ""];
+  const inputCost = (input.inputChars / 4 / 1_000_000) * (price?.input ?? OPENAI_INPUT_USD_PER_MILLION);
+  const outputCost = (maxOutput / 1_000_000) * (price?.output ?? OPENAI_OUTPUT_USD_PER_MILLION);
   return Math.max(Math.round((inputCost + outputCost) * 1_000_000) / 1_000_000, 0.000001);
 }
 

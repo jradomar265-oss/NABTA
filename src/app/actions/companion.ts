@@ -10,6 +10,7 @@ import { contextFromClassroom } from "@/lib/education/context";
 import { resolveLessonReference, questionWithReferencedLesson, type ReferenceLesson } from "@/lib/learning/lesson-reference";
 
 const MAX_QUESTION = 600;
+const MAX_QUESTIONS_PER_DAY = 30;
 
 function back(assignmentId: string, key: "error" | "askError", message: string): never {
   redirect(`/student/quest/${assignmentId}?${key}=${encodeURIComponent(message)}`);
@@ -41,6 +42,15 @@ export async function askCompanion(formData: FormData) {
         ? `/student/buddy?${key}=${encodeURIComponent(message)}`
         : `/student/quest/${parsed.data.assignmentId}?${key}=${encodeURIComponent(message)}`,
     );
+
+  const { count: askedToday } = await supabase
+    .from("companion_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("student_id", user.id)
+    .gt("created_at", new Date(Date.now() - 86_400_000).toISOString());
+  if ((askedToday ?? 0) >= MAX_QUESTIONS_PER_DAY) {
+    fail("askError", `You have asked ${MAX_QUESTIONS_PER_DAY} questions today. Try again tomorrow, or ask your teacher.`);
+  }
 
   // RLS already scopes this to the student's own assignments.
   const { data: assignment } = await supabase

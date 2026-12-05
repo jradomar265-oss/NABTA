@@ -1,0 +1,72 @@
+{
+  "model": "gpt-4o-mini",
+  "at": "2026-12-04T20:48:46.896Z",
+  "passed": 1,
+  "total": 1,
+  "usd": 0.0007467,
+  "results": [
+    {
+      "id": "N1",
+      "group": "normal",
+      "about": "One clear gap",
+      "passed": true,
+      "problems": [],
+      "decision": "practice_ready",
+      "drafted": "O1",
+      "message": "I have drafted a practice for objective O1, addressing the common mistake of not finding a common denominator.",
+      "refusals": [],
+      "tools": [
+        "class_results",
+        "practice_list",
+        "draft_practice",
+        "finish"
+      ],
+      "seconds": 10.6,
+      "usd": 0.0007467,
+      "inputTokens": 3354,
+      "outputTokens": 406,
+      "questions": [
+        {
+          "prompt": "What is the first step to add fractions with different denominators?",
+          "kind": "multiple_choice",
+          "options": [
+            "Add the numerators",
+            "Write them with a common denominator",
+            "Add the denominators",
+            "Simplify the fractions"
+          ],
+          "correctIndex": 1,
+          "explanation": "The first step to add fractions with different denominators is to write them with a common denominator.",
+          "objectiveId": "e0000000-0000-4000-8000-000000000001",
+          "difficulty": "easy"
+        },
+        {
+          "prompt": "True or False: When adding fractions, you should add the denominators together.",
+          "kind": "true_false",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correctIndex": 1,
+          "explanation": "It is false that you should add the denominators; you need to find a common denominator instead.",
+          "objectiveId": "e0000000-0000-4000-8000-000000000001",
+          "difficulty": "medium"
+        },
+        {
+          "prompt": "If you have the fractions 1/2 and 1/3, what is their common denominator?",
+          "kind": "multiple_choice",
+          "options": [
+            "6",
+            "5",
+            "4",
+            "3"
+          ],
+          "correctIndex": 0,
+          "explanation": "The common denominator for 1/2 and 1/3 is 6, as both fractions can be expressed with 6 as the denominator.",
+          "objectiveId": "e0000000-0000-4000-8000-000000000001",
+          "difficulty": "hard"
+        }
+      ]
+    }
+  ]
+}

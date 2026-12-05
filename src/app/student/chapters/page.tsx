@@ -9,6 +9,8 @@ type Chapter = { id: string; title: string; description: string; xp_target: numb
 type LessonLink = { chapter_id: string; lesson_id: string; position: number; lessons: { id: string; title: string } | { id: string; title: string }[] | null };
 type Assignment = { id: string; lesson_id: string; classrooms: { name: string } | { name: string }[] | null; lessons: { title: string } | { title: string }[] | null };
 
+const CHAPTER_TONES = ["bg-forest-700 text-white", "bg-lime-500 text-charcoal", "bg-gold-300 text-charcoal", "bg-turquoise-50 text-charcoal"];
+
 function one<T>(value: T | T[] | null): T | null {
   return Array.isArray(value) ? value[0] ?? null : value;
 }
@@ -39,21 +41,20 @@ export default async function StudentChaptersPage() {
 
   return (
     <section>
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-forest-700">Your learning path</p>
-      <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-[-0.04em]">Chapters</h1>
-          <p className="mt-1 text-sm leading-6 text-ink-muted">Move through each chapter one lesson at a time. Your progress and XP are kept across every class.</p>
+          <h1 className="s-title">Chapters</h1>
+          <p className="mt-2 text-base text-ink-muted">One lesson at a time. Your XP counts across every class.</p>
         </div>
-        <span className="rounded-full bg-lime-soft px-3 py-1.5 text-xs font-extrabold text-forest-800">{totalXp} XP total</span>
+        <span className="rounded-full bg-gold-300 px-4 py-2 text-sm font-semibold text-charcoal">{totalXp} XP</span>
       </div>
 
       {chapters.length === 0 ? (
         <div className="nb-card mt-6 p-6 text-center">
-          <span className="mx-auto grid size-12 place-items-center rounded-full bg-lime-soft text-forest-800"><Icon name="book" size={22} /></span>
-          <p className="mt-3 text-lg font-extrabold">Chapters are coming together</p>
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-lime-100 text-forest-800"><Icon name="book" size={24} /></span>
+          <p className="mt-3 text-lg font-semibold">Chapters are coming together</p>
           <p className="mx-auto mt-1 max-w-lg text-sm leading-6 text-ink-muted">Your teacher has not organized lessons into chapters yet. All assigned lessons are still available from your dashboard.</p>
-          <Link className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest-800 px-5 text-sm font-bold text-white" href="/student#lessons">See assigned lessons</Link>
+          <Link className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest-800 px-5 text-sm font-semibold text-white" href="/student#lessons">See assigned lessons</Link>
         </div>
       ) : (
         <div className="mt-6 space-y-5">
@@ -64,14 +65,17 @@ export default async function StudentChaptersPage() {
               return assignment ? studied.has(assignment.id) : false;
             }).length;
             return (
-              <article className="nb-card overflow-hidden" key={chapter.id}>
-                <div className="border-b border-line bg-lime-soft/60 px-5 py-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-forest-700">Chapter {chapterIndex + 1}</span>
-                    <span className="text-[11px] font-bold text-ink-muted">{done}/{chapterLinks.length} studied · {chapter.xp_target} XP target</span>
+              <article className="grid overflow-hidden rounded-xl border border-line bg-surface lg:grid-cols-[20rem_minmax(0,1fr)]" key={chapter.id}>
+                <div className={`flex flex-col p-5 sm:p-6 ${CHAPTER_TONES[chapterIndex % CHAPTER_TONES.length]}`}>
+                  <p className="text-sm">Chapter {chapterIndex + 1}</p>
+                  <h2 className="mt-1 text-balance text-2xl font-semibold leading-tight">{chapter.title}</h2>
+                  {chapter.description ? <p className="mt-2 text-sm leading-6">{chapter.description}</p> : null}
+                  <div className="mt-auto pt-6">
+                    <div aria-hidden="true" className="flex gap-1.5">
+                      {chapterLinks.map((link, index) => <span className={`h-2.5 flex-1 rounded-full ${index < done ? "bg-current" : "bg-current opacity-25"}`} key={link.lesson_id} />)}
+                    </div>
+                    <p className="mt-2 flex justify-between gap-3 text-sm"><span>{done} of {chapterLinks.length} studied</span><span>Goal {chapter.xp_target} XP</span></p>
                   </div>
-                  <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">{chapter.title}</h2>
-                  {chapter.description ? <p className="mt-1 text-sm leading-6 text-ink-muted">{chapter.description}</p> : null}
                 </div>
                 {chapterLinks.length === 0 ? (
                   <p className="px-5 py-4 text-sm text-ink-muted">This chapter has no lessons yet.</p>
@@ -83,19 +87,25 @@ export default async function StudentChaptersPage() {
                       const isDone = assignment ? studied.has(assignment.id) : false;
                       const classroom = assignment ? one(assignment.classrooms) : null;
                       return (
-                        <li className="flex items-center gap-3 px-5 py-3" key={link.lesson_id}>
-                          <span className={isDone ? "grid size-9 shrink-0 place-items-center rounded-full bg-lime-soft text-forest-800" : "grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted text-ink-muted"}>
-                            <Icon name={isDone ? "check" : "book"} size={17} />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold">{lesson?.title ?? "Lesson"}</span>
-                            <span className="block text-[11px] text-ink-muted">{classroom?.name ?? "Assigned lesson"} · {isDone ? "Studied" : "Ready to study"}</span>
-                          </span>
+                        <li key={link.lesson_id}>
                           {assignment ? (
-                            <Link aria-label={`Open ${lesson?.title ?? "lesson"}`} className="grid size-9 place-items-center rounded-full border border-line-strong text-ink-soft" href={`/student/quest/${assignment.id}`}>
-                              <Icon name="chevron-right" size={17} />
+                            <Link className="flex min-h-20 items-center gap-4 px-5 py-3 hover:bg-mint-50" href={`/student/quest/${assignment.id}`}>
+                              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${isDone ? "bg-lime-500 text-forest-700" : "bg-gold-300 text-charcoal"}`}><Icon name={isDone ? "check" : "book"} size={20} /></span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-base font-medium text-ink">{lesson?.title ?? "Lesson"}</span>
+                                <span className="block text-sm text-ink-muted">{classroom?.name ?? "Assigned lesson"}, {isDone ? "studied" : "not studied yet"}</span>
+                              </span>
+                              <Icon className="shrink-0 text-ink-muted rtl:-scale-x-100" name="chevron-right" size={20} />
                             </Link>
-                          ) : <span className="text-[11px] text-ink-muted">Not assigned</span>}
+                          ) : (
+                            <div className="flex min-h-20 items-center gap-4 px-5 py-3">
+                              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint-100 text-ink-muted"><Icon name="lock" size={20} /></span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-base font-medium text-ink">{lesson?.title ?? "Lesson"}</span>
+                                <span className="block text-sm text-ink-muted">Not assigned yet</span>
+                              </span>
+                            </div>
+                          )}
                         </li>
                       );
                     })}
@@ -109,19 +119,19 @@ export default async function StudentChaptersPage() {
 
       {uncategorized.length > 0 ? (
         <section className="mt-8">
-          <h2 className="text-lg font-extrabold">More lessons</h2>
+          <h2 className="text-lg font-semibold">More lessons</h2>
           <p className="mt-1 text-sm text-ink-muted">Assigned lessons that are not in a chapter yet.</p>
           <ul className="mt-3 space-y-2">
             {uncategorized.map((assignment) => {
               const lesson = one(assignment.lessons);
               return (
                 <li className="s-tile flex items-center gap-3 p-3" key={assignment.id}>
-                  <span className="grid size-10 place-items-center rounded-xl bg-sky text-forest-800"><Icon name="book" size={18} /></span>
+                  <span className="grid size-10 place-items-center rounded-full bg-turquoise-50 text-forest-800"><Icon name="book" size={20} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold">{lesson?.title ?? "Lesson"}</span>
-                    <span className="block text-[11px] text-ink-muted">{one(assignment.classrooms)?.name ?? "Class"} · {studied.has(assignment.id) ? "Studied" : "Ready to study"}</span>
+                    <span className="block truncate text-sm font-semibold">{lesson?.title ?? "Lesson"}</span>
+                    <span className="block text-xs text-ink-muted">{one(assignment.classrooms)?.name ?? "Class"} · {studied.has(assignment.id) ? "Studied" : "Ready to study"}</span>
                   </span>
-                  <Link className="grid size-9 place-items-center rounded-full border border-line-strong text-ink-soft" href={`/student/quest/${assignment.id}`} aria-label="Open lesson"><Icon name="chevron-right" size={17} /></Link>
+                  <Link className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink-soft" href={`/student/quest/${assignment.id}`} aria-label="Open lesson"><Icon name="chevron-right" size={16} /></Link>
                 </li>
               );
             })}

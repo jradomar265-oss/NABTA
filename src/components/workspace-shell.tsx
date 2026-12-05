@@ -13,7 +13,9 @@ type NavItem = {
   key: string;
   href: string;
   label: string;
-  icon: "home" | "profile" | "book" | "progress";
+  /** One word, for the phone bar. */
+  short?: string;
+  icon: "home" | "profile" | "book" | "progress" | "school" | "spark";
   /** Section id on /teacher that this item jumps to, if any. */
   section?: string;
 };
@@ -25,9 +27,11 @@ type NavItem = {
  */
 const TEACHER_NAV: NavItem[] = [
   { key: "studio", href: "/teacher", label: "Overview", icon: "home" },
-  { key: "analytics", href: "/teacher/analytics", label: "Learning analytics", icon: "progress" },
-  { key: "classes", href: "/teacher#classes", label: "My classrooms", icon: "profile", section: "classes" },
+  { key: "agent", href: "/teacher/agent", label: "NABTA Axis", short: "Axis", icon: "spark" },
+  { key: "analytics", href: "/teacher/analytics", label: "Learning analytics", short: "Analytics", icon: "progress" },
+  { key: "classes", href: "/teacher#classes", label: "My classrooms", short: "Classes", icon: "profile", section: "classes" },
   { key: "library", href: "/teacher#library", label: "Lessons", icon: "book", section: "library" },
+  { key: "school", href: "/teacher/school", label: "School", icon: "school" },
 ];
 
 const SECTION_IDS = ["classes", "library"] as const;
@@ -90,18 +94,22 @@ export function WorkspaceShell({
 
   const pathname = usePathname();
   const onAnalytics = pathname.startsWith("/teacher/analytics");
-  const activeKey = onAnalytics ? "analytics" : section ?? "studio";
+  const onClassroom = pathname.startsWith("/teacher/classrooms");
+  const activeKey = onAnalytics ? "analytics" : pathname === "/teacher" ? section ?? "studio" : null;
   const isActive = (item: NavItem) => {
     if (item.key === "analytics") return onAnalytics;
+    if (item.key === "agent") return pathname.startsWith("/teacher/agent");
+    if (item.key === "school") return pathname.startsWith("/teacher/school");
     if (onAnalytics) return false; // a section anchor is not active while reading analytics
+    if (onClassroom) return item.key === "classes";
     return item.section ? section === item.section : activeKey === item.key;
   };
 
   return (
     <div className="surface-gradient min-h-screen text-ink" data-surface="teacher">
       {/* ---------- desktop rail ---------- */}
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-line bg-white lg:flex">
-        <div className="px-5 py-5">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-charcoal-line/40 bg-plant-800 text-white lg:flex">
+        <div className="px-5 py-5 [--text-color-ink-muted:var(--color-white)] [--text-color-ink:var(--color-white)]">
           <BrandLockup size={40} subtitle={title} />
         </div>
 
@@ -113,24 +121,24 @@ export function WorkspaceShell({
                 aria-current={active ? "location" : undefined}
                 className={
                   active
-                    ? "press flex min-h-11 items-center gap-3 rounded-xl bg-lime-50 px-3 py-2 text-sm font-bold text-forest-800 ring-1 ring-lime-500/40"
-                    : "press flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-mint-50"
+                    ? "press flex min-h-12 items-center gap-3 rounded-lg bg-white/12 px-4 text-sm font-medium text-white"
+                    : "press flex min-h-12 items-center gap-3 rounded-lg px-4 text-sm text-white/80 hover:bg-white/8 hover:text-white"
                 }
                 href={item.href}
                 key={item.key}
               >
-                <Icon className={active ? "text-forest-700" : "text-ink-muted"} name={item.icon} size={20} />
+                <Icon className={active ? "text-gold-300" : "text-white/70"} name={item.icon} size={20} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-line px-3 py-4">
-          <p className="px-2 pb-2 text-[11px] font-semibold text-ink-muted">{displayName}</p>
+        <div className="border-t border-white/15 px-3 py-4">
+          <p className="px-4 text-sm font-medium text-white">{displayName}</p>
           <form action={signOut}>
             <button
-              className="press min-h-11 w-full rounded-xl border border-line-strong px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-mint-50"
+              className="press min-h-11 w-full rounded-lg px-4 text-start text-sm text-white/75 hover:bg-white/8 hover:text-white"
               type="submit"
             >
               Sign out
@@ -142,9 +150,9 @@ export function WorkspaceShell({
       {/* ---------- mobile top bar ---------- */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur lg:hidden">
         <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">
-          <BrandLockup size={30} wordmarkClassName="text-[15px]" />
+          <BrandLockup size={30} wordmarkClassName="text-base" />
           <div className="flex items-center gap-2">
-            <span className="max-w-[8rem] truncate text-[11px] font-semibold text-ink-muted">{displayName}</span>
+            <span className="max-w-[8rem] truncate text-xs font-semibold text-ink-muted">{displayName}</span>
             <form action={signOut}>
               <button
                 className="press grid size-11 place-items-center rounded-lg border border-line-strong text-ink-soft hover:bg-mint-50"
@@ -167,33 +175,13 @@ export function WorkspaceShell({
         )}
       </main>
 
-      {/* ---------- mobile floating bar ---------- */}
-      <nav
-        aria-label="Teacher"
-        className="fixed inset-x-0 bottom-0 z-30 mx-auto mb-3 w-[min(22rem,calc(100%-1.5rem))] rounded-[26px] border border-line bg-surface p-2 shadow-[0_18px_40px_-18px_rgba(20,35,27,.35)] lg:hidden"
-        style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
-      >
-        <ul className="flex items-stretch gap-1">
-          {items.map((item) => {
-            const active = isActive(item);
-            return (
-              <li className="flex-1" key={item.key}>
-                <Link
-                  aria-current={active ? "location" : undefined}
-                  className={
-                    active
-                      ? "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] bg-white px-1 py-1.5 text-[10px] font-bold text-forest-800 ring-1 ring-lime-500/50 shadow-soft"
-                      : "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-[10px] font-bold text-ink-muted"
-                  }
-                  href={item.href}
-                >
-                  <Icon name={item.icon} size={20} />
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <nav aria-label="Teacher" className="s-nav">
+        {items.map((item) => (
+          <Link aria-current={isActive(item) ? "location" : undefined} href={item.href} key={item.key}>
+            <Icon name={item.icon} size={20} />
+            {item.short ?? item.label}
+          </Link>
+        ))}
       </nav>
     </div>
   );

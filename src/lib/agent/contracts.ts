@@ -5,6 +5,8 @@ export const AGENT_MAX_TOOL_CALLS = 10;
 export const AGENT_MAX_RUN_COST_USD = 0.25;
 export const AGENT_GLOBAL_BUDGET_USD = 1.0;
 export const AGENT_RESERVED_BUDGET_USD = 0.3;
+/** USD per million tokens. A model that is not listed is counted at the gpt-4o-mini price below. */
+export const MODEL_PRICES: Record<string, { input: number; output: number }> = { "gpt-4.1-mini": { input: 0.4, output: 1.6 } };
 export const OPENAI_INPUT_USD_PER_MILLION = 0.15;
 export const OPENAI_OUTPUT_USD_PER_MILLION = 0.6;
 export const OPENAI_MAX_OUTPUT_TOKENS = 600;

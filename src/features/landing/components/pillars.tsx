@@ -28,8 +28,8 @@ export function Pillars() {
               <Icon name={pillar.icon} size={20} />
             </span>
             <div>
-              <h2 className="text-[15px] font-bold tracking-[-0.01em] text-ink">{pillar.title}</h2>
-              <p className="mt-1 text-[13px] leading-6 text-ink-muted">{pillar.body}</p>
+              <h2 className="text-base font-semibold text-ink">{pillar.title}</h2>
+              <p className="mt-1 text-sm leading-6 text-ink-muted">{pillar.body}</p>
             </div>
           </div>
         ))}

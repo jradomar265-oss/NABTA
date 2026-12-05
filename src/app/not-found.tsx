@@ -16,13 +16,13 @@ export default function NotFound() {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-24 size-[22rem] rounded-full border border-lime-400/20" />
 
       <div className="relative w-full max-w-xl text-center">
-        <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-forest-700">
+        <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-semibold text-forest-700">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500" />
           Error 404
         </p>
 
         <div
-          className="nf-word mt-7 flex select-none items-center justify-center gap-[0.06em] font-black leading-[0.82] tracking-[-0.06em] text-forest-900"
+          className="nf-word mt-7 flex select-none items-center justify-center gap-[0.06em] font-semibold leading-[0.82] text-forest-900"
           style={{ fontSize: "clamp(4.6rem, 18vw, 9rem)" }}
         >
           <span aria-hidden="true">4</span>
@@ -31,16 +31,16 @@ export default function NotFound() {
         </div>
         <p className="sr-only">404 — page not found</p>
 
-        <h1 className="mt-8 text-balance text-[clamp(1.5rem,4.4vw,2.15rem)] font-extrabold leading-[1.12] tracking-[-0.03em]">
+        <h1 className="mt-8 text-balance text-[clamp(1.5rem,4.4vw,2.15rem)] font-semibold leading-[1.12]">
           Oops! Our little eye couldn&rsquo;t find this page.
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-[14px] leading-6 text-ink-soft">
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-ink-soft">
           It looked everywhere — twice. The link may be out of date, or the page moved. Your lessons, quests and competitions are exactly where you left them.
         </p>
 
         <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
           <Link
-            className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime-500 px-6 text-[14px] font-extrabold text-forest-900 hover:bg-lime-600"
+            className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime-500 px-6 text-sm font-semibold text-forest-900 hover:bg-lime-600"
             href="/"
           >
             Let&rsquo;s get you back home
@@ -49,14 +49,14 @@ export default function NotFound() {
             </svg>
           </Link>
           <Link
-            className="press inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-white px-6 text-[14px] font-extrabold text-forest-800 hover:bg-mint-50"
+            className="press inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-surface px-6 text-sm font-semibold text-forest-800 hover:bg-mint-50"
             href="/login"
           >
             Sign in
           </Link>
         </div>
 
-        <p className="mt-6 text-[11.5px] font-semibold text-ink-muted">
+        <p className="mt-6 text-xs font-semibold text-ink-muted">
           Stuck? Ask your teacher for the right link.
         </p>
       </div>

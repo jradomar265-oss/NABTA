@@ -35,7 +35,9 @@ function includes(source, needle, label) {
 test("teacher page loads the owning classroom's shop setting", () => {
   includes(page, 'from("classroom_shop_settings")', "settings query");
   includes(page, '.eq("classroom_id", classroomId)', "classroom filter");
-  includes(page, '.eq("teacher_id", user.id)', "teacher ownership filter");
+  // Colleagues can open a shared class, so the page finds the lead and shows the panel only to them.
+  includes(page, 'const leads = classroom.teacher_id === user.id', "lead teacher check");
+  assert(page.indexOf('{leads ? <>') > 0 && page.indexOf('{leads ? <>') < page.indexOf('<ClassroomShopSettingsPanel'), "the panel must sit inside the lead-only part");
   includes(page, "ClassroomShopSettingsPanel", "settings panel");
 });
 

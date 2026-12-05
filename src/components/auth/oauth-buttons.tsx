@@ -14,7 +14,7 @@ function GoogleMark() {
 export function OAuthButtons() {
   return (
     <Link
-      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line-strong bg-white px-4 text-sm font-bold text-ink-soft transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
+      className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-soft transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
       href="/auth/continue?provider=google"
     >
       <GoogleMark />

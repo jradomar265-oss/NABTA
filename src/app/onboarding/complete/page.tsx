@@ -22,33 +22,26 @@ export default async function OnboardingCompletePage() {
   const classroomName = Array.isArray(classroom) ? classroom[0]?.name : classroom?.name;
 
   return (
-    <main className="auth-theme grid min-h-screen place-items-center bg-[radial-gradient(circle_at_50%_0%,#e8f5d8_0,transparent_45%),#f7f6ef] px-5 py-10 text-ink">
-      <div className="w-full max-w-lg text-center">
-        <div className="relative mx-auto grid size-24 place-items-center rounded-full bg-white shadow-[0_20px_60px_-30px_rgba(19,58,39,0.5)] ring-1 ring-lime-500/50">
-          <span aria-hidden="true" className="absolute inset-3 rounded-full border border-dashed border-forest-700/20" />
-          <Icon className="text-forest-800" name="sprout" size={28} />
-        </div>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-forest-700">You&apos;re in</p>
-        <h1 className="mt-2 text-4xl font-extrabold leading-tight tracking-[-0.045em]">Ready to grow, {profile.display_name}.</h1>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-ink-muted">
-          Your space is ready{classroomName ? ` in ${classroomName}` : ""}. Your lessons, progress and XP will grow with every step you take.
-        </p>
-        <div className="mx-auto mt-6 grid max-w-sm gap-2 text-left">
-          {[
-            { icon: "book" as const, label: "Your lessons are organized by chapter." },
-            { icon: "growth" as const, label: "Progress and XP stay with your account." },
-            { icon: "leaf" as const, label: "Take it one small step at a time." },
-          ].map((item) => (
-            <div className="flex items-center gap-3 rounded-2xl border border-line bg-white/80 p-3 text-xs font-semibold text-ink-soft" key={item.label}>
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime-soft text-forest-800"><Icon name={item.icon} size={16} /></span>
-              {item.label}
-            </div>
+    <main data-surface="student" className="grid min-h-screen place-items-center bg-canvas px-4 py-8 text-ink">
+      <div className="w-full max-w-lg rounded-xl bg-forest-700 p-6 text-center text-white sm:p-10">
+        <div aria-hidden="true" className="plant" style={{ "--leaves": 3 } as React.CSSProperties}>
+          <svg className="plant-stem" fill="none" viewBox="0 0 320 328">
+            <ellipse className="fill-forest-900" cx="160" cy="312" rx="120" ry="14" />
+            <path className="stroke-lime-500" d="M160 310V111" pathLength={1} strokeLinecap="round" strokeWidth="7" />
+          </svg>
+          <span className="plant-tip text-gold-300" style={{ "--i": 3 } as React.CSSProperties}><Icon name="flower" size={28} /></span>
+          {[0, 1, 2].map((index) => (
+            <span className="plant-leaf" data-side={index % 2 === 0 ? "right" : "left"} key={index} style={{ "--i": index } as React.CSSProperties}>
+              <svg className="leaf" viewBox="0 0 112 68"><path className="fill-lime-500" d="M2 56C8 18 48 0 108 8C104 50 56 72 2 56Z" /></svg>
+              <span className="text-charcoal"><Icon name="check" size={24} /></span>
+            </span>
           ))}
         </div>
-        <Link className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-forest-800 px-5 text-sm font-bold text-white" href="/student">
-          Enter NABTA <Icon name="arrow-right" size={16} />
-        </Link>
-        <p className="mt-3 text-[11px] text-ink-muted">You can update your profile later from your account.</p>
+        <h1 className="mt-6 text-balance text-3xl font-semibold leading-tight sm:text-4xl">You&apos;re in, {profile.display_name}!</h1>
+        <p className="mx-auto mt-3 max-w-sm text-base leading-7 text-white">
+          {classroomName ? `You joined ${classroomName}. ` : ""}Your lessons are on your home screen.
+        </p>
+        <Link className="pop pop-gold mt-7" href="/student">Open my home</Link>
       </div>
     </main>
   );

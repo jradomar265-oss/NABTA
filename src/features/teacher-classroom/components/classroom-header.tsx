@@ -2,65 +2,40 @@ import Link from "next/link";
 
 import { Icon } from "@/components/ui/icon";
 
-import { CopyJoinCode } from "./copy-join-code";
+const ACTION = "press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50";
 
-/** Classroom identity and the handful of facts a teacher needs before acting. */
+/** Classroom identity, and the two places a teacher goes from here. */
 export function ClassroomHeader({
   classroomId,
   gradeLevel,
-  joinCode,
-  lessonCount,
+  leads,
   name,
-  studentCount,
   subject,
 }: {
   classroomId: string;
   gradeLevel: number | null;
-  joinCode: string;
-  lessonCount: number;
+  /** Only the lead teacher runs competitions. */
+  leads: boolean;
   name: string;
-  studentCount: number;
   subject: string | null;
 }) {
-  const meta = [gradeLevel ? "Grade " + gradeLevel : null, subject].filter(Boolean).join(" · ");
+  const meta = [gradeLevel ? "Grade " + gradeLevel : null, subject].filter(Boolean).join(", ");
 
   return (
     <header>
-      <Link className="press inline-flex min-h-11 items-center gap-1.5 text-[12px] font-bold text-plant-700" href="/teacher">
+      <Link className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted underline-offset-4 hover:underline" href="/teacher">
         <Icon name="arrow-left" size={16} />
-        Back to studio
+        Overview
       </Link>
-
-      <p className="t-micro mt-5 text-plant-600">Classroom</p>
-      <h1 className="mt-3 text-balance text-[30px] font-extrabold leading-[1.06] tracking-[-0.03em] text-ink sm:text-[36px]">
-        {name}
-      </h1>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-ink-muted">
-        {meta ? <span className="font-semibold text-ink-soft">{meta}</span> : null}
-
-        <span className="inline-flex items-center gap-2">
-          <span className="text-ink-muted">Join code</span>
-          <code className="rounded-md bg-mint-50 px-2 py-1 text-[12px] font-extrabold tracking-[0.14em] text-forest-800">
-            {joinCode}
-          </code>
-          <CopyJoinCode value={joinCode} />
-        </span>
-
-        <span>
-          {studentCount} student{studentCount === 1 ? "" : "s"}
-        </span>
-        <span>
-          {lessonCount} assigned lesson{lessonCount === 1 ? "" : "s"}
-        </span>
-
-        <Link
-          className="press inline-flex min-h-11 items-center gap-1 font-bold text-plant-700 hover:text-plant-800"
-          href={"/teacher/analytics?classroom=" + classroomId}
-        >
-          Open analytics
-          <Icon name="arrow-right" size={16} />
-        </Link>
+      <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">{name}</h1>
+          {meta ? <p className="mt-1 text-base text-ink-muted">{meta}</p> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link className={ACTION} href={"/teacher/analytics?classroom=" + classroomId}>Analytics</Link>
+          {leads ? <Link className={ACTION} href={`/teacher/classrooms/${classroomId}/competitions`}>Competitions</Link> : null}
+        </div>
       </div>
     </header>
   );

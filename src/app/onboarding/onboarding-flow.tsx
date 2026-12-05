@@ -1,24 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { completeStudentRegistration, saveOnboardingProfile } from "@/app/actions/learning";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { Icon, type IconName } from "@/components/ui/icon";
 
 type Step = "welcome" | "profile" | "class";
 
-const markers: { key: "sprout" | "sun" | "leaf"; icon: IconName; label: string; tone: string }[] = [
-  { key: "sprout", icon: "sprout", label: "Sprout", tone: "bg-lime-soft text-forest-800" },
-  { key: "sun", icon: "sun", label: "Sun", tone: "bg-[#fff4d6] text-[#8a5a00]" },
-  { key: "leaf", icon: "leaf", label: "Leaf", tone: "bg-[#e4f3e6] text-[#2c6440]" },
+const markers: { key: "sprout" | "sun" | "leaf"; icon: IconName; label: string }[] = [
+  { key: "sprout", icon: "sprout", label: "Sprout" },
+  { key: "sun", icon: "sun", label: "Sun" },
+  { key: "leaf", icon: "leaf", label: "Leaf" },
 ];
 
-const steps: { key: Step; label: string }[] = [
-  { key: "welcome", label: "Welcome" },
-  { key: "profile", label: "Profile" },
-  { key: "class", label: "Classroom" },
+const steps: { key: Step; icon: IconName }[] = [
+  { key: "welcome", icon: "star" },
+  { key: "profile", icon: "profile" },
+  { key: "class", icon: "school" },
 ];
 
+const LEAF = "M2 56C8 18 48 0 108 8C104 50 56 72 2 56Z";
+const BACK = "min-h-12 rounded-full px-4 text-sm font-medium text-ink-soft";
+
+/** Three short steps. Each one grows a leaf on the plant the student meets again on their home screen. */
 export function OnboardingFlow({
   initialName,
   initialAvatar,
@@ -34,120 +39,99 @@ export function OnboardingFlow({
   const [marker, setMarker] = useState<"sprout" | "sun" | "leaf">(
     initialAvatar === "sun" || initialAvatar === "leaf" ? initialAvatar : "sprout",
   );
+  const heading = useRef<HTMLHeadingElement>(null);
   const stepIndex = steps.findIndex((item) => item.key === step);
   const current = markers.find((item) => item.key === marker) ?? markers[0];
+  const leafTone = (index: number) => (index < stepIndex ? "fill-lime-500" : index === stepIndex ? "fill-gold-300" : "fill-plant-700");
+
+  function go(next: Step) {
+    setStep(next);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
 
   return (
-    <div className="w-full max-w-5xl overflow-hidden rounded-[2rem] border border-line bg-white shadow-[0_30px_80px_-50px_rgba(19,58,39,0.5)]">
-      <div className="grid lg:grid-cols-[0.92fr_1.08fr]">
-        <aside className="relative overflow-hidden bg-forest-900 p-7 text-white sm:p-10">
-          <div aria-hidden="true" className="absolute -right-16 -top-20 size-64 rounded-full border border-white/10" />
-          <div aria-hidden="true" className="absolute -bottom-24 -left-20 size-72 rounded-full border border-white/10" />
-          <div className="relative">
-            <span className="grid size-12 place-items-center rounded-2xl bg-lime text-forest-900"><Icon name="seedling" size={24} /></span>
-            <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.2em] text-lime-200">Your learning journey</p>
-            <h1 className="mt-3 max-w-sm text-4xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[2.8rem]">
-              Every great journey starts with a little growth.
-            </h1>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-white/70">
-              Your learning journey starts here. Let&apos;s get your space ready — one calm step at a time.
-            </p>
-            <div className="mt-10 grid grid-cols-3 gap-2">
-              {markers.map((item) => (
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-3" key={item.key}>
-                  <Icon className="text-lime-200" name={item.icon} size={24} />
-                  <p className="mt-2 text-[11px] font-semibold text-white/60">{item.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        <section className="p-6 sm:p-9 lg:p-10">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-forest-700">Get set up</p>
-            <p className="text-xs font-semibold text-ink-muted">{stepIndex + 1} of 3</p>
-          </div>
-          <div className="mt-3 flex gap-1.5" aria-label={`Step ${stepIndex + 1} of 3`}>
+    <div className="grid w-full overflow-hidden rounded-xl border border-line bg-surface lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div aria-hidden="true" className="bg-forest-700 px-5 py-4 text-white lg:grid lg:place-items-center lg:p-8">
+        <div className="flex items-center justify-center gap-3 lg:hidden">
+          {steps.map((item, index) => (
+            <span className="relative grid h-12 w-20 place-items-center text-charcoal" key={item.key}>
+              <svg className="absolute inset-0 size-full" viewBox="0 0 112 68"><path className={leafTone(index)} d={LEAF} /></svg>
+              <Icon className={index > stepIndex ? "relative text-lime-100" : "relative"} name={index < stepIndex ? "check" : item.icon} size={20} />
+            </span>
+          ))}
+        </div>
+        <div className="max-lg:hidden">
+          <div className="plant" style={{ "--leaves": 3 } as React.CSSProperties}>
+            <svg className="plant-stem" fill="none" viewBox="0 0 320 328">
+              <ellipse className="fill-forest-900" cx="160" cy="312" rx="120" ry="14" />
+              <path className="stroke-lime-500" d="M160 310V111" pathLength={1} strokeLinecap="round" strokeWidth="7" />
+            </svg>
+            <span className="plant-tip text-gold-300" style={{ "--i": 3 } as React.CSSProperties}><Icon name={current.icon} size={28} /></span>
             {steps.map((item, index) => (
-              <span className={`h-1.5 flex-1 rounded-full ${index <= stepIndex ? "bg-forest-800" : "bg-line"}`} key={item.key} />
+              <span className="plant-leaf" data-side={index % 2 === 0 ? "right" : "left"} key={item.key} style={{ "--i": index } as React.CSSProperties}>
+                <svg className="leaf" viewBox="0 0 112 68"><path className={`transition-colors duration-300 ${leafTone(index)}`} d={LEAF} /></svg>
+                <span className={index > stepIndex ? "text-lime-100" : "text-charcoal"}><Icon name={index < stepIndex ? "check" : item.icon} size={24} /></span>
+              </span>
             ))}
           </div>
+        </div>
+      </div>
 
-          {error ? <p className="mt-5 rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{error}</p> : null}
+      <section className="p-5 sm:p-8 lg:min-h-112">
+        <p className="text-sm text-ink-muted">Step {stepIndex + 1} of 3</p>
+        {error ? <p className="mt-3 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{error}</p> : null}
 
-          {step === "welcome" ? (
-            <div className="mt-8">
-              <span className="inline-flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1 text-[11px] font-bold text-forest-800"><Icon name="leaf" size={16} /> Welcome to NABTA</span>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.04em]">Let&apos;s make this space yours.</h2>
-              <p className="mt-3 text-sm leading-6 text-ink-muted">A few quick steps will connect you to your classroom and unlock your learning path. You can pause and return at any time.</p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                {[
-                  { icon: "profile" as IconName, title: "Your profile", text: "Pick a name and growth marker." },
-                  { icon: "school" as IconName, title: "Your classroom", text: "Join with your teacher’s code." },
-                  { icon: "growth" as IconName, title: "Your path", text: "Start learning and growing." },
-                ].map((item) => (
-                  <div className="rounded-2xl border border-line bg-surface-muted p-3" key={item.title}>
-                    <Icon className="text-forest-700" name={item.icon} size={20} />
-                    <p className="mt-2 text-sm font-bold">{item.title}</p>
-                    <p className="mt-1 text-[11px] leading-5 text-ink-muted">{item.text}</p>
-                  </div>
+        {step === "welcome" ? (
+          <div>
+            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>Let&apos;s make this space yours</h1>
+            <p className="mt-3 max-w-prose text-base leading-7 text-ink-soft">Choose your name, then join your class with the code from your teacher. You can stop and come back at any time.</p>
+            <button className="pop mt-7" onClick={() => go("profile")} type="button">Get started</button>
+          </div>
+        ) : null}
+
+        {step === "profile" ? (
+          <form action={saveOnboardingProfile}>
+            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>What should we call you?</h1>
+            <label className="mt-6 block text-sm font-semibold text-ink">Display name
+              <input autoComplete="name" className="nb-input mt-2 font-normal" defaultValue={initialName} maxLength={80} name="displayName" required />
+            </label>
+            <p className="mt-2 text-sm text-ink-muted">Your teacher sees this name.</p>
+            <fieldset className="mt-5">
+              <legend className="text-sm font-semibold text-ink">Pick your marker</legend>
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                {markers.map((item) => (
+                  <label className="answer flex-col justify-center text-center" key={item.key}>
+                    <input checked={marker === item.key} className="sr-only" name="avatarKey" onChange={() => setMarker(item.key)} type="radio" value={item.key} />
+                    <Icon name={item.icon} size={28} />
+                    {item.label}
+                  </label>
                 ))}
               </div>
-              <button className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-forest-800 px-5 text-sm font-bold text-white" onClick={() => setStep("profile")} type="button">
-                Get started <Icon name="arrow-right" size={16} />
-              </button>
+            </fieldset>
+            <div className="mt-7 flex items-center justify-between gap-3">
+              <button className={BACK} onClick={() => go("welcome")} type="button">Back</button>
+              <PendingSubmitButton className="pop" pendingLabel="Saving…">Continue</PendingSubmitButton>
             </div>
-          ) : null}
+          </form>
+        ) : null}
 
-          {step === "profile" ? (
-            <form action={saveOnboardingProfile} className="mt-8">
-              <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1 text-[11px] font-bold text-forest-800"><Icon name="sprout" size={16} /> Your profile</span>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.04em]">How should we know you?</h2>
-              <p className="mt-2 text-sm leading-6 text-ink-muted">Choose the name your teacher will see and a small marker for your learning space.</p>
-              <label className="mt-6 block text-sm font-semibold">Display name
-                <input className="nb-input mt-2 font-normal" defaultValue={initialName} maxLength={80} name="displayName" required />
-              </label>
-              <fieldset className="mt-5">
-                <legend className="text-sm font-semibold">Your growth marker</legend>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {markers.map((item) => (
-                    <label className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border p-3 text-xs font-bold ${marker === item.key ? "border-forest-700 bg-lime-soft" : "border-line bg-white"}`} key={item.key}>
-                      <input checked={marker === item.key} className="sr-only" name="avatarKey" onChange={() => setMarker(item.key)} type="radio" value={item.key} />
-                      <span className={`grid size-10 place-items-center rounded-full ${item.tone}`}><Icon name={item.icon} size={24} /></span>
-                      {item.label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="mt-7 flex items-center justify-between gap-3">
-                <button className="min-h-11 px-2 text-sm font-semibold text-ink-muted" onClick={() => setStep("welcome")} type="button">Back</button>
-                <button className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-forest-800 px-5 text-sm font-bold text-white" type="submit">Continue <Icon name="arrow-right" size={16} /></button>
-              </div>
-            </form>
-          ) : null}
-
-          {step === "class" ? (
-            <form action={completeStudentRegistration} className="mt-8">
-              <input name="avatarKey" type="hidden" value={marker} />
-              <input name="displayName" type="hidden" value={initialName} />
-              <span className="inline-flex items-center gap-2 rounded-full bg-lime-soft px-3 py-1 text-[11px] font-bold text-forest-800"><Icon name="school" size={16} /> Your classroom</span>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.04em]">Join your class.</h2>
-              <p className="mt-2 text-sm leading-6 text-ink-muted">Enter the six-character code from your teacher. Your NABTA lessons stay locked until you belong to an authorized classroom.</p>
-              <label className="mt-6 block text-sm font-semibold">Classroom code
-                <input autoCapitalize="characters" autoComplete="off" className="nb-input mt-2 font-mono text-lg uppercase tracking-[0.22em]" maxLength={6} minLength={6} name="code" placeholder="ABC123" required />
-              </label>
-              <div className="mt-4 flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-[11px] leading-5 text-ink-muted"><Icon className="mt-0.5 shrink-0" name="lock" size={16} /> This code is checked securely on NABTA’s server. It cannot unlock another classroom.</div>
-              <div className="mt-7 flex items-center justify-between gap-3">
-                <button className="min-h-11 px-2 text-sm font-semibold text-ink-muted" onClick={() => setStep("profile")} type="button">Back</button>
-                <button className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-forest-800 px-5 text-sm font-bold text-white" type="submit">Join classroom <Icon name="arrow-right" size={16} /></button>
-              </div>
-            </form>
-          ) : null}
-
-          <div className="mt-6 flex items-center justify-center gap-2 text-[11px] font-semibold text-ink-muted"><Icon name={current.icon} size={16} /> Safe, simple, and just for your class.</div>
-        </section>
-      </div>
+        {step === "class" ? (
+          <form action={completeStudentRegistration}>
+            <input name="avatarKey" type="hidden" value={marker} />
+            <input name="displayName" type="hidden" value={initialName} />
+            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>Join your class</h1>
+            <p className="mt-3 text-base leading-7 text-ink-soft">Your lessons open as soon as you join.</p>
+            <label className="mt-6 block text-sm font-semibold text-ink">Class code
+              <input autoCapitalize="characters" autoComplete="off" className="nb-input mt-2 uppercase" maxLength={6} minLength={6} name="code" required />
+            </label>
+            <p className="mt-2 text-sm text-ink-muted">Six letters and numbers. Ask your teacher if you do not have it.</p>
+            <div className="mt-7 flex items-center justify-between gap-3">
+              <button className={BACK} onClick={() => go("profile")} type="button">Back</button>
+              <PendingSubmitButton className="pop" pendingLabel="Joining…">Join class</PendingSubmitButton>
+            </div>
+          </form>
+        ) : null}
+      </section>
     </div>
   );
 }

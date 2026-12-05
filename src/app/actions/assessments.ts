@@ -218,12 +218,18 @@ export async function unpublishAssessment(formData: FormData) {
   const returnTo = "/teacher";
   const parsed = z.object({ assessmentId: z.string().uuid() }).safeParse({ assessmentId: formData.get("assessmentId") });
   if (!parsed.success) teacherError(returnTo, "That challenge set could not be found.");
-  const { supabase } = await requireActionRole("teacher");
+  const { supabase, user } = await requireActionRole("teacher");
 
-  const { error } = await supabase
+  // Only a published set goes back to "approved". Otherwise this would approve a draft nobody reviewed.
+  const { data: changed, error } = await supabase
     .from("assessments")
     .update({ status: "approved", published_at: null, updated_at: new Date().toISOString() })
-    .eq("id", parsed.data.assessmentId);
+    .eq("id", parsed.data.assessmentId)
+    .eq("teacher_id", user.id)
+    .eq("kind", "challenge")
+    .eq("status", "published")
+    .select("id");
+  if (!error && !changed?.length) teacherError(returnTo, "That challenge set is not published.");
   if (error) teacherError(returnTo, "That challenge set could not be unpublished. Please try again.");
 
   revalidatePath("/teacher");

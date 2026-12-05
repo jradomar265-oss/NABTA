@@ -1,0 +1,355 @@
+/*
+ * NABTA design tokens.
+ *
+ * One set of token names for the whole product. Each surface (`data-surface`) gives the
+ * same names its own approved palette, so a component never asks which role it is in.
+ *
+ *   plant      actions, links, progress        forest     dark panels
+ *   lime       the fresh accent                gold       rewards, attention
+ *   turquoise  information                     coral, violet   extra accents
+ *   leaf       positive                        danger     at risk, errors
+ *   mint       quiet fills                     canvas, surface, line, ink
+ *
+ * Text colours have their own names (`--text-color-*`), so `text-plant-700` can turn light
+ * in dark mode while `bg-plant-700` stays a button.
+ */
+@theme {
+  --font-sans: var(--font-readex-pro), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Base: the landing palette. Sign-in, errors and the 404 page use it as it is. */
+  --color-plant-50: #eef5f0;
+  --color-plant-100: #dcebe2;
+  --color-plant-200: #b5d9c5;
+  --color-plant-300: #8dcaab;
+  --color-plant-400: #55b88a;
+  --color-plant-500: #3a8f6c;
+  --color-plant-600: #1c624c;
+  --color-plant-700: #164f3d;
+  --color-plant-800: #102d27;
+
+  --color-forest-700: #1c624c;
+  --color-forest-800: #174638;
+  --color-forest-900: #102d27;
+
+  --color-lime-50: #eef5f0;
+  --color-lime-100: #dcebe2;
+  --color-lime-300: #a5d8be;
+  --color-lime-400: #7ac9a4;
+  --color-lime-500: #55b88a;
+  --color-lime-600: #3f9c71;
+
+  --color-gold-50: #fbf6ea;
+  --color-gold-100: #f5e6c6;
+  --color-gold-300: #d5a653;
+  --color-gold-500: #b98a38;
+  --color-gold-700: #76540f;
+
+  --color-turquoise-50: #eaf4f4;
+  --color-turquoise-100: #d3e9e9;
+  --color-turquoise-300: #a3d3d4;
+  --color-turquoise-500: #75bfc0;
+  --color-turquoise-700: #235f60;
+
+  --color-coral-100: #ffe6df;
+  --color-coral-500: #ff8c70;
+  --color-violet-100: #ebe7fb;
+  --color-violet-500: #9a8ae8;
+
+  --color-leaf-50: #e9f4ee;
+  --color-leaf-100: #cfe7da;
+  --color-leaf-500: #328765;
+  --color-leaf-600: #2a7457;
+  --color-leaf-700: #1f5c44;
+
+  --color-danger-50: #fbeeee;
+  --color-danger-500: #c65d62;
+  --color-danger-700: #98333a;
+
+  --color-mint-50: #f0f5f1;
+  --color-mint-100: #e2ece5;
+  --color-mint-200: #cadbd0;
+
+  --color-charcoal: #182923;
+  --color-charcoal-soft: #24392f;
+  --color-charcoal-line: #4f655b;
+
+  --color-canvas: #f6f8f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #ecf1ec;
+  --color-line: #dde5de;
+  --color-line-strong: #bfccc3;
+  --color-ink: #182923;
+  --color-ink-soft: #3b4c44;
+  --color-ink-muted: #58675f;
+
+  --text-color-charcoal: #182923;
+  --text-color-ink: #182923;
+  --text-color-ink-soft: #3b4c44;
+  --text-color-ink-muted: #58675f;
+  --text-color-plant-500: #3a8f6c;
+  --text-color-plant-600: #1c624c;
+  --text-color-plant-700: #164f3d;
+  --text-color-plant-800: #102d27;
+  --text-color-forest-700: #1c624c;
+  --text-color-forest-800: #174638;
+  --text-color-forest-900: #102d27;
+  --text-color-leaf-700: #1f5c44;
+  --text-color-gold-700: #76540f;
+  --text-color-turquoise-700: #235f60;
+  --text-color-danger-700: #98333a;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --shadow-soft: 0 1px 2px rgb(16 45 39 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(16 45 39 / 0.05), 0 18px 36px -22px rgb(16 45 39 / 0.35);
+}
+
+/* ------------------------------------------------------------------ student */
+[data-surface="student"] {
+  --color-plant-50: #ecf7f1;
+  --color-plant-100: #d5f0e3;
+  --color-plant-200: #abe1c8;
+  --color-plant-300: #80d4b0;
+  --color-plant-400: #55c99a;
+  --color-plant-500: #3ea57a;
+  --color-plant-600: #287a58;
+  --color-plant-700: #206348;
+  --color-plant-800: #194e39;
+  --color-forest-700: #287a58;
+  --color-forest-800: #206348;
+  --color-forest-900: #20352b;
+  --color-lime-50: #eafaf2;
+  --color-lime-100: #d2f4e4;
+  --color-lime-300: #a2e4c7;
+  --color-lime-400: #7bd7b0;
+  --color-lime-500: #55c99a;
+  --color-lime-600: #38a97b;
+  --color-gold-50: #fff8e7;
+  --color-gold-100: #ffedc4;
+  --color-gold-300: #ffc857;
+  --color-gold-500: #e0a22b;
+  --color-turquoise-50: #e6f8fa;
+  --color-turquoise-100: #c9f0f4;
+  --color-turquoise-300: #8de0e9;
+  --color-turquoise-500: #42c6d5;
+  --color-turquoise-700: #0e5f6a;
+  --color-mint-50: #eef7f1;
+  --color-mint-100: #dff1e7;
+  --color-mint-200: #c5e2d1;
+  --text-color-charcoal: #20352b;
+  --color-charcoal: #20352b;
+  --color-charcoal-soft: #2d4a3c;
+  --color-charcoal-line: #587365;
+  --color-canvas: #f5faf6;
+  --color-surface-muted: #e8f3ec;
+  --color-line: #d7e8dd;
+  --color-line-strong: #b5cfbf;
+  --color-ink: #20352b;
+  --color-ink-soft: #3c5347;
+  --color-ink-muted: #567062;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+}
+
+/* ------------------------------------------------------- teacher and school */
+/* White on Action Green #39866A is 4.4:1, so small button text sits on Enterprise Green
+   and Action Green (plant-500) marks charts, progress and selection. */
+[data-surface="teacher"] {
+  --color-plant-50: #eef4f0;
+  --color-plant-100: #dbe8e1;
+  --color-plant-200: #b4d0c3;
+  --color-plant-300: #8cb9a5;
+  --color-plant-400: #62a085;
+  --color-plant-500: #39866a;
+  --color-plant-600: #245b4a;
+  --color-plant-700: #1c4a3c;
+  --color-plant-800: #142e2a;
+  --color-forest-700: #142e2a;
+  --color-forest-800: #1b3d37;
+  --color-forest-900: #0e211e;
+  --color-lime-50: #eef4f0;
+  --color-lime-100: #dde9e2;
+  --color-lime-300: #b4d0c3;
+  --color-lime-400: #9cc4b1;
+  --color-lime-500: #84b59f;
+  --color-lime-600: #39866a;
+  --color-gold-50: #fbf6eb;
+  --color-gold-100: #f4e6ca;
+  --color-gold-300: #d5a653;
+  --color-turquoise-50: #ecf2f4;
+  --color-turquoise-100: #d6e3e8;
+  --color-turquoise-300: #a3c1cb;
+  --color-turquoise-500: #5a8fa0;
+  --color-turquoise-700: #315c69;
+  --color-violet-100: #ece6f4;
+  --color-violet-500: #a18bc7;
+  --color-mint-50: #eff3ef;
+  --color-mint-100: #e1e9e3;
+  --color-mint-200: #c9d5cd;
+  --color-charcoal: #142e2a;
+  --color-charcoal-soft: #20423c;
+  --color-charcoal-line: #4d6a63;
+  --color-canvas: #f4f6f3;
+  --color-surface-muted: #e9eee9;
+  --color-line: #dee4df;
+  --color-line-strong: #c0cac3;
+  --color-ink: #202a27;
+  --color-ink-soft: #3d4a45;
+  --color-ink-muted: #5a6762;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+/* ------------------------------------------------------------------ pricing */
+[data-surface="pricing"] {
+  --color-plant-500: #65b98a;
+  --color-plant-600: #23664e;
+  --color-plant-700: #1b523e;
+  --color-plant-800: #102d27;
+  --color-forest-700: #102d27;
+  --color-forest-800: #17392f;
+  --color-lime-100: #e6f2e9;
+  --color-lime-500: #65b98a;
+  --color-ink: #202a27;
+  --color-ink-muted: #5d6963;
+}
+
+/* The focus ring follows the surface, not the element it surrounds. */
+:root,
+[data-surface] {
+  --focus-ring: var(--color-plant-600);
+}
+
+/* Text follows the palette of the nearest surface. */
+:root,
+[data-surface],
+.bg-surface,
+.bg-canvas {
+  --text-color-ink: var(--color-ink);
+  --text-color-ink-soft: var(--color-ink-soft);
+  --text-color-ink-muted: var(--color-ink-muted);
+  --text-color-plant-500: var(--color-plant-500);
+  --text-color-plant-600: var(--color-plant-600);
+  --text-color-plant-700: var(--color-plant-700);
+  --text-color-plant-800: var(--color-plant-800);
+  --text-color-forest-700: var(--color-forest-800);
+  --text-color-forest-800: var(--color-forest-800);
+  --text-color-forest-900: var(--color-forest-900);
+  --text-color-leaf-700: var(--color-leaf-700);
+  --text-color-gold-700: var(--color-gold-700);
+  --text-color-turquoise-700: var(--color-turquoise-700);
+  --text-color-danger-700: var(--color-danger-700);
+}
+
+/* --------------------------------------------------------------------- dark */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dark-canvas: #0b1f1b;
+    --dark-surface: #102d27;
+    --dark-muted: #183a32;
+    --dark-line: #27483f;
+    --dark-strong: #45675c;
+    --dark-ink: #eef5f1;
+    --dark-soft: #c9d9d1;
+    --dark-faint: #a0b6ac;
+    --dark-accent: #8fd3b1;
+  }
+  [data-surface="student"] {
+    --dark-canvas: #13211a;
+    --dark-surface: #1b2e25;
+    --dark-muted: #253d31;
+    --dark-line: #2f4a3c;
+    --dark-strong: #4c6b5a;
+    --dark-ink: #f0f8f3;
+    --dark-soft: #cbddd2;
+    --dark-faint: #a3bbad;
+    --dark-accent: #7fdcb5;
+  }
+  [data-surface="teacher"] {
+    --dark-canvas: #0d1f1c;
+    --dark-surface: #142e2a;
+    --dark-muted: #1c3b36;
+    --dark-line: #294a44;
+    --dark-strong: #476a62;
+    --dark-ink: #eef3f1;
+    --dark-soft: #c8d5d0;
+    --dark-faint: #a0b4ad;
+    --dark-accent: #96cbb4;
+    --color-forest-700: #245b4a;
+    --color-forest-800: #2b6a57;
+    --color-charcoal: #245b4a;
+  }
+  [data-surface="pricing"] {
+    --color-forest-700: #23664e;
+  }
+
+  :root,
+  [data-surface] {
+    color-scheme: dark;
+    --focus-ring: var(--dark-accent);
+    --color-canvas: var(--dark-canvas);
+    --color-surface: var(--dark-surface);
+    --color-surface-muted: var(--dark-muted);
+    --color-line: var(--dark-line);
+    --color-line-strong: var(--dark-strong);
+    --color-ink: var(--dark-ink);
+    --color-ink-soft: var(--dark-soft);
+    --color-ink-muted: var(--dark-faint);
+    --color-mint-50: var(--dark-muted);
+    --color-mint-100: var(--dark-line);
+    --color-mint-200: var(--dark-strong);
+    --color-plant-50: var(--dark-muted);
+    --color-plant-100: var(--dark-line);
+    --color-lime-50: color-mix(in srgb, var(--color-lime-500) 14%, var(--dark-surface));
+    --color-lime-100: color-mix(in srgb, var(--color-lime-500) 22%, var(--dark-surface));
+    --color-leaf-50: color-mix(in srgb, var(--color-leaf-500) 24%, var(--dark-surface));
+    --color-leaf-100: color-mix(in srgb, var(--color-leaf-500) 45%, var(--dark-surface));
+    --color-gold-50: color-mix(in srgb, var(--color-gold-300) 14%, var(--dark-surface));
+    --color-gold-100: color-mix(in srgb, var(--color-gold-300) 24%, var(--dark-surface));
+    --color-turquoise-50: color-mix(in srgb, var(--color-turquoise-500) 16%, var(--dark-surface));
+    --color-turquoise-100: color-mix(in srgb, var(--color-turquoise-500) 28%, var(--dark-surface));
+    --color-coral-100: color-mix(in srgb, var(--color-coral-500) 22%, var(--dark-surface));
+    --color-violet-100: color-mix(in srgb, var(--color-violet-500) 24%, var(--dark-surface));
+    --color-danger-50: color-mix(in srgb, var(--color-danger-500) 20%, var(--dark-surface));
+  }
+
+  :root,
+  [data-surface],
+  .bg-surface,
+  .bg-canvas {
+    --text-color-ink: var(--dark-ink);
+    --text-color-ink-soft: var(--dark-soft);
+    --text-color-ink-muted: var(--dark-faint);
+    --text-color-plant-500: var(--dark-accent);
+    --text-color-plant-600: var(--dark-accent);
+    --text-color-plant-700: var(--dark-accent);
+    --text-color-plant-800: var(--dark-accent);
+    --text-color-forest-700: var(--dark-accent);
+    --text-color-forest-800: var(--dark-ink);
+    --text-color-forest-900: var(--dark-ink);
+    --text-color-leaf-700: #a9e0c5;
+    --text-color-gold-700: #f2cd86;
+    --text-color-turquoise-700: #a5dbe3;
+    --text-color-danger-700: #f4b3b6;
+  }
+
+  /* Bright fills stay bright, so the text and chips on them keep their light-mode colours. */
+  :is(.bg-lime-300, .bg-lime-400, .bg-lime-500, .bg-lime-600, .bg-gold-300, .bg-gold-500, .bg-plant-300, .bg-plant-400, .bg-turquoise-500, .bg-coral-500, .bg-violet-500) {
+    --color-lime-50: #eafaf2;
+    --color-lime-100: #d9efe3;
+    --color-gold-100: #f5e6c6;
+    --text-color-ink: #182923;
+    --text-color-ink-soft: #182923;
+    --text-color-ink-muted: #24392f;
+    --text-color-plant-600: #102d27;
+    --text-color-plant-700: #102d27;
+    --text-color-forest-700: #102d27;
+    --text-color-forest-800: #102d27;
+    --text-color-forest-900: #102d27;
+  }
+}

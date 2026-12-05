@@ -10,8 +10,12 @@ export type ChallengeRequirements = {
   questionCount?: number;
   /** Preferred spread of difficulty labels, e.g. { easy: 1, medium: 2 }. */
   difficultyMix?: Partial<Record<Difficulty, number>>;
+  /** Preferred spread of question types, so a follow-up can mirror the first check. */
+  kindMix?: Partial<Record<"multiple_choice" | "true_false", number>>;
   /** Prompts that must not be reused, so a follow-up is a fresh check. */
   avoidPrompts?: string[];
+  /** The misunderstanding this practice should address, taken from class results. */
+  focus?: string;
 };
 
 export type GeneratedQuestion = {
@@ -117,6 +121,9 @@ function normalisePromptForComparison(prompt: string): string {
     .trim();
 }
 
+/** School questions need no links, so one in the output most likely came from text planted in a lesson. */
+const CONTACT = /https?:\/\/|www\.|[\w.-]+@[\w-]+\.\w|\b[a-z0-9-]{2,}\.(com|net|org|info|app|site|online|link|xyz|ae|sa|example)\b/i;
+
 const challengeSchema = z.object({
   questions: z.array(questionSchema).min(1, "no questions were produced").max(8),
 });
@@ -194,6 +201,10 @@ export function parseChallenge(
       return { ok: false, reason: "two questions ask the same thing; every question must be distinct" };
     }
     seenPrompts.add(key);
+  }
+
+  if (parsed.data.questions.some((question) => CONTACT.test([question.prompt, question.explanation, ...question.options].join("\n")))) {
+    return { ok: false, reason: "a question contains a web address or contact details" };
   }
 
   const ungrounded = parsed.data.questions.find((question) => !allowed.has(question.objectiveId));

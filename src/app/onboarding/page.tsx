@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 
 import { BrandLockup } from "@/components/brand/nabta-logo";
-import { Icon } from "@/components/ui/icon";
+import { SchoolInvitations } from "@/features/schools/school-invitations";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { OnboardingFlow } from "./onboarding-flow";
 
 type Step = "welcome" | "profile" | "class";
 
-export default async function StudentOnboardingPage({ searchParams }: { searchParams: Promise<{ step?: string; error?: string }> }) {
+export default async function StudentOnboardingPage({ searchParams }: { searchParams: Promise<{ step?: string; error?: string; notice?: string }> }) {
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login");
@@ -28,17 +28,19 @@ export default async function StudentOnboardingPage({ searchParams }: { searchPa
       : "welcome";
 
   return (
-    <main className="auth-theme min-h-screen bg-[radial-gradient(circle_at_15%_0%,#eef8df_0,transparent_38%),radial-gradient(circle_at_90%_100%,#e8f4ea_0,transparent_35%),#f7f6ef] px-4 py-6 text-ink sm:px-6 sm:py-10">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+    <main data-surface="student" className="min-h-screen bg-canvas px-4 py-6 text-ink sm:px-6 sm:py-10">
+      <div className="mx-auto w-full max-w-5xl">
         <BrandLockup size={38} />
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted"><Icon name="lock" size={16} /> Secure student setup</span>
+        {params.notice === "school-joined" ? (
+          <p className="mt-5 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink" role="status">
+            You joined the school. Your lessons will open when the school adds you to a class.
+          </p>
+        ) : null}
+        <SchoolInvitations supabase={supabase} />
+        <div className="mt-6 sm:mt-8">
+          <OnboardingFlow initialName={profile.display_name} initialAvatar={profile.avatar_key ?? "sprout"} initialStep={initialStep} error={params.error} />
+        </div>
       </div>
-      <div className="mx-auto mt-6 flex w-full max-w-5xl justify-center sm:mt-10">
-        <OnboardingFlow initialName={profile.display_name} initialAvatar={profile.avatar_key ?? "sprout"} initialStep={initialStep} error={params.error} />
-      </div>
-      <p className="mx-auto mt-6 max-w-md text-center text-[11px] leading-5 text-ink-muted">
-        Your teacher provides the class code. Need help? Ask your teacher or school administrator.
-      </p>
     </main>
   );
 }

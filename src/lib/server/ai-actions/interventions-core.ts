@@ -1,8 +1,11 @@
 import { CoreActionSignal } from "./signals";
 
 import type { requireActionRole } from "@/lib/auth/action-role";
-import { AiAnalysisError, resolveChallengeGenerator } from "@/lib/ai";
+import { AiAnalysisError, resolveChallengeGenerator, type ChallengeGenerator } from "@/lib/ai";
+import type { ChallengeRequirements } from "@/lib/ai/challenge";
 import { contextFromClassroom } from "@/lib/education/context";
+import { classHasFeature, NOT_IN_PLAN } from "@/lib/schools/features";
+import { checkComparability } from "@/lib/learning/comparability";
 import { buildInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
 
 function back(classroomId: string, kind: "error" | "notice", message: string): never {
@@ -16,14 +19,13 @@ function back(classroomId: string, kind: "error" | "notice", message: string): n
  * Nothing is visible to students: intervention=draft, both assessments=draft.
  */
 type CoreSupabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
-function revalidatePath(_path: string): void { void _path; }
 function redirect(url: string): never { throw new CoreActionSignal(url); }
 
 function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
-export async function runInterventionCreation(args: {
+type DraftArgs = {
   supabase: CoreSupabase;
   user: { id: string };
   classroomId: string;
@@ -31,7 +33,18 @@ export async function runInterventionCreation(args: {
   objectiveId: string;
   scope?: "class" | "student";
   studentId?: string | null;
-}): Promise<never> {
+  /** Set by the follow-up agent: what the class results showed, and its own budgeted generator. */
+  evidence?: { studentsWithAnswers: number; attempts: number; studentsAttempted: number; rationale: string; focus?: string };
+  generator?: ChallengeGenerator;
+};
+
+export async function runInterventionCreation(args: DraftArgs): Promise<never> {
+  await createInterventionDraft(args);
+  back(args.classroomId, "notice", "Draft intervention created. Review and approve it before assigning; students cannot see it yet.");
+}
+
+/** Creates the draft and returns its id. Every refusal is thrown as a CoreActionSignal. */
+export async function createInterventionDraft(args: DraftArgs): Promise<string> {
   if (typeof window !== "undefined") throw new Error("AI action cores are server-only.");
   const { supabase, user, classroomId, lessonId, objectiveId } = args;
   const scope = args.scope === "student" ? "student" : "class";
@@ -44,6 +57,7 @@ export async function runInterventionCreation(args: {
     .eq("teacher_id", user.id)
     .maybeSingle();
   if (!classroom) back(classroomId, "error", "That class could not be found.");
+  if (!await classHasFeature(supabase, classroomId, "interventions")) back(classroomId, "error", NOT_IN_PLAN);
 
   const { data: lesson } = await supabase
     .from("lessons")
@@ -84,14 +98,14 @@ export async function runInterventionCreation(args: {
   const observations = (analysis?.observations ?? {}) as { limitations?: unknown };
   const limitations = asStringArray(observations.limitations);
 
-  const { generator } = resolveChallengeGenerator();
+  const generator = args.generator ?? resolveChallengeGenerator().generator;
   const objectives = [{
     id: objective.id as string,
     statement: objective.statement as string,
     skills: (objective.skills as string[] | null) ?? [],
   }];
 
-  async function generate(requirements?: { questionCount?: number; difficultyMix?: Record<string, number>; avoidPrompts?: string[] }) {
+  async function generate(requirements?: ChallengeRequirements) {
     try {
       const run = await generator.generate({
         title: lesson!.title as string,
@@ -107,15 +121,33 @@ export async function runInterventionCreation(args: {
     }
   }
 
-  const practice = await generate();
+  // The follow-up is later compared with the first check on this objective, so it copies that check's shape.
+  const { data: firstCheck } = await supabase
+    .from("questions")
+    .select("id, prompt, kind, difficulty, assessments!inner(lesson_id, kind)")
+    .eq("objective_id", objective.id)
+    .eq("assessments.lesson_id", lesson.id)
+    .eq("assessments.kind", "challenge");
+  const firstQuestions = ((firstCheck ?? []) as { id: string; prompt: string; kind: "multiple_choice" | "true_false"; difficulty: string | null }[]);
+  const firstPrompts = firstQuestions.map((question) => question.prompt);
+
+  const practice = await generate({ questionCount: 4, avoidPrompts: firstPrompts, focus: args.evidence?.focus });
   const practiceMix: Record<string, number> = {};
   for (const question of practice.questions) practiceMix[question.difficulty] = (practiceMix[question.difficulty] ?? 0) + 1;
 
+  const count = <K extends string>(values: K[]) => values.reduce((mix, value) => ({ ...mix, [value]: (mix[value] ?? 0) + 1 }), {} as Partial<Record<K, number>>);
+  const firstDifficulties = firstQuestions.map((question) => question.difficulty).filter((level): level is "easy" | "medium" | "hard" => Boolean(level));
   const followUp = await generate({
-    questionCount: practice.questions.length,
-    difficultyMix: practiceMix,
-    avoidPrompts: practice.questions.map((question) => question.prompt),
+    questionCount: firstQuestions.length || practice.questions.length,
+    difficultyMix: firstQuestions.length === 0 ? practiceMix : firstDifficulties.length === firstQuestions.length ? count(firstDifficulties) : undefined,
+    kindMix: firstQuestions.length ? count(firstQuestions.map((question) => question.kind)) : undefined,
+    avoidPrompts: [...firstPrompts, ...practice.questions.map((question) => question.prompt)],
   });
+  const match = checkComparability(
+    firstQuestions.map((question) => ({ ...question, objectiveId: objective.id as string })),
+    followUp.questions.map((question, index) => ({ ...question, id: String(index) })),
+  );
+  if (!match.comparable) limitations.unshift(...match.mismatches.map((mismatch) => `The follow-up differs from the first check. ${mismatch.detail}`));
   const followUpMix: Record<string, number> = {};
   for (const question of followUp.questions) followUpMix[question.difficulty] = (followUpMix[question.difficulty] ?? 0) + 1;
 
@@ -136,7 +168,7 @@ export async function runInterventionCreation(args: {
     .select("id")
     .single();
 
-  const rationale = `Target objective: ${objective.statement as string}. This intervention was proposed from available class evidence; it is teacher-reviewed before students can see it.`;
+  const rationale = args.evidence?.rationale ?? `Target objective: ${objective.statement as string}. This intervention was proposed from available class evidence; it is teacher-reviewed before students can see it.`;
   const plan = buildInterventionPlan({
     classroomId,
     lessonId: lesson.id as string,
@@ -145,10 +177,10 @@ export async function runInterventionCreation(args: {
     scope,
     studentId,
     analysisId: (analysis?.id as string | undefined) ?? null,
-    classStudentsWithAnswers: 0,
-    objectiveAttempts: 0,
-    objectiveStudentsAttempted: 0,
-    insufficientEvidence: Boolean(analysis?.insufficient_evidence),
+    classStudentsWithAnswers: args.evidence?.studentsWithAnswers ?? 0,
+    objectiveAttempts: args.evidence?.attempts ?? 0,
+    objectiveStudentsAttempted: args.evidence?.studentsAttempted ?? 0,
+    insufficientEvidence: args.evidence ? false : Boolean(analysis?.insufficient_evidence),
     limitations,
     practiceQuestionCount: practice.questions.length,
     practiceDifficultyMix: practiceMix,
@@ -236,6 +268,5 @@ export async function runInterventionCreation(args: {
     .eq("id", intervention.id);
   if (linkError) back(classroomId, "error", "The intervention activities were created but could not be linked. Nothing was assigned.");
 
-  revalidatePath(`/teacher/classrooms/${classroomId}`);
-  back(classroomId, "notice", "Draft intervention created. Review and approve it before assigning; students cannot see it yet.");
+  return interventionId;
 }

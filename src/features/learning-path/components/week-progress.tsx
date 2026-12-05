@@ -1,0 +1,84 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+
+import { Icon } from "@/components/ui/icon";
+
+export type LearningEvent = { at: string; kind: "lesson" | "challenge"; title: string };
+
+const BAR_AREA = 128;
+const never = () => () => {};
+
+/** The last seven days, in the student's own time zone. Tapping a day lists what was done. */
+export function WeekProgress({ events }: { events: LearningEvent[] }) {
+  // The server does not know the student's time zone, so days are placed after loading.
+  const today = useSyncExternalStore(never, () => new Date().toDateString(), () => "");
+  const [picked, setPicked] = useState(6);
+
+  const days = Array.from({ length: 7 }, (_, index) => {
+    if (!today) return { key: String(index), name: "", long: "", events: [] as LearningEvent[] };
+    const date = new Date(today);
+    date.setDate(date.getDate() - (6 - index));
+    const key = date.toDateString();
+    return {
+      key,
+      name: date.toLocaleDateString("en-GB", { weekday: "short" }),
+      long: index === 6 ? "Today" : date.toLocaleDateString("en-GB", { weekday: "long" }),
+      events: events.filter((event) => new Date(event.at).toDateString() === key),
+    };
+  });
+  const most = Math.max(1, ...days.map((day) => day.events.length));
+  const week = days.flatMap((day) => day.events);
+  const lessons = week.filter((event) => event.kind === "lesson").length;
+  const challenges = week.length - lessons;
+  const day = days[picked];
+
+  return (
+    <section aria-labelledby="week-title" className="rounded-xl bg-lime-500 p-5 text-charcoal">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 className="text-lg font-semibold" id="week-title">Your week</h2>
+        <p className="text-sm">
+          {lessons} lesson{lessons === 1 ? "" : "s"}, {challenges} challenge{challenges === 1 ? "" : "s"}
+        </p>
+      </div>
+
+      <div className="mt-3 grid grid-cols-7">
+        {days.map((item, index) => (
+          <button
+            aria-label={`${item.long}: ${item.events.length} done`}
+            aria-pressed={picked === index}
+            className="group flex flex-col items-center justify-end gap-2 rounded-md pb-1 text-xs aria-pressed:font-semibold"
+            key={item.key}
+            onClick={() => setPicked(index)}
+            style={{ height: BAR_AREA + 44 }}
+            type="button"
+          >
+            <span
+              className={`day-bar grid w-8 max-w-[80%] place-items-center rounded-full text-sm font-semibold ${item.events.length === 0 ? "bg-lime-600 group-aria-pressed:bg-forest-700" : "bg-forest-700 text-white group-aria-pressed:bg-charcoal"}`}
+              style={{ height: item.events.length === 0 ? 10 : Math.max(36, (item.events.length / most) * BAR_AREA) }}
+            >
+              {item.events.length || null}
+            </span>
+            <span className="h-4">{item.name}</span>
+          </button>
+        ))}
+      </div>
+
+      <div aria-live="polite" className="mt-3 min-h-20 rounded-lg bg-white/60 px-4 py-3 text-sm">
+        <p className="font-semibold">{day.long}</p>
+        {day.events.length === 0 ? (
+          <p className="mt-1">{day.long === "Today" ? "Nothing yet. One lesson is enough to start." : "A rest day."}</p>
+        ) : (
+          <ul className="mt-1 space-y-1">
+            {day.events.map((event) => (
+              <li className="flex items-center gap-2" key={event.at + event.kind}>
+                <Icon className="shrink-0" name={event.kind === "lesson" ? "book" : "star"} size={16} />
+                <span className="min-w-0 truncate">{event.title}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}

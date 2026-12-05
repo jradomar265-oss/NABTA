@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { generateChallenges } from "@/app/actions/assessments";
 import { analyzeLesson } from "@/app/actions/lesson-objectives";
-import { Icon } from "@/components/ui/icon";
 
 export type AssignedLesson = {
   id: string;
@@ -32,46 +31,45 @@ export function AssignedLessons({
 }) {
   if (lessons.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-[12.5px] text-ink-muted">
+      <p className="mt-3 text-sm leading-6 text-ink-muted">
         No lesson is assigned to this class yet. Assign one from the studio to start the learning path.
       </p>
     );
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="mt-2 divide-y divide-line">
       {lessons.map((lesson) => {
         const needsObjectives = lesson.approvedObjectives === 0;
         const returnTo = "/teacher/classrooms/" + classroomId;
 
         return (
-          <li className="rounded-xl border border-line bg-surface p-4" key={lesson.id}>
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <li className="py-4" key={lesson.id}>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
               <div className="min-w-0">
-                <p className="text-[13.5px] font-bold text-ink">{lesson.title}</p>
-                <p className="mt-0.5 text-[11px] text-ink-muted">
+                <p className="text-base font-medium text-ink">{lesson.title}</p>
+                <p className="mt-0.5 text-sm text-ink-muted">
                   {lesson.totalObjectives === 0
                     ? "No objectives drafted yet"
                     : lesson.approvedObjectives + " of " + lesson.totalObjectives + " objectives approved"}
-                  {" · "}
-                  {CHALLENGE_LABEL[lesson.challenge]}
+                  {", "}
+                  {CHALLENGE_LABEL[lesson.challenge].toLowerCase()}
                 </p>
               </div>
 
               {lesson.challenge === "draft" || lesson.challenge === "approved" || lesson.challenge === "published" ? (
                 <Link
-                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[12px] font-bold text-ink-soft hover:bg-mint-50"
+                  className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50"
                   href="/teacher#library"
                 >
-                  {lesson.challenge === "published" ? "View in studio" : "Review draft"}
-                  <Icon name="arrow-right" size={16} />
+                  {lesson.challenge === "published" ? "Open lesson" : "Review draft"}
                 </Link>
               ) : needsObjectives ? (
                 <form action={analyzeLesson}>
                   <input name="lessonId" type="hidden" value={lesson.id} />
                   <input name="returnTo" type="hidden" value={returnTo} />
                   <button
-                    className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3.5 text-[12px] font-bold text-forest-900 hover:bg-lime-600"
+                    className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700"
                     type="submit"
                   >
                     Draft objectives
@@ -82,7 +80,7 @@ export function AssignedLessons({
                   <input name="lessonId" type="hidden" value={lesson.id} />
                   <input name="returnTo" type="hidden" value={returnTo} />
                   <button
-                    className="press inline-flex min-h-11 items-center rounded-lg bg-lime-500 px-3.5 text-[12px] font-bold text-forest-900 hover:bg-lime-600"
+                    className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700"
                     type="submit"
                   >
                     Draft challenges

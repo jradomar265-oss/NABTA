@@ -1,19 +1,56 @@
-﻿# Phase 11 Ã¢â‚¬â€ Implementation Status
+# Phase 11 — Implementation Status
 
-**Updated:** 2026-12-02  
-**Overall status:** 11.1 COMPLETE; 11.2 PARTIALLY COMPLETE; 11.3 PARTIALLY COMPLETE
+**Updated:** 2026-12-04
+**Overall status:** 11.1–11.6 implemented and tested locally. Not yet applied to the real NABTA database.
 
 ## Subphase Status
 
 | Subphase | Status | Notes |
 |---|---|---|
 | 11.1 School Foundation | COMPLETE | Loading, DDL rollback, RLS, Storage, PostgREST, provisioning and concurrency verified. |
-| 11.2 Teacher & Class Operations | PARTIALLY COMPLETE | Teacher, class and assignment foundations implemented/API-tested; full role/multi-school/browser matrix remains. |
-| 11.3 Student & Academic Management | PARTIALLY COMPLETE | Student directory, membership, enrollment history and privacy controls implemented; full academic matrix remains. |
-| 11.4 School Intelligence & Analytics | NOT STARTED | Not begun. |
-| 11.5 Subscriptions & Entitlements | NOT STARTED | Not begun. |
-| 11.6 Imports, Reports, Audit & Notifications | NOT STARTED | Not begun. |
-| 11.7 Final Integration & Security Verification | NOT STARTED | Full matrix not run. |
+| 11.2 Teacher & Class Operations | IMPLEMENTED | Archive, role and multi-school rules tested in SQL; pages opened in the browser. |
+| 11.3 Student & Academic Management | IMPLEMENTED | Academic record limited to school classes and the enrollment period. |
+| 11.4 School Intelligence & Analytics | IMPLEMENTED | Per-class activity, study rate and scores (migration 051). |
+| 11.5 Subscriptions & Entitlements | IMPLEMENTED | Core, Growth and Scale with their limits and features enforced by the database (052, 054). An operator records the plan. No payment is processed. |
+| 11.6 Imports, Reports, Audit & Notifications | IMPLEMENTED | CSV import as invitations, CSV report, activity log, in-app invitations (053). No email is sent. |
+| 11.7 Final Integration & Security Verification | LOCAL PASS | See the evidence and its limits below. The real Supabase run is still to do. |
+
+## 11.4–11.7 Evidence - 2026-12-04
+
+```text
+SQL tests for the approved plans (054)         77 passed
+SQL tests for 050-054 and their rollbacks      52 passed
+Plan prices and limits: app equals database     3 of 3
+School administration in the browser           22 of 22
+Core school: locks, limits, pricing page       12 of 12
+34 screens at 3 widths, light, dark and RTL    no open findings
+SQL tests for assignment visibility             9 passed
+SQL tests for 049                              10 passed
+Browser: invite by typing and by CSV file      PASS
+Browser: cancel, accept, decline               PASS
+Browser: operator requests, creates, activates
+         a school and saves its plan           PASS
+Browser: teacher sees no invitations or log    PASS
+Browser: student cannot open school pages      PASS
+Browser: create, rename and archive a class    PASS
+Browser: archive, reassign, refuse a duplicate PASS
+Browser: end enrollment and re-enroll          PASS
+Browser: suspend a teacher and reactivate      PASS
+Typecheck, lint, production build              PASS
+```
+
+**Limits of this evidence.** The SQL ran on an in-memory PostgreSQL (PGlite) and the
+browser tests ran against a local stand-in for the Supabase API, with invented data.
+Neither is a real Supabase stack.
+
+Defects fixed on the way:
+
+- Students could read archived assignments and ones that had not opened yet.
+- `finalizeSchoolProvisioning` could be called by any teacher who knew a request ID.
+- `proxy.ts` was in a folder Next.js ignores, so sessions were never refreshed. It is now `src/proxy.ts`.
+- A lesson whose assignment was archived could never be assigned to that class again.
+- Suspended or ended school teachers could still write through functions that checked
+  only `classrooms.teacher_id`. Migration 050 guards the tables they write.
 
 ## Phase 11.1 Completion Evidence
 
@@ -206,9 +243,9 @@ Sentinel classroom retained                 PASS
 Migration ledger 046 removed                PASS
 Phase 11.2 columns retained                 PASS
 ```
-## Final Closure Rehearsal â€” 2026-12-02
+## Final Closure Rehearsal — 2026-12-02
 
-Fresh isolated Supabase project with migrations 044â€“047:
+Fresh isolated Supabase project with migrations 044–047:
 
 ```text
 Migration ledger max:                         202611010048
@@ -231,7 +268,7 @@ and the complete academic-record/privacy matrix remain unverified.
 
 Migration 047 has no rollback script; rollback safety was not executed.
 
-## Academic Privacy Hardening â€” 2026-12-03
+## Academic Privacy Hardening — 2026-12-03
 
 Focused isolated SQL tests using synthetic records:
 
@@ -261,16 +298,13 @@ read-only; no teacher policy was introduced.
 ## Migration Status
 
 ```text
-Migration 044 actual NABTA DB:       NO
-Migration 045 actual NABTA DB:       NO
-Migration 046 actual NABTA DB:       NO
-Migration 047 actual NABTA DB:       NO
-Migration 048 actual NABTA DB:       NO
-Migrations applied to isolated stack: 044, 045, 046, 047
-Cloud/production/staging:            NOT ACCESSED
-Actual user data modified:           NO
-Phase 10 database state:             PRESERVED
+Actual NABTA DB:          none of 044-054 applied
+Isolated Supabase stack:  044-048 (earlier sessions)
+In-memory PostgreSQL:     all migrations through 054, with rollbacks
+Rollback order:           054, 053, 052, 051, 050, 049, 048, 047, 046, 045, 044
 ```
+
+The 044 rollback refuses to run while 047 or 048 is applied.
 
 ## Files Changed
 
@@ -299,11 +333,8 @@ docs/PROJECT_MASTER_ROADMAP.md
 
 ## Remaining Blockers
 
-1. Phase 11.2 teacher/multi-school/browser and standalone regression matrix.
-2. Phase 11.3 full privacy, academic-record and re-enrollment browser matrix.
-3. Phase 11.3 rollback-data verification and migration 047 rollback safety.
-4. Phase 11.4â€“11.7 implementation.
-5. Actual deployment approval for migrations 044â€“047.
+1. Owner approval to apply migrations 044-054 to the real database.
+2. One run on a real Supabase stack (RLS, Storage, Auth) before release.
 
 ## Safety
 
@@ -313,6 +344,3 @@ docs/PROJECT_MASTER_ROADMAP.md
 - No actual migration.
 - No user-data deletion/reset.
 - No Git staging, commit or push.
-
-
-

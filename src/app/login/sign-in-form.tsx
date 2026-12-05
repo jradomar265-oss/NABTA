@@ -19,7 +19,7 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
 
   return (
     <form action={formAction} className="mt-7 space-y-5">
-      <label className="block text-sm font-semibold text-[#29483c]">
+      <label className="block text-sm font-semibold text-ink">
         {teacherMode ? "School email address" : "Email address"}
         <input
           autoComplete="username"
@@ -30,7 +30,7 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
           type="email"
         />
       </label>
-      <div className="block text-sm font-semibold text-[#29483c]">
+      <div className="block text-sm font-semibold text-ink">
         <label htmlFor="sign-in-password">Password</label>
         <span className="relative mt-2 block">
           <input
@@ -45,7 +45,7 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
           <button
             aria-label={passwordVisible ? "Hide password" : "Show password"}
             aria-pressed={passwordVisible}
-            className="absolute inset-y-0 end-2 my-auto min-h-10 rounded-lg px-3 text-xs font-bold text-forest-700 hover:bg-mint-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-forest-700"
+            className="absolute inset-y-0 end-2 my-auto min-h-11 rounded-lg px-3 text-xs font-semibold text-forest-700 hover:bg-mint-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-forest-700"
             onClick={() => setPasswordVisible((visible) => !visible)}
             type="button"
           >
@@ -69,7 +69,7 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
         </p>
       )}
       <button
-        className="min-h-12 w-full rounded-full bg-lime-500 px-5 text-sm font-bold text-forest-900 shadow-lift transition-colors hover:bg-lime-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-plant-600 px-5 text-base font-semibold text-white transition-colors hover:bg-plant-700 disabled:cursor-not-allowed disabled:opacity-60"
         disabled={!configured || pending || Boolean(state.next)}
         type="submit"
       >

@@ -220,7 +220,7 @@ function formatWhen(iso: string | null): string | null {
 }
 
 const STATUS_STYLE: Record<LessonContextStatus, string> = {
-  draft: "border-amber-300 bg-amber-50 text-amber-700",
+  draft: "border-gold-300 bg-gold-50 text-gold-700",
   approved: "border-leaf-100 bg-leaf-50 text-forest-800",
   superseded: "border-line bg-surface-muted text-ink-muted",
 };
@@ -242,7 +242,7 @@ function generationLabel(status: string): string {
 function generationTone(status: string): string {
   if (status === "succeeded") return "border-leaf-100 bg-leaf-50 text-forest-800";
   if (status === "failed") return "border-danger-500/30 bg-danger-50 text-danger-700";
-  return "border-amber-300 bg-amber-50 text-amber-700";
+  return "border-gold-300 bg-gold-50 text-gold-700";
 }
 
 function canApprove(row: LessonContextRow): boolean {
@@ -258,7 +258,7 @@ function sortDescending(contexts: LessonContextRow[]): LessonContextRow[] {
 function StatusChip({ status }: { status: LessonContextStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] ${STATUS_STYLE[status] ?? STATUS_STYLE.superseded}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.superseded}`}
     >
       {STATUS_LABEL[status] ?? status}
     </span>
@@ -268,7 +268,7 @@ function StatusChip({ status }: { status: LessonContextStatus }) {
 function GenerationChip({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${generationTone(status)}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${generationTone(status)}`}
     >
       {generationLabel(status)}
     </span>
@@ -293,8 +293,8 @@ function GenerateForm({
       <button
         className={
           primary
-            ? "nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-[12.5px] font-extrabold sm:w-auto"
-            : "nb-btn nb-btn-light press mt-3 min-h-11 w-full px-4 text-[12px] font-extrabold sm:w-auto"
+            ? "nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto"
+            : "nb-btn nb-btn-light press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto"
         }
         type="submit"
       >
@@ -321,7 +321,7 @@ function ApproveForm({
       <input name="contextId" type="hidden" value={contextId} />
       <input name="returnTo" type="hidden" value={returnTo} />
       <button
-        className="nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-[12.5px] font-extrabold sm:w-auto"
+        className="nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto"
         type="submit"
       >
         {label}
@@ -332,13 +332,13 @@ function ApproveForm({
 
 function ChipList({ items, empty }: { items: string[]; empty: string }) {
   if (items.length === 0) {
-    return <p className="text-[12px] leading-5 text-ink-muted">{empty}</p>;
+    return <p className="text-xs leading-5 text-ink-muted">{empty}</p>;
   }
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((item) => (
         <li
-          className="inline-flex max-w-full items-center rounded-full border border-line bg-white px-2.5 py-1 text-[11.5px] font-semibold text-ink-soft"
+          className="inline-flex max-w-full items-center rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink-soft"
           key={item}
         >
           <span className="break-words">{item}</span>
@@ -350,10 +350,10 @@ function ChipList({ items, empty }: { items: string[]; empty: string }) {
 
 function BulletList({ items, empty }: { items: string[]; empty: string }) {
   if (items.length === 0) {
-    return <p className="text-[12px] leading-5 text-ink-muted">{empty}</p>;
+    return <p className="text-xs leading-5 text-ink-muted">{empty}</p>;
   }
   return (
-    <ul className="list-disc space-y-1 pl-4 text-[12.5px] leading-5 text-ink-soft">
+    <ul className="list-disc space-y-1 pl-4 text-xs leading-5 text-ink-soft">
       {items.map((item) => (
         <li className="break-words" key={item}>
           {item}
@@ -376,7 +376,7 @@ function ProvenanceLine({ row }: { row: LessonContextRow }) {
   const created = formatWhen(row.createdAt);
   const approved = formatWhen(row.approvedAt);
   return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-semibold text-ink-muted">
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-ink-muted">
       {created ? <span>Created {created}</span> : null}
       {approved ? <span>Approved {approved}</span> : null}
       {row.promptVersion ? <span>Prompt v{row.promptVersion}</span> : null}
@@ -424,26 +424,26 @@ export function LessonContextPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="t-micro text-forest-700">Lesson intelligence</p>
-          <h3 className="mt-1 text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-forest-800">
+          <h3 className="mt-1 text-base font-semibold leading-snug text-forest-800">
             Private AI Lesson Context — Teacher Only
           </h3>
-          <p className="mt-1 max-w-[62ch] text-[12px] leading-5 text-ink-soft">
+          <p className="mt-1 max-w-[62ch] text-xs leading-5 text-ink-soft">
             Internal planning notes for your eyes only. Students never see this, and it is not part of the
             lesson content they read.
           </p>
-          <p className="mt-2 max-w-[62ch] rounded-lg bg-amber-50 px-3 py-2 text-[11.5px] font-semibold leading-5 text-amber-800">
+          <p className="mt-2 max-w-[62ch] rounded-lg bg-gold-50 px-3 py-2 text-xs font-semibold leading-5 text-gold-700">
             Generated by AI assistance. It is unverified planning material: review the uncertainties and approve deliberately.
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center rounded-full border border-leaf-100 bg-leaf-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-forest-800">
+        <span className="inline-flex shrink-0 items-center rounded-full border border-leaf-100 bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-forest-800">
           AI-assisted
         </span>
       </div>
 
       {latest === null ? (
-        <div className="mt-4 rounded-xl border border-dashed border-line-strong bg-white px-4 py-5">
-          <p className="text-sm font-bold text-forest-800">No private context generated yet</p>
-          <p className="mt-1 max-w-[60ch] text-[12.5px] leading-6 text-ink-soft">
+        <div className="mt-4 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-5">
+          <p className="text-sm font-semibold text-forest-800">No private context generated yet</p>
+          <p className="mt-1 max-w-[60ch] text-xs leading-6 text-ink-soft">
             Generate a structured internal context for this lesson. It stays in your teacher workspace,
             ships as a draft, and only becomes approved when you review it. Student pages never read it.
           </p>
@@ -456,33 +456,33 @@ export function LessonContextPanel({
         </div>
       ) : (
         <>
-          <div className="mt-4 rounded-xl border border-line bg-white p-4">
+          <div className="mt-4 rounded-xl border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-extrabold tabular-nums text-forest-800">
+              <span className="text-xs font-semibold tabular-nums text-forest-800">
                 Version {latest.version}
               </span>
               <StatusChip status={latest.status} />
               <GenerationChip status={latest.generationStatus} />
               {latest.status === "approved" ? (
-                <span className="text-[11px] font-bold text-forest-800">In use for planning</span>
+                <span className="text-xs font-semibold text-forest-800">In use for planning</span>
               ) : null}
             </div>
 
             {latest.status === "approved" ? (
-              <p className="mt-2 rounded-lg bg-leaf-50 px-3 py-2 text-[11.5px] font-semibold leading-5 text-forest-800">
+              <p className="mt-2 rounded-lg bg-leaf-50 px-3 py-2 text-xs font-semibold leading-5 text-forest-800">
                 Approved{latest.approvedAt ? ` ${formatWhen(latest.approvedAt)}` : ""}. This is the current
                 approved version; approving a newer draft will supersede it while keeping it in history.
               </p>
             ) : null}
 
             {latest.status === "superseded" ? (
-              <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-[11.5px] font-semibold leading-5 text-ink-soft">
+              <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-xs font-semibold leading-5 text-ink-soft">
                 This version is kept for history only and cannot be approved again.
               </p>
             ) : null}
 
             {latestFailed ? (
-              <p className="mt-2 rounded-lg border border-danger-500/30 bg-danger-50 px-3 py-2 text-[11.5px] font-semibold leading-5 text-danger-700">
+              <p className="mt-2 rounded-lg border border-danger-500/30 bg-danger-50 px-3 py-2 text-xs font-semibold leading-5 text-danger-700">
                 The latest generation failed, so no new version was stored. Any previously approved
                 version remains the one in use. Generate a newer version to try again.
               </p>
@@ -498,7 +498,7 @@ export function LessonContextPanel({
                   lessonId={lessonId}
                   returnTo={returnTo}
                 />
-                <p className="max-w-[46ch] text-[11px] leading-5 text-ink-muted">
+                <p className="max-w-[46ch] text-xs leading-5 text-ink-muted">
                   Approving marks this version as your reviewed planning context. It never publishes
                   anything to students.
                 </p>
@@ -506,7 +506,7 @@ export function LessonContextPanel({
             ) : null}
 
             {latest.status === "draft" && latest.generationStatus !== "succeeded" ? (
-              <p className="mt-2 text-[11px] leading-5 text-ink-muted">
+              <p className="mt-2 text-xs leading-5 text-ink-muted">
                 Only a successfully generated draft can be approved.
               </p>
             ) : null}
@@ -515,9 +515,9 @@ export function LessonContextPanel({
               <div className="mt-4 space-y-4 border-t border-line pt-4">
                 <Section title="Overview">
                   {latestContext.overview ? (
-                    <p className="max-w-[78ch] text-[12.5px] leading-6 text-ink-soft">{latestContext.overview}</p>
+                    <p className="max-w-[78ch] text-xs leading-6 text-ink-soft">{latestContext.overview}</p>
                   ) : (
-                    <p className="text-[12px] leading-5 text-ink-muted">No overview recorded.</p>
+                    <p className="text-xs leading-5 text-ink-muted">No overview recorded.</p>
                   )}
                 </Section>
 
@@ -532,7 +532,7 @@ export function LessonContextPanel({
 
                 <Section title="Facts and definitions">
                   {latestContext.definitions.length === 0 ? (
-                    <p className="text-[12px] leading-5 text-ink-muted">No facts or definitions recorded.</p>
+                    <p className="text-xs leading-5 text-ink-muted">No facts or definitions recorded.</p>
                   ) : (
                     <dl className="space-y-2.5">
                       {latestContext.definitions.map((definition, index) => (
@@ -541,12 +541,12 @@ export function LessonContextPanel({
                           key={`${definition.term}-${index}`}
                         >
                           {definition.term ? (
-                            <dt className="text-[12.5px] font-extrabold text-forest-800">{definition.term}</dt>
+                            <dt className="text-xs font-semibold text-forest-800">{definition.term}</dt>
                           ) : null}
-                          <dd className="mt-0.5 text-[12.5px] leading-5 text-ink-soft">{definition.definition}</dd>
-                          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-ink-muted">
+                          <dd className="mt-0.5 text-xs leading-5 text-ink-soft">{definition.definition}</dd>
+                          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink-muted">
                             <span>Source</span>
-                            <span className="rounded border border-line bg-white px-1.5 py-0.5 normal-case tracking-normal">
+                            <span className="rounded border border-line bg-surface px-1.5 py-0.5 normal-case">
                               {sourceLabel(definition.source)}
                             </span>
                           </p>
@@ -559,9 +559,9 @@ export function LessonContextPanel({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Section title="Learning objectives">
                     {latestContext.learningObjectives.length === 0 ? (
-                      <p className="text-[12px] leading-5 text-ink-muted">No learning objectives recorded.</p>
+                      <p className="text-xs leading-5 text-ink-muted">No learning objectives recorded.</p>
                     ) : (
-                      <ol className="list-decimal space-y-1 pl-4 text-[12.5px] leading-5 text-ink-soft">
+                      <ol className="list-decimal space-y-1 pl-4 text-xs leading-5 text-ink-soft">
                         {latestContext.learningObjectives.map((objective) => (
                           <li className="break-words" key={objective}>
                             {objective}
@@ -572,9 +572,9 @@ export function LessonContextPanel({
                   </Section>
                   <Section title="Expected knowledge level">
                     {latestContext.expectedLevel ? (
-                      <p className="text-[12.5px] leading-6 text-ink-soft">{latestContext.expectedLevel}</p>
+                      <p className="text-xs leading-6 text-ink-soft">{latestContext.expectedLevel}</p>
                     ) : (
-                      <p className="text-[12px] leading-5 text-ink-muted">No expected level recorded.</p>
+                      <p className="text-xs leading-5 text-ink-muted">No expected level recorded.</p>
                     )}
                   </Section>
                 </div>
@@ -596,15 +596,15 @@ export function LessonContextPanel({
 
                 <Section title="Concept to outcome mappings">
                   {latestContext.outcomeMappings.length === 0 ? (
-                    <p className="text-[12px] leading-5 text-ink-muted">No outcome mappings recorded.</p>
+                    <p className="text-xs leading-5 text-ink-muted">No outcome mappings recorded.</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {latestContext.outcomeMappings.map((mapping, index) => (
                         <li
-                          className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg border border-line bg-white px-3 py-2 text-[12px] leading-5"
+                          className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs leading-5"
                           key={`${mapping.concept}-${index}`}
                         >
-                          <span className="font-bold text-forest-800">{mapping.concept}</span>
+                          <span className="font-semibold text-forest-800">{mapping.concept}</span>
                           {mapping.outcome ? (
                             <>
                               <span aria-hidden="true" className="text-ink-muted">
@@ -619,17 +619,17 @@ export function LessonContextPanel({
                   )}
                 </Section>
 
-                <section className="rounded-xl border border-amber-300 bg-amber-50 p-3.5">
-                  <h4 className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-amber-700">
+                <section className="rounded-xl border border-gold-300 bg-gold-50 p-3.5">
+                  <h4 className="text-xs font-semibold text-gold-700">
                     Uncertainties and missing source
                   </h4>
                   {latestContext.missingSourceNote ? (
-                    <p className="mt-1.5 text-[12.5px] font-semibold leading-5 text-amber-700">
+                    <p className="mt-1.5 text-xs font-semibold leading-5 text-gold-700">
                       {latestContext.missingSourceNote}
                     </p>
                   ) : null}
                   {latestContext.uncertainties.length > 0 ? (
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[12.5px] leading-5 text-amber-700">
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-5 text-gold-700">
                       {latestContext.uncertainties.map((uncertainty) => (
                         <li className="break-words" key={uncertainty}>
                           {uncertainty}
@@ -637,7 +637,7 @@ export function LessonContextPanel({
                       ))}
                     </ul>
                   ) : latestContext.missingSourceNote ? null : (
-                    <p className="mt-1.5 text-[12px] leading-5 text-amber-700">
+                    <p className="mt-1.5 text-xs leading-5 text-gold-700">
                       No uncertainties were recorded for this version. Treat the context as a planning
                       aid, not as a verified source.
                     </p>
@@ -645,7 +645,7 @@ export function LessonContextPanel({
                 </section>
               </div>
             ) : (
-              <p className="mt-3 rounded-lg bg-surface-muted px-3 py-2 text-[12px] leading-5 text-ink-soft">
+              <p className="mt-3 rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">
                 No validated context was stored for this version. Generate a newer version and check the
                 result before approving anything.
               </p>
@@ -662,15 +662,15 @@ export function LessonContextPanel({
             <section className="mt-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h4 className="t-micro">Version history</h4>
-                <p className="text-[10.5px] font-semibold text-ink-muted">
+                <p className="text-xs font-semibold text-ink-muted">
                   {history.length} earlier version{history.length === 1 ? "" : "s"} kept for audit
                 </p>
               </div>
               <ul className="mt-2 space-y-2">
                 {history.map((row) => (
-                  <li className="rounded-xl border border-line bg-white px-3 py-2.5" key={row.id}>
+                  <li className="rounded-xl border border-line bg-surface px-3 py-2.5" key={row.id}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[12px] font-extrabold tabular-nums text-forest-800">
+                      <span className="text-xs font-semibold tabular-nums text-forest-800">
                         Version {row.version}
                       </span>
                       <StatusChip status={row.status} />

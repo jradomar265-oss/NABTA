@@ -1,35 +1,39 @@
+"use client";
+
 import Link from "next/link";
 
 import { BrandLockup } from "@/components/brand/nabta-logo";
+import { Icon } from "@/components/icons";
+
+const LINKS = [
+  ["Features", "/#students"],
+  ["How it works", "/#how"],
+  ["For schools", "/#schools"],
+  ["Pricing", "/pricing"],
+  ["Questions", "/#faq"],
+];
+const LINK = "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-soft hover:bg-mint-50 hover:text-ink";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-line/70 bg-canvas/88 backdrop-blur-md">
-      <div className="mx-auto flex min-h-[72px] w-full max-w-[75rem] items-center justify-between gap-6 px-5 sm:px-10">
+    <header className="sticky top-0 z-50 border-b border-line bg-canvas">
+      <div className="mx-auto flex min-h-[72px] w-full max-w-[75rem] items-center justify-between gap-3 px-5 sm:px-8">
         <BrandLockup />
-
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          <a className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#students">
-            For students
-          </a>
-          <a className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#teachers">
-            For teachers
-          </a>
-          <a className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#how">
-            How it works
-          </a>
-          <Link className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft hover:bg-mint-50 hover:text-ink" href="/pricing">
-            Pricing
-          </Link>
+        <nav aria-label="Primary" className="hidden items-center lg:flex">
+          {LINKS.map(([label, href]) => <Link className={LINK} href={href} key={href}>{label}</Link>)}
         </nav>
-
         <div className="flex items-center gap-2">
-          <Link className="inline-flex min-h-11 items-center rounded-lg px-3 text-[13px] font-bold text-ink-soft" href="/login">
-            Sign in
-          </Link>
-          <Link className="press inline-flex min-h-11 items-center justify-center rounded-full bg-lime-500 px-5 text-[13px] font-extrabold text-forest-900 shadow-[0_10px_24px_-14px_rgb(34_122_85/0.8)] hover:bg-lime-600" href="/login">
-            Enter NABTA
-          </Link>
+          <Link className="press inline-flex min-h-11 items-center justify-center rounded-full bg-plant-600 px-5 text-sm font-medium text-white hover:bg-plant-700" href="/login">Sign in</Link>
+          <details
+            className="relative lg:hidden"
+            onClick={(event) => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false; }}
+            onKeyDown={(event) => { if (event.key === "Escape") event.currentTarget.open = false; }}
+          >
+            <summary aria-label="Menu" className="grid size-11 cursor-pointer list-none place-items-center rounded-full border border-line-strong text-ink [&::-webkit-details-marker]:hidden"><Icon name="menu" size={20} /></summary>
+            <nav aria-label="Primary" className="absolute end-0 top-13 w-56 rounded-lg border border-line bg-surface p-2 shadow-lift">
+              {LINKS.map(([label, href]) => <Link className={LINK} href={href} key={href}>{label}</Link>)}
+            </nav>
+          </details>
         </div>
       </div>
     </header>

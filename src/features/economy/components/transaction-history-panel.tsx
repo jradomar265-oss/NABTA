@@ -43,9 +43,8 @@ export function TransactionHistoryPanel({
     <Card className="mt-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="t-micro text-brand-600">{copy.eyebrow}</p>
-          <h2 className="mt-1 text-xl font-extrabold tracking-[-0.02em] text-ink">{copy.historyTitle}</h2>
-          <p className="mt-1 text-[12.5px] leading-6 text-ink-muted">{copy.historyDescription}</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">{copy.historyTitle}</h2>
+          <p className="mt-1 text-xs leading-6 text-ink-muted">{copy.historyDescription}</p>
         </div>
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800" aria-hidden="true">
           <Icon name="progress" size={20} />
@@ -61,7 +60,7 @@ export function TransactionHistoryPanel({
             {retryHref ? (
               <Link
                 aria-label={copy.retryAriaLabel(copy.historyTitle)}
-                className="mt-2 inline-flex min-h-11 items-center text-[12px] font-bold text-brand-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plant-600"
                 href={retryHref}
               >
                 {copy.retryLabel}
@@ -80,14 +79,14 @@ export function TransactionHistoryPanel({
                       <Icon name={transaction.entry_type === "credit" ? "gift" : "layers"} size={16} />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-ink">{copy.sourceLabel(transaction.source_type)}</p>
-                      <time className="mt-0.5 block text-[11.5px] text-ink-muted" dateTime={transaction.created_at}>
+                      <p className="truncate text-sm font-semibold text-ink">{copy.sourceLabel(transaction.source_type)}</p>
+                      <time className="mt-0.5 block text-xs text-ink-muted" dateTime={transaction.created_at}>
                         {formatter.format(new Date(transaction.created_at))}
                       </time>
                     </div>
                   </div>
                   <div className="text-end">
-                    <p className="text-sm font-extrabold text-ink">
+                    <p className="text-sm font-semibold text-ink">
                       {transactionSign(transaction.entry_type)}
                       {formatEconomyNumber(transaction.amount, locale)}
                     </p>
@@ -102,16 +101,16 @@ export function TransactionHistoryPanel({
               <nav aria-label={copy.historyPageLabel(page)} className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
                 {page > 1 ? (
                   <Link
-                    className="text-[12px] font-bold text-brand-700 hover:underline"
+                    className="text-xs font-semibold text-plant-700 hover:underline"
                     href={page === 2 ? "/student/shop" : `/student/shop?page=${page - 1}`}
                   >
                     {copy.historyNewer}
                   </Link>
                 ) : <span />}
-                <span className="text-[11.5px] font-semibold text-ink-muted">{copy.historyPageLabel(page)}</span>
+                <span className="text-xs font-semibold text-ink-muted">{copy.historyPageLabel(page)}</span>
                 {hasOlder ? (
                   <Link
-                    className="text-[12px] font-bold text-brand-700 hover:underline"
+                    className="text-xs font-semibold text-plant-700 hover:underline"
                     href={`/student/shop?page=${page + 1}`}
                   >
                     {copy.historyOlder}
@@ -126,7 +125,7 @@ export function TransactionHistoryPanel({
       {state !== "ready" && page > 1 ? (
         <nav aria-label={copy.historyPageLabel(page)} className="mt-3 border-t border-line pt-3">
           <Link
-            className="text-[12px] font-bold text-brand-700 hover:underline"
+            className="text-xs font-semibold text-plant-700 hover:underline"
             href={page === 2 ? "/student/shop" : `/student/shop?page=${page - 1}`}
           >
             {copy.historyNewer}

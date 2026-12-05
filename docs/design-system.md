@@ -11,7 +11,7 @@ This system exists to keep one product coherent without flattening its two audie
 ## 1. Foundation and visual languages
 
 ### 1.1 One shared foundation
-Every surface uses the same tokens (`src/app/globals.css`), the same typography utilities, the same icon family, the same focus treatment, the same spacing rhythm and the same accessibility floor.
+Every surface uses the same token names (`src/app/tokens.css`), the same typography utilities, the same icon family, the same focus treatment, the same spacing rhythm and the same accessibility floor.
 
 ### 1.2 Three visual languages
 
@@ -20,6 +20,18 @@ Every surface uses the same tokens (`src/app/globals.css`), the same typography 
 | **Global** | Tokens, type utilities, icons, focus, spacing, states, accessibility | Impose one identical look on every surface |
 | **Student** | Lime + plant accents, softer radii (`lg`/`xl`), `soft`/`lift` elevation, expressive icon use, pixel-art world, bottom navigation | Adopt teacher density or admin patterns |
 | **Teacher** | Plant accent only, `md`/`lg` radii, `flat`/`soft` elevation, outline icons 16–20, data tables, rail navigation | Adopt world/pixel art or playful motion |
+
+**Redesign of 2026-12-04.** The project owner asked for a premium EdTech look for the teacher and payment screens and a beautiful, playful, interactive one for the student («أكمل واجهة المستخدم بتصميم premuin EdTech للمعلم و الدفع وواجهة جميلة و مرحة و تفاعلية للطالب»). What it changed here:
+
+- **Shared:** Readex Pro, and one set of token names. `data-surface` (`student`, `teacher`, `landing`, `pricing`) gives those names the owner's approved palette for that surface. Components never ask which surface they are on.
+- **Student:** Growth Green frame with a light panel (`.s-shell`, `.s-panel`), lessons as a plant (`lesson-plant.tsx`), one question at a time (`challenge-form.tsx`), pressable buttons and answers (`.pop`, `.answer`). Onboarding grows the same plant, one leaf per step.
+- **Teacher and school:** one dark figure band per page (`stat-strip.tsx`), white bordered panels, no pressable 3D buttons and no plant. Edit forms in the school pages are folded until needed.
+- **Direction:** `Icon` mirrors arrows in RTL by itself. Do not add `rtl:-scale-x-100` to it; the two cancel out.
+- **Dark scheme:** every surface has one and it follows the device setting. Use `text-ink*` and `bg-surface` for normal text, and `text-charcoal` only on bright fills (shade 300 and above).
+- **Contrast:** the approved values are kept exactly, but four fail 4.5:1 for small text: Action Green `#39866A` under white (4.4), landing Muted Text `#68776F` on canvas (4.4), pricing Supporting Text `#748078` on white (4.1), and white on `#287A58` at reduced opacity. Small text uses a darker step. Action Green marks charts, progress and selection.
+- **Two-series charts** use Action Green and Insight Violet. They are told apart under colour blindness (worst difference 14), and a legend and table carry the same data. Both are muted by design, so the validator's chroma check fails.
+- **Plans:** prices, limits and features come only from `src/lib/plans.ts`. A feature that is not built carries `soon` and is shown as "Coming later".
+- **Contact:** set `NEXT_PUBLIC_CONTACT_EMAIL` to turn on "Request a demo" and the plan buttons' mail links.
 
 **Specialist components** may diverge deliberately inside their language: the world HUD, quest node plates, challenge option lists, the companion chat bubble, and the analytics chart are each owned by their surface, not by the global library.
 

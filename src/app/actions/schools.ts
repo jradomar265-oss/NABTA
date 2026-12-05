@@ -39,9 +39,12 @@ export async function finalizeSchoolProvisioning(formData: FormData) {
   const parsed = finalizeSchema.safeParse({ requestId: formData.get("requestId") });
   if (!parsed.success) back("Provide a valid provisioning request ID.", "error");
 
-  // The operator identity is checked by the SQL function against the original
-  // request and allowlist. The service client is used only on the server.
-  await requireActionRole("teacher");
+  // The SQL function checks who made the request, not who is finalizing it, so
+  // check the caller here before using the service client.
+  const { supabase } = await requireActionRole("teacher");
+  const { data: isOperator } = await supabase.rpc("is_school_operator");
+  if (isOperator !== true) back("Only an active provisioning operator may create a school.", "error");
+
   const service = createSchoolProvisioningClient();
   const { error } = await service.rpc("create_school_with_owner", {
     p_request_id: parsed.data.requestId,
@@ -56,15 +59,12 @@ export async function activateSchool(formData: FormData) {
   const parsed = activateSchema.safeParse({ schoolId: formData.get("schoolId") });
   if (!parsed.success) back("Provide a valid school ID.", "error");
 
-  const { user } = await requireActionRole("teacher");
-  const service = createSchoolProvisioningClient();
-  const { data: operator, error: operatorError } = await service
-    .from("school_provisioning_operators")
-    .select("is_active")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (operatorError || !operator?.is_active) back("Only an active provisioning operator may activate a school.", "error");
+  // The operators table is not readable by any API role, so ask the database.
+  const { supabase } = await requireActionRole("teacher");
+  const { data: isOperator } = await supabase.rpc("is_school_operator");
+  if (isOperator !== true) back("Only an active provisioning operator may activate a school.", "error");
 
+  const service = createSchoolProvisioningClient();
   const { error } = await service.rpc("activate_school_for_release", {
     p_school_id: parsed.data.schoolId,
   });

@@ -83,7 +83,7 @@ export function QuestionEditor({
           <label className="block text-xs font-semibold text-ink-soft">
             Format
             <select
-              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white px-2 text-sm font-normal"
+              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm font-normal"
               defaultValue={kind}
               name="kind"
             >
@@ -95,7 +95,7 @@ export function QuestionEditor({
           <label className="block text-xs font-semibold text-ink-soft">
             Correct answer
             <select
-              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white px-2 text-sm font-normal"
+              className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm font-normal"
               disabled={lines.length === 0}
               name="correctIndex"
               onChange={(event) => setSelected(Number(event.target.value))}
@@ -142,7 +142,7 @@ export function QuestionEditor({
       </label>
 
       <button
-        className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted disabled:opacity-50"
+        className="min-h-11 press rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-mint-50 disabled:opacity-50"
         disabled={blocked}
         type="submit"
       >

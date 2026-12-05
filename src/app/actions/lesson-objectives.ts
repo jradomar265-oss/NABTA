@@ -31,8 +31,9 @@ const uuid = z.string().uuid();
  * Runs the configured analyser over one teacher-owned lesson.
  *
  * Every attempt is written to `agent_runs` — including failures — so the teacher
- * timeline and the audit trail cannot show a failed call as a success. Previous
- * AI objectives for the lesson are replaced, teacher-authored ones are kept.
+ * timeline and the audit trail cannot show a failed call as a success. Earlier AI
+ * drafts are replaced. Everything the teacher wrote or approved is kept, because
+ * questions and student results are attached to it.
  */
 export async function analyzeLesson(formData: FormData) {
   const returnTo = safeReturnTo(formData.get("returnTo"));
@@ -113,20 +114,26 @@ export async function analyzeLesson(formData: FormData) {
     teacherError(returnTo, "The analysis ran but could not be recorded, so nothing was saved. Please try again.");
   }
 
-  // Replace this lesson's previous AI objectives; keep teacher-authored ones.
   const { error: clearError } = await supabase
     .from("lesson_objectives")
     .delete()
     .eq("lesson_id", lesson.id)
     .eq("teacher_id", user.id)
-    .eq("source", "ai");
+    .eq("source", "ai")
+    .eq("approved", false);
   if (clearError) teacherError(returnTo, "The previous AI objectives could not be replaced. Please try again.");
 
-  const { error: insertError } = await supabase.from("lesson_objectives").insert(
-    run.analysis.objectives.map((objective, index) => ({
+  const { data: keptRows, error: keptError } = await supabase.from("lesson_objectives").select("position, statement").eq("lesson_id", lesson.id).order("position", { ascending: false });
+  if (keptError) teacherError(returnTo, "The existing objectives could not be read. Please try again.");
+  const kept = (keptRows ?? []) as { position: number; statement: string }[];
+  const keptStatements = new Set(kept.map((row) => row.statement.trim().toLowerCase()));
+  const fresh = run.analysis.objectives.filter((objective) => !keptStatements.has(objective.statement.trim().toLowerCase()));
+
+  const { error: insertError } = fresh.length === 0 ? { error: null } : await supabase.from("lesson_objectives").insert(
+    fresh.map((objective, index) => ({
       lesson_id: lesson.id,
       teacher_id: user.id,
-      position: index,
+      position: (kept[0]?.position ?? -1) + 1 + index,
       statement: objective.statement,
       skills: objective.skills,
       evidence: objective.evidence,

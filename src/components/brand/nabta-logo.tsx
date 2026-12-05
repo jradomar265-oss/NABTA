@@ -49,10 +49,10 @@ export function BrandLockup({
     <Link aria-label="NABTA home" className={`inline-flex min-h-11 items-center gap-2.5 ${className}`} href={href}>
       <BrandMark size={size} />
       <span className="min-w-0">
-        <span className={`block text-[17px] font-extrabold leading-tight tracking-[-0.02em] text-ink ${wordmarkClassName}`}>
+        <span className={`block text-lg font-semibold leading-tight text-ink ${wordmarkClassName}`}>
           NABTA
         </span>
-        {subtitle ? <span className="mt-0.5 block truncate text-[11px] font-semibold text-ink-muted">{subtitle}</span> : null}
+        {subtitle ? <span className="mt-0.5 block truncate text-xs font-semibold text-ink-muted">{subtitle}</span> : null}
       </span>
     </Link>
   );

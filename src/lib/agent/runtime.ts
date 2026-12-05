@@ -51,7 +51,7 @@ type Message = OpenAIMessage;
 
 function bounded(value: unknown, max = 1200): string {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  return text.length > max ? `${text.slice(0, max)}â€¦` : text;
+  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
 function traceSafe(value: unknown): string {

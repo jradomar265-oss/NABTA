@@ -28,9 +28,9 @@ export type AssessmentView = {
 };
 
 const STATUS_STYLE: Record<AssessmentView["status"], string> = {
-  draft: "bg-surface-muted text-ink-soft",
-  approved: "bg-surface-muted text-ink-soft",
-  published: "bg-surface-muted text-ink-soft",
+  draft: "bg-gold-100 text-ink",
+  approved: "bg-mint-100 text-forest-700",
+  published: "bg-forest-700 text-white",
 };
 
 const STATUS_LABEL: Record<AssessmentView["status"], string> = {
@@ -59,10 +59,10 @@ export function AssessmentPanel({
   objectiveStatements: Map<string, string>;
 }) {
   return (
-    <div className="mt-4 space-y-4 rounded-xl border border-line bg-surface-muted p-4">
+    <div className="mt-4 space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-ink-soft">Challenges</p>
+          <h4 className="text-base font-semibold text-ink">Challenges</h4>
           <p className="text-xs text-ink-soft">
             {assessment
               ? `${assessment.questions.length} question${assessment.questions.length === 1 ? "" : "s"} · ${STATUS_LABEL[assessment.status]}`
@@ -72,7 +72,7 @@ export function AssessmentPanel({
         <form action={generateChallenges}>
           <input name="lessonId" type="hidden" value={lessonId} />
           <PendingSubmitButton
-            className="min-h-11 rounded-lg bg-surface-muted px-4 text-sm font-bold text-white hover:bg-surface-muted disabled:opacity-60"
+            className="min-h-11 press rounded-full bg-plant-600 px-4 text-sm font-semibold text-white hover:bg-plant-700 disabled:opacity-60"
             disabled={approvedObjectiveCount === 0}
             pendingLabel="Generating…"
             title={approvedObjectiveCount === 0 ? "Approve a learning objective first" : undefined}
@@ -96,11 +96,11 @@ export function AssessmentPanel({
       {assessment && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${STATUS_STYLE[assessment.status]}`}>{assessment.status}</span>
+            <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${STATUS_STYLE[assessment.status]}`}>{assessment.status}</span>
             {assessment.status === "draft" && (
               <form action={approveAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <PendingSubmitButton className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted disabled:opacity-70" pendingLabel="Approving…">
+                <PendingSubmitButton className="min-h-11 press rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-mint-50 disabled:opacity-70" pendingLabel="Approving…">
                   Approve this challenge set
                 </PendingSubmitButton>
               </form>
@@ -108,7 +108,7 @@ export function AssessmentPanel({
             {assessment.status === "approved" && (
               <form action={publishAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <PendingSubmitButton className="min-h-11 rounded-lg bg-surface-muted px-3 text-xs font-bold text-white hover:bg-surface-muted disabled:opacity-70" pendingLabel="Publishing…">
+                <PendingSubmitButton className="min-h-11 press rounded-full bg-plant-600 px-4 text-sm font-semibold text-white hover:bg-plant-700 disabled:opacity-70" pendingLabel="Publishing…">
                   Publish to students
                 </PendingSubmitButton>
               </form>
@@ -116,7 +116,7 @@ export function AssessmentPanel({
             {assessment.status === "published" && (
               <form action={unpublishAssessment}>
                 <input name="assessmentId" type="hidden" value={assessment.id} />
-                <PendingSubmitButton className="min-h-11 rounded-lg border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-muted disabled:opacity-70" pendingLabel="Unpublishing…">
+                <PendingSubmitButton className="min-h-11 press rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-mint-50 disabled:opacity-70" pendingLabel="Unpublishing…">
                   Unpublish
                 </PendingSubmitButton>
               </form>
@@ -125,14 +125,14 @@ export function AssessmentPanel({
 
           <div className="space-y-3">
             {assessment.questions.map((question, index) => (
-              <div className="rounded-lg border border-line bg-white p-3" key={question.id}>
+              <div className="rounded-lg border border-line bg-surface p-3" key={question.id}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-soft">Q{index + 1}</span>
-                  <span className="rounded bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-ink-soft">
+                  <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">Q{index + 1}</span>
+                  <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">
                     {question.kind === "true_false" ? "True / false" : "Multiple choice"}
                   </span>
                   {question.objectiveId && objectiveStatements.get(question.objectiveId) && (
-                    <span className="text-[11px] text-ink-soft">→ {objectiveStatements.get(question.objectiveId)}</span>
+                    <span className="text-xs text-ink-soft">→ {objectiveStatements.get(question.objectiveId)}</span>
                   )}
                 </div>
 

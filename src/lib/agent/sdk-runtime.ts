@@ -63,7 +63,7 @@ type SdkContext = {
 
 function bounded(value: unknown, max = 1200): string {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  return text.length > max ? `${text.slice(0, max)}Ã¢â‚¬Â¦` : text;
+  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
 function traceSafe(value: unknown): string {
@@ -90,7 +90,7 @@ function estimateRequestChars(request: ModelRequest): number {
  * Wraps the SDK model at the lowest request boundary. Every actual model request
  * first checks the same bounded budget and then records actual SDK-reported usage.
  */
-class BudgetedModel implements Model {
+export class BudgetedModel implements Model {
   private sequence = 0;
 
   constructor(
@@ -413,7 +413,7 @@ export async function runSdkMainAgent(
   }
 }
 
-async function createOpenAIModel(modelName: string): Promise<Model> {
+export async function createOpenAIModel(modelName: string): Promise<Model> {
   const apiKey = process.env.AI_API_KEY;
   const baseURL = (process.env.AI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
   if (!apiKey) throw new Error("OpenAI is not configured.");

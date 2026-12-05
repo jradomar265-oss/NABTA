@@ -84,7 +84,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     if (match.index > last) nodes.push(text.slice(last, match.index));
     const token = match[0];
     if (token.startsWith("**")) {
-      nodes.push(<strong className="font-bold text-ink" key={`${keyPrefix}-b${index}`}>{token.slice(2, -2)}</strong>);
+      nodes.push(<strong className="font-semibold text-ink" key={`${keyPrefix}-b${index}`}>{token.slice(2, -2)}</strong>);
     } else {
       nodes.push(<em className="italic" key={`${keyPrefix}-i${index}`}>{token.slice(1, -1)}</em>);
     }
@@ -105,24 +105,24 @@ export function LessonText({ content, className }: { content: string; className?
         switch (block.kind) {
           case "h":
             if (block.level <= 1) return <h3 className="t-section mt-6 first:mt-0" key={key}>{inline(block.text, key)}</h3>;
-            if (block.level === 2) return <h4 className="mt-6 text-[15px] font-extrabold tracking-[-0.01em] text-ink first:mt-0" key={key}>{inline(block.text, key)}</h4>;
-            return <h5 className="mt-5 text-[13px] font-bold uppercase tracking-[0.06em] text-plant-600 first:mt-0" key={key}>{inline(block.text, key)}</h5>;
+            if (block.level === 2) return <h4 className="mt-6 text-base font-semibold text-ink first:mt-0" key={key}>{inline(block.text, key)}</h4>;
+            return <h5 className="mt-5 text-sm font-semibold text-plant-600 first:mt-0" key={key}>{inline(block.text, key)}</h5>;
           case "hr":
             return <hr className="my-6 border-0 border-t border-line" key={key} />;
           case "ul":
             return (
-              <ul className="mt-3 list-disc space-y-1.5 ps-5 text-[14px] leading-7 text-ink-soft" key={key}>
+              <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-7 text-ink-soft" key={key}>
                 {block.items.map((item, j) => <li key={`${key}-${j}`}>{inline(item, `${key}-${j}`)}</li>)}
               </ul>
             );
           case "ol":
             return (
-              <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-[14px] leading-7 text-ink-soft" key={key}>
+              <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-sm leading-7 text-ink-soft" key={key}>
                 {block.items.map((item, j) => <li key={`${key}-${j}`}>{inline(item, `${key}-${j}`)}</li>)}
               </ol>
             );
           default:
-            return <p className="mt-3 text-[14px] leading-7 text-ink-soft first:mt-0" key={key}>{inline(block.text, key)}</p>;
+            return <p className="mt-3 text-sm leading-7 text-ink-soft first:mt-0" key={key}>{inline(block.text, key)}</p>;
         }
       })}
     </div>

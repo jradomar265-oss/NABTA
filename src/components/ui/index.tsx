@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 /**
  * NABTA UI primitives — Phase 1.
@@ -24,15 +24,15 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "lime" | "so
 type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-colors " +
+  "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors " +
   "disabled:cursor-not-allowed disabled:opacity-55 select-none";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-soft",
+  primary: "bg-plant-600 text-white hover:bg-plant-700",
   secondary: "bg-surface text-ink border border-line-strong hover:bg-surface-muted",
-  ghost: "bg-transparent text-brand-700 hover:bg-brand-50",
+  ghost: "bg-transparent text-plant-700 hover:bg-plant-50",
   danger: "bg-danger-500 text-white hover:bg-danger-700",
-  lime: "bg-lime-500 text-forest-900 hover:bg-lime-600 shadow-lift",
+  lime: "bg-plant-600 text-white hover:bg-plant-700",
   soft: "bg-surface-muted text-ink-soft hover:bg-mint-100",
 };
 
@@ -86,7 +86,7 @@ export function Card({
   as?: "div" | "section" | "article" | "li";
 }) {
   return (
-    <Tag className={cx("rounded-xl border border-line bg-surface shadow-soft", className)}>{children}</Tag>
+    <Tag className={cx("rounded-xl border border-line bg-surface", className)}>{children}</Tag>
   );
 }
 
@@ -107,7 +107,7 @@ export function SectionHeader({
     <div className={cx("flex flex-wrap items-end justify-between gap-4", className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="t-micro text-brand-500">{eyebrow}</p>
+          <p className="t-micro text-plant-600">{eyebrow}</p>
         ) : null}
         <h2 className="t-section mt-1">{title}</h2>
         {description ? (
@@ -125,9 +125,9 @@ type Tone = "neutral" | "brand" | "fresh" | "amber" | "turquoise" | "danger" | "
 
 const TONE_SOFT: Record<Tone, string> = {
   neutral: "bg-surface-muted text-ink-soft",
-  brand: "bg-brand-50 text-brand-700",
-  fresh: "bg-fresh-50 text-fresh-600",
-  amber: "bg-amber-50 text-amber-700",
+  brand: "bg-plant-50 text-plant-700",
+  fresh: "bg-leaf-50 text-plant-700",
+  amber: "bg-gold-50 text-gold-700",
   turquoise: "bg-turquoise-50 text-turquoise-700",
   danger: "bg-danger-50 text-danger-700",
   lime: "bg-lime-50 text-forest-800",
@@ -145,7 +145,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
         TONE_SOFT[tone],
         className,
       )}
@@ -159,9 +159,9 @@ export function Badge({
 
 const TONE_BAR: Record<Tone, string> = {
   neutral: "bg-ink-muted",
-  brand: "bg-brand-600",
-  fresh: "bg-fresh-500",
-  amber: "bg-amber-500",
+  brand: "bg-plant-500",
+  fresh: "bg-leaf-500",
+  amber: "bg-gold-500",
   turquoise: "bg-turquoise-500",
   danger: "bg-danger-500",
   lime: "bg-lime-600",
@@ -184,7 +184,7 @@ export function ProgressBar({
   return (
     <div className={cx("w-full", className)}>
       {label || valueLabel ? (
-        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-ink-muted">
+        <div className="mb-2 flex items-center justify-between text-sm text-ink-soft">
           <span>{label}</span>
           <span>{valueLabel}</span>
         </div>
@@ -194,10 +194,10 @@ export function ProgressBar({
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={pct}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-line"
+        className="h-3 w-full overflow-hidden rounded-full bg-mint-100"
         role="progressbar"
       >
-        <div className={cx("h-full rounded-full transition-[width]", TONE_BAR[tone])} style={{ width: `${pct}%` }} />
+        <div className={cx("fill-in h-full rounded-full", TONE_BAR[tone])} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -221,12 +221,12 @@ export function XPMeter({
   const toNext = xpPerLevel - into;
   return (
     <div className={cx("flex items-center gap-3 rounded-full border bg-surface px-3 py-1.5", tone === "lime" ? "border-lime-400/50" : "border-line", className)}>
-      <span aria-hidden="true" className={cx("grid size-7 place-items-center rounded-full text-xs font-bold", tone === "lime" ? "bg-lime-50 text-forest-800" : "bg-amber-50 text-amber-700")}>
+      <span aria-hidden="true" className={cx("grid size-7 place-items-center rounded-full text-xs font-semibold", tone === "lime" ? "bg-lime-50 text-forest-800" : "bg-gold-50 text-gold-700")}>
         <Icon name="bolt" size={16} />
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-bold leading-tight text-ink">{safeXp} XP</p>
-        <p className="text-[11px] leading-tight text-ink-muted">
+        <p className="text-xs font-semibold leading-tight text-ink">{safeXp} XP</p>
+        <p className="text-xs leading-tight text-ink-muted">
           Level {level} · {toNext} to next
         </p>
       </div>
@@ -252,8 +252,8 @@ export function Avatar({
     <span
       aria-hidden="true"
       className={cx(
-        "grid shrink-0 place-items-center rounded-full font-bold",
-        tone === "brand" ? "bg-brand-600 text-white" : tone === "lime" ? "bg-lime-500 text-forest-900" : TONE_SOFT[tone],
+        "grid shrink-0 place-items-center rounded-full font-semibold",
+        tone === "brand" ? "bg-plant-600 text-white" : tone === "lime" ? "bg-lime-500 text-forest-900" : TONE_SOFT[tone],
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
@@ -267,10 +267,10 @@ export function Avatar({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-md bg-surface-muted px-3 py-3 text-center">
-      <p className="text-lg font-bold leading-tight text-ink">{value}</p>
-      <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{label}</p>
-      {hint ? <p className="mt-1 text-[11px] text-ink-muted">{hint}</p> : null}
+    <div className="rounded-xl border border-line bg-surface p-5">
+      <p className="text-3xl font-medium leading-none tabular-nums text-ink">{value}</p>
+      <p className="mt-3 text-sm text-ink-soft">{label}</p>
+      {hint ? <p className="mt-0.5 text-xs text-ink-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -281,13 +281,13 @@ export function EmptyState({
   title,
   description,
   action,
-  icon = "✦",
+  icon = "spark",
   className,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
-  icon?: string;
+  icon?: IconName;
   className?: string;
 }) {
   return (
@@ -297,10 +297,10 @@ export function EmptyState({
         className,
       )}
     >
-      <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-brand-50 text-xl text-brand-500">
-        {icon}
+      <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-plant-50 text-plant-500">
+        <Icon name={icon} size={24} />
       </span>
-      <h3 className="mt-4 text-base font-bold text-ink">{title}</h3>
+      <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
       {description ? <p className="mt-1.5 max-w-md text-sm leading-6 text-ink-muted">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
@@ -311,7 +311,7 @@ export function EmptyState({
 
 const ALERT_TONE: Record<"info" | "success" | "error", string> = {
   info: "border-turquoise-300 bg-turquoise-50 text-turquoise-700",
-  success: "border-fresh-200 bg-fresh-50 text-fresh-600",
+  success: "border-leaf-100 bg-leaf-50 text-plant-700",
   error: "border-danger-500/30 bg-danger-50 text-danger-700",
 };
 
@@ -331,7 +331,7 @@ export function Alert({
       className={cx("rounded-md border px-4 py-3 text-sm leading-6", ALERT_TONE[tone], className)}
       role={tone === "error" ? "alert" : "status"}
     >
-      {title ? <p className="font-bold">{title}</p> : null}
+      {title ? <p className="font-semibold">{title}</p> : null}
       {children}
     </div>
   );
@@ -412,7 +412,7 @@ export function TabLinks({
             aria-current={active ? "page" : undefined}
             className={cx(
               "shrink-0 rounded-md px-3 py-2 text-sm font-semibold transition-colors",
-              active ? "bg-brand-50 text-brand-700" : "text-ink-soft hover:bg-surface-muted",
+              active ? "bg-plant-50 text-plant-700" : "text-ink-soft hover:bg-surface-muted",
             )}
             href={item.href}
             key={String(item.href)}

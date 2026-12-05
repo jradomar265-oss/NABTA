@@ -207,18 +207,18 @@ export function StudyBuddyComposer({
     <div className="relative" ref={wrapperRef}>
       {suggestionsOpen ? (
         <div
-          className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-64 overflow-y-auto rounded-xl border border-line bg-white p-1.5 shadow-xl"
+          className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-xl"
           id="study-buddy-lessons"
           role="listbox"
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-muted">
+          <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-ink-muted">
             Lessons
           </p>
           {suggestions.length > 0 ? (
             suggestions.map((lesson, index) => (
               <button
                 aria-selected={index === activeIndex}
-                className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-semibold ${
+                className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-semibold ${
                   index === activeIndex ? "bg-lime-50 text-forest-800" : "text-ink-soft hover:bg-surface-muted"
                 }`}
                 id={`study-buddy-lesson-${lesson.id}`}
@@ -238,7 +238,7 @@ export function StudyBuddyComposer({
         </div>
       ) : null}
 
-      <form action={action} className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
+      <form action={action} className="rounded-xl border border-line bg-surface p-4">
         <input name="assignmentId" type="hidden" value={defaultAssignmentId} />
         <input name="returnTo" type="hidden" value="buddy" />
         <label className="block">
@@ -252,7 +252,7 @@ export function StudyBuddyComposer({
             aria-autocomplete="list"
             aria-controls="study-buddy-lessons"
             aria-expanded={suggestionsOpen}
-            className="min-h-28 w-full resize-none rounded-xl border border-line-strong bg-white px-3 py-3 text-sm leading-6 outline-none focus:ring-4 focus:ring-lime-500/25"
+            className="min-h-28 w-full resize-none rounded-xl border border-line-strong bg-surface px-4 py-3 text-base leading-6 outline-none focus:ring-4 focus:ring-lime-500/25"
             id="study-buddy-question"
             maxLength={600}
             name="question"
@@ -267,7 +267,7 @@ export function StudyBuddyComposer({
         </label>
 
         {voiceError ? (
-          <p className="mt-3 text-xs font-semibold text-amber-700" role="alert">
+          <p className="mt-3 text-xs font-semibold text-gold-700" role="alert">
             {voiceError}
           </p>
         ) : null}
@@ -278,8 +278,8 @@ export function StudyBuddyComposer({
             aria-pressed={listening}
             className={`grid size-11 shrink-0 place-items-center rounded-full border transition ${
               listening
-                ? "border-danger-200 bg-danger-50 text-danger-700"
-                : "border-line bg-white text-ink-soft hover:bg-surface-muted"
+                ? "border-danger-500 bg-danger-50 text-danger-700"
+                : "border-line bg-surface text-ink-soft hover:bg-surface-muted"
             }`}
             onClick={startVoice}
             title={listening ? "Stop voice input" : "Ask with voice"}
@@ -289,8 +289,8 @@ export function StudyBuddyComposer({
           </button>
           <SendButton />
         </div>
-        <p className="mt-2 text-[11px] leading-5 text-ink-muted">
-          Type <span className="font-bold">@</span> to mention a lesson. Study Buddy gives hints, never challenge answers.
+        <p className="mt-2 text-xs leading-5 text-ink-muted">
+          Type <span className="font-semibold">@</span> to mention a lesson. Study Buddy gives hints, never challenge answers.
         </p>
       </form>
     </div>

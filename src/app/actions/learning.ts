@@ -66,6 +66,13 @@ export async function assignLesson(formData: FormData) {
   const { supabase } = await requireActionRole("teacher");
   const { error } = await supabase.from("lesson_assignments").upsert({ lesson_id: parsed.data.lessonId, classroom_id: parsed.data.classroomId }, { onConflict: "lesson_id,classroom_id" });
   if (error) teacherError("We could not assign that lesson. Please try again.");
+  // Assigning a lesson whose assignment was archived brings it back.
+  await supabase
+    .from("lesson_assignments")
+    .update({ archived_at: null, archived_by: null })
+    .eq("lesson_id", parsed.data.lessonId)
+    .eq("classroom_id", parsed.data.classroomId)
+    .not("archived_at", "is", null);
   revalidatePath("/teacher");
   revalidatePath("/student");
   redirect("/teacher?notice=lesson-assigned");

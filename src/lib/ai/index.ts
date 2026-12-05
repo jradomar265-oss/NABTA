@@ -3,7 +3,7 @@ import { mockChallengeGenerator } from "./challenge-mock";
 import { resolveProviderSelection } from "./config";
 import type { ChallengeGenerator } from "./challenge";
 import { createGeminiAnalyzer, createGeminiChallengeGenerator, createGeminiTransport, GEMINI_API_BASE } from "./gemini";
-import { createChatTransport } from "./chat";
+import { createChatTransport, type ChatConfig, type ChatMessage } from "./chat";
 import { createHttpAnalyzer } from "./http-analyzer";
 import { mockLessonAnalyzer } from "./mock-analyzer";
 import { mockLearningAnalyst } from "./analysis-mock";
@@ -166,14 +166,22 @@ export function resolveLessonAnalyzer(env: Record<string, string | undefined> = 
   };
 }
 
-/** Chooses the challenge generator, using the same configuration as the analyser. */
-export function resolveChallengeGenerator(env: Record<string, string | undefined> = process.env): ResolvedChallenge {
+/**
+ * Chooses the challenge generator, using the same configuration as the analyser.
+ * `complete` replaces the plain request, so the follow-up agent can keep question
+ * writing inside its own budget, and adds a second check of the questions. Gemini has no such accounting, so it is refused there.
+ */
+export function resolveChallengeGenerator(
+  env: Record<string, string | undefined> = process.env,
+  complete?: (config: ChatConfig, messages: ChatMessage[]) => Promise<string>,
+): ResolvedChallenge {
   const config = readConfig(env);
 
   if (config.live) {
+    if (complete && config.kind === "gemini") throw new AiAnalysisError("The follow-up agent needs an OpenAI-compatible provider.");
     const generator = config.kind === "gemini"
       ? createGeminiChallengeGenerator({ baseUrl: config.baseUrl, apiKey: config.apiKey, model: config.model, providerId: config.providerId, label: `Live generator — ${config.providerLabel}` })
-      : createHttpChallengeGenerator({ baseUrl: config.baseUrl, apiKey: config.apiKey, model: config.model, providerId: config.providerId, label: `Live generator — ${config.providerLabel}` });
+      : createHttpChallengeGenerator({ complete, review: Boolean(complete), baseUrl: config.baseUrl, apiKey: config.apiKey, model: config.model, providerId: config.providerId, label: `Live generator — ${config.providerLabel}` });
     return {
       generator,
       setup: {

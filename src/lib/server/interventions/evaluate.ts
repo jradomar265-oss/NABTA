@@ -10,6 +10,7 @@ type InterventionRow = {
   id: string;
   classroom_id: string;
   lesson_id: string;
+  objective_id: string | null;
   status: string;
   scope: "class" | "student";
   student_id: string | null;
@@ -32,6 +33,7 @@ type SubmissionRow = {
   student_id: string;
   assessment_id: string;
   submitted_at: string;
+  attempt_no: number;
 };
 
 type AnswerRowDb = {
@@ -91,20 +93,32 @@ async function factsForAssessment(
   });
 }
 
+type Args = { supabase: Supabase; user: { id: string }; interventionId: string };
+
 /**
- * Deterministic FollowUpEvaluationV1. Reuses the application comparability and
- * comparison modules; no score movement is persisted unless the assessment pair
- * is comparable and both sides meet the evidence threshold.
+ * Saves the comparison. This closes the practice: its status becomes "evaluated" and
+ * students can no longer open it, so only the teacher starts it.
  */
-export async function evaluateInterventionComparable(args: {
-  supabase: Supabase;
-  user: { id: string };
-  interventionId: string;
-}): Promise<string> {
+export async function evaluateInterventionComparable(args: Args): Promise<string> {
+  const { data: evaluationId, error } = await args.supabase.rpc("save_intervention_evaluation", {
+    p_intervention: args.interventionId,
+    p_evaluation: await compareIntervention(args),
+  });
+  if (error || !evaluationId) throw new Error("Evaluation could not be saved.");
+  return evaluationId as string;
+}
+
+/**
+ * Compares the first check with the follow-up without saving anything. Only questions
+ * on the practised objective count, only students who did both checks, and only their first
+ * attempts, because a second attempt comes after the answers were shown. No movement is reported unless the
+ * two checks are comparable and both sides have enough answers.
+ */
+export async function compareIntervention(args: Args) {
   const { supabase, user, interventionId } = args;
   const { data: intervention, error } = await supabase
     .from("interventions")
-    .select("id, classroom_id, lesson_id, status, scope, student_id, practice_assessment_id, follow_up_assessment_id")
+    .select("id, classroom_id, lesson_id, objective_id, status, scope, student_id, practice_assessment_id, follow_up_assessment_id")
     .eq("id", interventionId)
     .eq("teacher_id", user.id)
     .maybeSingle();
@@ -133,7 +147,8 @@ export async function evaluateInterventionComparable(args: {
     .select("id, assessment_id, objective_id, kind, prompt, options, difficulty")
     .in("assessment_id", assessmentIds);
   if (questionError) throw new Error("Questions could not be loaded.");
-  const questions = (questionRows ?? []) as QuestionMeta[];
+  const questions = ((questionRows ?? []) as QuestionMeta[]).filter((question) =>
+    question.assessment_id !== challenge.id || !i.objective_id || question.objective_id === i.objective_id);
 
   const { data: membershipRows } = await supabase
     .from("classroom_memberships")
@@ -152,11 +167,16 @@ export async function evaluateInterventionComparable(args: {
 
   const { data: submissionRows, error: submissionError } = await supabase
     .from("submissions")
-    .select("id, student_id, assessment_id, submitted_at")
+    .select("id, student_id, assessment_id, submitted_at, attempt_no")
     .in("assessment_id", assessmentIds)
     .in("student_id", studentIds);
   if (submissionError) throw new Error("Submissions could not be loaded.");
-  const submissions = (submissionRows ?? []) as SubmissionRow[];
+  const firstAttempts = ((submissionRows ?? []) as SubmissionRow[]).filter((row) => row.attempt_no === 1);
+  // Before and after must be the same students, or a change in who answered looks like a change in learning.
+  const answered = (assessmentId: string) => new Set(firstAttempts.filter((row) => row.assessment_id === assessmentId).map((row) => row.student_id));
+  const before = answered(challenge.id as string);
+  const after = answered(i.follow_up_assessment_id);
+  const submissions = firstAttempts.filter((row) => before.has(row.student_id) && after.has(row.student_id));
   const submissionIds = submissions.map((submission) => submission.id);
 
   const { data: answerRows, error: answerError } = submissionIds.length > 0
@@ -213,7 +233,7 @@ export async function evaluateInterventionComparable(args: {
     ...(baselineAttempts < 3 || followupAttempts < 3 ? ["Fewer than 3 answers on at least one occasion; movement is not treated as reliable."] : []),
   ];
 
-  const evidence = {
+  return {
     version: "FollowUpEvaluationV1",
     baselineAssessmentId: challenge.id,
     followupAssessmentId: i.follow_up_assessment_id,
@@ -232,22 +252,13 @@ export async function evaluateInterventionComparable(args: {
       causalClaim: false,
     },
     causalClaim: false,
+    baselineAttempts,
+    followupAttempts,
+    comparedStudents: new Set(submissions.map((row) => row.student_id)).size,
+    baselineAverage,
+    followupAverage,
+    delta,
+    comparable,
+    limitations,
   };
-
-  const { data: evaluationId, error: saveError } = await supabase.rpc("save_intervention_evaluation", {
-    p_intervention: interventionId,
-    p_evaluation: {
-      ...evidence,
-      baselineAttempts,
-      followupAttempts,
-      baselineAverage,
-      followupAverage,
-      delta,
-      comparable,
-      limitations,
-      causalClaim: false,
-    },
-  });
-  if (saveError || !evaluationId) throw new Error("Evaluation could not be saved.");
-  return evaluationId as string;
 }

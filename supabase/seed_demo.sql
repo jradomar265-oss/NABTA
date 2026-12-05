@@ -190,10 +190,34 @@ begin
 
   -- Intervention left in DRAFT on purpose: approving and assigning are the gate you
   -- are testing. Practice and follow-up are separate assessments, both unpublished.
-  insert into public.assessments (id, lesson_id, teacher_id, title, kind, status)
+  insert into public.interventions (
+    id, teacher_id, classroom_id, lesson_id, objective_id, title, rationale, status, scope, plan
+  )
+  values (
+    demo_intervention, teacher_id, demo_classroom, demo_lesson, demo_objective_one,
+    'Practice: energy transfer in food chains',
+    'Three of six answers on this objective were correct across the class. This practice is assigned to the whole class; it is not tailored to each student''s individual gap.',
+    'draft', 'class',
+    jsonb_build_object(
+      'version', 'v1',
+      'target', jsonb_build_object(
+        'classroomId', demo_classroom, 'lessonId', demo_lesson, 'objectiveId', demo_objective_one,
+        'objectiveStatement', 'Explain how energy moves from producers through consumers in a food chain.',
+        'scope', 'class', 'studentId', null),
+      'evidence', jsonb_build_object(
+        'analysisId', null, 'classStudentsWithAnswers', 2, 'objectiveAttempts', 6,
+        'objectiveStudentsAttempted', 2, 'insufficientEvidence', false,
+        'limitations', jsonb_build_array('Two students answered; treat this as an early signal.')),
+      'practice', jsonb_build_object('questionCount', 2, 'difficultyMix', jsonb_build_object('easy', 1, 'medium', 1)),
+      'followUp', jsonb_build_object('questionCount', 2, 'difficultyMix', jsonb_build_object('easy', 1, 'medium', 1)),
+      'rationale', 'Three of six answers on this objective were correct across the class.')
+  )
+  on conflict (id) do nothing;
+
+  insert into public.assessments (id, lesson_id, teacher_id, title, kind, status, intervention_id)
   values
-    (demo_practice, demo_lesson, teacher_id, 'Food chains — targeted practice', 'practice', 'draft'),
-    (demo_follow_up, demo_lesson, teacher_id, 'Food chains — follow-up check', 'follow_up', 'draft')
+    (demo_practice, demo_lesson, teacher_id, 'Food chains — targeted practice', 'practice', 'draft', demo_intervention),
+    (demo_follow_up, demo_lesson, teacher_id, 'Food chains — follow-up check', 'follow_up', 'draft', demo_intervention)
   on conflict (id) do nothing;
 
   insert into public.questions (id, assessment_id, position, kind, prompt, options, objective_id, difficulty)
@@ -216,17 +240,9 @@ begin
     (f2, 0, 'With about ninety per cent lost per step, too little energy remains for another level.')
   on conflict (question_id) do nothing;
 
-  insert into public.interventions (
-    id, teacher_id, classroom_id, lesson_id, objective_id, title, rationale, status, scope,
-    practice_assessment_id, follow_up_assessment_id
-  )
-  values (
-    demo_intervention, teacher_id, demo_classroom, demo_lesson, demo_objective_one,
-    'Practice: energy transfer in food chains',
-    'Two of six answers on this objective were correct across the class. This practice is assigned to the whole class; it is not tailored to each student''s individual gap.',
-    'draft', 'class', demo_practice, demo_follow_up
-  )
-  on conflict (id) do nothing;
+  update public.interventions
+     set practice_assessment_id = demo_practice, follow_up_assessment_id = demo_follow_up
+   where id = demo_intervention and practice_assessment_id is null;
 
   raise notice 'Seeded: class %, lesson %, challenge % (published), 2 submissions, intervention % (draft).',
     demo_classroom, demo_lesson, demo_challenge, demo_intervention;

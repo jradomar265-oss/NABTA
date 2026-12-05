@@ -9,7 +9,7 @@ import { BrandLockup } from "@/components/brand/nabta-logo";
 import { Avatar, cx } from "@/components/ui";
 
 /**
- * Teacher shell â€” Phase 1.
+ * Teacher shell — Phase 1.
  *
  * Same design system as the student shell, different information architecture:
  * teacher destinations only, no XP, no gamification chrome. Teacher pages are
@@ -17,8 +17,8 @@ import { Avatar, cx } from "@/components/ui";
  */
 
 export const TEACHER_NAV = [
-  { href: "/teacher", label: "Dashboard", glyph: "â–¦", available: true },
-  { href: "/teacher", label: "Classrooms", glyph: "â–¤", available: true, match: "/teacher/classrooms" },
+  { href: "/teacher", label: "Dashboard", glyph: "▦", available: true },
+  { href: "/teacher", label: "Classrooms", glyph: "▤", available: true, match: "/teacher/classrooms" },
   { href: "/teacher/chapters", label: "Chapters", glyph: "#", available: true },
 ] as const;
 
@@ -46,7 +46,7 @@ export function TeacherShell({ displayName, children }: { displayName: string; c
                 aria-current={active ? "page" : undefined}
                 className={cx(
                   "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors",
-                  active ? "bg-brand-50 text-brand-800 ring-1 ring-brand-200" : "text-ink-soft hover:bg-surface-muted",
+                  active ? "bg-plant-50 text-plant-800 ring-1 ring-plant-200" : "text-ink-soft hover:bg-surface-muted",
                 )}
                 href={item.href}
                 key={item.label}
@@ -64,7 +64,7 @@ export function TeacherShell({ displayName, children }: { displayName: string; c
           <div className="flex items-center gap-3 rounded-md px-2 py-2">
             <Avatar name={displayName} size={34} tone="brand" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">{displayName}</p>
+              <p className="truncate text-sm font-semibold">{displayName}</p>
               <p className="text-xs text-ink-muted">Teacher</p>
             </div>
           </div>
@@ -83,15 +83,15 @@ export function TeacherShell({ displayName, children }: { displayName: string; c
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2">
             <BrandLockup size={34} wordmarkClassName="text-sm" />
-            <span className="text-sm font-bold">Teacher</span>
+            <span className="text-sm font-semibold">Teacher</span>
           </div>
           <div className="flex items-center gap-2">
             {TEACHER_NAV.map((item) => (
               <Link
                 className={cx(
-                  "rounded-md px-2.5 py-1.5 text-xs font-bold",
+                  "rounded-md px-2.5 py-1.5 text-xs font-semibold",
                   isActive(pathname, item.href, "match" in item ? item.match : undefined)
-                    ? "bg-brand-50 text-brand-800"
+                    ? "bg-plant-50 text-plant-800"
                     : "text-ink-soft",
                 )}
                 href={item.href}
@@ -101,7 +101,7 @@ export function TeacherShell({ displayName, children }: { displayName: string; c
               </Link>
             ))}
             <form action={signOut}>
-              <button className="rounded-md border border-line-strong px-2.5 py-1.5 text-xs font-bold text-ink-soft" type="submit">
+              <button className="rounded-md border border-line-strong px-2.5 py-1.5 text-xs font-semibold text-ink-soft" type="submit">
                 Sign out
               </button>
             </form>

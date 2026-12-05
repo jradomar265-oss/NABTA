@@ -12,10 +12,10 @@ export default function StudentLoading() {
         </div>
         <Skeleton className="h-16 w-72 rounded-xl" />
       </div>
-      <Skeleton className="h-56 w-full rounded-2xl" />
+      <Skeleton className="h-56 w-full rounded-xl" />
       <div className="space-y-3">
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
       </div>
       <div className="space-y-3 border-t border-line pt-5">
         <Skeleton className="h-4 w-32" />

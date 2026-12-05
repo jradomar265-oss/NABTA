@@ -5,6 +5,7 @@ import { AiAnalysisError, resolveLearningAnalyst } from "@/lib/ai";
 import { buildAnalysisFacts, type AnswerRow, type QuestionRow } from "@/lib/learning/analysis";
 import { scopeEvidenceToClassroom } from "@/lib/learning/classroom-evidence";
 import { contextFromClassroom } from "@/lib/education/context";
+import { classHasFeature, NOT_IN_PLAN } from "@/lib/schools/features";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 
 /**
@@ -55,6 +56,8 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
       `${fallback}?error=${encodeURIComponent("That class could not be found. It may belong to another teacher, or it may have been deleted.")}`,
     );
   }
+
+  if (!await classHasFeature(supabase, classroomId, "advanced_ai")) redirect(`${page}?error=${encodeURIComponent(NOT_IN_PLAN)}`);
 
   const { data: assignmentRows } = await supabase
     .from("lesson_assignments")

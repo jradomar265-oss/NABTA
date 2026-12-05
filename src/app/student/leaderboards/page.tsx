@@ -64,76 +64,48 @@ function groupRowsByClassroom(
   return sections;
 }
 
-/** Distinct top-three treatment: lime/forest for 1st, softer mint/line for 2nd and 3rd. */
-const MEDALS: Record<
-  number,
-  { label: string; rankTone: string; rowTone: string; labelTone: string }
-> = {
-  1: {
-    label: "1st",
-    rankTone: "bg-lime-500 text-forest-900",
-    rowTone: "border-lime-500/50 bg-lime-50",
-    labelTone: "bg-lime-500 text-forest-900",
-  },
-  2: {
-    label: "2nd",
-    rankTone: "bg-mint-200 text-forest-800",
-    rowTone: "border-mint-200 bg-mint-50",
-    labelTone: "bg-mint-200 text-forest-800",
-  },
-  3: {
-    label: "3rd",
-    rankTone: "border border-line-strong bg-white text-forest-800",
-    rowTone: "border-line bg-white/80",
-    labelTone: "border border-line-strong bg-white text-ink-soft",
-  },
-};
+const PODIUM = [
+  { place: "order-2", step: "h-32 bg-gold-300", size: "size-16 bg-gold-300" },
+  { place: "order-1", step: "h-24 bg-lime-500", size: "size-14 bg-lime-500" },
+  { place: "order-3", step: "h-16 bg-lime-300", size: "size-14 bg-lime-300" },
+];
+
+/** The first three rows of a class, as steps. Two students who tie keep the rank the server gave them. */
+function Podium({ rows, ownName }: { rows: LeaderboardRow[]; ownName: string }) {
+  return (
+    <ol className="mx-auto grid max-w-xl grid-cols-3 items-end gap-2 px-3 pt-6 sm:gap-4">
+      {rows.map((row, index) => {
+        const look = PODIUM[index];
+        return (
+          <li className={`min-w-0 text-center ${look.place}`} key={`${row.rank}-${row.display_name}-${index}`}>
+            <span aria-hidden="true" className={`mx-auto grid place-items-center rounded-full text-xl font-semibold text-charcoal ${look.size}`}>
+              {(row.display_name || "S").trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="mt-2 block truncate text-base font-semibold text-ink">{row.display_name || "Student"}</span>
+            <span className="block text-sm text-ink-muted">
+              {row.class_xp} XP{row.display_name.trim() === ownName ? ", you" : ""}
+            </span>
+            <span className={`podium-step mt-3 grid place-items-center rounded-t-lg text-3xl font-semibold text-charcoal ${look.step}`}>
+              <span className="sr-only">Rank </span>{row.rank}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 function LeaderboardEntry({ row, isCurrent }: { row: LeaderboardRow; isCurrent: boolean }) {
-  const medal = MEDALS[row.rank];
-  const rowTone = isCurrent
-    ? "border-lime-500/60 bg-lime-soft ring-2 ring-lime-500/40"
-    : medal?.rowTone ?? "border-line/70 bg-white/80";
-  const rankTone = medal?.rankTone ?? "border border-line bg-white text-ink-soft";
-
   return (
-    <li className={`flex items-center gap-3 rounded-2xl border px-3 py-3 shadow-soft sm:px-4 ${rowTone}`}>
-      <span
-        className={`grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold tabular-nums ${rankTone}`}
-      >
+    <li className={`flex min-h-16 items-center gap-4 px-5 py-2 ${isCurrent ? "bg-lime-100" : ""}`}>
+      <span className="w-8 shrink-0 text-center text-base font-semibold tabular-nums text-ink-soft">
         <span className="sr-only">Rank </span>
         {row.rank}
       </span>
-
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="min-w-0 break-words text-[15px] font-bold leading-snug text-ink">
-            {row.display_name || "Student"}
-          </span>
-          {medal ? (
-            <span
-              aria-hidden="true"
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] ${medal.labelTone}`}
-            >
-              {medal.label}
-            </span>
-          ) : null}
-          {isCurrent ? (
-            <span className="shrink-0 rounded-full bg-lime-500 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-forest-900">
-              You
-            </span>
-          ) : null}
-        </span>
+      <span className="min-w-0 flex-1 break-words text-base font-medium text-ink">
+        {row.display_name || "Student"}{isCurrent ? " (you)" : ""}
       </span>
-
-      <span className="shrink-0 text-right">
-        <span className="block text-[15px] font-extrabold tabular-nums text-forest-800">
-          {row.class_xp}
-        </span>
-        <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-ink-soft">
-          XP
-        </span>
-      </span>
+      <span className="shrink-0 text-sm font-medium tabular-nums text-ink-soft">{row.class_xp} XP</span>
     </li>
   );
 }
@@ -150,30 +122,13 @@ function OwnStandingCard({
   const initial = displayName.trim().charAt(0).toUpperCase() || "N";
 
   return (
-    <section aria-label="Your standing" className="nb-card mt-5 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-lime-soft text-xl font-extrabold text-forest-800 ring-2 ring-white"
-        >
-          {initial}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="t-micro">Your standing</p>
-          <p className="mt-1 break-words text-lg font-extrabold leading-snug tracking-[-0.02em] text-ink">
-            {displayName}
-          </p>
-          <p className="mt-0.5 text-[12px] font-semibold text-ink-muted">Level {level} learner</p>
-        </div>
-        <div className="ms-auto text-right">
-          <p className="text-2xl font-extrabold leading-none tabular-nums text-forest-800">{xp}</p>
-          <p className="t-micro mt-1">Total XP</p>
-        </div>
+    <section aria-label="Your total" className="mt-5 flex flex-wrap items-center gap-4 rounded-xl bg-forest-700 p-5 text-white">
+      <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-gold-300 text-xl font-semibold text-charcoal">{initial}</span>
+      <div className="min-w-0 flex-1">
+        <p className="break-words text-xl font-semibold">{displayName}</p>
+        <p className="text-sm text-white">Level {level}. Your total also counts XP from outside these class lists.</p>
       </div>
-      <p className="mt-3 text-[11.5px] leading-5 text-ink-muted">
-        Your total XP is stored on your profile. The class lists below rank only XP awarded for
-        graded work in that class, so a class total can differ from your total.
-      </p>
+      <p className="text-3xl font-semibold tabular-nums">{xp} <span className="text-base font-normal">XP</span></p>
     </section>
   );
 }
@@ -185,19 +140,18 @@ export default async function StudentLeaderboardsPage() {
   if (view.status === "unconfigured") {
     return (
       <section>
-        <p className="t-micro text-forest-700">Class leaderboards</p>
-        <h1 className="s-title mt-1">Leaderboards</h1>
+          <h1 className="s-title">Leaderboards</h1>
         <div className="nb-card mt-5 p-5 sm:p-6">
           <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint text-forest-800"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint-100 text-forest-800"
             >
               <Icon name="award" />
             </span>
             <div>
-              <p className="text-[15px] font-extrabold">Leaderboards are not connected yet</p>
-              <p className="mt-1 text-[12.5px] leading-6 text-ink-muted">
+              <p className="text-base font-semibold">Leaderboards are not connected yet</p>
+              <p className="mt-1 text-xs leading-6 text-ink-muted">
                 Your XP is still recorded. Class rankings will appear here once leaderboards are
                 enabled for your school.
               </p>
@@ -240,9 +194,8 @@ export default async function StudentLeaderboardsPage() {
 
   return (
     <section>
-      <p className="t-micro text-forest-700">Class leaderboards</p>
-      <h1 className="s-title mt-1">Leaderboards</h1>
-      <p className="mt-2 max-w-xl text-[13px] leading-6 text-ink-soft">
+      <h1 className="s-title">Leaderboards</h1>
+      <p className="mt-2 max-w-xl text-base text-ink-muted">
         Class XP is earned from graded work in your classes. It reflects effort and consistency, not
         academic mastery.
       </p>
@@ -254,13 +207,13 @@ export default async function StudentLeaderboardsPage() {
           <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky text-forest-800"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-turquoise-50 text-forest-800"
             >
               <Icon name="school" />
             </span>
             <div>
-              <p className="text-[15px] font-extrabold">No class yet</p>
-              <p className="mt-1 text-[12.5px] leading-6 text-ink-muted">
+              <p className="text-base font-semibold">No class yet</p>
+              <p className="mt-1 text-xs leading-6 text-ink-muted">
                 Leaderboards are per class. Join a class with the code from your teacher and your
                 class rankings will appear here.
               </p>
@@ -273,7 +226,7 @@ export default async function StudentLeaderboardsPage() {
       ) : (
         <>
           {hasDuplicateClassNames ? (
-            <p className="mt-4 px-1 text-[11px] leading-5 text-ink-soft">
+            <p className="mt-4 px-1 text-xs leading-5 text-ink-soft">
               Two of your classes share the same name, so their rows are shown in a single list.
             </p>
           ) : null}
@@ -285,42 +238,41 @@ export default async function StudentLeaderboardsPage() {
             return (
               <section
                 aria-label={`${section.name} leaderboard`}
-                className="mt-7"
+                className="mt-4 overflow-hidden rounded-xl border border-line bg-surface"
                 key={section.id}
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <h2 className="min-w-0 break-words text-[17px] font-extrabold tracking-[-0.02em] text-ink">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-5 pt-5">
+                  <h2 className="min-w-0 break-words text-lg font-semibold text-ink">
                     {section.name}
                   </h2>
                   <p className="t-meta shrink-0 text-ink-soft">Top 10 by class XP</p>
                 </div>
 
                 {section.rows.length === 0 ? (
-                  <p className="nb-card mt-3 p-5 text-[12.5px] leading-6 text-ink-muted">
+                  <p className="p-5 text-sm text-ink-muted">
                     No ranking is available for this class right now.
                   </p>
                 ) : (
                   <>
-                    <ol
-                      aria-label={`Top 10 by class XP in ${section.name}`}
-                      className="mt-3 space-y-2"
-                    >
-                      {section.rows.map((row, rowIndex) => (
-                        <LeaderboardEntry
-                          isCurrent={row.display_name.trim() === ownName}
-                          key={`${row.classroomName}-${row.rank}-${row.display_name}-${rowIndex}`}
-                          row={row}
-                        />
-                      ))}
-                    </ol>
+                    {section.rows.length >= 3 ? <Podium ownName={ownName} rows={section.rows.slice(0, 3)} /> : null}
+                    {section.rows.length !== 3 ? (
+                      <ol aria-label={`Class XP in ${section.name}`} className="divide-y divide-line border-t border-line">
+                        {section.rows.slice(section.rows.length >= 3 ? 3 : 0).map((row, rowIndex) => (
+                          <LeaderboardEntry
+                            isCurrent={row.display_name.trim() === ownName}
+                            key={`${row.classroomName}-${row.rank}-${row.display_name}-${rowIndex}`}
+                            row={row}
+                          />
+                        ))}
+                      </ol>
+                    ) : null}
                     {ownMatches.length === 0 ? (
-                      <p className="mt-2 px-1 text-[11px] leading-5 text-ink-soft">
+                      <p className="border-t border-line px-5 py-3 text-xs leading-5 text-ink-muted">
                         You are not in this class&apos;s top 10 yet. Only the top 10 are listed.
                       </p>
                     ) : (
-                      <p className="mt-2 px-1 text-[11px] leading-5 text-ink-soft">
-                        Highlighted rows match your display name — if a classmate shares your name,
-                        both are highlighted.
+                      <p className="border-t border-line px-5 py-3 text-xs leading-5 text-ink-muted">
+                        You are found by your display name. A classmate with the same name is marked too.
                       </p>
                     )}
                   </>
@@ -329,7 +281,7 @@ export default async function StudentLeaderboardsPage() {
             );
           })}
 
-          <p className="mt-7 px-1 text-[11px] leading-5 text-ink-soft">
+          <p className="mt-7 px-1 text-xs leading-5 text-ink-soft">
             Only the top 10 students in each class are listed. Class XP is awarded by the server and
             cannot be edited from the app.
           </p>

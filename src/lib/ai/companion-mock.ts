@@ -23,6 +23,9 @@ const STOP_WORDS = new Set([
   "if", "so", "then", "there", "they", "them", "we", "our", "please", "help", "explain",
 ]);
 
+// "Help me understand this lesson" names no idea from the text, but it is about the lesson.
+const ABOUT_THE_LESSON = /\b(understand|summar\w*|explain|overview|about|start)\b[^?]*\b(this|the) lesson\b/i;
+
 function words(text: string): string[] {
   return text
     .toLowerCase()
@@ -71,7 +74,8 @@ export const mockCompanion: Companion = {
 
     const best = candidates[0];
 
-    if (!best || best.score === 0) {
+    // The sort is stable, so with no overlap `best` is the lesson's opening sentence.
+    if (!best || (best.score === 0 && !ABOUT_THE_LESSON.test(input.question))) {
       const refusal: CompanionAnswer = {
         answer: "That is not covered in this lesson, so I would only be guessing. Try asking about the ideas in the lesson text, or ask your teacher.",
         refused: true,

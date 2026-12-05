@@ -31,7 +31,7 @@ export default function LeaderboardsLoading() {
           </div>
           <div className="mt-3 space-y-2">
             {[0, 1, 2].map((row) => (
-              <Skeleton className="h-14 w-full rounded-2xl" key={`${section}-${row}`} />
+              <Skeleton className="h-14 w-full rounded-xl" key={`${section}-${row}`} />
             ))}
           </div>
         </div>

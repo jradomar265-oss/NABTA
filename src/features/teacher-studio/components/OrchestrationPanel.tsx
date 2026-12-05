@@ -113,10 +113,10 @@ export function OrchestrationPanel({
     <div className="rounded-xl border border-line bg-mint-50/40 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[12.5px] font-extrabold text-forest-800">Guided workflow</p>
-          <p className="mt-0.5 text-[11.5px] text-ink-muted">One step per request. Every draft waits for your approval.</p>
+          <p className="text-xs font-semibold text-forest-800">Guided workflow</p>
+          <p className="mt-0.5 text-xs text-ink-muted">One step per request. Every draft waits for your approval.</p>
         </div>
-        <span className="rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-forest-800">
+        <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-forest-800">
           {completedCount}/{DISPLAY_ORDER.length} done
         </span>
       </div>
@@ -128,17 +128,17 @@ export function OrchestrationPanel({
           const needsClassroom = capability === "learning_analysis" || capability === "intervention_plan";
           const needsObjective = capability === "intervention_plan";
           return (
-            <li className="rounded-lg border border-line bg-white p-3" key={capability}>
+            <li className="rounded-lg border border-line bg-surface p-3" key={capability}>
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[12.5px] font-extrabold text-forest-800">
+                <p className="text-xs font-semibold text-forest-800">
                   <span className="text-ink-muted">{index + 1}.</span> {STEP_LABELS[capability]}
                 </p>
-                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.06em] ${STATE_CLASS[state]}`}>
+                <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${STATE_CLASS[state]}`}>
                   {STATE_LABEL[state]}
                 </span>
               </div>
-              <p className="mt-1 text-[11.5px] leading-5 text-ink-muted">{STEP_BLURB[capability]}</p>
-              <p className="mt-1 text-[11px] leading-5 text-ink-soft">{note}</p>
+              <p className="mt-1 text-xs leading-5 text-ink-muted">{STEP_BLURB[capability]}</p>
+              <p className="mt-1 text-xs leading-5 text-ink-soft">{note}</p>
 
               {state === "ready" && step && (
                 <form action={runOrchestrationStep} className="mt-2 flex flex-wrap items-end gap-2">
@@ -147,23 +147,23 @@ export function OrchestrationPanel({
                   <input name="returnTo" type="hidden" value="/teacher" />
                   {capability === "intervention_plan" && <input name="includeIntervention" type="hidden" value="true" />}
                   {needsClassroom && (
-                    <label className="min-w-[9rem] flex-1 text-[10.5px] font-bold text-ink-muted">
+                    <label className="min-w-[9rem] flex-1 text-xs font-semibold text-ink-muted">
                       Classroom
-                      <select className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-white px-2 text-[12px]" name="classroomId" required>
+                      <select className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-surface px-2 text-xs" name="classroomId" required>
                         {classrooms.map((classroom) => <option key={classroom.id} value={classroom.id}>{classroom.name}</option>)}
                       </select>
                     </label>
                   )}
                   {needsObjective && (
-                    <label className="min-w-[9rem] flex-1 text-[10.5px] font-bold text-ink-muted">
+                    <label className="min-w-[9rem] flex-1 text-xs font-semibold text-ink-muted">
                       Objective
-                      <select className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-white px-2 text-[12px]" name="objectiveId" required>
+                      <select className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-surface px-2 text-xs" name="objectiveId" required>
                         {approvedObjectives.map((objective) => <option key={objective.id} value={objective.id}>{objective.statement}</option>)}
                       </select>
                     </label>
                   )}
                   <PendingSubmitButton
-                    className="press min-h-11 rounded-full bg-lime-500 px-4 text-[12px] font-extrabold text-forest-900 hover:bg-lime-600 disabled:opacity-70"
+                    className="press min-h-11 rounded-full bg-plant-600 px-4 text-xs font-semibold text-white hover:bg-plant-700 disabled:opacity-70"
                     pendingLabel="Running step…"
                   >
                     Run step

@@ -6,7 +6,7 @@ import Image from "next/image";
  */
 export function ProductShot({ priority = false }: { priority?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lift)]">
+    <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow-lift)]">
       <div
         aria-hidden="true"
         className="flex items-center gap-1.5 border-b border-line bg-surface-muted px-3.5 py-2.5"

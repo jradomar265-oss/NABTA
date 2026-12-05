@@ -162,7 +162,8 @@ check(parseChallenge({ questions: [coverageA] }, allowed).ok, "callers without c
 // Static contract: both live adapters must enforce coverage on BOTH attempts.
 const httpSource = fs.readFileSync(path.join(__dirname, "..", "..", "src", "lib", "ai", "challenge-http.ts"), "utf8");
 const geminiSource = fs.readFileSync(path.join(__dirname, "..", "..", "src", "lib", "ai", "gemini.ts"), "utf8");
-check((httpSource.match(/requireAllObjectives: true/g) || []).length === 2, "HTTP challenge adapter must enforce coverage on initial and repair attempts");
+// One call inside the attempt loop covers the first request and every repair.
+check((httpSource.match(/parseChallenge\(/g) || []).length === 1 && /requireAllObjectives: true/.test(httpSource), "HTTP challenge adapter must enforce coverage on initial and repair attempts");
 check((geminiSource.match(/requireAllObjectives: true/g) || []).length === 2, "Gemini challenge adapter must enforce coverage on initial and repair attempts");
 
 // Static contract: action rejects >8 objectives and checks coverage before writes.

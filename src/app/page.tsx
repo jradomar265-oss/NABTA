@@ -1,114 +1,166 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { BrandLockup, BrandMark } from "@/components/brand/nabta-logo";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icon";
+import { SiteFooter } from "@/features/landing/components/site-footer";
+import { SiteHeader } from "@/features/landing/components/site-header";
+import { contactHref } from "@/lib/contact";
+import { aed, PLANS } from "@/lib/plans";
 
-const BENEFITS = [
-  { icon: "book" as const, title: "A path, not a pile of tasks", body: "Every assigned lesson lands on one learning path. Students always see what is next, what is done, and what is waiting." },
-  { icon: "bot" as const, title: "A study buddy that stays grounded", body: "The companion explains the lesson the student is on, gives hints, and never hands over challenge answers." },
-  { icon: "award" as const, title: "Evidence teachers can read", body: "Accuracy per objective with sample sizes, and an explicit insufficient-evidence state instead of a guess." },
+const STUDENT_CARDS = [
+  { title: "Lessons grow a plant", body: "Each lesson is a leaf. Tap one to see what is next.", tone: "bg-forest-700 text-white", src: "/landing/student-home.png", alt: "Student home on a phone, with lessons drawn as leaves of a plant" },
+  { title: "One question at a time", body: "Answers are checked on the server, and understanding earns XP.", tone: "bg-lime-500 text-charcoal", src: "/landing/student-challenge.png", alt: "A challenge question on a phone with four answers to choose from" },
+  { title: "A buddy that gives hints", body: "It explains the lesson and never hands over challenge answers.", tone: "bg-turquoise-500 text-charcoal", src: "/landing/student-buddy.png", alt: "The study buddy on a phone" },
 ];
 
 const STEPS = [
-  { n: "01", title: "Assign", body: "A teacher saves lesson material and assigns it to a class." },
-  { n: "02", title: "Learn", body: "The student studies the lesson and asks the buddy when stuck." },
-  { n: "03", title: "Prove", body: "A published challenge is graded on the server; XP follows the result." },
-  { n: "04", title: "Grow", body: "The teacher sees which objective needs support and plans practice." },
+  { title: "Assign", body: "The teacher saves a lesson, approves its objectives and gives it to a class." },
+  { title: "Learn", body: "The student studies it and asks the buddy when something is unclear." },
+  { title: "Check", body: "A published challenge shows what was understood." },
+  { title: "Support", body: "The teacher sees the weakest objective and plans practice for it." },
 ];
 
-function PhoneFrame({ src, alt, label }: { src: string; alt: string; label: string }) {
-  return (
-    <figure className="m-0">
-      <div className="overflow-hidden rounded-[2rem] border border-line bg-white p-2 shadow-[0_24px_60px_-32px_rgba(13,26,19,.45)]">
-        <Image alt={alt} className="block w-full rounded-[1.6rem]" height={844} src={src} width={390} />
-      </div>
-      <figcaption className="mt-3 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">{label}</figcaption>
-    </figure>
-  );
-}
+const TEACHER_POINTS = ["See who needs support, and why", "Approve every objective and question before students see it", "Plan practice for one objective, then check what changed"];
+const SCHOOL_POINTS = ["Invite teachers and students, and place them in classes", "Compare classes and follow the school week by week", "Download reports, and keep a log of every change"];
+
+const QUESTIONS = [
+  ["Who is NABTA for?", "Students in grades 6 to 12, their teachers, and the people who run their school."],
+  ["Does AI decide anything about a student?", "No. AI drafts objectives, questions and practice. A teacher approves each one before students see it."],
+  ["Can teachers see what students ask the buddy?", "Yes, and students are told so before they ask."],
+  ["How does a student join?", "With an invitation from the school, or with the class code from a teacher."],
+  ["Can another school see our data?", "No. Each school sees only its own people, classes and results."],
+];
+
+const POINT = "flex items-start gap-3";
 
 export default function LandingPage() {
+  const demo = contactHref("NABTA demo");
+
   return (
-    <main className="min-h-screen bg-white text-ink" data-surface="landing">
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-[72px] w-full max-w-[1180px] items-center justify-between gap-6 px-5 sm:px-8">
-          <BrandLockup />
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-            <a className="rounded-full px-3 py-2 text-[13px] font-bold text-ink-soft hover:bg-mint-50" href="#students">For students</a>
-            <a className="rounded-full px-3 py-2 text-[13px] font-bold text-ink-soft hover:bg-mint-50" href="#teachers">For teachers</a>
-            <a className="rounded-full px-3 py-2 text-[13px] font-bold text-ink-soft hover:bg-mint-50" href="#how">How it works</a>
-            <Link className="rounded-full px-3 py-2 text-[13px] font-bold text-ink-soft hover:bg-mint-50" href="/pricing">Pricing</Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link className="hidden min-h-11 items-center rounded-full px-4 text-[13px] font-bold text-ink-soft hover:bg-mint-50 sm:flex" href="/login">Sign in</Link>
-            <Link className="inline-flex min-h-11 items-center rounded-full bg-lime-500 px-5 text-[13px] font-extrabold text-forest-900 hover:bg-lime-600" href="/login">Enter NABTA</Link>
-          </div>
-        </div>
-      </header>
-
-      <section className="relative overflow-hidden bg-gradient-to-b from-mint-50 via-white to-white">
-        <div className="mx-auto grid w-full max-w-[1180px] items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:py-20">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-forest-700">Learn. Play. Grow.</p>
-            <h1 className="mt-4 max-w-[15ch] text-[42px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[56px]">A calmer way to learn, and to teach.</h1>
-            <p className="mt-5 max-w-[46ch] text-[16px] leading-8 text-ink-soft">NABTA turns each assigned lesson into the next step on one path — with a study buddy beside the student and the evidence a teacher needs to help.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link className="inline-flex min-h-12 items-center justify-center rounded-full bg-lime-500 px-6 text-[14px] font-extrabold text-forest-900 hover:bg-lime-600" href="/login">Enter NABTA</Link>
-              <a className="inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-white px-6 text-[14px] font-extrabold text-ink-soft hover:bg-mint-50" href="#how">See how it works</a>
+    <div className="bg-canvas text-ink" data-surface="landing">
+      <SiteHeader />
+      <main>
+        <section className="bg-plant-800 text-white">
+          <div className="mx-auto w-full max-w-[75rem] px-5 pt-14 sm:px-8 sm:pt-20">
+            <div className="grid items-end gap-8 lg:grid-cols-[3fr_2fr]">
+              <h1 className="max-w-[13ch] text-balance text-5xl font-medium leading-[1.05] sm:text-7xl">A calmer way to learn, and to teach</h1>
+              <div>
+                <p className="max-w-[44ch] text-lg leading-8 text-white/85">NABTA turns every assigned lesson into the next step, and shows teachers where to help. For grades 6 to 12.</p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <a className="press inline-flex min-h-12 items-center rounded-full bg-lime-500 px-6 text-base font-semibold text-charcoal hover:bg-lime-300" href={demo ?? "#start"}>{demo ? "Request a demo" : "Get started"}</a>
+                  <a className="press inline-flex min-h-12 items-center rounded-full border border-white/40 px-6 text-base font-medium text-white hover:bg-white/10" href="#how">See how it works</a>
+                </div>
+              </div>
             </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6">
-              <div><dt className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-muted">For</dt><dd className="mt-1 text-[13px] font-bold">Grades 6–12</dd></div>
-              <div><dt className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-muted">Roles</dt><dd className="mt-1 text-[13px] font-bold">Student · Teacher</dd></div>
-              <div><dt className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-muted">Works on</dt><dd className="mt-1 text-[13px] font-bold">Phone · Desktop</dd></div>
-            </dl>
+            <div className="mt-12 overflow-hidden rounded-t-xl bg-charcoal px-2 pt-2 sm:px-3 sm:pt-3">
+              <Image alt="NABTA student home with a plant of lessons, the week's activity and an open class competition" className="block w-full rounded-t-lg" height={1600} priority src="/landing/student-wide.png" width={2560} />
+            </div>
           </div>
-          <div className="mx-auto w-full max-w-[330px] lg:max-w-[360px]">
-            <PhoneFrame alt="NABTA student home showing the next lesson on the learning path" label="Student home" src="/landing/student-home.png" />
+        </section>
+
+        <section className="scroll-mt-20 py-16 sm:py-24" id="students">
+          <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-8">
+            <h2 className="max-w-[20ch] text-balance text-3xl font-medium leading-tight sm:text-5xl">Students always know what is next</h2>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {STUDENT_CARDS.map((card) => (
+                <article className={`flex flex-col overflow-hidden rounded-xl ${card.tone}`} key={card.title}>
+                  <div className="p-6">
+                    <h3 className="text-balance text-2xl font-semibold leading-tight">{card.title}</h3>
+                    <p className="mt-2 text-base leading-7">{card.body}</p>
+                  </div>
+                  <div className="mx-auto mt-auto h-96 w-[78%] overflow-hidden rounded-t-xl border-x-4 border-t-4 border-charcoal bg-charcoal">
+                    <Image alt={card.alt} className="block w-full" height={1688} src={card.src} width={780} />
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="border-y border-line/70 bg-white" id="students">
-        <div className="mx-auto w-full max-w-[1180px] px-5 py-14 sm:px-8 lg:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-forest-700">The student experience</p><h2 className="mt-3 max-w-[22ch] text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">One screen tells a student exactly where they are.</h2></div><p className="max-w-[38ch] text-[13.5px] leading-6 text-ink-muted">These are captures from the running product — the same screens a student uses today.</p></div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
-            <PhoneFrame alt="NABTA student home" label="Home" src="/landing/student-home.png" />
-            <PhoneFrame alt="NABTA study buddy screen" label="Study buddy" src="/landing/student-buddy.png" />
-            <PhoneFrame alt="NABTA student profile with XP and achievements" label="Profile" src="/landing/student-profile.png" />
+        <section className="scroll-mt-20 border-t border-line bg-surface py-16 sm:py-24" id="how">
+          <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-8">
+            <h2 className="text-3xl font-medium leading-tight sm:text-5xl">How a lesson travels</h2>
+            <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map((step, index) => (
+                <li className="border-t-2 border-plant-400 pt-5" key={step.title}>
+                  <h3 className="text-xl font-semibold">{index + 1}. {step.title}</h3>
+                  <p className="mt-2 text-base leading-7 text-ink-soft">{step.body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="bg-mint-50/60">
-        <div className="mx-auto w-full max-w-[1180px] px-5 py-14 sm:px-8 lg:py-20">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-forest-700">Why NABTA</p>
-          <h2 className="mt-3 max-w-[26ch] text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">Built around the work, not around a dashboard.</h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {BENEFITS.map((benefit) => <article className="rounded-2xl border border-line bg-white p-6 shadow-[0_10px_30px_-24px_rgba(13,26,19,.4)]" key={benefit.title}><span className="grid size-11 place-items-center rounded-xl bg-lime-50 text-forest-700 ring-1 ring-lime-500/40"><Icon name={benefit.icon} size={20} /></span><h3 className="mt-4 text-[15px] font-extrabold">{benefit.title}</h3><p className="mt-2 text-[13px] leading-6 text-ink-muted">{benefit.body}</p></article>)}
+        <section className="scroll-mt-20 bg-lime-100 py-16 sm:py-24" id="teachers">
+          <div className="mx-auto grid w-full max-w-[75rem] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[2fr_3fr]">
+            <div>
+              <h2 className="text-balance text-3xl font-medium leading-tight sm:text-5xl">Teachers see where to help</h2>
+              <ul className="mt-6 space-y-3 text-lg leading-7">
+                {TEACHER_POINTS.map((point) => <li className={POINT} key={point}><Icon className="mt-0.5 shrink-0 text-plant-600" name="check" size={24} />{point}</li>)}
+              </ul>
+            </div>
+            <Image alt="NABTA teacher overview with students who need support and understanding by objective" className="block w-full rounded-xl border border-line" height={1600} src="/landing/teacher-studio.png" width={2560} />
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="bg-white" id="how">
-        <div className="mx-auto w-full max-w-[1180px] px-5 py-14 sm:px-8 lg:py-20">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-forest-700">How it works</p>
-          <h2 className="mt-3 max-w-[24ch] text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">Four steps, one continuous path.</h2>
-          <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{STEPS.map((step) => <li className="rounded-2xl border border-line bg-white p-5" key={step.n}><span className="text-[11px] font-extrabold tracking-[0.14em] text-lime-600">{step.n}</span><h3 className="mt-2 text-[15px] font-extrabold">{step.title}</h3><p className="mt-1.5 text-[12.5px] leading-6 text-ink-muted">{step.body}</p></li>)}</ol>
-          <p className="mt-5 text-[12px] leading-6 text-ink-muted">Only approved, published challenges are visible to students. Students cannot generate or publish assessments or interventions.</p>
-        </div>
-      </section>
+        <section className="scroll-mt-20 bg-plant-800 py-16 text-white sm:py-24" id="schools">
+          <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-8">
+            <div className="grid gap-8 lg:grid-cols-2">
+              <h2 className="max-w-[16ch] text-balance text-3xl font-medium leading-tight sm:text-5xl">One place to run the whole school</h2>
+              <div>
+                <ul className="space-y-3 text-lg leading-7">
+                  {SCHOOL_POINTS.map((point) => <li className={POINT} key={point}><Icon className="mt-0.5 shrink-0 text-lime-500" name="check" size={24} />{point}</li>)}
+                </ul>
+                <Link className="mt-6 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="/pricing">Plans from {aed(PLANS[0].monthly)} a month</Link>
+              </div>
+            </div>
+            <Image alt="NABTA school overview with totals, the plan and results by class" className="mt-10 block w-full rounded-xl" height={1600} src="/landing/school.png" width={2560} />
+          </div>
+        </section>
 
-      <section className="border-y border-line/70 bg-mint-50/60" id="teachers">
-        <div className="mx-auto grid w-full max-w-[1180px] items-center gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-20">
-          <div><p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-forest-700">The teacher workspace</p><h2 className="mt-3 max-w-[20ch] text-[30px] font-extrabold leading-[1.1] sm:text-[36px]">Classes, lessons and evidence in one calm place.</h2><p className="mt-4 max-w-[44ch] text-[14px] leading-7 text-ink-soft">Create a class, save a lesson, approve the objectives students will see, then read accuracy per objective with sample sizes attached. Practice can be planned for a single objective, and a follow-up check measures what moved.</p><ul className="mt-6 space-y-2.5">{["Classes with join codes", "Objectives generated, then approved by you", "Evidence with sample sizes", "Targeted practice and follow-up"].map((item) => <li className="flex items-start gap-2.5 text-[13.5px] font-semibold text-ink-soft" key={item}><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-lime-500 text-forest-900"><Icon name="check" size={16} /></span>{item}</li>)}</ul><Link className="mt-7 inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-white px-6 text-[14px] font-extrabold text-ink-soft hover:bg-mint-50" href="/teacher-login">Open the teacher workspace</Link></div>
-          <div className="overflow-hidden rounded-[1.6rem] border border-line bg-white p-2 shadow-[0_28px_70px_-40px_rgba(13,26,19,.5)]"><div className="flex items-center gap-1.5 px-3 py-2"><span className="size-2 rounded-full bg-line-strong" /><span className="size-2 rounded-full bg-line-strong" /><span className="size-2 rounded-full bg-line-strong" /><span className="ml-3 text-[10px] font-bold text-ink-muted">NABTA · Teacher studio</span></div><Image alt="NABTA teacher studio with classes, lesson library and evidence" className="block w-full rounded-[1.2rem]" height={900} src="/landing/teacher-studio.png" width={1440} /></div>
-        </div>
-      </section>
+        <section className="mx-auto w-full max-w-[75rem] scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24" id="faq">
+          <div className="grid gap-8 lg:grid-cols-[2fr_3fr]">
+            <h2 className="text-balance text-3xl font-medium leading-tight sm:text-5xl">Questions schools ask</h2>
+            <div className="divide-y divide-line border-y border-line">
+              {QUESTIONS.map(([question, answer]) => (
+                <details className="group" key={question}>
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                    {question}
+                    <span aria-hidden="true" className="text-2xl font-normal text-plant-600 transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="max-w-[60ch] pb-5 leading-7 text-ink-soft">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      <section className="bg-white"><div className="mx-auto w-full max-w-[1180px] px-5 py-14 sm:px-8 lg:py-20"><div className="overflow-hidden rounded-[2rem] border border-lime-500/40 bg-gradient-to-br from-lime-50 via-lime-50 to-mint-50 px-6 py-12 text-center sm:px-10"><h2 className="mx-auto max-w-[24ch] text-[30px] font-extrabold leading-[1.1] sm:text-[38px]">Start where the next lesson begins.</h2><p className="mx-auto mt-4 max-w-[48ch] text-[14px] leading-7 text-ink-soft">Sign in with the account your school or classroom provided. Teachers and students use the same product, from different sides of it.</p><div className="mt-7 flex flex-wrap items-center justify-center gap-3"><Link className="inline-flex min-h-12 items-center justify-center rounded-full bg-lime-500 px-7 text-[14px] font-extrabold text-forest-900 hover:bg-lime-600" href="/login">Enter NABTA</Link><a className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-[14px] font-extrabold text-ink-soft ring-1 ring-line hover:bg-mint-50" href="#students">Review the screens</a></div></div></div></section>
-
-      <footer className="border-t border-line bg-white"><div className="mx-auto flex w-full max-w-[1180px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8"><div className="flex items-center gap-2.5"><BrandMark size={32} /><span className="text-[13px] font-extrabold">NABTA</span><span className="text-[12px] font-semibold text-ink-muted">Learn. Play. Grow.</span></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-5 text-[12.5px] font-bold text-ink-muted"><a className="hover:text-forest-700" href="#students">Students</a><a className="hover:text-forest-700" href="#teachers">Teachers</a><a className="hover:text-forest-700" href="#how">How it works</a><Link className="hover:text-forest-700" href="/pricing">Pricing</Link><Link className="hover:text-forest-700" href="/login">Sign in</Link></nav></div></footer>
-    </main>
+        <section className="scroll-mt-20 border-t border-line bg-surface py-16 sm:py-24" id="start">
+          <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-8">
+            <h2 className="text-3xl font-medium leading-tight sm:text-5xl">Start here</h2>
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              <div>
+                <h3 className="text-xl font-semibold">Students</h3>
+                <p className="mt-2 leading-7 text-ink-soft">Create an account, then enter the class code from your teacher.</p>
+                <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-plant-700 underline underline-offset-4" href="/register">Create a student account</Link>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold">Teachers</h3>
+                <p className="mt-2 leading-7 text-ink-soft">Sign in with the account your school set up for you.</p>
+                <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-plant-700 underline underline-offset-4" href="/teacher-login">Open the teacher workspace</Link>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold">Schools</h3>
+                <p className="mt-2 leading-7 text-ink-soft">The NABTA team sets up your school, its plan and its first administrator.</p>
+                {demo
+                  ? <a className="mt-3 inline-flex min-h-11 items-center font-semibold text-plant-700 underline underline-offset-4" href={demo}>Request a demo</a>
+                  : <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-plant-700 underline underline-offset-4" href="/pricing">Compare the plans</Link>}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
