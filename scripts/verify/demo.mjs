@@ -16,10 +16,19 @@ if (fakeAi) {
     req.on("data", (chunk) => (body += chunk));
     req.on("end", () => {
       const text = JSON.parse(body || "{}").messages?.map((m) => m.content).join("\n") ?? "";
-      const found = text.match(/as JSON: (\{"misconceptions":.*?\})\n/);
-      const misconceptions = found ? JSON.parse(found[1]).misconceptions : [];
+      let content;
+      if (text.includes("learning companion")) {
+        // The study buddy: quote the lesson, and say whether the plan's focus reached the prompt.
+        const lesson = (text.split("Lesson text:\n")[1] ?? "").split("\n")[0].slice(0, 60);
+        const focus = !text.includes("their own practice plan") ? "without a plan focus"
+          : text.includes("Their answers showed this mistake") ? "focused on your plan's objective and mistake" : "focused on your plan's objective";
+        content = JSON.stringify({ answer: `(Fake buddy, ${focus}.) Look at what the leaf takes in from the air.`, refused: false, groundedIn: [lesson], nextStep: "Try the next practice question." });
+      } else {
+        const found = text.match(/as JSON: (\{"misconceptions":.*?\})\n/);
+        content = JSON.stringify(fakeBank(found ? JSON.parse(found[1]).misconceptions : []));
+      }
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(fakeBank(misconceptions)) } }], usage: { prompt_tokens: 0, completion_tokens: 0 } }));
+      res.end(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 0, completion_tokens: 0 } }));
     });
   }).listen(54998, "127.0.0.1");
 }

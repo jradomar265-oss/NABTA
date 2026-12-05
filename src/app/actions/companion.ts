@@ -35,10 +35,15 @@ export async function askCompanion(formData: FormData) {
   }
 
   const returnToBuddy = formData.get("returnTo") === "buddy";
+  // From a step of the student's own plan: the buddy focuses on that objective.
+  const stepId = z.string().uuid().safeParse(formData.get("stepId"));
+  const planStep = formData.get("returnTo") === "plan" && stepId.success ? stepId.data : null;
   const { supabase, user } = await requireActionRole("student");
   const fail = (key: "error" | "askError", message: string): never =>
     redirect(
-      returnToBuddy
+      planStep
+        ? `/student/plan/${planStep}?${key}=${encodeURIComponent(message)}#buddy`
+        : returnToBuddy
         ? `/student/buddy?${key}=${encodeURIComponent(message)}`
         : `/student/quest/${parsed.data.assignmentId}?${key}=${encodeURIComponent(message)}`,
     );
@@ -154,6 +159,20 @@ export async function askCompanion(formData: FormData) {
 
   const context = contextFromClassroom(targetClassroom as { grade_level?: number | null; subject?: string | null; curriculum?: string | null } | null);
 
+  // RLS lets a student read only their own plan steps. The focus applies only while the
+  // question stays on that step's lesson.
+  let focus: { objective: string; mistake: string | null } | null = null;
+  if (planStep) {
+    const { data: stepRow } = await supabase
+      .from("student_plan_steps")
+      .select("misconception, lesson_objectives(statement, lesson_id)")
+      .eq("id", planStep)
+      .maybeSingle();
+    const objective = stepRow ? (Array.isArray(stepRow.lesson_objectives) ? stepRow.lesson_objectives[0] : stepRow.lesson_objectives) as { statement: string; lesson_id: string } | null : null;
+    if (!stepRow || !objective) return fail("askError", "That plan step could not be found.");
+    if (objective.lesson_id === targetLessonId) focus = { objective: objective.statement, mistake: stepRow.misconception };
+  }
+
   const { companion } = resolveCompanion();
 
   let outcome: { ok: true; run: Awaited<ReturnType<typeof companion.answer>> } | { ok: false; message: string };
@@ -167,6 +186,7 @@ export async function askCompanion(formData: FormData) {
         question: targetQuestion,
         recentTurns,
         context,
+        focus,
       }),
     };
   } catch (error) {
@@ -197,6 +217,7 @@ export async function askCompanion(formData: FormData) {
 
   revalidatePath(page);
   revalidatePath("/student/buddy");
+  if (planStep) redirect(`/student/plan/${planStep}#buddy`);
   if (returnToBuddy) redirect("/student/buddy#study-buddy");
   redirect(page);
 }

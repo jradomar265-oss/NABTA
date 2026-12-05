@@ -216,7 +216,8 @@ async function handle(req, url, body) {
 http.createServer((req, res) => {
   const chunks = [];
   req.on("data", (d) => chunks.push(d)).on("end", () => lock(async () => {
-    let r;
+    let r; const started = Date.now();
+    res.on("finish", () => { const ms = Date.now() - started; if (ms > 1000) console.log(`SLOW ${ms}ms ${req.method} ${decodeURIComponent(req.url).slice(0, 160)}`); });
     try { const raw = Buffer.concat(chunks).toString(); r = await handle(req, new URL(req.url, "http://x"), raw ? JSON.parse(raw) : null); }
     catch (e) { console.log("ERR", e.message); r = { status: 500, body: { message: e.message } }; }
     res.writeHead(r.status ?? 200, { "content-type": "application/json", ...(r.headers ?? {}) });

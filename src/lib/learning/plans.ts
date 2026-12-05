@@ -75,6 +75,9 @@ export type PlanStep = {
   startAccuracy: number;
   misconception: string | null;
   hint: string | null;
+  checkRounds: number;
+  practiceAnswers: number;
+  practiceRight: number;
 };
 
 export type StudentPlan = { id: string; studentId: string; updatedAt: string; steps: PlanStep[] };
@@ -82,7 +85,7 @@ export type StudentPlan = { id: string; studentId: string; updatedAt: string; st
 export async function loadClassPlans(supabase: SupabaseClient, classroomId: string): Promise<{ ok: true; plans: StudentPlan[] } | { ok: false }> {
   const { data, error } = await supabase
     .from("student_plans")
-    .select("id, student_id, updated_at, student_plan_steps(id, objective_id, position, status, start_status, start_accuracy, misconception, hint, lesson_objectives(statement, lessons(title)))")
+    .select("id, student_id, updated_at, student_plan_steps(id, objective_id, position, status, start_status, start_accuracy, misconception, hint, check_rounds, plan_attempts(round, is_correct), lesson_objectives(statement, lessons(title)))")
     .eq("classroom_id", classroomId)
     .eq("status", "active");
   if (error) return { ok: false };
@@ -90,7 +93,8 @@ export async function loadClassPlans(supabase: SupabaseClient, classroomId: stri
     id: string; student_id: string; updated_at: string;
     student_plan_steps: {
       id: string; objective_id: string; position: number; status: StepStatus; start_status: "gap" | "developing"; start_accuracy: number;
-      misconception: string | null; hint: string | null;
+      misconception: string | null; hint: string | null; check_rounds: number;
+      plan_attempts: { round: number; is_correct: boolean }[] | null;
       lesson_objectives: { statement: string; lessons: { title: string } | { title: string }[] | null } | null;
     }[];
   };
@@ -114,6 +118,9 @@ export async function loadClassPlans(supabase: SupabaseClient, classroomId: stri
           startAccuracy: step.start_accuracy,
           misconception: step.misconception,
           hint: step.hint,
+          checkRounds: step.check_rounds,
+          practiceAnswers: (step.plan_attempts ?? []).filter((a) => a.round === 0).length,
+          practiceRight: (step.plan_attempts ?? []).filter((a) => a.round === 0 && a.is_correct).length,
         }))
         .sort((a, b) => a.position - b.position),
     })),

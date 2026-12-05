@@ -140,6 +140,19 @@ export default async function ClassPlansPage({ params, searchParams }: { params:
                     {step.hint ? (
                       <p className="mt-1 text-xs leading-5 text-ink-soft"><span className="font-semibold">Hint they get:</span> {step.hint}</p>
                     ) : null}
+                    {step.status !== "queued" ? (
+                      <p className="mt-1 text-xs tabular-nums leading-5 text-ink-muted">
+                        Practice: {step.practiceAnswers ? `${step.practiceRight} of ${step.practiceAnswers} right` : "not started"}
+                        {" · "}
+                        {step.status === "mastered"
+                          ? `mastered in check round ${step.checkRounds}`
+                          : step.status === "needs_teacher"
+                            ? "missed both mastery checks"
+                            : step.checkRounds
+                              ? "missed check round 1"
+                              : "no check yet"}
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ol>
