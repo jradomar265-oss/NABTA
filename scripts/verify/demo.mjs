@@ -32,10 +32,12 @@ if (fakeAi) {
     });
   }).listen(54998, "127.0.0.1");
 }
-const app = spawn(process.execPath, [REPO + "\\node_modules\\next\\dist\\bin\\next", "start", "-p", "3100", "-H", "127.0.0.1"], {
+// DEMO_DEV=1: a dev server in its own build folder (.next-dev), for design work while another server serves .next.
+const dev = process.env.DEMO_DEV === "1";
+const app = spawn(process.execPath, [REPO + "\\node_modules\\next\\dist\\bin\\next", ...(dev ? ["dev", "--webpack"] : ["start"]), "-p", "3100", "-H", "127.0.0.1"], {
   cwd: REPO, stdio: "inherit",
   env: {
-    ...process.env, SUPABASE_ENV: "local", LOCAL_SUPABASE_URL: "http://127.0.0.1:54999", LOCAL_SUPABASE_ANON_KEY: "demo-anon-key", LOCAL_SUPABASE_SERVICE_ROLE_KEY: "demo-service-key",
+    ...process.env, ...(dev ? { NEXT_DIST_DIR: ".next-dev" } : {}), SUPABASE_ENV: "local", LOCAL_SUPABASE_URL: "http://127.0.0.1:54999", LOCAL_SUPABASE_ANON_KEY: "demo-anon-key", LOCAL_SUPABASE_SERVICE_ROLE_KEY: "demo-service-key",
     CLOUD_SUPABASE_URL: "http://127.0.0.1:9", CLOUD_SUPABASE_ANON_KEY: "x", CLOUD_SUPABASE_SERVICE_ROLE_KEY: "x",
     ...(fakeAi
       ? {

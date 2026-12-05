@@ -34,7 +34,7 @@ export function WeekProgress({ events }: { events: LearningEvent[] }) {
   const day = days[picked];
 
   return (
-    <section aria-labelledby="week-title" className="rounded-xl bg-lime-500 p-5 text-charcoal">
+    <section aria-labelledby="week-title" className="rounded-2xl border border-line bg-surface p-5 text-ink">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="text-lg font-semibold" id="week-title">Your week</h2>
         <p className="text-sm">
@@ -54,7 +54,7 @@ export function WeekProgress({ events }: { events: LearningEvent[] }) {
             type="button"
           >
             <span
-              className={`day-bar grid w-8 max-w-[80%] place-items-center rounded-full text-sm font-semibold ${item.events.length === 0 ? "bg-lime-600 group-aria-pressed:bg-forest-700" : "bg-forest-700 text-white group-aria-pressed:bg-charcoal"}`}
+              className={`day-bar grid w-8 max-w-[80%] place-items-center rounded-full text-sm font-semibold ${item.events.length === 0 ? "bg-mint-100 group-aria-pressed:bg-plant-500" : "bg-plant-600 text-white group-aria-pressed:bg-forest-700"}`}
               style={{ height: item.events.length === 0 ? 10 : Math.max(36, (item.events.length / most) * BAR_AREA) }}
             >
               {item.events.length || null}
@@ -64,7 +64,7 @@ export function WeekProgress({ events }: { events: LearningEvent[] }) {
         ))}
       </div>
 
-      <div aria-live="polite" className="mt-3 min-h-20 rounded-lg bg-white/60 px-4 py-3 text-sm">
+      <div aria-live="polite" className="mt-3 min-h-20 rounded-xl bg-surface-muted px-4 py-3 text-sm">
         <p className="font-semibold">{day.long}</p>
         {day.events.length === 0 ? (
           <p className="mt-1">{day.long === "Today" ? "Nothing yet. One lesson is enough to start." : "A rest day."}</p>

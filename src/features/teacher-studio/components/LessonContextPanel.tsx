@@ -169,7 +169,7 @@ function normalizeContext(raw: LessonContextV1 | null): NormalizedContext {
         firstString(levelRecord, ["label", "level", "band"]),
         firstString(levelRecord, ["description", "rationale", "summary", "note"]),
       ].filter((part): part is string => Boolean(part));
-      expectedLevel = parts.length > 0 ? parts.join(" — ") : null;
+      expectedLevel = parts.length > 0 ? parts.join(", ") : null;
     }
   }
 
@@ -384,7 +384,7 @@ function ProvenanceLine({ row }: { row: LessonContextRow }) {
       {row.provider && row.provider !== "mock" ? (
         <span>
           {row.provider}
-          {row.model ? ` · ${row.model}` : ""}
+          {row.model ? ` (${row.model})` : ""}
         </span>
       ) : null}
       {row.sourceHash ? (
@@ -425,7 +425,7 @@ export function LessonContextPanel({
         <div className="min-w-0">
           <p className="t-micro text-forest-700">Lesson intelligence</p>
           <h3 className="mt-1 text-base font-semibold leading-snug text-forest-800">
-            Private AI Lesson Context — Teacher Only
+            Private AI Lesson Context (Teacher Only)
           </h3>
           <p className="mt-1 max-w-[62ch] text-xs leading-5 text-ink-soft">
             Internal planning notes for your eyes only. Students never see this, and it is not part of the

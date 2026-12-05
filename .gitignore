@@ -17,6 +17,9 @@ __pycache__/
 
 # next.js
 /.next/
+/.next-dev/
+/.next-demo/
+/.hallmark/
 /out/
 
 # production

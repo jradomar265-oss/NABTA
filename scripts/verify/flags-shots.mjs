@@ -25,7 +25,7 @@ let page = await text();
 check("the headline says a student needs the teacher", page.includes("1 student needs your help"), page.slice(0, 200));
 check("the flag names the student, the class and the objective",
   /Waiting for you[\s\S]*Yousef[\s\S]*Grade 8 Science[\s\S]*Explain what a plant needs to make its own food\./.test(page));
-check("it shows the practice and when it began waiting", /Practice: 0 of \d+ right · waiting since \d/.test(page), page.match(/Practice:[^\n]*/)?.[0]);
+check("it shows the practice and when it began waiting", /Practice: 0 of \d+ right\s*waiting since \d/.test(page), page.match(/Practice:[^\n]*/)?.[0]);
 check("Adam (mastered on his own) is not flagged", !/Waiting for you[\s\S]*Adam/.test(page.split("Lessons")[0]));
 await t("document.querySelector('#flags')?.scrollIntoView()");
 await b.shot(OUT + "overview-flag.png");

@@ -12,9 +12,9 @@ export function TeacherFlags({ flags, nameOf }: { flags: TeacherFlag[]; nameOf: 
   if (flags.length === 0) return null;
   const students = new Set(flags.map((flag) => flag.studentId)).size;
   return (
-    <section aria-labelledby="flags-title" className="mt-5 rounded-xl border border-danger-700/25 bg-surface p-5 sm:p-6" id="flags">
-      <h2 className="text-lg font-semibold text-ink" id="flags-title">Waiting for you</h2>
-      <p className="mt-1 max-w-[68ch] text-sm leading-6 text-ink-muted">
+    <section aria-labelledby="flags-title" className="mt-6 rounded-2xl border border-danger-500/40 border-s-4 border-s-danger-500 bg-surface p-5 sm:p-6" id="flags">
+      <h2 className="text-lg font-semibold text-danger-700" id="flags-title">Waiting for you</h2>
+      <p className="mt-1 max-w-[68ch] text-sm leading-6 text-ink-soft">
         {students} student{students === 1 ? "" : "s"} missed both mastery checks on {flags.length === 1 ? "an objective" : `${flags.length} objectives`} in
         their own plan. Go through it with them, then mark it here. If they have another objective waiting, it starts then.
       </p>
@@ -22,13 +22,15 @@ export function TeacherFlags({ flags, nameOf }: { flags: TeacherFlag[]; nameOf: 
         {flags.map((flag) => (
           <li className="flex flex-wrap items-center justify-between gap-3 py-3" key={flag.stepId}>
             <div className="min-w-0 flex-1 basis-72">
-              <p className="text-sm font-semibold text-ink">
-                {nameOf(flag.studentId)} <span className="font-normal text-ink-muted">· {flag.classroomName}</span>
+              <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
+                <span className="text-base font-semibold text-ink">{nameOf(flag.studentId)}</span>
+                <span className="text-ink-muted">{flag.classroomName}</span>
               </p>
-              <p className="mt-0.5 text-sm leading-6 text-ink-soft">{flag.objectiveStatement}</p>
-              <p className="text-xs tabular-nums text-ink-muted">
-                {flag.lessonTitle ? `${flag.lessonTitle} · ` : ""}Practice: {flag.practiceRight} of {flag.practiceAnswers} right
-                {flag.flaggedAt ? ` · waiting since ${sinceDate(flag.flaggedAt)}` : ""}
+              <p className="mt-1 text-sm leading-6 text-ink">{flag.objectiveStatement}</p>
+              <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-ink-muted">
+                {flag.lessonTitle ? <span>{flag.lessonTitle}</span> : null}
+                <span>Practice: {flag.practiceRight} of {flag.practiceAnswers} right</span>
+                {flag.flaggedAt ? <span>waiting since {sinceDate(flag.flaggedAt)}</span> : null}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

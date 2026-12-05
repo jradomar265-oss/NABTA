@@ -47,7 +47,7 @@ export function LessonObjectivesPanel({
         <div>
           <h4 className="text-base font-semibold text-ink">Learning objectives</h4>
           <p className="text-xs text-ink-soft">
-            {objectives.length === 0 ? "Nothing generated yet." : `${objectives.length} total · ${approved} approved · students only see approved objectives`}
+            {objectives.length === 0 ? "Nothing generated yet." : `${objectives.length} total, ${approved} approved. Students only see approved objectives.`}
           </p>
         </div>
         <form action={analyzeLesson}>
@@ -65,11 +65,14 @@ export function LessonObjectivesPanel({
           className={`rounded-lg px-3 py-2 text-xs leading-5 ${lastRun.status === "failed" ? "bg-surface-muted text-ink-soft" : "bg-surface text-ink-soft"}`}
           role={lastRun.status === "failed" ? "alert" : "status"}
         >
-          Last run {lastRun.status} · {lastRun.provider}
-          {lastRun.model ? ` (${lastRun.model})` : ""} · {lastRun.duration_ms}ms · {lastRun.objective_count} objective
-          {lastRun.objective_count === 1 ? "" : "s"}
-          {lastRun.repaired ? " · repaired once" : ""}
-          {lastRun.error_message ? ` — ${lastRun.error_message}` : ""}
+          <span className="flex flex-wrap gap-x-3 tabular-nums">
+            <span>Last run {lastRun.status}</span>
+            <span>{lastRun.provider}{lastRun.model ? ` (${lastRun.model})` : ""}</span>
+            <span>{lastRun.duration_ms}ms</span>
+            <span>{lastRun.objective_count} objective{lastRun.objective_count === 1 ? "" : "s"}</span>
+            {lastRun.repaired ? <span>repaired once</span> : null}
+          </span>
+          {lastRun.error_message ? <span className="mt-1 block">{lastRun.error_message}</span> : null}
         </p>
       )}
 
@@ -83,7 +86,7 @@ export function LessonObjectivesPanel({
                   {objective.source === "ai" ? "AI draft" : "Teacher edit"}
                 </span>
                 {objective.approved && <span className="rounded-full bg-forest-700 px-3 py-1 text-xs font-medium text-white">Approved</span>}
-                {!objective.approved && <span className="rounded-full bg-gold-100 px-3 py-1 text-xs font-medium text-ink">Draft — hidden from students</span>}
+                {!objective.approved && <span className="rounded-full bg-gold-100 px-3 py-1 text-xs font-medium text-ink">Draft, hidden from students</span>}
               </div>
 
               {objective.evidence && (

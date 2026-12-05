@@ -37,8 +37,8 @@ const STATUS_STYLE: Record<AssessmentView["status"], string> = {
 };
 
 const STATUS_LABEL: Record<AssessmentView["status"], string> = {
-  draft: "Draft — hidden from students",
-  approved: "Approved — not published",
+  draft: "Draft, hidden from students",
+  approved: "Approved, not published",
   published: "Published to assigned classes",
 };
 
@@ -68,7 +68,7 @@ export function AssessmentPanel({
           <h4 className="text-base font-semibold text-ink">Challenges</h4>
           <p className="text-xs text-ink-soft">
             {assessment
-              ? `${assessment.questions.length} question${assessment.questions.length === 1 ? "" : "s"} · ${STATUS_LABEL[assessment.status]}`
+              ? `${assessment.questions.length} question${assessment.questions.length === 1 ? "" : "s"}, ${STATUS_LABEL[assessment.status]}`
               : "No challenge set yet."}
           </p>
         </div>

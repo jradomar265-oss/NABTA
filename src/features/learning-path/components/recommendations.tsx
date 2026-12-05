@@ -75,7 +75,7 @@ export function StudentRecommendations({
   error?: string;
 }) {
   return (
-    <section aria-labelledby="practice-suggestions" className="rounded-xl border border-line bg-surface p-5">
+    <section aria-labelledby="practice-suggestions" className="rounded-2xl border border-line bg-surface p-5">
       <h2 className="text-lg font-semibold text-ink" id="practice-suggestions">Practice for you</h2>
       {error ? (
         <p className="mt-2 text-sm leading-6 text-ink-muted">

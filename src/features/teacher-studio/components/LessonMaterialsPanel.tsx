@@ -42,7 +42,7 @@ export function LessonMaterialsPanel({ lessonId, material }: { lessonId: string;
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-ink">{material.original_filename}</p>
               <p className="mt-0.5 text-xs text-ink-muted">
-                {formatBytes(material.size_bytes)} · {material.extraction_status === "ready" ? "Text extracted" : "Extraction failed"}
+                {formatBytes(material.size_bytes)}, {material.extraction_status === "ready" ? "Text extracted" : "Extraction failed"}
               </p>
               {material.extraction_error ? <p className="mt-1 text-xs text-danger-700">{material.extraction_error}</p> : null}
             </div>

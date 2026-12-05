@@ -342,7 +342,7 @@ function Verdict({ view }: { view: InterventionView }) {
   if (!row || row.verdict === "not-comparable") {
     return (
       <p className="mt-3 text-xs font-semibold text-ink-muted">
-        Not comparable yet — {row?.reason ?? "one side has too little evidence."}
+        Not comparable yet: {row?.reason ?? "one side has too little evidence."}
       </p>
     );
   }

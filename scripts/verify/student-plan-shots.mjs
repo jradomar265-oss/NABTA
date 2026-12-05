@@ -60,7 +60,7 @@ page = await text();
 check("the step shows another way to see it", page.includes("Another way to see it") && page.includes("small kitchen"));
 check("the tip is written for Adam's own mistake", page.includes("A tip for you") && page.includes("Roots bring water and minerals"));
 check("the teacher's note and link are there", page.includes("Watch the class video before the practice.") && page.includes("Open the link from your teacher"));
-check("practice starts easy, and says when the check opens", /practice · easy/i.test(page) && page.includes("The mastery check opens once"), page.match(/practice[^\n]{0,30}/i)?.[0]);
+check("practice starts easy, and says when the check opens", /practice\s*easy/i.test(page) && page.includes("The mastery check opens once"), page.match(/practice[^\n]{0,30}/i)?.[0]);
 check("the page holds no answer before Adam answers", !(await t("document.documentElement.outerHTML")).includes("correct_index"));
 await b.shot(OUT + "step-desktop.png", { full: true });
 

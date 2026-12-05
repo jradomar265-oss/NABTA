@@ -63,13 +63,13 @@ export default async function ClassPlansPage({ params, searchParams }: { params:
   const [created, added] = (query.built ?? "").split(".").map(Number);
 
   return (
-    <section className="max-w-5xl">
+    <section className="max-w-6xl">
       <Link className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted underline-offset-4 hover:underline" href={`/teacher/classrooms/${classroomId}`}>
         <Icon name="arrow-left" size={16} />
         {classroom.name}
       </Link>
-      <h1 className="mt-1 text-3xl font-medium leading-tight text-ink sm:text-4xl">Individual plans</h1>
-      <p className="mt-1 max-w-[68ch] text-base leading-7 text-ink-muted">
+      <h1 className="s-title mt-1">Individual plans</h1>
+      <p className="mt-2 max-w-[68ch] text-base leading-7 text-ink-soft">
         Each student works on the objectives they have not mastered yet, weakest first and at most 3 at a time.
         Plans are built from the <Link className="text-plant-700 underline underline-offset-4" href={`/teacher/classrooms/${classroomId}/mastery`}>mastery map</Link> and
         the practice banks you approved. No AI runs here.
@@ -94,14 +94,17 @@ export default async function ClassPlansPage({ params, searchParams }: { params:
       </form>
 
       {waiting.length ? (
-        <section aria-labelledby="waiting" className="mt-6 rounded-xl border border-gold-300 bg-gold-50 p-5">
+        <section aria-labelledby="waiting" className="mt-8 rounded-2xl border border-gold-300 bg-gold-50 p-5 sm:p-6">
           <h2 className="t-section" id="waiting">Waiting for a practice bank</h2>
           <p className="mt-1 text-sm text-ink-soft">These objectives cannot go into plans until their bank is approved.</p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-4 divide-y divide-gold-300/60 border-t border-gold-300/60">
             {waiting.map((cell) => (
-              <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface px-4 py-3" key={cell.objectiveId}>
-                <span className="text-sm leading-6 text-ink">
-                  <span className="block text-xs text-ink-muted">{cell.lessonTitle} · {cell.students} student{cell.students === 1 ? "" : "s"}</span>
+              <li className="flex flex-wrap items-center justify-between gap-3 py-3" key={cell.objectiveId}>
+                <span className="min-w-0 flex-1 text-sm leading-6 text-ink">
+                  <span className="flex flex-wrap gap-x-3 text-sm text-ink-muted">
+                    <span>{cell.lessonTitle}</span>
+                    <span className="tabular-nums">{cell.students} student{cell.students === 1 ? "" : "s"}</span>
+                  </span>
                   {cell.objectiveStatement}
                 </span>
                 <Link className={buttonClasses("secondary", "sm")} href={`/teacher/banks/${cell.objectiveId}?from=${classroomId}`}>
@@ -116,51 +119,57 @@ export default async function ClassPlansPage({ params, searchParams }: { params:
       {!plans.ok ? (
         <Alert className="mt-6" tone="error">The plans could not be loaded. Try again in a moment.</Alert>
       ) : list.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-line bg-surface p-6">
+        <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
           <h2 className="t-section">No plans yet</h2>
           <p className="mt-1 max-w-[60ch] text-sm leading-6 text-ink-muted">
             A plan starts when a student has a gap or a developing objective whose practice bank you approved. Build the plans once banks are approved.
           </p>
         </div>
       ) : (
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        <ul className="mt-8 grid items-start gap-5 lg:grid-cols-2">
           {list.map((plan) => (
-            <li className="rounded-xl border border-line bg-surface p-5" key={plan.id}>
-              <h2 className="text-lg font-semibold text-ink">{nameOf(plan.studentId)}</h2>
-              <ol className="mt-3 space-y-3">
+            <li className="overflow-hidden rounded-2xl border border-line bg-surface" key={plan.id}>
+              <h2 className="border-b border-line px-5 py-4 text-lg font-semibold text-ink">{nameOf(plan.studentId)}</h2>
+              <ol className="divide-y divide-line">
                 {plan.steps.map((step) => (
-                  <li className="rounded-lg border border-line px-4 py-3" key={step.id}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded px-2 py-0.5 text-xs font-semibold ${STEP_STYLE[step.status]}`}>{STEP_LABEL[step.status]}</span>
-                      <span className="text-xs text-ink-muted">
-                        Started {step.startStatus === "gap" ? "with a gap" : "developing"} at {step.startAccuracy}% · {step.lessonTitle}
-                      </span>
+                  <li className={`px-5 py-4 ${step.status === "needs_teacher" ? "border-s-4 border-s-danger-500 bg-danger-50/60" : ""}`} key={step.id}>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${STEP_STYLE[step.status]}`}>{STEP_LABEL[step.status]}</span>
+                      <span className="text-sm text-ink-muted">{step.lessonTitle}</span>
                     </div>
-                    <p className="mt-1.5 text-sm font-medium leading-6 text-ink">{step.objectiveStatement}</p>
-                    {step.misconception ? (
-                      <p className="mt-1 text-xs leading-5 text-ink-soft"><span className="font-semibold">Their mistake:</span> {step.misconception}</p>
-                    ) : null}
-                    {step.hint ? (
-                      <p className="mt-1 text-xs leading-5 text-ink-soft"><span className="font-semibold">Hint they get:</span> {step.hint}</p>
+                    <p className="mt-2 text-base font-medium leading-6 text-ink">{step.objectiveStatement}</p>
+                    <p className="mt-1 text-sm tabular-nums text-ink-muted">
+                      Started {step.startStatus === "gap" ? "with a gap" : "developing"} at {step.startAccuracy}%
+                    </p>
+                    {step.misconception || step.hint ? (
+                      <dl className="mt-3 grid gap-1.5 text-sm leading-6 text-ink-soft">
+                        {step.misconception ? (
+                          <div><dt className="inline font-semibold text-ink">Their mistake:</dt> <dd className="inline">{step.misconception}</dd></div>
+                        ) : null}
+                        {step.hint ? (
+                          <div><dt className="inline font-semibold text-ink">Hint they get:</dt> <dd className="inline">{step.hint}</dd></div>
+                        ) : null}
+                      </dl>
                     ) : null}
                     {step.status !== "queued" ? (
-                      <p className="mt-1 text-xs tabular-nums leading-5 text-ink-muted">
-                        Practice: {step.practiceAnswers ? `${step.practiceRight} of ${step.practiceAnswers} right` : "not started"}
-                        {" · "}
-                        {step.status === "mastered"
-                          ? step.resolvedAt ? "mastered after going through it with you" : `mastered in check round ${step.checkRounds}`
-                          : step.status === "needs_teacher"
-                            ? "missed both mastery checks"
-                            : step.checkRounds
-                              ? "missed check round 1"
-                              : "no check yet"}
+                      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-ink-muted">
+                        <span>Practice: {step.practiceAnswers ? `${step.practiceRight} of ${step.practiceAnswers} right` : "not started"}</span>
+                        <span>
+                          {step.status === "mastered"
+                            ? step.resolvedAt ? "mastered after going through it with you" : `mastered in check round ${step.checkRounds}`
+                            : step.status === "needs_teacher"
+                              ? "missed both mastery checks"
+                              : step.checkRounds
+                                ? "missed check round 1"
+                                : "no check yet"}
+                        </span>
                       </p>
                     ) : null}
                     {step.status === "needs_teacher" ? (
-                      <form action={resolvePlanStep} className="mt-3 rounded-lg bg-danger-700/5 px-3 py-3">
+                      <form action={resolvePlanStep} className="mt-4">
                         <input name="stepId" type="hidden" value={step.id} />
                         <input name="classroomId" type="hidden" value={classroomId} />
-                        <p className="text-xs leading-5 text-ink-soft">
+                        <p className="text-sm font-medium leading-6 text-danger-700">
                           Waiting for you{step.flaggedAt ? ` since ${sinceDate(step.flaggedAt)}` : ""}. Go through it together, then mark it here.
                         </p>
                         <PendingSubmitButton className={buttonClasses("secondary", "sm", "mt-2")} pendingLabel="Saving…">

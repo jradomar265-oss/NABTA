@@ -79,11 +79,16 @@ function nextStep(objectives: LessonObjective[], assessment: AssessmentView | un
 const CHALLENGE_STATUS: Record<string, string> = { draft: "Challenge in draft", approved: "Challenge approved", published: "Challenge published" };
 const FIELD = "mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-surface px-4 text-base font-normal";
 
-function Panel({ title, note, open, children }: { title: string; note: string; open?: boolean; children: React.ReactNode }) {
+function Panel({ title, note, current, children }: { title: string; note: string; current?: boolean; children: React.ReactNode }) {
+  // Closed by default so the overview stays short; the panel holding the next step is marked instead of opened.
   return (
-    <details className="border-t border-line" open={open}>
-      <summary className="flex min-h-13 cursor-pointer items-center justify-between gap-3 text-sm">
-        <span className="font-medium text-ink">{title}</span>
+    <details className="group/panel border-t border-line">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 text-sm [&::-webkit-details-marker]:hidden">
+        <span className={`flex items-center gap-2 font-medium ${current ? "text-plant-700" : "text-ink"}`}>
+          <Icon className="shrink-0 text-ink-muted transition-transform motion-reduce:transition-none group-open/panel:rotate-90 rtl:group-open/panel:-rotate-90" name="chevron" size={16} />
+          {title}
+          {current ? <span aria-hidden className="size-2 rounded-full bg-gold-500" /> : null}
+        </span>
         <span className="text-ink-muted">{note}</span>
       </summary>
       <div className="pb-4">{children}</div>
@@ -309,7 +314,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
   return <section>
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">{headline}</h1>
+        <h1 className="s-title">{headline}</h1>
         <p className="mt-1 text-base text-ink-muted">
           {snapshot.students.length} student{snapshot.students.length === 1 ? "" : "s"} in {rooms.length} class{rooms.length === 1 ? "" : "es"}
         </p>
@@ -338,7 +343,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
             const contexts = contextByLesson.get(lesson.id) ?? [];
             return <details className="group/lesson" key={lesson.id} open={lesson.id === waiting[0]?.lesson.id}>
               <summary className="flex min-h-20 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 py-4 [&::-webkit-details-marker]:hidden">
-                <Icon className="shrink-0 text-ink-muted transition-transform group-open/lesson:rotate-90 rtl:group-open/lesson:-rotate-90" name="chevron" size={20} />
+                <Icon className="shrink-0 text-ink-muted transition-transform motion-reduce:transition-none group-open/lesson:rotate-90 rtl:group-open/lesson:-rotate-90" name="chevron" size={20} />
                 <span className="min-w-0 flex-1 basis-48">
                   <span className="block text-base font-semibold text-ink">{lesson.title}</span>
                   <span className="block text-sm text-ink-muted">
@@ -362,10 +367,10 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
                     {assigned.length > 0 ? <span className="w-full text-sm text-ink-muted">Now with {assigned.map((classroom) => classroom.name).join(", ")}</span> : null}
                   </form>
                 )}
-                <Panel note={objectives.length === 0 ? "None yet" : `${approved} of ${objectives.length} approved`} open={step.panel === "objectives"} title="Learning objectives">
+                <Panel note={objectives.length === 0 ? "None yet" : `${approved} of ${objectives.length} approved`} current={step.panel === "objectives"} title="Learning objectives">
                   <LessonObjectivesPanel lessonId={lesson.id} lastRun={lastRunByLesson.get(lesson.id) ?? null} objectives={objectives} setup={setup} />
                 </Panel>
-                <Panel note={assessment ? `${assessment.questions.length} questions` : "Not created"} open={step.panel === "challenge"} title="Challenge">
+                <Panel note={assessment ? `${assessment.questions.length} questions` : "Not created"} current={step.panel === "challenge"} title="Challenge">
                   <AssessmentPanel approvedObjectiveCount={approved} assessment={assessment ?? null} lessonId={lesson.id} objectiveStatements={objectiveStatements} setup={challengeSetup} />
                 </Panel>
                 <Panel note={materialByLesson.get(lesson.id) ? "Uploaded" : "None"} title="Supporting material">

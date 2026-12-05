@@ -7,45 +7,47 @@ import { submitMasteryCheck, type CheckResult } from "@/app/actions/student-plan
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import type { CheckQuestion } from "@/lib/learning/my-plan";
 
+const KEYS = ["A", "B", "C", "D", "E", "F"];
+
 /** The mastery check: 3 new questions, sent together, graded on the server. */
 export function CheckCard({ stepId, round, questions }: { stepId: string; round: number; questions: CheckQuestion[] }) {
   const [result, action] = useActionState<CheckResult, FormData>(submitMasteryCheck, null);
   const done = result?.ok ? result : null;
 
   return (
-    <form action={action} className="rounded-2xl border border-line bg-surface p-5">
+    <form action={action} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <input name="stepId" type="hidden" value={stepId} />
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Mastery check · round {round} of 2</p>
-      <p className="mt-1 text-sm leading-6 text-ink-soft">
+      <p className="flex items-center gap-2 text-sm">
+        <span className="font-semibold text-ink">Mastery check</span>
+        <span className="rounded-md bg-surface-muted px-2 py-0.5 font-medium text-ink-soft">Round {round} of 2</span>
+      </p>
+      <p className="mt-2 max-w-[60ch] text-sm leading-6 text-ink-soft">
         3 questions you have not seen. Get all 3 right and this objective is mastered. No hints here: show what you can do.
       </p>
 
-      <ol className="mt-4 space-y-5">
+      <ol className="mt-6 grid gap-8">
         {questions.map((question, number) => {
           const graded = done?.results.find((item) => item.questionId === question.questionId);
           return (
             <li key={question.questionId}>
               <input name="questionId" type="hidden" value={question.questionId} />
               <fieldset disabled={Boolean(done)}>
-                <legend className="text-base font-medium leading-7 text-ink">{number + 1}. {question.prompt}</legend>
-                <div className="mt-2 grid gap-2">
+                <legend className="text-lg font-medium leading-8 text-ink">{number + 1}. {question.prompt}</legend>
+                <div className="mt-3 grid gap-3">
                   {question.options.map((option, index) => {
                     const state = graded
-                      ? index === graded.correctIndex
-                        ? "border-plant-500 bg-plant-50 text-plant-700"
-                        : index === graded.choice
-                          ? "border-danger-500 bg-danger-50 text-danger-700"
-                          : "border-line opacity-70"
-                      : "border-line hover:bg-surface-muted has-[:checked]:border-plant-500 has-[:checked]:bg-plant-50";
+                      ? index === graded.correctIndex ? "right" : index === graded.choice ? "wrong" : "other"
+                      : undefined;
                     return (
-                      <label className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 text-sm ${state}`} key={index}>
-                        <input className="size-4 accent-plant-600" name={`choice-${question.questionId}`} required type="radio" value={index} />
+                      <label className="answer" data-graded={state} key={index}>
+                        <input className="sr-only" name={`choice-${question.questionId}`} required type="radio" value={index} />
+                        <span aria-hidden className="answer-key">{KEYS[index]}</span>
                         <span>{option}</span>
                       </label>
                     );
                   })}
                 </div>
-                {graded ? <p className="mt-2 text-sm leading-6 text-ink-soft">{graded.correct ? "Right. " : "Not this one. "}{graded.explanation}</p> : null}
+                {graded ? <p className="mt-3 text-sm leading-6 text-ink-soft">{graded.correct ? "Right. " : "Not this one. "}{graded.explanation}</p> : null}
               </fieldset>
             </li>
           );
@@ -53,11 +55,11 @@ export function CheckCard({ stepId, round, questions }: { stepId: string; round:
       </ol>
 
       {!done ? (
-        <PendingSubmitButton className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700" pendingLabel="Checking…">
+        <PendingSubmitButton className="pop mt-8" pendingLabel="Checking…">
           Send my answers
         </PendingSubmitButton>
       ) : (
-        <div aria-live="polite" className={`mt-5 rounded-xl px-4 py-3 ${done.passed ? "bg-plant-50 text-plant-700" : "bg-gold-50 text-gold-700"}`}>
+        <div aria-live="polite" className={`mt-8 rounded-xl px-4 py-4 ${done.passed ? "bg-plant-50 text-plant-700" : "bg-gold-50 text-gold-700"}`}>
           <p className="text-base font-semibold">
             {done.passed
               ? "Mastered. Well done."

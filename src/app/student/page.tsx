@@ -151,7 +151,7 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
 
   return (
     <section>
-      <h1 className="text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">Ready to grow, {profile.display_name}?</h1>
+      <h1 className="s-title">Ready to grow, {profile.display_name}?</h1>
 
       {params.error ? <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}</p> : null}
       {params.recommendationError ? <p className="mt-4 rounded-lg bg-gold-50 px-4 py-3 text-sm text-gold-700" role="alert">{params.recommendationError}</p> : null}
@@ -176,7 +176,7 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             <WeekProgress events={events} />
             {quests.length > 0 ? (
-              <section aria-labelledby="lessons" className="rounded-xl border border-line bg-surface p-5">
+              <section aria-labelledby="lessons" className="rounded-2xl border border-line bg-surface p-5">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold text-ink" id="lessons">All your lessons</h2>
                   <Link className="inline-flex min-h-11 items-center text-sm font-medium text-plant-700 underline-offset-4 hover:underline" href="/student/chapters">See chapters</Link>
@@ -213,7 +213,7 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
         </div>
 
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <Link className="press block rounded-xl border border-line bg-surface p-5" href="/student/profile">
+          <Link className="press block rounded-2xl border border-line bg-surface p-5" href="/student/profile">
             <p className="flex items-baseline justify-between gap-3">
               <span className="text-lg font-semibold text-ink">Level {profile.level}</span>
               <span className="text-sm text-ink-muted">{progress.needed - progress.current} XP to go</span>
@@ -225,20 +225,20 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
           </Link>
 
           {competition ? (
-            <Link className="press block rounded-xl bg-coral-500 p-5 text-charcoal" href="/student/competitions">
-              <p className="text-sm">Class competition, open now</p>
+            <Link className="press block rounded-2xl border border-line border-s-4 border-s-coral-500 bg-surface p-5 text-ink" href="/student/competitions">
+              <p className="text-sm text-ink-muted">Class competition, open now</p>
               <p className="mt-1 text-xl font-semibold">{competition.title}</p>
-              <p className="mt-4 flex items-center justify-between gap-3 text-sm">
+              <p className="mt-4 flex items-center justify-between gap-3 text-sm text-ink-soft">
                 <span>Closes {new Date(competition.closes_at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}</span>
                 <Icon name="arrow-right" size={20} />
               </p>
             </Link>
           ) : null}
 
-          <div className="rounded-xl bg-violet-100 p-5 text-ink">
+          <div className="rounded-2xl border border-line bg-surface p-5 text-ink">
             <h2 className="text-lg font-semibold">Stuck? Ask your buddy</h2>
             <p className="mt-1 text-sm text-ink-soft">It explains your lesson and gives hints. It never hands over answers.</p>
-            <Link className="press mt-4 flex min-h-12 items-center justify-between gap-3 rounded-full bg-surface ps-5 pe-1 text-sm text-ink-soft" href="/student/buddy">
+            <Link className="press mt-4 flex min-h-12 items-center justify-between gap-3 rounded-full bg-surface-muted ps-5 pe-1 text-sm text-ink-soft" href="/student/buddy">
               Ask a question
               <span className="grid size-10 place-items-center rounded-full bg-violet-500 text-charcoal"><Icon name="arrow-right" size={20} /></span>
             </Link>
