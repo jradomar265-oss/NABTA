@@ -1,4 +1,6 @@
-import { cancelSubscription, keepSubscription, openBillingPortal, openInvoice } from "@/app/actions/billing";
+import Link from "next/link";
+
+import { keepSubscription, openBillingPortal, openInvoice } from "@/app/actions/billing";
 import { Alert } from "@/components/ui";
 import { Icon } from "@/components/ui/icon";
 import { NoSchool, SchoolFrame } from "@/features/schools/school-frame";
@@ -127,16 +129,10 @@ export default async function SchoolSubscriptionPage({ searchParams }: { searchP
       ) : null}
 
       {isOwner && billing.ok && sub && live && sub.scheduled_action !== "cancel" ? (
-        <details className="group rounded-xl border border-line bg-surface p-5 sm:px-6">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-medium text-ink">
-            Cancel the subscription
-            <Icon className="text-ink-muted transition-transform group-open:rotate-90" name="chevron" size={16} />
-          </summary>
-          <p className="mt-3 max-w-[60ch] text-sm leading-6 text-ink-soft">
-            Nothing changes until {sub.current_period_end ? day(sub.current_period_end) : "the end of the paid period"}. After that, members keep their access to what exists, but nobody new can be added and the plan&apos;s features stop. You can undo this until then.
-          </p>
-          <form action={cancelSubscription} className="mt-4">{hidden}<button className="min-h-11 rounded-full border border-danger-700 px-5 text-sm font-semibold text-danger-700 hover:bg-danger-700 hover:text-white" type="submit">Cancel at the end of the period</button></form>
-        </details>
+        <p className="text-sm text-ink-muted">
+          To cancel, go to{" "}
+          <Link className="underline underline-offset-4 hover:text-ink" href={`/school/settings/cancel?school=${schoolId}`}>Settings</Link>.
+        </p>
       ) : null}
 
       {billing.ok ? (

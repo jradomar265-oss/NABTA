@@ -86,7 +86,9 @@ export function challengeSystemPrompt(context?: EducationContext | null): string
   "- Give every question a `difficulty` of easy, medium or hard.",
   "- If a difficulty mix, a question type mix or an exact question count is supplied, follow it.",
   "- Never reuse a prompt that is listed as already used.",
-  'Return JSON only: {"questions": [{"prompt": string, "kind": "multiple_choice"|"true_false", "explanation": string, "options": string[], "correctIndex": number, "objectiveId": string, "difficulty": "easy"|"medium"|"hard"}]}',
+  "- Every wrong option must come from a real misunderstanding a student could have about this objective, not from a random value.",
+  "- `misconceptions` has one entry per option, in the same order: for each wrong option, one short sentence (under 160 characters) naming the misunderstanding that leads a student to choose it; for the correct option, an empty string \"\". It is shown to the teacher only.",
+  'Return JSON only: {"questions": [{"prompt": string, "kind": "multiple_choice"|"true_false", "explanation": string, "options": string[], "correctIndex": number, "objectiveId": string, "difficulty": "easy"|"medium"|"hard", "misconceptions": string[]}]}',
 ].join("\n"); }
 
 export function challengeUserPrompt(
@@ -106,6 +108,12 @@ export function challengeUserPrompt(
   const requirements = input.requirements ?? {};
   const asks: string[] = [];
   if (requirements.questionCount) asks.push(`Produce exactly ${requirements.questionCount} questions.`);
+  if (requirements.perObjective && requirements.perObjective > 1) {
+    asks.push(
+      `This is a diagnostic check: write exactly ${requirements.perObjective} questions for every approved objective, ` +
+        "rising in difficulty (easy, then medium, then hard), each testing the objective in a different way, so one lucky or unlucky answer does not decide a student's result.",
+    );
+  }
   if (requirements.difficultyMix) {
     asks.push(
       `Use this difficulty mix: ${Object.entries(requirements.difficultyMix)

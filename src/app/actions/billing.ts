@@ -7,6 +7,7 @@ import { z } from "zod";
 import { readPaddleConfig, type PaddleConfig } from "@/lib/billing/config";
 import { paddle, PaddleError, type PaddleSubscription, type PaddleTransaction } from "@/lib/billing/paddle-api";
 import { requireActionRole } from "@/lib/auth/action-role";
+import { CANCEL_REASON_IDS } from "@/lib/billing/cancel-reasons";
 import { canChangeTo, findPlan, type BillingPeriod, type PlanId } from "@/lib/plans";
 
 const schoolOnly = z.object({ schoolId: z.string().uuid() });
@@ -163,11 +164,31 @@ export async function checkoutStatus(schoolId: string): Promise<{ active: boolea
 }
 
 export async function cancelSubscription(formData: FormData) {
-  const parsed = schoolOnly.safeParse({ schoolId: formData.get("schoolId") });
   const schoolId = String(formData.get("schoolId") ?? "");
-  if (!parsed.success) return back(schoolId, "That request was incomplete.", "error");
+  const parsed = z.object({
+    schoolId: z.string().uuid(),
+    reason: z.enum(CANCEL_REASON_IDS),
+    confirmName: z.string().trim().min(1).max(160),
+    understood: z.literal("yes"),
+  }).safeParse({
+    schoolId,
+    reason: formData.get("reason"),
+    confirmName: formData.get("confirmName"),
+    understood: formData.get("understood"),
+  });
+  const retry = (message: string): never => {
+    const reason = encodeURIComponent(String(formData.get("reason") ?? ""));
+    redirect(`/school/settings/cancel?school=${encodeURIComponent(schoolId)}&step=3&reason=${reason}&error=${encodeURIComponent(message)}`);
+  };
+  if (!parsed.success) return retry("Type the school name and tick the box to confirm.");
   const owner = await ownerOf(schoolId);
   if (!owner) return back(schoolId, "Only the school's owner can cancel.", "error");
+
+  const { data: school } = await owner.supabase.from("schools").select("name").eq("id", schoolId).maybeSingle();
+  if (!school || parsed.data.confirmName.toLocaleLowerCase() !== String(school.name).trim().toLocaleLowerCase()) {
+    return retry("The name you typed does not match the school name.");
+  }
+
   const paddleConfig = config();
   const current = await currentSubscription(owner.supabase, schoolId);
   if (!paddleConfig || !current || current.status === "canceled") return back(schoolId, "There is no subscription to cancel.", "error");
@@ -175,9 +196,10 @@ export async function cancelSubscription(formData: FormData) {
   try {
     await paddle(paddleConfig, "POST", `/subscriptions/${current.paddle_subscription_id}/cancel`, { effective_from: "next_billing_period" });
   } catch (error) {
-    return back(schoolId, error instanceof PaddleError ? `Paddle refused the cancellation (${error.code}).` : "The cancellation could not be sent.", "error");
+    return retry(error instanceof PaddleError ? `Paddle refused the cancellation (${error.code}).` : "The cancellation could not be sent.");
   }
-  return back(schoolId, "Cancellation sent. The plan stays active until the end of the paid period.");
+  revalidatePath("/school/settings");
+  redirect(`/school/settings?school=${encodeURIComponent(schoolId)}&notice=${encodeURIComponent("The subscription is cancelled. The plan stays active until the end of the paid period, and you can undo this here until then.")}`);
 }
 
 /** Removes a scheduled cancellation, so the subscription renews as before. */
@@ -193,6 +215,10 @@ export async function keepSubscription(formData: FormData) {
     await paddle(paddleConfig, "PATCH", `/subscriptions/${current.paddle_subscription_id}`, { scheduled_change: null });
   } catch {
     return back(schoolId, "Paddle did not accept the change. Try again.", "error");
+  }
+  if (formData.get("from") === "settings") {
+    revalidatePath("/school/settings");
+    redirect(`/school/settings?school=${encodeURIComponent(schoolId)}&notice=${encodeURIComponent("The subscription will renew as before.")}`);
   }
   return back(schoolId, "The subscription will renew as before.");
 }

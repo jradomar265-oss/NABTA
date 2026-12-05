@@ -112,10 +112,16 @@ export async function updateQuestion(formData: FormData) {
 
   const { data: question } = await supabase
     .from("questions")
-    .select("id, assessment_id")
+    .select("id, assessment_id, options")
     .eq("id", data.questionId)
     .maybeSingle();
   if (!question) teacherError(returnTo, "That question could not be found.");
+  const before = (question.options ?? []) as string[];
+  const { data: oldKey } = await supabase.from("answer_keys").select("correct_index").eq("question_id", question.id).maybeSingle();
+  const optionsChanged =
+    before.length !== data.options.length ||
+    before.some((option, index) => option !== data.options[index]) ||
+    oldKey?.correct_index !== data.correctIndex;
 
   const { error: updateError } = await supabase
     .from("questions")
@@ -126,7 +132,13 @@ export async function updateQuestion(formData: FormData) {
   const { error: keyError } = await supabase
     .from("answer_keys")
     .upsert(
-      { question_id: question.id, correct_index: data.correctIndex, explanation: data.explanation },
+      {
+        question_id: question.id,
+        correct_index: data.correctIndex,
+        explanation: data.explanation,
+        // The notes follow option positions; new options make them wrong, so they are dropped.
+        ...(optionsChanged ? { option_misconceptions: null } : {}),
+      },
       { onConflict: "question_id" },
     );
   if (keyError) teacherError(returnTo, "The answer key could not be saved. Please try again.");

@@ -34,11 +34,12 @@ export function DifficultyAdaptationPanel({
   }
 
   const proposals = lessons.map((lesson) => {
-    const questionCount = Math.max(4, lesson.approvedObjectiveCount);
+    // Same count the generator uses: 3 questions per approved objective.
+    const questionCount = lesson.approvedObjectiveCount * 3;
     if (lesson.approvedObjectiveCount === 0) {
       return { lesson, result: { ok: false as const, reason: "Approve at least one objective for this lesson first." } };
     }
-    if (questionCount > 8) {
+    if (lesson.approvedObjectiveCount > 8) {
       return { lesson, result: { ok: false as const, reason: "More than 8 approved objectives cannot be covered in one challenge." } };
     }
     return {

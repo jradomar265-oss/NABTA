@@ -33,6 +33,7 @@ export function ClassroomHeader({
           {meta ? <p className="mt-1 text-base text-ink-muted">{meta}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link className={ACTION} href={`/teacher/classrooms/${classroomId}/mastery`}>Mastery map</Link>
           <Link className={ACTION} href={"/teacher/analytics?classroom=" + classroomId}>Analytics</Link>
           {leads ? <Link className={ACTION} href={`/teacher/classrooms/${classroomId}/competitions`}>Competitions</Link> : null}
         </div>

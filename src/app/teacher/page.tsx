@@ -120,11 +120,11 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     ? await supabase.from("assessments").select("id, lesson_id, title, status").eq("teacher_id", user.id)
     : { data: [] };
   const { data: questionRows } = user && supabase
-    ? await supabase.from("questions").select("id, assessment_id, position, kind, prompt, options, objective_id").order("position", { ascending: true })
+    ? await supabase.from("questions").select("id, assessment_id, position, kind, prompt, options, objective_id, difficulty").order("position", { ascending: true })
     : { data: [] };
   // Teacher-only read: students have no policy on answer_keys.
   const { data: keyRows } = user && supabase
-    ? await supabase.from("answer_keys").select("question_id, correct_index, explanation")
+    ? await supabase.from("answer_keys").select("question_id, correct_index, explanation, option_misconceptions")
     : { data: [] };
   const { data: contextRows } = user && supabase
     ? await supabase
@@ -220,6 +220,8 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
       correctIndex: key?.correct_index ?? 0,
       explanation: key?.explanation ?? "",
       objectiveId: row.objective_id,
+      difficulty: row.difficulty ?? null,
+      misconceptions: (key?.option_misconceptions as string[] | null | undefined) ?? null,
     });
     questionsByAssessment.set(row.assessment_id, list);
   }

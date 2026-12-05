@@ -41,13 +41,17 @@ export async function seedDemo(db) {
     await q("insert into public.classroom_memberships(classroom_id,student_id) values ($1,$2) on conflict do nothing", [c, P[who][0]]);
   }
 
+  // Each question: prompt, options, correct index, and per option what choosing it reveals ("" = correct).
   const LESSONS = [
     ["How plants make food", "Photosynthesis lets a plant turn sunlight, water and carbon dioxide into sugar and oxygen. It happens in the leaves, inside chloroplasts. Chlorophyll is the green pigment that captures the light.",
       "Explain what a plant needs to make its own food.",
-      [["Which gas does a plant take in to make food?", ["Carbon dioxide", "Oxygen", "Nitrogen"], 0], ["Where does photosynthesis mostly happen?", ["In the leaves", "In the roots", "In the seeds"], 0], ["What captures the light?", ["Soil", "Chlorophyll", "Water"], 1]]],
+      [["Which gas does a plant take in to make food?", ["Carbon dioxide", "Oxygen", "Nitrogen"], 0, ["", "Mixes up what a plant takes in with what it gives out.", "Thinks any gas in the air feeds the plant."]],
+       ["Where does photosynthesis mostly happen?", ["In the leaves", "In the roots", "In the seeds"], 0, ["", "Thinks a plant gets its food from the soil through its roots.", "Confuses where food is made with where it is stored."]],
+       ["What captures the light?", ["Soil", "Chlorophyll", "Water"], 1, ["Thinks a plant gets its food from the soil through its roots.", "", "Thinks a plant gets its food from the soil through its roots."]]]],
     ["Life in the soil", "Healthy soil is full of living things. Worms open air spaces, and bacteria and fungi break down dead leaves into nutrients that roots can take up.",
       "Describe how living things keep soil healthy.",
-      [["What do worms do for soil?", ["Open air spaces", "Block the water", "Remove nutrients"], 0], ["Fungi break down dead leaves.", ["True", "False"], 0]]],
+      [["What do worms do for soil?", ["Open air spaces", "Block the water", "Remove nutrients"], 0, ["", "Sees worms as harmful to soil.", "Thinks living things only take from the soil."]],
+       ["Fungi break down dead leaves.", ["True", "False"], 0, ["", "Does not see decomposers as part of the soil's life."]]]],
   ];
   let k = 300;
   const made = [];
@@ -58,10 +62,10 @@ export async function seedDemo(db) {
     await q("insert into public.lesson_assignments(id,lesson_id,classroom_id,due_at) values ($1,$2,$3,now()+interval '7 days')", [assignment, lesson, DEMO_CLASS]);
     await q("insert into public.assessments(id,lesson_id,teacher_id,title,kind,status,approved_at,published_at) values ($1,$2,$3,$4,'challenge','published',now(),now())", [assess, lesson, P.teacher[0], title]);
     const qs = [];
-    for (const [i, [prompt, options, correct]] of questions.entries()) {
+    for (const [i, [prompt, options, correct, notes]] of questions.entries()) {
       const qid = id(k++); qs.push([qid, options.length, correct]);
-      await q("insert into public.questions(id,assessment_id,position,kind,prompt,options,objective_id) values ($1,$2,$3,$4,$5,$6,$7)", [qid, assess, i, options.length === 2 ? "true_false" : "multiple_choice", prompt, options, obj]);
-      await q("insert into public.answer_keys(question_id,correct_index,explanation) values ($1,$2,'Look back at the lesson.')", [qid, correct]);
+      await q("insert into public.questions(id,assessment_id,position,kind,prompt,options,objective_id,difficulty) values ($1,$2,$3,$4,$5,$6,$7,$8)", [qid, assess, i, options.length === 2 ? "true_false" : "multiple_choice", prompt, options, obj, ["easy", "medium", "hard"][i % 3]]);
+      await q("insert into public.answer_keys(question_id,correct_index,explanation,option_misconceptions) values ($1,$2,'Look back at the lesson.',$3)", [qid, correct, notes]);
     }
     made.push({ assignment, assess, qs });
   }

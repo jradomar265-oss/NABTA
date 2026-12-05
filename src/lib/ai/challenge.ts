@@ -16,6 +16,11 @@ export type ChallengeRequirements = {
   avoidPrompts?: string[];
   /** The misunderstanding this practice should address, taken from class results. */
   focus?: string;
+  /**
+   * Diagnostic mode: aim for this many questions on every objective, so each student's
+   * mastery of each objective rests on more than one answer.
+   */
+  perObjective?: number;
 };
 
 export type GeneratedQuestion = {
@@ -26,6 +31,8 @@ export type GeneratedQuestion = {
   explanation: string;
   objectiveId: string;
   difficulty: Difficulty;
+  /** Per option, the misunderstanding that leads a student to choose it; "" for the correct one. */
+  misconceptions?: string[];
 };
 
 export type GeneratedChallenge = { questions: GeneratedQuestion[] };
@@ -80,10 +87,20 @@ const questionSchema = z
     explanation: z.string().trim().min(10).max(600),
     objectiveId: z.string().uuid(),
     difficulty: z.enum(["easy", "medium", "hard"]),
+    misconceptions: z.array(z.string().trim().max(200)).max(6).optional(),
   })
   .superRefine((question, ctx) => {
     if (question.correctIndex >= question.options.length) {
       ctx.addIssue({ code: "custom", message: "correctIndex points past the last option" });
+    }
+    if (question.misconceptions) {
+      if (question.misconceptions.length !== question.options.length) {
+        ctx.addIssue({ code: "custom", message: "misconceptions must have one entry per option" });
+      } else if (question.misconceptions[question.correctIndex] !== "") {
+        ctx.addIssue({ code: "custom", message: "the correct option's misconception must be an empty string" });
+      } else if (question.misconceptions.some((note, index) => index !== question.correctIndex && note.length < 5)) {
+        ctx.addIssue({ code: "custom", message: "every wrong option needs a short misconception" });
+      }
     }
     const normalised = question.options.map((option) => option.trim().toLowerCase());
     if (new Set(normalised).size !== normalised.length) {
@@ -125,7 +142,8 @@ function normalisePromptForComparison(prompt: string): string {
 const CONTACT = /https?:\/\/|www\.|[\w.-]+@[\w-]+\.\w|\b[a-z0-9-]{2,}\.(com|net|org|info|app|site|online|link|xyz|ae|sa|example)\b/i;
 
 const challengeSchema = z.object({
-  questions: z.array(questionSchema).min(1, "no questions were produced").max(8),
+  // Diagnostic challenges hold up to 3 questions for each of at most 8 objectives.
+  questions: z.array(questionSchema).min(1, "no questions were produced").max(24),
 });
 
 export type ParsedChallenge = z.infer<typeof challengeSchema>;
@@ -143,7 +161,20 @@ export type ChallengeValidationOptions = {
   requireAllObjectives?: boolean;
   /** Exact expected counts; when supplied, generated labels must match. */
   requiredDifficultyMix?: Partial<Record<Difficulty, number>>;
+  /** Every allowed objective must have at least this many questions. */
+  minPerObjective?: number;
 };
+
+/** Objective ids with fewer than `min` questions, in required order. */
+export function thinObjectiveIds(
+  questions: Pick<GeneratedQuestion, "objectiveId">[],
+  requiredObjectiveIds: string[],
+  min: number,
+): string[] {
+  const counts = new Map<string, number>();
+  for (const question of questions) counts.set(question.objectiveId, (counts.get(question.objectiveId) ?? 0) + 1);
+  return requiredObjectiveIds.filter((objectiveId) => (counts.get(objectiveId) ?? 0) < min);
+}
 
 /** Objective ids that have no question, in required order. */
 export function missingObjectiveIds(
@@ -229,6 +260,15 @@ export function parseChallenge(
       return {
         ok: false,
         reason: `the difficulty mix did not match the approved mix (expected ${expected.easy} easy/${expected.medium} medium/${expected.hard} hard; got ${actual.easy}/${actual.medium}/${actual.hard})`,
+      };
+    }
+  }
+  if (options.minPerObjective && options.minPerObjective > 1) {
+    const thin = thinObjectiveIds(parsed.data.questions, allowedObjectiveIds, options.minPerObjective);
+    if (thin.length > 0) {
+      return {
+        ok: false,
+        reason: `every objective needs ${options.minPerObjective} questions; ${thin.length} objective${thin.length === 1 ? " has" : "s have"} fewer`,
       };
     }
   }

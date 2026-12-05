@@ -112,10 +112,13 @@ export async function runChallengeGeneration(args: {
   if (objectives.length > 8) {
     teacherError(
       returnTo,
-      `This lesson has ${objectives.length} approved objectives, but a challenge can hold at most 8 questions. Merge or unapprove objectives before generating, so every objective can be covered.`,
+      `This lesson has ${objectives.length} approved objectives, but a challenge can cover at most 8. Merge or unapprove objectives before generating, so every objective can be covered.`,
     );
   }
-  const requiredQuestionCount = Math.max(4, objectives.length);
+  // The challenge is the class's diagnostic: 3 questions per objective (owner decision,
+  // 2026-12-05), so each student's mastery of each objective rests on 3 answers.
+  const QUESTIONS_PER_OBJECTIVE = 3;
+  const requiredQuestionCount = objectives.length * QUESTIONS_PER_OBJECTIVE;
 
   // Safety gate BEFORE any AI spend or mutation: an approved/published assessment
   // or one with student submissions must never be overwritten by regeneration.
@@ -190,7 +193,7 @@ export async function runChallengeGeneration(args: {
       content: lesson.content ?? "",
       context,
       lessonContext,
-      requirements: { questionCount: requiredQuestionCount, ...(difficultyMix ? { difficultyMix } : {}) },
+      requirements: { questionCount: requiredQuestionCount, perObjective: QUESTIONS_PER_OBJECTIVE, ...(difficultyMix ? { difficultyMix } : {}) },
       objectives: objectives.map((objective) => ({ id: objective.id, statement: objective.statement, skills: objective.skills ?? [] })),
     });
     outcome = { ok: true, run };
@@ -341,6 +344,7 @@ export async function runChallengeGeneration(args: {
       question_id: inserted.id,
       correct_index: question.correctIndex,
       explanation: question.explanation,
+      option_misconceptions: question.misconceptions?.length === question.options.length ? question.misconceptions : null,
     });
     if (keyError) teacherError(returnTo, "The answer key could not be saved. Nothing was published.");
   }

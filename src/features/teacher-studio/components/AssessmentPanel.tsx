@@ -18,6 +18,9 @@ export type QuestionView = {
   correctIndex: number;
   explanation: string;
   objectiveId: string | null;
+  difficulty?: "easy" | "medium" | "hard" | null;
+  /** Per option, what choosing it reveals; "" for the correct one. Teacher-only. */
+  misconceptions?: string[] | null;
 };
 
 export type AssessmentView = {
@@ -131,10 +134,29 @@ export function AssessmentPanel({
                   <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">
                     {question.kind === "true_false" ? "True / false" : "Multiple choice"}
                   </span>
+                  {question.difficulty ? (
+                    <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold capitalize text-ink-soft">{question.difficulty}</span>
+                  ) : null}
                   {question.objectiveId && objectiveStatements.get(question.objectiveId) && (
                     <span className="text-xs text-ink-soft">→ {objectiveStatements.get(question.objectiveId)}</span>
                   )}
                 </div>
+
+                {question.misconceptions?.some(Boolean) ? (
+                  <details className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">
+                    <summary className="min-h-11 cursor-pointer content-center font-semibold text-ink">What each wrong answer reveals</summary>
+                    <ul className="space-y-1 pb-1">
+                      {question.options.map((option, optionIndex) =>
+                        question.misconceptions?.[optionIndex] ? (
+                          <li key={`${question.id}-${optionIndex}`}>
+                            <span className="font-medium text-ink">{option}:</span> {question.misconceptions[optionIndex]}
+                          </li>
+                        ) : null,
+                      )}
+                    </ul>
+                    <p className="pb-1">Used to build each student&apos;s plan. Changing the options or the correct answer clears these notes.</p>
+                  </details>
+                ) : null}
 
                 <QuestionEditor
                   correctIndex={question.correctIndex}

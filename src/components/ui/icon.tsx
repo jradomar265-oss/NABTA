@@ -44,7 +44,8 @@ export type IconName =
   | "tree"
   | "water"
   | "growth"
-  | "gift";
+  | "gift"
+  | "x";
 
 const STROKE_WEIGHT = 1.8;
 
@@ -105,6 +106,7 @@ const PATHS: Record<IconName, Spec> = {
   water: { d: "M12 3.5S5.8 10.4 5.8 14.7a6.2 6.2 0 0 0 12.4 0C18.2 10.4 12 3.5 12 3.5Z", extra: <path d="M9.2 15.3a2.8 2.8 0 0 0 2.8 2.7" /> },
   growth: { d: "M4 19h16M7 16v-4M11 16V8M15 16v-6M19 16V5" },
   gift: { d: "M4.5 10.5h15V20h-15v-9.5ZM3.5 7.5h17v3h-17v-3ZM12 7.5V20M12 7.5H8.2a2.2 2.2 0 1 1 0-4.4C10.5 3.1 12 5.4 12 7.5ZM12 7.5h3.8a2.2 2.2 0 1 0 0-4.4C13.5 3.1 12 5.4 12 7.5Z" },
+  x: { d: "M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" },
 };
 
 export function Icon({

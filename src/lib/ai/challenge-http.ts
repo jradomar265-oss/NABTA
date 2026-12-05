@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 
 import { completeJson, type ChatConfig, type ChatMessage } from "./chat";
-import { parseChallenge, type ChallengeGenerator, type ChallengeInput, type ChallengeRequirements, type ChallengeRun, type GeneratedChallenge, type GeneratedQuestion } from "./challenge";
+import { parseChallenge, thinObjectiveIds, type ChallengeGenerator, type ChallengeInput, type ChallengeRequirements, type ChallengeRun, type GeneratedChallenge, type GeneratedQuestion } from "./challenge";
 import { challengeSystemPrompt, challengeUserPrompt } from "./prompts";
 import { reviewQuestions, withoutPlantedText } from "./question-review";
 import { AiAnalysisError } from "./types";
@@ -16,6 +16,8 @@ function withoutKept(requirements: ChallengeRequirements | undefined, kept: Gene
     difficultyMix: rest(requirements?.difficultyMix, (question) => question.difficulty),
     kindMix: rest(requirements?.kindMix, (question) => question.kind),
     avoidPrompts: [...(requirements?.avoidPrompts ?? []), ...kept.map((question) => question.prompt)],
+    // The replacements fill gaps; the per-objective count is checked on the whole set.
+    perObjective: undefined,
   };
 }
 
@@ -30,7 +32,13 @@ function shuffleOptions(challenge: GeneratedChallenge): GeneratedChallenge {
         const j = randomInt(i + 1);
         [order[i], order[j]] = [order[j], order[i]];
       }
-      return { ...question, options: order.map((index) => question.options[index]), correctIndex: order.indexOf(question.correctIndex) };
+      return {
+        ...question,
+        options: order.map((index) => question.options[index]),
+        correctIndex: order.indexOf(question.correctIndex),
+        // The notes travel with their options.
+        ...(question.misconceptions ? { misconceptions: order.map((index) => question.misconceptions![index]) } : {}),
+      };
     }),
   };
 }
@@ -79,7 +87,14 @@ export function createHttpChallengeGenerator(config: {
       for (let attempt = 0; attempt < (config.review ? 4 : 2); attempt++) {
         // Questions that passed the review stay. Only the missing ones are written again.
         const wanted = kept.length ? withoutKept(requirements, kept) : requirements;
-        const parsed = parseChallenge(await ask({ ...input, content, requirements: wanted }, reason), allowed, { requireAllObjectives: true, requiredDifficultyMix: wanted?.difficultyMix });
+        // In a diagnostic, replacements go to the objectives that are still short.
+        const short = kept.length && requirements?.perObjective ? thinObjectiveIds(kept, allowed, requirements.perObjective) : [];
+        const objectives = short.length ? input.objectives.filter((objective) => short.includes(objective.id)) : input.objectives;
+        const parsed = parseChallenge(await ask({ ...input, objectives, content, requirements: wanted }, reason), allowed, {
+          requireAllObjectives: kept.length === 0,
+          requiredDifficultyMix: wanted?.difficultyMix,
+          minPerObjective: kept.length === 0 ? requirements?.perObjective : undefined,
+        });
         if (!parsed.ok) {
           reason = parsed.reason;
           continue;
@@ -87,6 +102,11 @@ export function createHttpChallengeGenerator(config: {
         const problems = config.review ? await reviewQuestions(request, parsed.value, input.objectives) : [];
         kept.push(...parsed.value.questions.filter((_, index) => !problems[index]));
         const found = problems.filter(Boolean);
+        const thin = requirements?.perObjective ? thinObjectiveIds(kept, allowed, requirements.perObjective) : [];
+        if (thin.length > 0) {
+          reason = [...found, `every objective needs ${requirements!.perObjective} questions; write more for the objectives that have fewer`].join("; ");
+          continue;
+        }
         if (kept.length > 0 && (found.length === 0 || kept.length >= (requirements?.questionCount ?? 1))) {
           const questions = kept.slice(0, requirements?.questionCount ?? kept.length);
           return { challenge: shuffleOptions({ questions }), provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: attempt > 0 };
