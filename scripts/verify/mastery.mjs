@@ -48,7 +48,8 @@ check("anonymous cannot call it", refused(await as(db, null, "select * from publ
 const keys = await as(db, P.s4[0], "select option_misconceptions from public.answer_keys");
 check("a student reads no answer keys or notes", !keys.error ? (keys.rows ?? []).length === 0 : true, JSON.stringify(keys.rows?.slice(0, 1)));
 const teacherKeys = await as(db, P.teacher[0], "select count(*)::int as n from public.answer_keys where option_misconceptions is not null");
-check("the teacher reads the notes", teacherKeys.rows?.[0]?.n === 3, JSON.stringify(teacherKeys.rows));
+const allNoted = (await db.query("select count(*)::int as n from public.answer_keys where option_misconceptions is not null")).rows[0].n;
+check("the teacher reads every note on their own questions", allNoted > 0 && teacherKeys.rows?.[0]?.n === allNoted, `${JSON.stringify(teacherKeys.rows)} of ${allNoted}`);
 
 // The notes must line up with the options.
 const bad = await as(db, P.teacher[0], "update public.answer_keys set option_misconceptions = array['only one'] where question_id = (select question_id from public.answer_keys limit 1)");

@@ -12,6 +12,7 @@ import {
   type MasteryCell,
   type MasteryStatus,
 } from "@/lib/learning/mastery";
+import { loadBankStatuses } from "@/lib/learning/plans";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 import { taughtClasses } from "@/lib/teacher/taught-classes";
@@ -20,6 +21,9 @@ export const dynamic = "force-dynamic";
 
 type Params = Promise<{ classroomId: string }>;
 type SearchParams = Promise<{ lesson?: string }>;
+
+const BANK_LABEL = { approved: "Approved", draft: "Draft", none: "Not written" } as const;
+const BANK_STYLE = { approved: "bg-plant-100 text-plant-700", draft: "bg-gold-100 text-gold-700", none: "bg-surface-muted text-ink-muted" } as const;
 
 const CELL: Record<MasteryStatus, string> = {
   mastered: "bg-plant-100 text-plant-700",
@@ -59,6 +63,7 @@ export default async function ClassroomMasteryPage({ params, searchParams }: { p
     .map((row) => ({ id: row.student_id, name: byStudentId.get(row.student_id) ?? cells.find((cell) => cell.studentId === row.student_id)?.studentName ?? "Student" }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const lessonCells = lesson ? cells.filter((cell) => cell.lessonId === lesson.id) : [];
+  const bankStatuses = await loadBankStatuses(supabase, lesson ? lesson.objectives.map((objective) => objective.id) : []);
   const cellFor = (studentId: string, objectiveId: string) => lessonCells.find((cell) => cell.studentId === studentId && cell.objectiveId === objectiveId);
   const gapsOf = (studentId: string) => lessonCells.filter((cell) => cell.studentId === studentId && cell.status === "gap").length;
 
@@ -118,6 +123,15 @@ export default async function ClassroomMasteryPage({ params, searchParams }: { p
                       <span className="font-semibold text-ink">Common mistake</span> ({summary.commonMisconception.students} student{summary.commonMisconception.students === 1 ? "" : "s"}): {summary.commonMisconception.text}
                     </p>
                   ) : null}
+                  <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-ink-muted">Practice bank:</span>
+                    <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${BANK_STYLE[bankStatuses.get(objective.id) ?? "none"]}`}>
+                      {BANK_LABEL[bankStatuses.get(objective.id) ?? "none"]}
+                    </span>
+                    <Link className="inline-flex min-h-11 items-center font-medium text-plant-700 underline-offset-4 hover:underline" href={`/teacher/banks/${objective.id}?from=${classroomId}`}>
+                      {bankStatuses.has(objective.id) ? "Open" : "Write it"}
+                    </Link>
+                  </p>
                 </li>
               );
             })}
@@ -152,7 +166,8 @@ export default async function ClassroomMasteryPage({ params, searchParams }: { p
             </table>
           </div>
           <p className="mt-3 text-sm text-ink-muted">
-            This describes answers to these questions, not a student&apos;s ability. A gap is where a student needs another way in, and their individual plan starts there.
+            This describes answers to these questions, not a student&apos;s ability. A gap is where a student needs another way in, and their{" "}
+            <Link className="text-plant-700 underline underline-offset-4" href={`/teacher/classrooms/${classroomId}/plans`}>individual plan</Link> starts there.
           </p>
 
           {(() => {

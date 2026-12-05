@@ -1,0 +1,152 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { buildClassPlans } from "@/app/actions/plans";
+import { Alert, buttonClasses } from "@/components/ui";
+import { Icon } from "@/components/ui/icon";
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { requireRole } from "@/lib/auth/require-role";
+import { loadClassroomMastery } from "@/lib/learning/mastery";
+import { loadBankStatuses, loadClassPlans, STEP_LABEL, type StepStatus } from "@/lib/learning/plans";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
+import { taughtClasses } from "@/lib/teacher/taught-classes";
+
+export const dynamic = "force-dynamic";
+
+type Params = Promise<{ classroomId: string }>;
+type SearchParams = Promise<{ built?: string; error?: string }>;
+
+const STEP_STYLE: Record<StepStatus, string> = {
+  active: "bg-turquoise-100 text-turquoise-700",
+  queued: "bg-surface-muted text-ink-muted",
+  mastered: "bg-plant-100 text-plant-700",
+  needs_teacher: "bg-danger-700/10 text-danger-700",
+};
+
+/** Every student's own plan: the objectives they have not mastered, at most 3 at a time, with the hint for their mistake. */
+export default async function ClassPlansPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  await requireRole("teacher");
+  const { classroomId } = await params;
+  const query = await searchParams;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) notFound();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) notFound();
+
+  const { data: classroom } = await supabase
+    .from("classrooms")
+    .select("id, name")
+    .eq("id", classroomId)
+    .or(await taughtClasses(supabase, user.id))
+    .maybeSingle();
+  if (!classroom) notFound();
+
+  const [plans, mastery, names] = await Promise.all([
+    loadClassPlans(supabase, classroomId),
+    loadClassroomMastery(supabase, classroomId),
+    loadClassroomStudentNames(supabase, [classroomId]),
+  ]);
+  const cells = mastery.ok ? mastery.cells : [];
+  const nameOf = (studentId: string) =>
+    (names.ok ? names.byStudentId.get(studentId) : undefined) ?? cells.find((cell) => cell.studentId === studentId)?.studentName ?? "Student";
+
+  // Objectives where some student needs help but no approved bank exists yet.
+  const needing = cells.filter((cell) => cell.status === "gap" || cell.status === "developing");
+  const banks = await loadBankStatuses(supabase, [...new Set(needing.map((cell) => cell.objectiveId))]);
+  const waiting = [...new Map(needing.filter((cell) => banks.get(cell.objectiveId) !== "approved").map((cell) => [cell.objectiveId, cell])).values()]
+    .map((cell) => ({ ...cell, students: new Set(needing.filter((other) => other.objectiveId === cell.objectiveId).map((other) => other.studentId)).size, bank: banks.get(cell.objectiveId) ?? null }));
+
+  const list = plans.ok ? [...plans.plans].sort((a, b) => nameOf(a.studentId).localeCompare(nameOf(b.studentId))) : [];
+  const [created, added] = (query.built ?? "").split(".").map(Number);
+
+  return (
+    <section className="max-w-5xl">
+      <Link className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted underline-offset-4 hover:underline" href={`/teacher/classrooms/${classroomId}`}>
+        <Icon name="arrow-left" size={16} />
+        {classroom.name}
+      </Link>
+      <h1 className="mt-1 text-3xl font-medium leading-tight text-ink sm:text-4xl">Individual plans</h1>
+      <p className="mt-1 max-w-[68ch] text-base leading-7 text-ink-muted">
+        Each student works on the objectives they have not mastered yet, weakest first and at most 3 at a time.
+        Plans are built from the <Link className="text-plant-700 underline underline-offset-4" href={`/teacher/classrooms/${classroomId}/mastery`}>mastery map</Link> and
+        the practice banks you approved. No AI runs here.
+      </p>
+
+      {query.error ? <Alert className="mt-4" tone="error">{query.error}</Alert> : null}
+      {query.built !== undefined && Number.isFinite(created) ? (
+        <Alert className="mt-4" tone="success">
+          {created || added
+            ? `${created} new plan${created === 1 ? "" : "s"}, ${added} step${added === 1 ? "" : "s"} added.`
+            : "Every plan is already up to date."}
+        </Alert>
+      ) : null}
+
+      <form action={buildClassPlans} className="mt-5 flex flex-wrap items-center gap-3">
+        <input name="classroomId" type="hidden" value={classroomId} />
+        <PendingSubmitButton className={buttonClasses("primary")} pendingLabel="Building…">
+          {list.length ? "Update the plans" : "Build the plans"}
+        </PendingSubmitButton>
+        <p className="text-sm text-ink-muted">Adds new gaps to each plan. It never removes a step a student is working on.</p>
+      </form>
+
+      {waiting.length ? (
+        <section aria-labelledby="waiting" className="mt-6 rounded-xl border border-gold-300 bg-gold-50 p-5">
+          <h2 className="t-section" id="waiting">Waiting for a practice bank</h2>
+          <p className="mt-1 text-sm text-ink-soft">These objectives cannot go into plans until their bank is approved.</p>
+          <ul className="mt-3 space-y-2">
+            {waiting.map((cell) => (
+              <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface px-4 py-3" key={cell.objectiveId}>
+                <span className="text-sm leading-6 text-ink">
+                  <span className="block text-xs text-ink-muted">{cell.lessonTitle} · {cell.students} student{cell.students === 1 ? "" : "s"}</span>
+                  {cell.objectiveStatement}
+                </span>
+                <Link className={buttonClasses("secondary", "sm")} href={`/teacher/banks/${cell.objectiveId}?from=${classroomId}`}>
+                  {cell.bank === "draft" ? "Review the draft bank" : "Open the practice bank"}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {!plans.ok ? (
+        <Alert className="mt-6" tone="error">The plans could not be loaded. Try again in a moment.</Alert>
+      ) : list.length === 0 ? (
+        <div className="mt-6 rounded-xl border border-line bg-surface p-6">
+          <h2 className="t-section">No plans yet</h2>
+          <p className="mt-1 max-w-[60ch] text-sm leading-6 text-ink-muted">
+            A plan starts when a student has a gap or a developing objective whose practice bank you approved. Build the plans once banks are approved.
+          </p>
+        </div>
+      ) : (
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+          {list.map((plan) => (
+            <li className="rounded-xl border border-line bg-surface p-5" key={plan.id}>
+              <h2 className="text-lg font-semibold text-ink">{nameOf(plan.studentId)}</h2>
+              <ol className="mt-3 space-y-3">
+                {plan.steps.map((step) => (
+                  <li className="rounded-lg border border-line px-4 py-3" key={step.id}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded px-2 py-0.5 text-xs font-semibold ${STEP_STYLE[step.status]}`}>{STEP_LABEL[step.status]}</span>
+                      <span className="text-xs text-ink-muted">
+                        Started {step.startStatus === "gap" ? "with a gap" : "developing"} at {step.startAccuracy}% · {step.lessonTitle}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm font-medium leading-6 text-ink">{step.objectiveStatement}</p>
+                    {step.misconception ? (
+                      <p className="mt-1 text-xs leading-5 text-ink-soft"><span className="font-semibold">Their mistake:</span> {step.misconception}</p>
+                    ) : null}
+                    {step.hint ? (
+                      <p className="mt-1 text-xs leading-5 text-ink-soft"><span className="font-semibold">Hint they get:</span> {step.hint}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

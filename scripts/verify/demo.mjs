@@ -4,12 +4,38 @@
 import "./fakebase.mjs";
 import { spawn } from "node:child_process";
 import { REPO } from "./db.mjs";
+import { createServer } from "node:http";
+import { fakeBank } from "./fake-bank.mjs";
+
+// DEMO_AI=fake: a local stand-in for the model that answers every request with the invented
+// practice bank, so the bank flow can be clicked through without any paid call.
+const fakeAi = process.env.DEMO_AI === "fake";
+if (fakeAi) {
+  createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      const text = JSON.parse(body || "{}").messages?.map((m) => m.content).join("\n") ?? "";
+      const found = text.match(/as JSON: (\{"misconceptions":.*?\})\n/);
+      const misconceptions = found ? JSON.parse(found[1]).misconceptions : [];
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(fakeBank(misconceptions)) } }], usage: { prompt_tokens: 0, completion_tokens: 0 } }));
+    });
+  }).listen(54998, "127.0.0.1");
+}
 const app = spawn(process.execPath, [REPO + "\\node_modules\\next\\dist\\bin\\next", "start", "-p", "3100", "-H", "127.0.0.1"], {
   cwd: REPO, stdio: "inherit",
   env: {
     ...process.env, SUPABASE_ENV: "local", LOCAL_SUPABASE_URL: "http://127.0.0.1:54999", LOCAL_SUPABASE_ANON_KEY: "demo-anon-key", LOCAL_SUPABASE_SERVICE_ROLE_KEY: "demo-service-key",
     CLOUD_SUPABASE_URL: "http://127.0.0.1:9", CLOUD_SUPABASE_ANON_KEY: "x", CLOUD_SUPABASE_SERVICE_ROLE_KEY: "x",
-    AI_PROVIDER: "mock", AI_API_KEY: "disabled", AI_BASE_URL: "http://127.0.0.1:9", NEXT_TELEMETRY_DISABLED: "1",
+    ...(fakeAi
+      ? {
+        AI_PROVIDER: "openai", AI_API_KEY: "fake-local", AI_MODEL: "fake-local-model", AI_BASE_URL: "http://127.0.0.1:54998",
+        // The same values for the aliases, so nothing from an env file can point elsewhere.
+        OPENAI_API_KEY: "fake-local", OPENAI_MODEL: "fake-local-model", OPENAI_BASE_URL: "http://127.0.0.1:54998",
+      }
+      : { AI_PROVIDER: "mock", AI_API_KEY: "disabled", AI_BASE_URL: "http://127.0.0.1:9" }),
+    NEXT_TELEMETRY_DISABLED: "1",
     // Invented Paddle values: the webhook test signs with this secret; no request can reach Paddle.
     ...(process.env.DEMO_PADDLE === "1" ? {
       PADDLE_ENV: "sandbox", PADDLE_API_KEY: "pdl_sdbx_apikey_invented", PADDLE_WEBHOOK_SECRET: "pdl_ntfset_testsecret",
