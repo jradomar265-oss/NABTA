@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
-import { aed, PLANS, type BillingPeriod } from "@/lib/plans";
+import { usd, PLANS, type BillingPeriod } from "@/lib/plans";
 
 const PERIODS: { id: BillingPeriod; label: string }[] = [
   { id: "monthly", label: "Monthly" },
@@ -39,7 +39,7 @@ export function PlanCards({ hrefs }: { hrefs: Record<string, string> }) {
             <h2 className="text-2xl font-semibold" id={`plan-${plan.id}`}>{plan.name}</h2>
             <p className="mt-1 text-sm text-ink-muted">{plan.audience}</p>
             <p aria-live="polite" className="mt-6">
-              <span className="text-4xl font-semibold tabular-nums">{aed(plan[period])}</span>{" "}
+              <span className="text-4xl font-semibold tabular-nums">{usd(plan[period])}</span>{" "}
               <span className="text-sm text-ink-muted">{period === "annual" ? "per year" : "per month"}</span>
             </p>
             <a

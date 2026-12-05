@@ -31,7 +31,6 @@ const TEACHER_NAV: NavItem[] = [
   { key: "analytics", href: "/teacher/analytics", label: "Learning analytics", short: "Analytics", icon: "progress" },
   { key: "classes", href: "/teacher#classes", label: "My classrooms", short: "Classes", icon: "profile", section: "classes" },
   { key: "library", href: "/teacher#library", label: "Lessons", icon: "book", section: "library" },
-  { key: "school", href: "/teacher/school", label: "School", icon: "school" },
 ];
 
 const SECTION_IDS = ["classes", "library"] as const;
@@ -99,7 +98,6 @@ export function WorkspaceShell({
   const isActive = (item: NavItem) => {
     if (item.key === "analytics") return onAnalytics;
     if (item.key === "agent") return pathname.startsWith("/teacher/agent");
-    if (item.key === "school") return pathname.startsWith("/teacher/school");
     if (onAnalytics) return false; // a section anchor is not active while reading analytics
     if (onClassroom) return item.key === "classes";
     return item.section ? section === item.section : activeKey === item.key;

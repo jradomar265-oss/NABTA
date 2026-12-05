@@ -13,11 +13,11 @@ type Page = "teachers" | "classes" | "assignments";
 
 /** Returns to the page the form is on, with its message. */
 function back(page: Page, schoolId: string, notice: string, kind: "notice" | "error" = "notice"): never {
-  revalidatePath("/teacher/school", "layout");
-  redirect(`/teacher/school/${page}?school=${encodeURIComponent(schoolId)}&${kind}=${encodeURIComponent(notice)}`);
+  revalidatePath("/school", "layout");
+  redirect(`/school/${page}?school=${encodeURIComponent(schoolId)}&${kind}=${encodeURIComponent(notice)}`);
 }
 async function teacherClient() {
-  const { supabase, user } = await requireActionRole("teacher");
+  const { supabase, user } = await requireActionRole("school");
   return { supabase, user };
 }
 

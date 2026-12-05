@@ -2,7 +2,13 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type AppRole = "student" | "teacher";
+/** student, teacher, or school: a school manager (Owner/Admin), who never teaches a class. */
+export type AppRole = "student" | "teacher" | "school";
+
+/** Each account type has one home, and never sees the others' workspaces. */
+export function homeFor(role: string): "/student" | "/teacher" | "/school" {
+  return role === "teacher" ? "/teacher" : role === "school" ? "/school" : "/student";
+}
 
 type Profile = {
   id: string;
@@ -39,7 +45,7 @@ export const requireRole = cache(async (role: AppRole): Promise<Profile> => {
   }
 
   if (profile.role !== role) {
-    redirect(profile.role === "teacher" ? "/teacher" : "/student");
+    redirect(homeFor(profile.role));
   }
 
   return profile as Profile;

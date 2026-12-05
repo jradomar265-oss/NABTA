@@ -35,7 +35,7 @@ export async function ClassComparison({ schoolId, supabase }: { schoolId: string
   if (classes.length === 0) {
     return (
       <EmptyState
-        action={<Link className={buttonClasses("primary")} href={`/teacher/school/classes?school=${schoolId}`}>Open classes</Link>}
+        action={<Link className={buttonClasses("primary")} href={`/school/classes?school=${schoolId}`}>Open classes</Link>}
         description="Results appear once a class has students and assigned lessons."
         icon="school"
         title="No classes yet"

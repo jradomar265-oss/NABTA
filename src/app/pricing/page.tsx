@@ -7,7 +7,7 @@ import { PricingExperience } from "./pricing-experience";
 
 export const metadata: Metadata = {
   title: "Pricing | NABTA",
-  description: "NABTA plans for schools: Core, Growth and Scale, billed monthly or annually in AED.",
+  description: "NABTA plans for schools: Core, Growth and Scale, billed monthly or annually in US dollars.",
 };
 
 export default function PricingPage() {

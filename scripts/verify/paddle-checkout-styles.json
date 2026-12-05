@@ -1,0 +1,37 @@
+﻿{
+  "shared": {
+    "buttons": {
+      "primary": { "border_radius": "24px", "font_size": "16px", "height": "48px" },
+      "secondary": { "border_radius": "24px" }
+    },
+    "inputs": { "border_radius": "8px", "height": "44px", "box_shadow": false },
+    "labels": { "position": "top-left", "font_weight": "bold", "font_size": "14px" },
+    "notifications": { "container": { "border_radius": "8px" } }
+  },
+  "modes": {
+    "light": {
+      "buttons": {
+        "payment_method": { "border_color": "#1C624C" },
+        "primary": {
+          "background_color": "#1C624C", "background_color_hover": "#164F3D",
+          "border_color": "#1C624C", "border_color_hover": "#164F3D",
+          "color": "#FFFFFF", "color_hover": "#FFFFFF"
+        },
+        "secondary": {
+          "background_color": "#FFFFFF", "background_color_hover": "#ECF1EC",
+          "border_color": "#BFCCC3", "border_color_hover": "#1C624C",
+          "color": "#182923", "color_hover": "#182923"
+        }
+      },
+      "globals": { "focus_border_color_active": "#1C624C", "focus_box_shadow_color_active": "#B5D9C5" },
+      "inputs": {
+        "background_color": "#FFFFFF", "border_color": "#BFCCC3",
+        "checkbox": { "background_color": "#FFFFFF" },
+        "color": "#182923", "text": { "placeholder_color": "#58675F" }
+      },
+      "labels": { "color": "#182923" },
+      "links": { "color": "#1C624C", "color_hover": "#164F3D" },
+      "notifications": { "container": { "background_color": "#FFFFFF", "border_color": "#DDE5DE" } }
+    }
+  }
+}

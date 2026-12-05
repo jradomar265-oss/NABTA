@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type PostAuthDestination = "/teacher" | "/student" | "/onboarding";
+export type PostAuthDestination = "/teacher" | "/school" | "/student" | "/onboarding";
 
 type AuthClient = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
 
@@ -39,6 +39,8 @@ export async function resolvePostAuthDestination(context?: {
   ]);
 
   if (!profile) return "/onboarding";
+  // A school manager account only ever uses the school portal; a teacher only the teacher workspace.
+  if (profile.role === "school") return "/school";
   if (profile.role === "teacher") return "/teacher";
   return profile.onboarding_completed && membership ? "/student" : "/onboarding";
 }

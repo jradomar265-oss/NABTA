@@ -1,7 +1,34 @@
 # Phase 11 — Implementation Status
 
-**Updated:** 2026-12-04
-**Overall status:** 11.1–11.6 implemented and tested locally. Not yet applied to the real NABTA database.
+**Updated:** 2026-12-05
+**Overall status:** 11.1–11.7 implemented. Migrations 001–055 are applied to the real NABTA
+project (2026-12-05, with the owner's approval), then 056 (Paddle), 057 and 058 (security
+fixes below). The read-only check after 058 finds no open security finding.
+Paddle Sandbox checkout passed end to end: payment, signed webhook, school plan updated.
+
+## 2026-12-05 audit
+
+```text
+Real project, read-only (scripts/verify/cloud-readonly.sql)
+  67 tables, all with RLS                         PASS
+  privileged functions without search_path        0
+  tables anon can read or write                   0
+  plan catalog equals the app                     PASS
+  policy comparing a column with itself           1  -> fixed in 057
+  privileged functions anon can call              17 -> fixed in 058 (none exploitable)
+Two-school isolation (scripts/verify/isolation.mjs)   61 of 61
+Plan limits and features (entitlements.mjs)           50 of 50
+Paddle webhook and billing data (billing-test.mjs)    30 of 30
+School portal in the browser (portal.mjs)             17 of 17
+Follow-up agent guards (scripts/agent/check_guards)   18 of 18
+Follow-up agent, fixed rules, offline (evaluate)      21 of 22 (N3 needs the model; same as before)
+Typecheck, lint                                       PASS (0 lint errors)
+```
+
+**Finding fixed (057).** A student enrolled in any class with any assignment could read the
+row of every published challenge in every school: title, lesson and teacher. Questions and
+answer keys were never exposed. 021 had recreated the policy with an unqualified column
+that 013 had already fixed once; the real database stored `la.lesson_id = la.lesson_id`.
 
 ## Subphase Status
 
@@ -11,9 +38,9 @@
 | 11.2 Teacher & Class Operations | IMPLEMENTED | Archive, role and multi-school rules tested in SQL; pages opened in the browser. |
 | 11.3 Student & Academic Management | IMPLEMENTED | Academic record limited to school classes and the enrollment period. |
 | 11.4 School Intelligence & Analytics | IMPLEMENTED | Per-class activity, study rate and scores (migration 051). |
-| 11.5 Subscriptions & Entitlements | IMPLEMENTED | Core, Growth and Scale with their limits and features enforced by the database (052, 054). An operator records the plan. No payment is processed. |
+| 11.5 Subscriptions & Entitlements | IMPLEMENTED | Core, Growth and Scale with their limits and features enforced by the database (052, 054, 055). Paddle Sandbox billing built (056), not yet run against Paddle. See docs/billing/CAPABILITY_MATRIX.md. |
 | 11.6 Imports, Reports, Audit & Notifications | IMPLEMENTED | CSV import as invitations, CSV report, activity log, in-app invitations (053). No email is sent. |
-| 11.7 Final Integration & Security Verification | LOCAL PASS | See the evidence and its limits below. The real Supabase run is still to do. |
+| 11.7 Final Integration & Security Verification | PASS (with limits) | Local suites pass; real project checked read-only after 057 and 058; Sandbox payment verified. Plan change, cancel and the email link are not yet run on the real stack. |
 
 ## 11.4–11.7 Evidence - 2026-12-04
 

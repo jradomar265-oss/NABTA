@@ -8,8 +8,8 @@ import { requireActionRole } from "@/lib/auth/action-role";
 import { createSchoolProvisioningClient } from "@/lib/server/schools/provision";
 
 function back(notice: string, kind: "notice" | "error" = "notice"): never {
-  revalidatePath("/teacher/school");
-  redirect(`/teacher/school?${kind}=${encodeURIComponent(notice)}`);
+  revalidatePath("/school");
+  redirect(`/school?${kind}=${encodeURIComponent(notice)}`);
 }
 
 const requestSchema = z.object({
@@ -24,7 +24,7 @@ export async function requestSchoolProvisioning(formData: FormData) {
   });
   if (!parsed.success) back("Enter a school name and a valid Owner account ID.", "error");
 
-  const { supabase } = await requireActionRole("teacher");
+  const { supabase } = await requireActionRole("school");
   const { error } = await supabase.rpc("request_school_provisioning", {
     p_school_name: parsed.data.schoolName,
     p_owner_user_id: parsed.data.ownerUserId,
@@ -41,7 +41,7 @@ export async function finalizeSchoolProvisioning(formData: FormData) {
 
   // The SQL function checks who made the request, not who is finalizing it, so
   // check the caller here before using the service client.
-  const { supabase } = await requireActionRole("teacher");
+  const { supabase } = await requireActionRole("school");
   const { data: isOperator } = await supabase.rpc("is_school_operator");
   if (isOperator !== true) back("Only an active provisioning operator may create a school.", "error");
 
@@ -60,7 +60,7 @@ export async function activateSchool(formData: FormData) {
   if (!parsed.success) back("Provide a valid school ID.", "error");
 
   // The operators table is not readable by any API role, so ask the database.
-  const { supabase } = await requireActionRole("teacher");
+  const { supabase } = await requireActionRole("school");
   const { data: isOperator } = await supabase.rpc("is_school_operator");
   if (isOperator !== true) back("Only an active provisioning operator may activate a school.", "error");
 

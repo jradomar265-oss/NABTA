@@ -1,5 +1,5 @@
 /**
- * The approved NABTA plans. Prices are in AED.
+ * The approved NABTA plans. Prices are in US dollars (Paddle does not bill in AED).
  *
  * The limits here are for display. The database enforces its own copy
  * (`school_plan_catalog`, migration 054); scripts/phase11/check_plans.mjs fails
@@ -27,8 +27,8 @@ export const PLANS: Plan[] = [
     id: "core",
     name: "Core",
     audience: "For a small school getting started",
-    monthly: 299,
-    annual: 2990,
+    monthly: 99,
+    annual: 990,
     limits: { teachers: 10, classes: 5, studentsPerClass: 20, teachersPerClass: 8 },
     features: [
       { label: "Core learning platform" },
@@ -43,8 +43,8 @@ export const PLANS: Plan[] = [
     id: "growth",
     name: "Growth",
     audience: "For a school that acts on its results",
-    monthly: 699,
-    annual: 6990,
+    monthly: 229,
+    annual: 2290,
     popular: true,
     limits: { teachers: 30, classes: 15, studentsPerClass: 25, teachersPerClass: 8 },
     includes: "Everything in Core",
@@ -61,8 +61,8 @@ export const PLANS: Plan[] = [
     id: "scale",
     name: "Scale",
     audience: "For a large school led by evidence",
-    monthly: 1499,
-    annual: 14990,
+    monthly: 499,
+    annual: 4990,
     limits: { teachers: 60, classes: 30, studentsPerClass: 30, teachersPerClass: 10 },
     includes: "Everything in Growth",
     features: [
@@ -78,4 +78,16 @@ export const PLANS: Plan[] = [
 
 export const findPlan = (id: string | null | undefined) => PLANS.find((plan) => plan.id === id);
 
-export const aed = (amount: number) => `AED ${amount.toLocaleString("en-US")}`;
+export const usd = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+
+/**
+ * A school may only move up during a subscription: to a bigger plan, or from monthly to
+ * yearly billing. Never to a smaller plan, and never from yearly back to monthly.
+ */
+export function canChangeTo(current: { plan: string; period: string }, target: { plan: PlanId; period: BillingPeriod }) {
+  const from = PLANS.findIndex((plan) => plan.id === current.plan);
+  const to = PLANS.findIndex((plan) => plan.id === target.plan);
+  if (from < 0 || to < from) return false;
+  if (current.period === "annual" && target.period === "monthly") return false;
+  return !(to === from && current.period === target.period);
+}

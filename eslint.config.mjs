@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Local CommonJS build used only by scripts/ai/check_lesson_analyzer.cjs.
     ".check-build/**",
+    // Third-party in-memory Postgres used only by the local verification scripts.
+    "scripts/verify/vendor/**",
   ]),
 ]);
 

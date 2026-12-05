@@ -22,8 +22,8 @@ const inviteSchema = z.object({
 
 /** Accepts pasted addresses, a CSV file, or both. Only the addresses are kept. */
 export async function inviteSchoolMembers(formData: FormData) {
-  const { supabase } = await requireActionRole("teacher");
-  const path = "/teacher/school/invitations";
+  const { supabase } = await requireActionRole("school");
+  const path = "/school/invitations";
   const school = String(formData.get("schoolId") ?? "");
   const parsed = inviteSchema.safeParse({
     schoolId: school,
@@ -56,10 +56,10 @@ export async function inviteSchoolMembers(formData: FormData) {
 }
 
 export async function cancelSchoolInvitation(formData: FormData) {
-  const { supabase } = await requireActionRole("teacher");
+  const { supabase } = await requireActionRole("school");
   const school = String(formData.get("schoolId") ?? "");
   const { error } = await supabase.rpc("cancel_school_invitation", { p_invitation_id: String(formData.get("invitationId") ?? "") });
-  go("/teacher/school/invitations", error ? { school, error: "That invitation could not be cancelled." } : { school, notice: "Invitation cancelled." });
+  go("/school/invitations", error ? { school, error: "That invitation could not be cancelled." } : { school, notice: "Invitation cancelled." });
 }
 
 /** Used by both students and teachers; the database checks who the invitation is for. */
@@ -77,8 +77,8 @@ export async function respondSchoolInvitation(formData: FormData) {
 
   // A student without a class cannot open /student yet, so send them where they
   // can read the result. Joining a school replaces the class-code step.
-  let home = "/teacher";
-  if (profile?.role !== "teacher") {
+  let home = profile?.role === "school" ? "/school" : "/teacher";
+  if (profile?.role === "student") {
     if (!error && accept) await supabase.from("profiles").update({ onboarding_completed: true }).eq("id", user.id);
     const { data: membership } = await supabase.from("classroom_memberships").select("classroom_id").eq("student_id", user.id).limit(1).maybeSingle();
     home = membership ? "/student" : "/onboarding";
@@ -102,14 +102,14 @@ const planSchema = z.object({
 
 /** Records the plan agreed with a school. No payment is taken here. */
 export async function setSchoolPlan(formData: FormData) {
-  const { supabase } = await requireActionRole("teacher");
+  const { supabase } = await requireActionRole("school");
   const parsed = planSchema.safeParse({
     schoolId: formData.get("schoolId"),
     plan: formData.get("plan"),
     billingPeriod: formData.get("billingPeriod"),
     validUntil: formData.get("validUntil") || undefined,
   });
-  if (!parsed.success) go("/teacher/school", { error: "Check the plan details." });
+  if (!parsed.success) go("/school", { error: "Check the plan details." });
 
   const { error } = await supabase.rpc("set_school_plan", {
     p_school_id: parsed.data.schoolId,
@@ -117,14 +117,14 @@ export async function setSchoolPlan(formData: FormData) {
     p_billing_period: parsed.data.billingPeriod,
     p_valid_until: parsed.data.validUntil ? `${parsed.data.validUntil}T23:59:59Z` : null,
   });
-  go("/teacher/school", error ? { error: "The plan could not be saved." } : { notice: "School plan saved." });
+  go("/school", error ? { error: "The plan could not be saved." } : { notice: "School plan saved." });
 }
 
 const renameSchema = z.object({ schoolId: uuid, name: z.string().trim().min(1).max(160) });
 
 export async function renameSchool(formData: FormData) {
-  const { supabase } = await requireActionRole("teacher");
-  const path = "/teacher/school/settings";
+  const { supabase } = await requireActionRole("school");
+  const path = "/school/settings";
   const school = String(formData.get("schoolId") ?? "");
   const parsed = renameSchema.safeParse({ schoolId: school, name: formData.get("name") });
   if (!parsed.success) go(path, { school, error: "Enter a school name of up to 160 characters." });

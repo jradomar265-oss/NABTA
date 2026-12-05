@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import type { AppRole } from "@/lib/auth/require-role";
+import { homeFor, type AppRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -17,7 +17,8 @@ export async function requireActionRole(role: AppRole) {
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (!profile || profile.role !== role) redirect(role === "teacher" ? "/student" : "/teacher");
+  if (!profile) redirect("/login?profile=missing");
+  if (profile.role !== role) redirect(homeFor(profile.role));
 
   return { supabase, user };
 }

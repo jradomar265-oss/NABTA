@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Teacher gate, client and selected school for a school page. */
 export async function loadSchool(requestedSchoolId?: string) {
-  const profile = await requireRole("teacher");
+  const profile = await requireRole("school");
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const context = await resolveSchoolContext(supabase, profile.id, requestedSchoolId);

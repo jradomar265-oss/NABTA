@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { SiteFooter } from "@/features/landing/components/site-footer";
 import { SiteHeader } from "@/features/landing/components/site-header";
 import { contactHref } from "@/lib/contact";
-import { aed, PLANS } from "@/lib/plans";
+import { usd, PLANS } from "@/lib/plans";
 
 const STUDENT_CARDS = [
   { title: "Lessons grow a plant", body: "Each lesson is a leaf. Tap one to see what is next.", tone: "bg-forest-700 text-white", src: "/landing/student-home.png", alt: "Student home on a phone, with lessons drawn as leaves of a plant" },
@@ -111,7 +111,7 @@ export default function LandingPage() {
                 <ul className="space-y-3 text-lg leading-7">
                   {SCHOOL_POINTS.map((point) => <li className={POINT} key={point}><Icon className="mt-0.5 shrink-0 text-lime-500" name="check" size={24} />{point}</li>)}
                 </ul>
-                <Link className="mt-6 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="/pricing">Plans from {aed(PLANS[0].monthly)} a month</Link>
+                <Link className="mt-6 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href="/pricing">Plans from {usd(PLANS[0].monthly)} a month</Link>
               </div>
             </div>
             <Image alt="NABTA school overview with totals, the plan and results by class" className="mt-10 block w-full rounded-xl" height={1600} src="/landing/school.png" width={2560} />

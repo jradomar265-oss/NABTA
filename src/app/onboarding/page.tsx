@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { BrandLockup } from "@/components/brand/nabta-logo";
 import { SchoolInvitations } from "@/features/schools/school-invitations";
+import { homeFor } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { OnboardingFlow } from "./onboarding-flow";
 
@@ -16,7 +17,7 @@ export default async function StudentOnboardingPage({ searchParams }: { searchPa
 
   const { data: profile } = await supabase.from("profiles").select("role, display_name, avatar_key, onboarding_completed").eq("id", user.id).maybeSingle();
   if (!profile) redirect("/login?profile=missing");
-  if (profile.role === "teacher") redirect("/teacher");
+  if (profile.role !== "student") redirect(homeFor(profile.role));
 
   const { data: membership } = await supabase.from("classroom_memberships").select("classroom_id").eq("student_id", user.id).limit(1).maybeSingle();
   if (profile.onboarding_completed && membership) redirect("/student");

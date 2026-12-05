@@ -5,7 +5,8 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 const sql = read("supabase/migrations/202611010054_phase11_approved_plans.sql");
 const app = read("src/lib/plans.ts");
 
-const APPROVED = { core: [299, 2990, 10, 5, 20, 8], growth: [699, 6990, 30, 15, 25, 8], scale: [1499, 14990, 60, 30, 30, 10] };
+// Prices in USD, approved by the owner on 2026-12-05 (Paddle does not bill in AED).
+const APPROVED = { core: [99, 990, 10, 5, 20, 8], growth: [229, 2290, 30, 15, 25, 8], scale: [499, 4990, 60, 30, 30, 10] };
 let failed = 0;
 for (const [plan, expected] of Object.entries(APPROVED)) {
   const database = sql.match(new RegExp(`\\('${plan}', (\\d+), (\\d+), (\\d+), (\\d+),`))?.slice(1).map(Number) ?? [];

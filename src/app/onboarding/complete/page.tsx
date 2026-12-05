@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Icon } from "@/components/ui/icon";
+import { homeFor } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export default async function OnboardingCompletePage() {
@@ -12,7 +13,7 @@ export default async function OnboardingCompletePage() {
 
   const { data: profile } = await supabase.from("profiles").select("role, display_name, avatar_key, onboarding_completed").eq("id", user.id).maybeSingle();
   if (!profile) redirect("/login?profile=missing");
-  if (profile.role === "teacher") redirect("/teacher");
+  if (profile.role !== "student") redirect(homeFor(profile.role));
   if (!profile.onboarding_completed) redirect("/onboarding");
 
   const { data: membership } = await supabase.from("classroom_memberships").select("classroom_id, classrooms(name)").eq("student_id", user.id).limit(1).maybeSingle();

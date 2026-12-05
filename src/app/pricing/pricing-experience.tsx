@@ -26,7 +26,7 @@ export function PricingExperience() {
     <main>
       <section className="bg-plant-800 px-5 pb-56 pt-14 text-center text-white sm:px-8 sm:pt-20">
         <h1 className="mx-auto max-w-[18ch] text-balance text-4xl font-medium leading-[1.1] sm:text-6xl">A plan the size of your school</h1>
-        <p className="mx-auto mt-5 max-w-[46ch] text-lg leading-8 text-white/85">One price for the whole school, in UAE dirhams.</p>
+        <p className="mx-auto mt-5 max-w-[46ch] text-lg leading-8 text-white/85">One price for the whole school, in US dollars.</p>
       </section>
 
       <div className="mx-auto -mt-44 w-full max-w-[75rem] px-5 pb-16 sm:px-8 sm:pb-20">
@@ -79,7 +79,7 @@ export function PricingExperience() {
             </div>
           ))}
         </dl>
-        <p className="mt-10 text-ink-soft">Already have a school on NABTA? <Link className="font-medium text-plant-700 underline underline-offset-4" href="/teacher/school/subscription">See your plan</Link></p>
+        <p className="mt-10 text-ink-soft">Already have a school on NABTA? <Link className="font-medium text-plant-700 underline underline-offset-4" href="/school/subscription">See your plan</Link></p>
       </section>
     </main>
   );

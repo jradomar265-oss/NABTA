@@ -19,5 +19,6 @@ The owner confirmed this definition on 2026-12-05.
 
 ## State
 
-- Migration `202611010055_nabta_axis.sql`, with a rollback file. Approved for the real database on 2026-12-05, not applied yet.
-- Until migrations 044 to 055 are applied there, Axis works only in the local demo.
+- Migration `202611010055_nabta_axis.sql`, with a rollback file. Applied to the real database on 2026-12-05 with migrations 044 to 058; `classroom_axis_level` and `school_axis` exist there.
+- Tested locally: plan levels and limits (`scripts/verify/entitlements.mjs`, 50/50), agent guards (18/18), offline evaluation (21/22, N3 expected).
+- Not verified yet: an Axis run on the real database (the last agent run there is from 2026-11-11, before Axis), and any run with a real AI model. The app on the real database still uses the mock model; a real model costs money and needs the owner's approval.
