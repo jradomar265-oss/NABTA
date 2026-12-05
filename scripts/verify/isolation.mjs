@@ -2,9 +2,16 @@
 // Two invented schools; every check runs as a real authenticated user, like PostgREST.
 import { freshDb, as } from "./db.mjs";
 import { seedDemo, P } from "./demo-seed.mjs";
+import { CLASS as A_CLASS, approvedBank, buildPlans, flagStep, stepFor } from "./plan-fixture.mjs";
 
 const db = await freshDb();
 await seedDemo(db);
+// School A's individual plans: approved banks, built plans, and one step flagged for the teacher.
+await approvedBank(db, "How plants make food");
+await approvedBank(db, "Food chains and energy transfer", []);
+await buildPlans(db);
+const aStep = await stepFor(db, "s4", "How plants make food");
+await flagStep(db, "s4", aStep);
 const q = (sql, v = []) => db.query(sql, v);
 const id = (n) => `e0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const A = "d0000000-0000-4000-8000-000000000101";
@@ -99,8 +106,41 @@ check("owner A cannot edit B's classroom directly", upd === 0, String(upd));
 check("owner A cannot change B's plan", await refused(P.owner[0], "select public.set_school_plan($1,'scale','annual',null)", [B.school]));
 check("owner A cannot write billing for B", await refused(P.owner[0], "select public.billing_apply_subscription('evt_x','subscription.updated',now(),$1,'sub_b','ctm_b','active','scale','annual','pri_x',null,null,null)", [B.school]));
 
-// Signed-out visitors may not call any security-definer function (migration 058).
+// Individual plans of school A, seen from school B (migrations 062-064).
 check = origCheck;
+const planTables = [
+  ["practice banks", "select 1 from public.objective_banks"],
+  ["bank questions (with answers)", "select 1 from public.bank_questions"],
+  ["student plans", "select 1 from public.student_plans"],
+  ["plan steps and flags", "select 1 from public.student_plan_steps"],
+  ["practice and check answers", "select 1 from public.plan_attempts"],
+];
+const bViewers = [["owner of school B", B.owner], ["teacher of school B", B.teacher], ["student of school B", B.student]];
+for (const [who, uid] of bViewers) {
+  for (const [what, sql] of planTables) {
+    const n = await rows(uid, sql);
+    check(`${who} cannot read school A ${what}`, n === 0 || String(n).startsWith("error"), String(n));
+  }
+}
+const bPlan = await as(db, B.student, "select public.my_plan() v");
+check("student B's own plan is empty, with nothing from school A", !bPlan.error && (bPlan.rows[0].v ?? []).length === 0, JSON.stringify(bPlan.rows?.[0]).slice(0, 100));
+check("control: teacher A reads its own plans and the flag",
+  (await rows(P.teacher[0], "select 1 from public.student_plan_steps where id=$1 and status='needs_teacher'", [aStep])) === 1);
+
+check = checkW;
+check("teacher B cannot resolve school A's flag", await refused(B.teacher, "select public.resolve_plan_step($1)", [aStep]));
+check("owner B cannot resolve school A's flag", await refused(B.owner, "select public.resolve_plan_step($1)", [aStep]));
+check("teacher B cannot build school A's plans", await refused(B.teacher, "select * from public.build_class_plans($1)", [A_CLASS]));
+check("student B cannot practise on school A's step", await refused(B.student, "select public.next_practice_question($1)", [aStep]));
+check("student B cannot open school A's mastery check", await refused(B.student, "select public.mastery_check_questions($1)", [aStep]));
+check("student B cannot send a check for school A's step", await refused(B.student, "select public.submit_mastery_check($1,'{}'::jsonb)", [aStep]));
+const bankRow = (await q("select id from public.objective_banks limit 1")).rows[0].id;
+const edit = await as(db, B.teacher, "update public.objective_banks set explanation='Hacked' where id=$1 returning 1", [bankRow]);
+check("teacher B cannot edit school A's bank", Boolean(edit.error) || edit.rows.length === 0);
+check = origCheck;
+check("school A's flag is untouched", (await q("select status from public.student_plan_steps where id=$1", [aStep])).rows[0].status === "needs_teacher");
+
+// Signed-out visitors may not call any security-definer function (migration 058).
 const anonFns = (await q("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')")).rows.map((r) => r.proname);
 check("anon can execute no security-definer function", anonFns.length === 0, anonFns.join(","));
 const authFns = (await q("select count(*)::int n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('submit_challenge','join_classroom_by_code','mark_lesson_studied','is_classroom_member') and has_function_privilege('authenticated', p.oid, 'execute')")).rows[0].n;

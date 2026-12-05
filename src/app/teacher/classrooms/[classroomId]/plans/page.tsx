@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { buildClassPlans } from "@/app/actions/plans";
+import { buildClassPlans, resolvePlanStep } from "@/app/actions/plans";
 import { Alert, buttonClasses } from "@/components/ui";
 import { Icon } from "@/components/ui/icon";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
@@ -15,7 +15,9 @@ import { taughtClasses } from "@/lib/teacher/taught-classes";
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ classroomId: string }>;
-type SearchParams = Promise<{ built?: string; error?: string }>;
+type SearchParams = Promise<{ built?: string; error?: string; notice?: string }>;
+
+const sinceDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 const STEP_STYLE: Record<StepStatus, string> = {
   active: "bg-turquoise-100 text-turquoise-700",
@@ -74,6 +76,7 @@ export default async function ClassPlansPage({ params, searchParams }: { params:
       </p>
 
       {query.error ? <Alert className="mt-4" tone="error">{query.error}</Alert> : null}
+      {query.notice === "flag-resolved" ? <Alert className="mt-4" tone="success">Marked as mastered. If the student has another objective waiting, it has started.</Alert> : null}
       {query.built !== undefined && Number.isFinite(created) ? (
         <Alert className="mt-4" tone="success">
           {created || added
@@ -145,13 +148,25 @@ export default async function ClassPlansPage({ params, searchParams }: { params:
                         Practice: {step.practiceAnswers ? `${step.practiceRight} of ${step.practiceAnswers} right` : "not started"}
                         {" · "}
                         {step.status === "mastered"
-                          ? `mastered in check round ${step.checkRounds}`
+                          ? step.resolvedAt ? "mastered after going through it with you" : `mastered in check round ${step.checkRounds}`
                           : step.status === "needs_teacher"
                             ? "missed both mastery checks"
                             : step.checkRounds
                               ? "missed check round 1"
                               : "no check yet"}
                       </p>
+                    ) : null}
+                    {step.status === "needs_teacher" ? (
+                      <form action={resolvePlanStep} className="mt-3 rounded-lg bg-danger-700/5 px-3 py-3">
+                        <input name="stepId" type="hidden" value={step.id} />
+                        <input name="classroomId" type="hidden" value={classroomId} />
+                        <p className="text-xs leading-5 text-ink-soft">
+                          Waiting for you{step.flaggedAt ? ` since ${sinceDate(step.flaggedAt)}` : ""}. Go through it together, then mark it here.
+                        </p>
+                        <PendingSubmitButton className={buttonClasses("secondary", "sm", "mt-2")} pendingLabel="Saving…">
+                          We went through it: mark as mastered
+                        </PendingSubmitButton>
+                      </form>
                     ) : null}
                   </li>
                 ))}

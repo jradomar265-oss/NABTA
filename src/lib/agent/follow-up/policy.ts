@@ -1,4 +1,5 @@
 import { accuracyOf, objectiveStatus, THRESHOLDS, type ObjectiveFact } from "@/lib/learning/analysis";
+import type { PlanSummary } from "@/lib/learning/plans";
 
 /**
  * What the learning follow-up agent may see and what it may conclude.
@@ -31,7 +32,13 @@ export type Practice = {
   readyToCompare: boolean;
 };
 
-export type ClassResults = { students: number; studentsWithAnswers: number; objectives: ObjectiveResult[] };
+export type ClassResults = {
+  students: number;
+  studentsWithAnswers: number;
+  objectives: ObjectiveResult[];
+  /** Counts from the students' own plans, no names. Null when the plans could not be read. */
+  plans?: PlanSummary | null;
+};
 
 export type Comparison = {
   practiceId: string;

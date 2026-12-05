@@ -8,6 +8,8 @@ const PORT = 54999;
 const SERVICE = "demo-service-key";
 const db = await freshDb();
 await seedDemo(db);
+// DEMO_PLANS=1: start with individual plans already in use (banks approved, one step mastered, one flagged).
+if (process.env.DEMO_PLANS === "1") await (await import("./plan-fixture.mjs")).seedPlanDemo(db);
 
 let chain = Promise.resolve();
 const lock = (fn) => (chain = chain.then(fn, fn)); // one connection, one request at a time

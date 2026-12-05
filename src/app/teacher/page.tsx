@@ -14,6 +14,9 @@ import { OrchestrationPanel } from "@/features/teacher-studio/components/Orchest
 import { ClassSnapshot } from "@/features/teacher-analytics/components/class-snapshot";
 import { loadTeacherSnapshot } from "@/lib/teacher/snapshot";
 import { taughtClasses } from "@/lib/teacher/taught-classes";
+import { TeacherFlags } from "@/features/student-plan/teacher-flags";
+import { loadTeacherFlags } from "@/lib/learning/plans";
+import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 
 type SearchParams = Promise<{ error?: string; notice?: string; detail?: string }>;
 type Classroom = { id: string; name: string; join_code: string; teacher_id: string; classroom_memberships: { count: number }[] };
@@ -56,6 +59,7 @@ const NOTICES: Record<string, string> = {
   "context-generated": "Private lesson context generated as a draft. Review it, then approve.",
   "context-approved": "Private lesson context approved. The previous approved version is kept in history.",
   "orchestration-completed": "Workflow step completed as a draft. Review it above; approval, publishing and assignment remain manual.",
+  "flag-resolved": "Marked as mastered. If the student has another objective waiting, it has started.",
   "orchestration-awaiting": "Workflow step produced a draft that needs your approval before the next step can run.",
 };
 
@@ -289,7 +293,14 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     })
     : { students: [], objectives: [] };
   const needSupport = snapshot.students.filter((student) => student.state === "needs-support").length;
-  const headline = needSupport > 0
+  const flagResult = supabase ? await loadTeacherFlags(supabase) : { ok: false as const };
+  const flags = flagResult.ok ? flagResult.flags : [];
+  const flagNames = flags.length && supabase ? await loadClassroomStudentNames(supabase, [...new Set(flags.map((flag) => flag.classroomId))]) : null;
+  const nameOf = (studentId: string) => (flagNames?.ok ? flagNames.byStudentId.get(studentId) : undefined) ?? "Student";
+  const helpNeeded = new Set(flags.map((flag) => flag.studentId)).size;
+  const headline = helpNeeded > 0
+    ? `${helpNeeded} student${helpNeeded === 1 ? " needs" : "s need"} your help`
+    : needSupport > 0
     ? `${needSupport} student${needSupport === 1 ? " needs" : "s need"} support`
     : waiting.length > 0
       ? `${waiting.length} lesson${waiting.length === 1 ? " is" : "s are"} waiting for you`
@@ -311,6 +322,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
     {params.error && <p className="mt-5 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{params.error}{params.detail && <span className="mt-1 block text-xs opacity-80">{params.detail}</span>}</p>}
     {notice && <p className="mt-5 rounded-lg bg-lime-100 px-4 py-3 text-sm font-medium text-forest-700" role="status">{notice}</p>}
     {supabase ? <SchoolInvitations supabase={supabase} /> : null}
+    <TeacherFlags flags={flags} nameOf={nameOf} />
 
     {rooms.length > 0 ? <ClassSnapshot objectives={snapshot.objectives} students={snapshot.students} /> : null}
 

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+﻿import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Practice banks and student plans (individual plans, phase B). Reads go through RLS. */
 
@@ -76,6 +76,10 @@ export type PlanStep = {
   misconception: string | null;
   hint: string | null;
   checkRounds: number;
+  /** When it began waiting for the teacher. */
+  flaggedAt: string | null;
+  /** Set when the teacher marked it mastered after going through it. */
+  resolvedAt: string | null;
   practiceAnswers: number;
   practiceRight: number;
 };
@@ -85,7 +89,7 @@ export type StudentPlan = { id: string; studentId: string; updatedAt: string; st
 export async function loadClassPlans(supabase: SupabaseClient, classroomId: string): Promise<{ ok: true; plans: StudentPlan[] } | { ok: false }> {
   const { data, error } = await supabase
     .from("student_plans")
-    .select("id, student_id, updated_at, student_plan_steps(id, objective_id, position, status, start_status, start_accuracy, misconception, hint, check_rounds, plan_attempts(round, is_correct), lesson_objectives(statement, lessons(title)))")
+    .select("id, student_id, updated_at, student_plan_steps(id, objective_id, position, status, start_status, start_accuracy, misconception, hint, check_rounds, flagged_at, resolved_at, plan_attempts(round, is_correct), lesson_objectives(statement, lessons(title)))")
     .eq("classroom_id", classroomId)
     .eq("status", "active");
   if (error) return { ok: false };
@@ -93,7 +97,7 @@ export async function loadClassPlans(supabase: SupabaseClient, classroomId: stri
     id: string; student_id: string; updated_at: string;
     student_plan_steps: {
       id: string; objective_id: string; position: number; status: StepStatus; start_status: "gap" | "developing"; start_accuracy: number;
-      misconception: string | null; hint: string | null; check_rounds: number;
+      misconception: string | null; hint: string | null; check_rounds: number; flagged_at: string | null; resolved_at: string | null;
       plan_attempts: { round: number; is_correct: boolean }[] | null;
       lesson_objectives: { statement: string; lessons: { title: string } | { title: string }[] | null } | null;
     }[];
@@ -119,10 +123,92 @@ export async function loadClassPlans(supabase: SupabaseClient, classroomId: stri
           misconception: step.misconception,
           hint: step.hint,
           checkRounds: step.check_rounds,
+          flaggedAt: step.flagged_at,
+          resolvedAt: step.resolved_at,
           practiceAnswers: (step.plan_attempts ?? []).filter((a) => a.round === 0).length,
           practiceRight: (step.plan_attempts ?? []).filter((a) => a.round === 0 && a.is_correct).length,
         }))
         .sort((a, b) => a.position - b.position),
     })),
+  };
+}
+
+
+export type TeacherFlag = {
+  stepId: string;
+  classroomId: string;
+  classroomName: string;
+  studentId: string;
+  objectiveStatement: string;
+  lessonTitle: string;
+  flaggedAt: string | null;
+  practiceAnswers: number;
+  practiceRight: number;
+};
+
+/**
+ * Every objective waiting for this teacher, oldest first, across the classes they teach.
+ * RLS keeps it to their classes; plans in other classes are not readable at all.
+ */
+export async function loadTeacherFlags(supabase: SupabaseClient): Promise<{ ok: true; flags: TeacherFlag[] } | { ok: false }> {
+  const { data, error } = await supabase
+    .from("student_plan_steps")
+    .select("id, flagged_at, plan_attempts(round, is_correct), student_plans!inner(student_id, classroom_id, status, classrooms(name)), lesson_objectives(statement, lessons(title))")
+    .eq("status", "needs_teacher")
+    .eq("student_plans.status", "active")
+    .order("flagged_at", { ascending: true, nullsFirst: true })
+    .limit(50);
+  if (error) return { ok: false };
+  type Raw = {
+    id: string; flagged_at: string | null;
+    plan_attempts: { round: number; is_correct: boolean }[] | null;
+    student_plans: Rel<{ student_id: string; classroom_id: string; classrooms: Rel<{ name: string }> }>;
+    lesson_objectives: Rel<{ statement: string; lessons: Rel<{ title: string }> }>;
+  };
+  return {
+    ok: true,
+    flags: ((data ?? []) as unknown as Raw[]).flatMap((row) => {
+      const plan = first(row.student_plans);
+      if (!plan) return [];
+      const objective = first(row.lesson_objectives);
+      const practice = (row.plan_attempts ?? []).filter((a) => a.round === 0);
+      return [{
+        stepId: row.id,
+        classroomId: plan.classroom_id,
+        classroomName: first(plan.classrooms)?.name ?? "Class",
+        studentId: plan.student_id,
+        objectiveStatement: objective?.statement ?? "Objective",
+        lessonTitle: first(objective?.lessons)?.title ?? "",
+        flaggedAt: row.flagged_at,
+        practiceAnswers: practice.length,
+        practiceRight: practice.filter((a) => a.is_correct).length,
+      }];
+    }),
+  };
+}
+
+type Rel<T> = T | T[] | null;
+const first = <T,>(value: Rel<T> | undefined): T | null => (Array.isArray(value) ? value[0] : value) ?? null;
+
+/** Plan counts for one class, with no student names: what Axis may read. */
+export type PlanSummary = {
+  studentsWithPlans: number;
+  objectivesWorking: number;
+  objectivesMastered: number;
+  /** Mastered by the student in a check, without the teacher stepping in. */
+  masteredInCheck: number;
+  studentsNeedingHelp: number;
+  objectivesNeedingHelp: number;
+};
+
+export function summarisePlans(plans: StudentPlan[]): PlanSummary {
+  const steps = plans.flatMap((plan) => plan.steps);
+  return {
+    studentsWithPlans: plans.filter((plan) => plan.steps.length > 0).length,
+    objectivesWorking: steps.filter((step) => step.status === "active").length,
+    objectivesMastered: steps.filter((step) => step.status === "mastered").length,
+    masteredInCheck: steps.filter((step) => step.status === "mastered" && !step.resolvedAt).length,
+    studentsNeedingHelp: plans.filter((plan) => plan.steps.some((step) => step.status === "needs_teacher")).length,
+    objectivesNeedingHelp: steps.filter((step) => step.status === "needs_teacher").length,
   };
 }

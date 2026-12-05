@@ -210,3 +210,21 @@ export async function buildClassPlans(formData: FormData): Promise<never> {
   revalidatePath(path);
   redirect(`${path}?built=${row?.plans_created ?? 0}.${row?.steps_added ?? 0}`);
 }
+
+/** The teacher went through a flagged objective with the student: it becomes mastered and the next one starts. */
+export async function resolvePlanStep(formData: FormData): Promise<never> {
+  const stepId = uuid.safeParse(formData.get("stepId"));
+  const classroomId = uuid.safeParse(formData.get("classroomId"));
+  if (!stepId.success || !classroomId.success) redirect("/teacher");
+  const path = formData.get("returnTo") === "overview" ? "/teacher" : `/teacher/classrooms/${classroomId.data}/plans`;
+  const { supabase } = await requireActionRole("teacher");
+  const { error } = await supabase.rpc("resolve_plan_step", { p_step: stepId.data });
+  if (error) {
+    back(path, "error", error.message.includes("not waiting")
+      ? "This objective is no longer waiting for you."
+      : "This could not be saved. Only a teacher of this class can do it.");
+  }
+  revalidatePath("/teacher");
+  revalidatePath(`/teacher/classrooms/${classroomId.data}/plans`);
+  back(path, "notice", "flag-resolved");
+}

@@ -9,6 +9,7 @@ import { DECISION_TITLE, FAILURE, type RunRow } from "@/features/follow-up-agent
 import type { AgentStep, FollowUpOutcome } from "@/lib/agent/follow-up/run";
 import { practiceHash, STALE_AFTER_MS } from "@/lib/agent/follow-up/server";
 import { requireRole } from "@/lib/auth/require-role";
+import type { PlanSummary } from "@/lib/learning/plans";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Params = Promise<{ runId: string }>;
@@ -149,12 +150,43 @@ export default async function FollowUpRunPage({ params, searchParams }: { params
         </section>
       ) : null}
 
+      {outcome?.plans?.studentsWithPlans && run.classroom_id ? <PlansCard classroomId={run.classroom_id} plans={outcome.plans} /> : null}
+
       <p className="text-sm leading-6 text-ink-muted">
         {live ? `Live AI (${run.model})` : "Offline mode: fixed rules, no AI model"}
         {seconds ? `. ${seconds} second${seconds === 1 ? "" : "s"}` : ""}
         {live && run.finished_at ? `. Cost: $${Number(run.cost_usd).toFixed(4)}` : ""}. The agent reads class totals without student names. It cannot assign, grade or send anything.
       </p>
     </div>
+  );
+}
+
+/** The students' own plans at the time of the run, as counted. Practice above is for the whole class; plans are per student. */
+function PlansCard({ classroomId, plans }: { classroomId: string; plans: PlanSummary }) {
+  const items = [
+    ["Students with a plan", plans.studentsWithPlans],
+    ["Objectives in progress", plans.objectivesWorking],
+    ["Objectives mastered", plans.objectivesMastered],
+    ["Waiting for you", plans.studentsNeedingHelp],
+  ] as const;
+  return (
+    <section aria-labelledby="plans-title" className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-ink" id="plans-title">Individual plans in this class</h2>
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {items.map(([label, value]) => (
+          <div className={`rounded-lg p-4 ${label === "Waiting for you" && value > 0 ? "bg-danger-700/10" : "bg-canvas"}`} key={label}>
+            <dt className="text-sm text-ink-soft">{label}</dt>
+            <dd className="mt-1 text-2xl font-medium tabular-nums text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-sm leading-6 text-ink-soft">
+        {plans.studentsNeedingHelp > 0
+          ? `${plans.studentsNeedingHelp} student${plans.studentsNeedingHelp === 1 ? "" : "s"} missed both mastery checks on an objective and need${plans.studentsNeedingHelp === 1 ? "s" : ""} you. `
+          : ""}
+        <Link className="font-medium text-plant-700 underline underline-offset-4" href={`/teacher/classrooms/${classroomId}/plans`}>Open the plans</Link>
+      </p>
+    </section>
   );
 }
 

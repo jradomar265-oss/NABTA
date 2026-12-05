@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { THRESHOLDS } from "@/lib/learning/analysis";
+import { loadClassPlans, summarisePlans } from "@/lib/learning/plans";
 
 import { objectiveResult, type AnswerFact, type ClassResults, type Practice, type QuestionFact } from "./policy";
 
@@ -89,5 +90,15 @@ export async function loadClassData(
     };
   });
 
-  return { results: { students: students.length, studentsWithAnswers: new Set(submissions.map((row) => row.student_id)).size, objectives: results }, practices };
+  // Plans are extra context: a failed read leaves them out instead of stopping the run.
+  const plans = await loadClassPlans(supabase, classroomId);
+  return {
+    results: {
+      students: students.length,
+      studentsWithAnswers: new Set(submissions.map((row) => row.student_id)).size,
+      objectives: results,
+      plans: plans.ok ? summarisePlans(plans.plans) : null,
+    },
+    practices,
+  };
 }
