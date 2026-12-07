@@ -1,5 +1,11 @@
 import { approveLessonContext, generateLessonContext } from "@/app/actions/lesson-context";
+import type { Messages } from "@/i18n/define";
+import type { Formatter } from "@/i18n/format";
+import { teacherStudioContext } from "@/i18n/messages/teacher-studio-context";
+import { getI18n } from "@/i18n/server";
 import type { LessonContextV1 } from "@/lib/ai";
+
+type ContextMessages = Messages<typeof teacherStudioContext.en>;
 
 /**
  * Private AI lesson context — teacher review surface.
@@ -200,18 +206,18 @@ function normalizeContext(raw: LessonContextV1 | null): NormalizedContext {
 
 /* ------------------------------------------------------------------ helpers */
 
-function sourceLabel(source: string | null): string {
-  if (source === "lesson") return "Lesson text";
-  if (source === "objective") return "Approved objective";
-  if (source === "context") return "Classroom context";
-  return source ?? "Not recorded";
+function sourceLabel(source: string | null, m: ContextMessages): string {
+  if (source === "lesson") return m.source.lesson;
+  if (source === "objective") return m.source.objective;
+  if (source === "context") return m.source.context;
+  return source ?? m.source.notRecorded;
 }
 
-function formatWhen(iso: string | null): string | null {
+function formatWhen(iso: string | null, fmt: Formatter): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString(undefined, {
+  return fmt.date(date, {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -225,17 +231,11 @@ const STATUS_STYLE: Record<LessonContextStatus, string> = {
   superseded: "border-line bg-surface-muted text-ink-muted",
 };
 
-const STATUS_LABEL: Record<LessonContextStatus, string> = {
-  draft: "Draft",
-  approved: "Approved",
-  superseded: "Superseded",
-};
-
-function generationLabel(status: string): string {
-  if (status === "succeeded") return "Generated";
-  if (status === "failed") return "Generation failed";
-  if (status === "pending") return "Generation pending";
-  if (status === "running") return "Generating";
+function generationLabel(status: string, m: ContextMessages): string {
+  if (status === "succeeded") return m.generation.succeeded;
+  if (status === "failed") return m.generation.failed;
+  if (status === "pending") return m.generation.pending;
+  if (status === "running") return m.generation.running;
   return status;
 }
 
@@ -255,22 +255,22 @@ function sortDescending(contexts: LessonContextRow[]): LessonContextRow[] {
 
 /* ------------------------------------------------------------------ atoms */
 
-function StatusChip({ status }: { status: LessonContextStatus }) {
+function StatusChip({ status, m }: { status: LessonContextStatus; m: ContextMessages }) {
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.superseded}`}
     >
-      {STATUS_LABEL[status] ?? status}
+      {m.status[status] ?? status}
     </span>
   );
 }
 
-function GenerationChip({ status }: { status: string }) {
+function GenerationChip({ status, m }: { status: string; m: ContextMessages }) {
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${generationTone(status)}`}
     >
-      {generationLabel(status)}
+      {generationLabel(status, m)}
     </span>
   );
 }
@@ -353,7 +353,7 @@ function BulletList({ items, empty }: { items: string[]; empty: string }) {
     return <p className="text-xs leading-5 text-ink-muted">{empty}</p>;
   }
   return (
-    <ul className="list-disc space-y-1 pl-4 text-xs leading-5 text-ink-soft">
+    <ul className="list-disc space-y-1 ps-4 text-xs leading-5 text-ink-soft">
       {items.map((item) => (
         <li className="break-words" key={item}>
           {item}
@@ -372,15 +372,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function ProvenanceLine({ row }: { row: LessonContextRow }) {
-  const created = formatWhen(row.createdAt);
-  const approved = formatWhen(row.approvedAt);
+function ProvenanceLine({ row, m, fmt }: { row: LessonContextRow; m: ContextMessages; fmt: Formatter }) {
+  const created = formatWhen(row.createdAt, fmt);
+  const approved = formatWhen(row.approvedAt, fmt);
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-ink-muted">
-      {created ? <span>Created {created}</span> : null}
-      {approved ? <span>Approved {approved}</span> : null}
-      {row.promptVersion ? <span>Prompt v{row.promptVersion}</span> : null}
-      {row.schemaVersion ? <span>Schema v{row.schemaVersion}</span> : null}
+      {created ? <span>{fmt.fill(m.provenance.created, { when: created })}</span> : null}
+      {approved ? <span>{fmt.fill(m.provenance.approved, { when: approved })}</span> : null}
+      {row.promptVersion ? <span>{fmt.fill(m.provenance.prompt, { version: row.promptVersion })}</span> : null}
+      {row.schemaVersion ? <span>{fmt.fill(m.provenance.schema, { version: row.schemaVersion })}</span> : null}
       {row.provider && row.provider !== "mock" ? (
         <span>
           {row.provider}
@@ -388,8 +388,8 @@ function ProvenanceLine({ row }: { row: LessonContextRow }) {
         </span>
       ) : null}
       {row.sourceHash ? (
-        <span className="font-mono" title={row.sourceHash}>
-          hash {row.sourceHash.slice(0, 10)}…
+        <span className="font-mono" dir="ltr" title={row.sourceHash}>
+          {fmt.fill(m.provenance.hash, { hash: row.sourceHash.slice(0, 10) })}
         </span>
       ) : null}
     </p>
@@ -398,7 +398,7 @@ function ProvenanceLine({ row }: { row: LessonContextRow }) {
 
 /* ------------------------------------------------------------------ panel */
 
-export function LessonContextPanel({
+export async function LessonContextPanel({
   lessonId,
   contexts,
   returnTo = "/teacher",
@@ -410,6 +410,7 @@ export function LessonContextPanel({
   /** Server-resolved AI_PROVIDER label, used when no version exists yet. */
   providerHint?: string;
 }) {
+  const { m, fmt } = await getI18n(teacherStudioContext);
   const ordered = sortDescending(contexts);
   const latest = ordered[0] ?? null;
   const history = ordered.slice(1);
@@ -423,32 +424,30 @@ export function LessonContextPanel({
     <div className="nb-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="t-micro text-forest-700">Lesson intelligence</p>
+          <p className="t-micro text-forest-700">{m.eyebrow}</p>
           <h3 className="mt-1 text-base font-semibold leading-snug text-forest-800">
-            Private AI Lesson Context (Teacher Only)
+            {m.title}
           </h3>
           <p className="mt-1 max-w-[62ch] text-xs leading-5 text-ink-soft">
-            Internal planning notes for your eyes only. Students never see this, and it is not part of the
-            lesson content they read.
+            {m.intro}
           </p>
           <p className="mt-2 max-w-[62ch] rounded-lg bg-gold-50 px-3 py-2 text-xs font-semibold leading-5 text-gold-700">
-            Generated by AI assistance. It is unverified planning material: review the uncertainties and approve deliberately.
+            {m.warning}
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center rounded-full border border-leaf-100 bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-forest-800">
-          AI-assisted
+          {m.badge}
         </span>
       </div>
 
       {latest === null ? (
         <div className="mt-4 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-5">
-          <p className="text-sm font-semibold text-forest-800">No private context generated yet</p>
+          <p className="text-sm font-semibold text-forest-800">{m.emptyTitle}</p>
           <p className="mt-1 max-w-[60ch] text-xs leading-6 text-ink-soft">
-            Generate a structured internal context for this lesson. It stays in your teacher workspace,
-            ships as a draft, and only becomes approved when you review it. Student pages never read it.
+            {m.emptyBody}
           </p>
           <GenerateForm
-            label="Generate private lesson context"
+            label={m.generate}
             lessonId={lessonId}
             primary
             returnTo={returnTo}
@@ -459,80 +458,77 @@ export function LessonContextPanel({
           <div className="mt-4 rounded-xl border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold tabular-nums text-forest-800">
-                Version {latest.version}
+                {fmt.fill(m.version, { n: fmt.number(latest.version) })}
               </span>
-              <StatusChip status={latest.status} />
-              <GenerationChip status={latest.generationStatus} />
+              <StatusChip m={m} status={latest.status} />
+              <GenerationChip m={m} status={latest.generationStatus} />
               {latest.status === "approved" ? (
-                <span className="text-xs font-semibold text-forest-800">In use for planning</span>
+                <span className="text-xs font-semibold text-forest-800">{m.inUse}</span>
               ) : null}
             </div>
 
             {latest.status === "approved" ? (
               <p className="mt-2 rounded-lg bg-leaf-50 px-3 py-2 text-xs font-semibold leading-5 text-forest-800">
-                Approved{latest.approvedAt ? ` ${formatWhen(latest.approvedAt)}` : ""}. This is the current
-                approved version; approving a newer draft will supersede it while keeping it in history.
+                {latest.approvedAt && formatWhen(latest.approvedAt, fmt) ? fmt.fill(m.approvedNoteAt, { when: formatWhen(latest.approvedAt, fmt) ?? "" }) : m.approvedNote}
               </p>
             ) : null}
 
             {latest.status === "superseded" ? (
               <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-xs font-semibold leading-5 text-ink-soft">
-                This version is kept for history only and cannot be approved again.
+                {m.supersededNote}
               </p>
             ) : null}
 
             {latestFailed ? (
               <p className="mt-2 rounded-lg border border-danger-500/30 bg-danger-50 px-3 py-2 text-xs font-semibold leading-5 text-danger-700">
-                The latest generation failed, so no new version was stored. Any previously approved
-                version remains the one in use. Generate a newer version to try again.
+                {m.failedNote}
               </p>
             ) : null}
 
-            <ProvenanceLine row={latest} />
+            <ProvenanceLine fmt={fmt} m={m} row={latest} />
 
             {latestApprovable ? (
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <ApproveForm
                   contextId={latest.id}
-                  label={`Approve version ${latest.version}`}
+                  label={fmt.fill(m.approveVersion, { n: fmt.number(latest.version) })}
                   lessonId={lessonId}
                   returnTo={returnTo}
                 />
                 <p className="max-w-[46ch] text-xs leading-5 text-ink-muted">
-                  Approving marks this version as your reviewed planning context. It never publishes
-                  anything to students.
+                  {m.approveHelp}
                 </p>
               </div>
             ) : null}
 
             {latest.status === "draft" && latest.generationStatus !== "succeeded" ? (
               <p className="mt-2 text-xs leading-5 text-ink-muted">
-                Only a successfully generated draft can be approved.
+                {m.onlySucceeded}
               </p>
             ) : null}
 
             {hasStructuredContext ? (
               <div className="mt-4 space-y-4 border-t border-line pt-4">
-                <Section title="Overview">
+                <Section title={m.sections.overview}>
                   {latestContext.overview ? (
                     <p className="max-w-[78ch] text-xs leading-6 text-ink-soft">{latestContext.overview}</p>
                   ) : (
-                    <p className="text-xs leading-5 text-ink-muted">No overview recorded.</p>
+                    <p className="text-xs leading-5 text-ink-muted">{m.sections.noOverview}</p>
                   )}
                 </Section>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Section title="Core concepts">
-                    <ChipList items={latestContext.keyConcepts} empty="No core concepts recorded." />
+                  <Section title={m.sections.coreConcepts}>
+                    <ChipList items={latestContext.keyConcepts} empty={m.sections.noCoreConcepts} />
                   </Section>
-                  <Section title="Skills">
-                    <ChipList items={latestContext.skills} empty="No skills recorded." />
+                  <Section title={m.sections.skills}>
+                    <ChipList items={latestContext.skills} empty={m.sections.noSkills} />
                   </Section>
                 </div>
 
-                <Section title="Facts and definitions">
+                <Section title={m.sections.facts}>
                   {latestContext.definitions.length === 0 ? (
-                    <p className="text-xs leading-5 text-ink-muted">No facts or definitions recorded.</p>
+                    <p className="text-xs leading-5 text-ink-muted">{m.sections.noFacts}</p>
                   ) : (
                     <dl className="space-y-2.5">
                       {latestContext.definitions.map((definition, index) => (
@@ -545,9 +541,9 @@ export function LessonContextPanel({
                           ) : null}
                           <dd className="mt-0.5 text-xs leading-5 text-ink-soft">{definition.definition}</dd>
                           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink-muted">
-                            <span>Source</span>
+                            <span>{m.sections.source}</span>
                             <span className="rounded border border-line bg-surface px-1.5 py-0.5 normal-case">
-                              {sourceLabel(definition.source)}
+                              {sourceLabel(definition.source, m)}
                             </span>
                           </p>
                         </div>
@@ -557,11 +553,11 @@ export function LessonContextPanel({
                 </Section>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Section title="Learning objectives">
+                  <Section title={m.sections.learningObjectives}>
                     {latestContext.learningObjectives.length === 0 ? (
-                      <p className="text-xs leading-5 text-ink-muted">No learning objectives recorded.</p>
+                      <p className="text-xs leading-5 text-ink-muted">{m.sections.noLearningObjectives}</p>
                     ) : (
-                      <ol className="list-decimal space-y-1 pl-4 text-xs leading-5 text-ink-soft">
+                      <ol className="list-decimal space-y-1 ps-4 text-xs leading-5 text-ink-soft">
                         {latestContext.learningObjectives.map((objective) => (
                           <li className="break-words" key={objective}>
                             {objective}
@@ -570,33 +566,33 @@ export function LessonContextPanel({
                       </ol>
                     )}
                   </Section>
-                  <Section title="Expected knowledge level">
+                  <Section title={m.sections.expectedLevel}>
                     {latestContext.expectedLevel ? (
                       <p className="text-xs leading-6 text-ink-soft">{latestContext.expectedLevel}</p>
                     ) : (
-                      <p className="text-xs leading-5 text-ink-muted">No expected level recorded.</p>
+                      <p className="text-xs leading-5 text-ink-muted">{m.sections.noExpectedLevel}</p>
                     )}
                   </Section>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Section title="Common misconceptions">
+                  <Section title={m.sections.misconceptions}>
                     <BulletList
-                      empty="No misconceptions recorded."
+                      empty={m.sections.noMisconceptions}
                       items={latestContext.misconceptions}
                     />
                   </Section>
-                  <Section title="Assessable concepts">
+                  <Section title={m.sections.assessable}>
                     <ChipList
-                      empty="No assessable concepts recorded."
+                      empty={m.sections.noAssessable}
                       items={latestContext.assessableConcepts}
                     />
                   </Section>
                 </div>
 
-                <Section title="Concept to outcome mappings">
+                <Section title={m.sections.mappings}>
                   {latestContext.outcomeMappings.length === 0 ? (
-                    <p className="text-xs leading-5 text-ink-muted">No outcome mappings recorded.</p>
+                    <p className="text-xs leading-5 text-ink-muted">{m.sections.noMappings}</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {latestContext.outcomeMappings.map((mapping, index) => (
@@ -608,7 +604,7 @@ export function LessonContextPanel({
                           {mapping.outcome ? (
                             <>
                               <span aria-hidden="true" className="text-ink-muted">
-                                →
+                                {m.sections.mappingArrow}
                               </span>
                               <span className="text-ink-soft">{mapping.outcome}</span>
                             </>
@@ -621,7 +617,7 @@ export function LessonContextPanel({
 
                 <section className="rounded-xl border border-gold-300 bg-gold-50 p-3.5">
                   <h4 className="text-xs font-semibold text-gold-700">
-                    Uncertainties and missing source
+                    {m.sections.uncertainties}
                   </h4>
                   {latestContext.missingSourceNote ? (
                     <p className="mt-1.5 text-xs font-semibold leading-5 text-gold-700">
@@ -629,7 +625,7 @@ export function LessonContextPanel({
                     </p>
                   ) : null}
                   {latestContext.uncertainties.length > 0 ? (
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-5 text-gold-700">
+                    <ul className="mt-1.5 list-disc space-y-1 ps-4 text-xs leading-5 text-gold-700">
                       {latestContext.uncertainties.map((uncertainty) => (
                         <li className="break-words" key={uncertainty}>
                           {uncertainty}
@@ -638,21 +634,19 @@ export function LessonContextPanel({
                     </ul>
                   ) : latestContext.missingSourceNote ? null : (
                     <p className="mt-1.5 text-xs leading-5 text-gold-700">
-                      No uncertainties were recorded for this version. Treat the context as a planning
-                      aid, not as a verified source.
+                      {m.sections.noUncertainties}
                     </p>
                   )}
                 </section>
               </div>
             ) : (
               <p className="mt-3 rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">
-                No validated context was stored for this version. Generate a newer version and check the
-                result before approving anything.
+                {m.noValidated}
               </p>
             )}
 
             <GenerateForm
-              label={latest.context ? "Generate newer version" : "Generate a new version"}
+              label={latest.context ? m.generateNewer : m.generateNew}
               lessonId={lessonId}
               returnTo={returnTo}
             />
@@ -661,9 +655,9 @@ export function LessonContextPanel({
           {history.length > 0 ? (
             <section className="mt-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="t-micro">Version history</h4>
+                <h4 className="t-micro">{m.history}</h4>
                 <p className="text-xs font-semibold text-ink-muted">
-                  {history.length} earlier version{history.length === 1 ? "" : "s"} kept for audit
+                  {fmt.plural(m.historyCount, history.length)}
                 </p>
               </div>
               <ul className="mt-2 space-y-2">
@@ -671,12 +665,12 @@ export function LessonContextPanel({
                   <li className="rounded-xl border border-line bg-surface px-3 py-2.5" key={row.id}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-semibold tabular-nums text-forest-800">
-                        Version {row.version}
+                        {fmt.fill(m.version, { n: fmt.number(row.version) })}
                       </span>
-                      <StatusChip status={row.status} />
-                      <GenerationChip status={row.generationStatus} />
+                      <StatusChip m={m} status={row.status} />
+                      <GenerationChip m={m} status={row.generationStatus} />
                     </div>
-                    <ProvenanceLine row={row} />
+                    <ProvenanceLine fmt={fmt} m={m} row={row} />
                   </li>
                 ))}
               </ul>

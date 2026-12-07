@@ -3,6 +3,9 @@
 import { useRef, useState } from "react";
 
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
+import { displayOption } from "@/i18n/answers";
+import { useI18n } from "@/i18n/client";
+import { studentLesson } from "@/i18n/messages/student-lesson";
 
 type Question = { id: string; prompt: string; options: string[] };
 
@@ -18,6 +21,9 @@ export function ChallengeForm({
   assessmentId: string;
   questions: Question[];
 }) {
+  const { m, fmt, locale } = useI18n(studentLesson);
+  const t = m.form;
+  const keys = t.answerKeys.split(" ");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const headings = useRef<(HTMLLegendElement | null)[]>([]);
@@ -42,12 +48,12 @@ export function ChallengeForm({
       <input name="assignmentId" type="hidden" value={assignmentId} />
       <input name="assessmentId" type="hidden" value={assessmentId} />
 
-      <ol aria-label="Questions" className="flex gap-1.5">
+      <ol aria-label={t.questionsLabel} className="flex gap-1.5">
         {questions.map((question, index) => (
           <li className="flex-1" key={question.id}>
             <button
               aria-current={index === step ? "step" : undefined}
-              aria-label={`Question ${index + 1}${answers[question.id] !== undefined ? ", answered" : ""}`}
+              aria-label={fmt.fill(answers[question.id] !== undefined ? t.questionNAnswered : t.questionN, { n: fmt.number(index + 1) })}
               className="group flex min-h-11 w-full items-center"
               onClick={() => go(index)}
               type="button"
@@ -61,7 +67,7 @@ export function ChallengeForm({
       {questions.map((question, index) => (
         <fieldset className="mt-3" hidden={index !== step} key={question.id}>
           <legend className="text-balance text-xl font-semibold leading-snug text-ink outline-none" ref={(node) => { headings.current[index] = node; }} tabIndex={-1}>
-            <span className="mb-1 block text-sm font-normal text-ink-muted">Question {index + 1} of {questions.length}</span>
+            <span className="mb-1 block text-sm font-normal text-ink-muted">{fmt.fill(t.questionOf, { n: fmt.number(index + 1), total: fmt.number(questions.length) })}</span>
             {question.prompt}
           </legend>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -75,8 +81,8 @@ export function ChallengeForm({
                   type="radio"
                   value={optionIndex}
                 />
-                <span aria-hidden="true" className="answer-key">{String.fromCharCode(65 + optionIndex)}</span>
-                <span className="min-w-0">{option}</span>
+                <span aria-hidden="true" className="answer-key">{keys[optionIndex] ?? String.fromCharCode(65 + optionIndex)}</span>
+                <span className="min-w-0">{displayOption(option, locale)}</span>
               </label>
             ))}
           </div>
@@ -85,15 +91,15 @@ export function ChallengeForm({
 
       <div className="mt-6 flex items-center justify-between gap-3">
         <button className="min-h-12 rounded-full px-4 text-sm font-medium text-ink-soft disabled:invisible" disabled={step === 0} onClick={() => go(step - 1)} type="button">
-          Previous
+          {t.previous}
         </button>
         {last ? (
-          <PendingSubmitButton className="pop disabled:opacity-50" disabled={!complete} pendingLabel="Checking…">Submit answers</PendingSubmitButton>
+          <PendingSubmitButton className="pop disabled:opacity-50" disabled={!complete} pendingLabel={t.checking}>{t.submit}</PendingSubmitButton>
         ) : (
-          <button className="pop disabled:opacity-50" disabled={!answered} onClick={() => go(step + 1)} type="button">Next question</button>
+          <button className="pop disabled:opacity-50" disabled={!answered} onClick={() => go(step + 1)} type="button">{t.next}</button>
         )}
       </div>
-      {last && answered && !complete ? <p className="mt-3 text-end text-sm text-ink-muted" role="status">Some questions still need an answer. Use the bar above to find them.</p> : null}
+      {last && answered && !complete ? <p className="mt-3 text-end text-sm text-ink-muted" role="status">{t.incomplete}</p> : null}
     </form>
   );
 }

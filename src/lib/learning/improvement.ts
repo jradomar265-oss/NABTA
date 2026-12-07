@@ -21,7 +21,7 @@ export const IMPROVEMENT_POLICY = {
   minDistinctOccasions: 2,
   /** Only evidence inside this window can create a current recommendation. */
   evidenceWindowDays: 30,
-  /** Reuses the existing class-analytics gap threshold (60%). */
+  /** Reuses the existing class-analytics gap threshold: a gap is below 60%. */
   gapAccuracy: THRESHOLDS.gapAccuracy,
   /** Do not immediately repeat an objective the student dismissed. */
   dismissedCooldownDays: 14,
@@ -30,10 +30,10 @@ export const IMPROVEMENT_POLICY = {
 } as const;
 
 export const IMPROVEMENT_LIMITATION =
-  "This recommendation is based on a small number of answers. It is guidance to try another activity, not a label or a claim about ability.";
+  "This recommendation is based on a small number of answers. It is guidance to try another activity, not a label or a claim about ability."; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
 
 export const IMPROVEMENT_COMPARISON_LIMITATION =
-  "A change between two assessments is a signal to investigate, not proof of what caused it. Matching question counts, types and difficulty labels also does not prove statistical equivalence.";
+  "A change between two assessments is a signal to investigate, not proof of what caused it. Matching question counts, types and difficulty labels also does not prove statistical equivalence."; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
 
 export type ObjectiveDefinition = {
   id: string;
@@ -230,7 +230,7 @@ export function normalizeObjectiveObservations(input: NormalizeInput): Objective
         recentOccasionAt: recent === null ? null : new Date(recent).toISOString(),
         evidenceState,
         persistent,
-        persistentGap: persistent && accuracy !== null && accuracy <= IMPROVEMENT_POLICY.gapAccuracy,
+        persistentGap: persistent && accuracy !== null && accuracy < IMPROVEMENT_POLICY.gapAccuracy,
       };
     })
     .sort((left, right) => left.objectiveId.localeCompare(right.objectiveId));
@@ -246,7 +246,7 @@ export function assessObjectiveImprovement(input: ImprovementInput): Improvement
       status: "insufficient",
       objectiveId: input?.objectiveId ?? "",
       statement: input?.statement ?? "",
-      reason: "No comparison evidence was provided.",
+      reason: "No comparison evidence was provided.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       limitations: [IMPROVEMENT_COMPARISON_LIMITATION],
     };
   }
@@ -266,7 +266,7 @@ export function assessObjectiveImprovement(input: ImprovementInput): Improvement
       status: "incomparable",
       objectiveId: input.objectiveId,
       statement: input.statement,
-      reason: "The comparison cannot make a causal claim.",
+      reason: "The comparison cannot make a causal claim.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       limitations,
     };
   }
@@ -286,7 +286,7 @@ export function assessObjectiveImprovement(input: ImprovementInput): Improvement
       status: "insufficient",
       objectiveId: input.objectiveId,
       statement: input.statement,
-      reason: "No comparison row exists for this objective.",
+      reason: "No comparison row exists for this objective.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       limitations,
     };
   }
@@ -295,7 +295,7 @@ export function assessObjectiveImprovement(input: ImprovementInput): Improvement
       status: "incomparable",
       objectiveId: input.objectiveId,
       statement: input.statement,
-      reason: row.reason ?? "The comparison did not meet the evidence threshold.",
+      reason: row.reason ?? "The comparison did not meet the evidence threshold.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       limitations,
     };
   }
@@ -316,7 +316,7 @@ export function assessObjectiveImprovement(input: ImprovementInput): Improvement
     status: "unchanged-unknown",
     objectiveId: input.objectiveId,
     statement: input.statement,
-    reason: "The comparison returned no interpretable verdict.",
+    reason: "The comparison returned no interpretable verdict.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     limitations,
   };
 }
@@ -377,7 +377,7 @@ export function selectRecommendationCandidates(input: RecommendationInput): Reco
       assessmentId: activity.assessmentId,
       activityTitle: activity.title,
       activityKind: activity.kind,
-      rationale: `Short practice on “${observation.statement}” could help. This is based on recent answers, not a label or a claim about ability.`,
+      rationale: `Short practice on “${observation.statement}” could help. This is based on recent answers, not a label or a claim about ability.`, // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       evidence: {
         answers: observation.answers,
         correct: observation.correct,

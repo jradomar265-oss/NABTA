@@ -29,7 +29,7 @@ export const SUPPORT_CLASSIFICATION = {
 } as const;
 
 export const TRIAGE_DISCLAIMER =
-  "Preliminary triage rule — not a validated mastery or diagnostic assessment.";
+  "Preliminary triage rule — not a validated mastery or diagnostic assessment."; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
 
 export type AssessmentKind = "challenge" | "practice" | "follow_up";
 
@@ -326,18 +326,18 @@ export function pairIntervention(
   assessments: AssessmentRef[],
 ): InterventionPairing {
   if (!intervention.objectiveId) {
-    return { ok: false, reason: "This intervention has no target objective, so there is nothing to compare." };
+    return { ok: false, reason: "This intervention has no target objective, so there is nothing to compare." }; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   const baselineCandidates = assessments.filter(
     (a) => a.lessonId === intervention.lessonId && a.kind === "challenge",
   );
   if (baselineCandidates.length === 0) {
-    return { ok: false, reason: "Baseline unavailable — this lesson has no challenge assessment." };
+    return { ok: false, reason: "Baseline unavailable — this lesson has no challenge assessment." }; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (baselineCandidates.length > 1) {
     // Defensive: cannot happen while unique (lesson_id, kind) holds.
-    return { ok: false, reason: "Baseline unavailable — more than one challenge assessment was found for this lesson." };
+    return { ok: false, reason: "Baseline unavailable — more than one challenge assessment was found for this lesson." }; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   const baseline = baselineCandidates[0];
@@ -349,10 +349,10 @@ export function pairIntervention(
     : null;
 
   if (intervention.practiceAssessmentId && !practice) {
-    return { ok: false, reason: "Baseline unavailable — the linked practice assessment no longer exists." };
+    return { ok: false, reason: "Baseline unavailable — the linked practice assessment no longer exists." }; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (intervention.followUpAssessmentId && !followUp) {
-    return { ok: false, reason: "No follow-up — the linked follow-up assessment no longer exists." };
+    return { ok: false, reason: "No follow-up — the linked follow-up assessment no longer exists." }; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   return {

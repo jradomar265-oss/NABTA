@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActionRole } from "@/lib/auth/action-role";
+import { getI18n } from "@/i18n/server";
+import { studentLesson } from "@/i18n/messages/student-lesson";
 
 function questError(assignmentId: string, message: string): never {
   redirect(`/student/quest/${assignmentId}?error=${encodeURIComponent(message)}`);
@@ -19,11 +21,13 @@ function questError(assignmentId: string, message: string): never {
  * everything against the stored answer key that students cannot read.
  */
 export async function submitChallenge(formData: FormData) {
+  const { m, locale } = await getI18n(studentLesson);
+  const t = m.errors;
   const parsed = z.object({
     assignmentId: z.string().uuid(),
     assessmentId: z.string().uuid(),
   }).safeParse({ assignmentId: formData.get("assignmentId"), assessmentId: formData.get("assessmentId") });
-  if (!parsed.success) redirect("/student?error=That%20quest%20could%20not%20be%20found.");
+  if (!parsed.success) redirect(`/student?error=${encodeURIComponent(t.notFound)}`);
   const { assignmentId, assessmentId } = parsed.data;
 
   const { supabase } = await requireActionRole("student");
@@ -33,26 +37,26 @@ export async function submitChallenge(formData: FormData) {
     .select("id, lesson_id")
     .eq("id", assignmentId)
     .maybeSingle();
-  if (!assignment) questError(assignmentId, "That quest is not assigned to you.");
+  if (!assignment) questError(assignmentId, t.notAssigned);
 
   const { data: assessment } = await supabase
     .from("assessments")
     .select("id, status, lesson_id, kind")
     .eq("id", assessmentId)
     .maybeSingle();
-  if (!assessment) questError(assignmentId, "That activity could not be found.");
-  if (assessment.lesson_id !== assignment.lesson_id) questError(assignmentId, "That activity does not belong to this quest.");
-  if (assessment.status !== "published") questError(assignmentId, "This activity has not been published by your teacher.");
+  if (!assessment) questError(assignmentId, t.activityNotFound);
+  if (assessment.lesson_id !== assignment.lesson_id) questError(assignmentId, t.wrongQuest);
+  if (assessment.status !== "published") questError(assignmentId, t.notPublished);
 
   const { data: questions } = await supabase.from("questions").select("id, options").eq("assessment_id", assessment.id);
-  if (!questions || questions.length === 0) questError(assignmentId, "This activity has no questions yet.");
+  if (!questions || questions.length === 0) questError(assignmentId, t.noQuestions);
 
   const answers: Record<string, number> = {};
   for (const question of questions as { id: string; options: string[] }[]) {
     const raw = formData.get(`choice_${question.id}`);
     const choice = typeof raw === "string" ? Number.parseInt(raw, 10) : Number.NaN;
     if (!Number.isInteger(choice) || choice < 0 || choice >= question.options.length) {
-      questError(assignmentId, "Answer every question before submitting.");
+      questError(assignmentId, t.unanswered);
     }
     answers[question.id] = choice;
   }
@@ -63,7 +67,10 @@ export async function submitChallenge(formData: FormData) {
   });
 
   if (error) {
-    questError(assignmentId, error.message || "Your answers could not be submitted. Please try again.");
+    // A second submission is refused by the database (one per student and activity, migration 068).
+    if (/already submitted/i.test(error.message)) questError(assignmentId, t.alreadySubmitted);
+    // The database explains its refusals in English; the Arabic interface shows its own message instead.
+    questError(assignmentId, (locale === "en" ? error.message : "") || t.failed);
   }
 
   revalidatePath("/student");

@@ -2,8 +2,10 @@ import { randomInt } from "node:crypto";
 
 import { completeJson, type ChatConfig, type ChatMessage } from "./chat";
 import { parseChallenge, thinObjectiveIds, type ChallengeGenerator, type ChallengeInput, type ChallengeRequirements, type ChallengeRun, type GeneratedChallenge, type GeneratedQuestion } from "./challenge";
+import { ARABIC_ORDER_DEPENDENT_OPTION } from "./language";
 import { challengeSystemPrompt, challengeUserPrompt } from "./prompts";
 import { reviewQuestions, withoutPlantedText } from "./question-review";
+import { offObjective } from "./objective-fit";
 import { AiAnalysisError } from "./types";
 
 /** What is still missing once some questions are kept. */
@@ -26,7 +28,7 @@ function shuffleOptions(challenge: GeneratedChallenge): GeneratedChallenge {
   return {
     questions: challenge.questions.map((question) => {
       // Options such as "Both of these" or "All of the above" depend on their place.
-      if (question.kind === "true_false" || question.options.some((option) => /\b(above|below|both|all of|none of)\b/i.test(option))) return question;
+      if (question.kind === "true_false" || question.options.some((option) => /\b(above|below|both|all of|none of)\b/i.test(option) || ARABIC_ORDER_DEPENDENT_OPTION.test(option))) return question;
       const order = question.options.map((_, index) => index);
       for (let i = order.length - 1; i > 0; i--) {
         const j = randomInt(i + 1);
@@ -60,7 +62,7 @@ export function createHttpChallengeGenerator(config: {
   const request = (messages: ChatMessage[]) => (config.complete ?? completeJson)(config, messages);
   const ask = (input: ChallengeInput, repairReason?: string) =>
     request([
-      { role: "system", content: challengeSystemPrompt(input.context) },
+      { role: "system", content: challengeSystemPrompt(input.context, input.locale) },
       { role: "user", content: challengeUserPrompt(input, repairReason) },
     ]);
 
@@ -99,7 +101,9 @@ export function createHttpChallengeGenerator(config: {
           reason = parsed.reason;
           continue;
         }
-        const problems = config.review ? await reviewQuestions(request, parsed.value, input.objectives) : [];
+        // The fixed-rules fit check runs on every live answer; the AI review adds its own findings.
+        const reviewed = config.review ? await reviewQuestions(request, parsed.value, input.objectives) : [];
+        const problems = parsed.value.questions.map((question, index) => reviewed[index] || offObjective(question, input.objectives) || null);
         kept.push(...parsed.value.questions.filter((_, index) => !problems[index]));
         const found = problems.filter(Boolean);
         const thin = requirements?.perObjective ? thinObjectiveIds(kept, allowed, requirements.perObjective) : [];

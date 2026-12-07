@@ -14,6 +14,7 @@ import {
   type LessonContextUsage,
   type LessonContextV1,
 } from "./lesson-context";
+import { DEFAULT_OUTPUT_LOCALE, outputLanguageInstruction, type Locale } from "./language";
 import { AiAnalysisError } from "./types";
 
 /**
@@ -59,6 +60,11 @@ const SYSTEM_PROMPT = [
   "- Write in plain, teacher-facing language. No student names or student data are present and none may be added.",
   "- Return exactly one JSON object that matches the required schema. Do not add extra keys.",
 ].join("\n");
+
+/** The rules above plus the output language of the teacher who asked. */
+export function lessonContextSystemPrompt(locale: Locale = DEFAULT_OUTPUT_LOCALE): string {
+  return `${SYSTEM_PROMPT}\n${outputLanguageInstruction(locale, { lessonQuotes: true })}`;
+}
 
 /** Options for the OpenAI lesson-context adapter. */
 export type OpenAILessonContextOptions = {
@@ -803,11 +809,11 @@ export function createOpenAILessonContextGenerator(
   const requestSchema = buildStructuredOutputSchema();
   const requestUrl = `${config.baseUrl}/responses`;
 
-  function requestBody(input: LessonContextSource, repairReason?: string): OpenAIRequestBody {
+  function requestBody(input: LessonContextSource, locale: Locale, repairReason?: string): OpenAIRequestBody {
     return {
       model: config.model,
       input: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: lessonContextSystemPrompt(locale) },
         { role: "user", content: buildUserPrompt(input, repairReason) },
       ],
       text: {
@@ -823,7 +829,7 @@ export function createOpenAILessonContextGenerator(
     };
   }
 
-  async function requestOnce(input: LessonContextSource, repairReason?: string): Promise<RawAttempt> {
+  async function requestOnce(input: LessonContextSource, locale: Locale, repairReason?: string): Promise<RawAttempt> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), config.timeoutMs);
     try {
@@ -833,7 +839,7 @@ export function createOpenAILessonContextGenerator(
           "Content-Type": "application/json",
           Authorization: `Bearer ${config.apiKey}`,
         },
-        body: JSON.stringify(requestBody(input, repairReason)),
+        body: JSON.stringify(requestBody(input, locale, repairReason)),
         signal: controller.signal,
       });
 
@@ -902,7 +908,7 @@ export function createOpenAILessonContextGenerator(
   }
 
   return {
-    async generate(input: LessonContextSource): Promise<LessonContextGeneration> {
+    async generate(input: LessonContextSource, locale: Locale = DEFAULT_OUTPUT_LOCALE): Promise<LessonContextGeneration> {
       const started = Date.now();
       const state = { attempts: 0 };
 
@@ -922,7 +928,7 @@ export function createOpenAILessonContextGenerator(
         for (let attempt = 1; ; attempt += 1) {
           state.attempts += 1;
           try {
-            const raw = await requestOnce(source, repairReason);
+            const raw = await requestOnce(source, locale, repairReason);
             if (raw.text.trim().length === 0) {
               return { ok: false, reason: "the response contained no JSON text" };
             }

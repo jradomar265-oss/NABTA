@@ -2,11 +2,13 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icon";
+import { ProgressTrack, SectionsNav, XPMeterText } from "@/components/ui/localized";
 
 /**
  * NABTA UI primitives — Phase 1.
  *
- * All primitives are server components: no hooks, no client state. Interactivity
+ * All primitives are server components: no hooks, no client state. Their few default words
+ * (ProgressBar, XPMeter, TabLinks) come from the Client Components in ./localized. Interactivity
  * stays in the existing server actions (forms) and the two existing client
  * components. Directional utilities are logical (ps/pe, ms/me, text-start) so the
  * same markup works under dir="rtl".
@@ -189,16 +191,7 @@ export function ProgressBar({
           <span>{valueLabel}</span>
         </div>
       ) : null}
-      <div
-        aria-label={label ?? "Progress"}
-        aria-valuemax={100}
-        aria-valuemin={0}
-        aria-valuenow={pct}
-        className="h-3 w-full overflow-hidden rounded-full bg-mint-100"
-        role="progressbar"
-      >
-        <div className={cx("fill-in h-full rounded-full", TONE_BAR[tone])} style={{ width: `${pct}%` }} />
-      </div>
+      <ProgressTrack barClassName={cx("fill-in h-full rounded-full", TONE_BAR[tone])} label={label} pct={pct} />
     </div>
   );
 }
@@ -224,12 +217,7 @@ export function XPMeter({
       <span aria-hidden="true" className={cx("grid size-7 place-items-center rounded-full text-xs font-semibold", tone === "lime" ? "bg-lime-50 text-forest-800" : "bg-gold-50 text-gold-700")}>
         <Icon name="bolt" size={16} />
       </span>
-      <div className="min-w-0">
-        <p className="text-xs font-semibold leading-tight text-ink">{safeXp} XP</p>
-        <p className="text-xs leading-tight text-ink-muted">
-          Level {level} · {toNext} to next
-        </p>
-      </div>
+      <XPMeterText level={level} toNext={toNext} xp={safeXp} />
     </div>
   );
 }
@@ -401,10 +389,7 @@ export function TabLinks({
   className?: string;
 }) {
   return (
-    <nav
-      aria-label="Sections"
-      className={cx("flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1", className)}
-    >
+    <SectionsNav className={cx("flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1", className)}>
       {items.map((item) => {
         const active = item.href === activeHref;
         return (
@@ -421,6 +406,6 @@ export function TabLinks({
           </Link>
         );
       })}
-    </nav>
+    </SectionsNav>
   );
 }

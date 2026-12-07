@@ -29,6 +29,8 @@ An owner or admin never counts as a teacher place unless they teach a class.
 | Owner and admin compare all classes (`cross_class_reports`) | No | Yes | Yes | `school_class_analytics` |
 | A teacher sees analytics for their own classes | Yes | Yes | Yes | `school_class_analytics` |
 | School Intelligence, week by week (`school_intelligence`) | No | No | Yes | `school_intelligence` |
+| Adoption and impact, class trend (`adoption_analytics`, migration 065, local only) | No | Yes | Yes | `school_adoption`, `school_class_trend` |
+| Help center and setup checklists | Yes | Yes | Yes | not limited; the Scale checklist adds 4 steps |
 | NABTA Axis Core: the agent reads results and names the weak point | Yes | Yes | Yes | `classroom_axis_level` |
 | NABTA Axis Expanded: prepares practice, teacher approves, compares | No | Yes | Yes | `classroom_axis_level` + agent tools removed on Core |
 | NABTA Axis Advanced: every class in one view | No | No | Yes | `school_axis` |
@@ -43,7 +45,7 @@ be added (teacher, class, student), and members keep reading what exists.
 | Item | Plan | State |
 |---|---|---|
 | Custom roles | Scale | Marked "soon" on the page. Only owner, admin, teacher, student exist. |
-| Priority support, custom onboarding | Scale | A service promise, not software. Nothing in the app checks it. |
+| ~~Priority support, custom onboarding~~ | Scale | Removed from the plan cards on 2026-12-06 (owner's decision): they were services, not software. Replaced by the Scale setup checklist. |
 | Email notifications | all | Invitations are in-app; account emails depend on the project's SMTP. |
 
 ## Billing (Paddle Sandbox)

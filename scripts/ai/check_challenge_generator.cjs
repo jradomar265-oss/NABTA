@@ -163,13 +163,25 @@ check(parseChallenge({ questions: [coverageA] }, allowed).ok, "callers without c
 const httpSource = fs.readFileSync(path.join(__dirname, "..", "..", "src", "lib", "ai", "challenge-http.ts"), "utf8");
 const geminiSource = fs.readFileSync(path.join(__dirname, "..", "..", "src", "lib", "ai", "gemini.ts"), "utf8");
 // One call inside the attempt loop covers the first request and every repair.
-check((httpSource.match(/parseChallenge\(/g) || []).length === 1 && /requireAllObjectives: true/.test(httpSource), "HTTP challenge adapter must enforce coverage on initial and repair attempts");
+// Coverage is required while nothing has been kept yet (`kept.length === 0`), i.e. on the first
+// attempt and on every repair until a parse succeeds; a successful parse returns or keeps questions.
+check(
+  (httpSource.match(/parseChallenge\(/g) || []).length === 1 &&
+    /requireAllObjectives: kept\.length === 0/.test(httpSource) &&
+    /minPerObjective: kept\.length === 0 \? requirements\?\.perObjective/.test(httpSource),
+  "HTTP challenge adapter must enforce coverage on initial and repair attempts",
+);
 check((geminiSource.match(/requireAllObjectives: true/g) || []).length === 2, "Gemini challenge adapter must enforce coverage on initial and repair attempts");
 
 // Static contract: action rejects >8 objectives and checks coverage before writes.
 const actionSource = fs.readFileSync(path.join(__dirname, "..", "..", "src", "lib", "server", "ai-actions", "assessments-core.ts"), "utf8");
 check(/objectives\.length > 8/.test(actionSource), "the action must reject more than 8 approved objectives");
-check(/Math\.max\(4, objectives\.length\)/.test(actionSource), "the action must request at least one question per approved objective");
+check(
+  /const QUESTIONS_PER_OBJECTIVE = ([1-9]\d*);/.test(actionSource) &&
+    /requiredQuestionCount = objectives\.length \* QUESTIONS_PER_OBJECTIVE/.test(actionSource) &&
+    /perObjective: QUESTIONS_PER_OBJECTIVE/.test(actionSource),
+  "the action must request at least one question per approved objective",
+);
 check(/requirements: \{ questionCount: requiredQuestionCount/.test(actionSource), "the requested question count must reach the generator");
 const coverageGuardIndex = actionSource.indexOf("missingObjectiveIds(");
 check(coverageGuardIndex > 0, "the action must run a final coverage guard");
@@ -178,7 +190,11 @@ check(
   "coverage guard must run before the success audit row",
 );
 check(coverageGuardIndex < actionSource.indexOf('.from("questions").delete()'), "coverage guard must run before questions are replaced");
-check(coverageGuardIndex < actionSource.indexOf(".upsert("), "coverage guard must run before first-time assessment creation");
+const firstInsert = actionSource.search(/\.from\("assessments"\)\s*\.insert\(/);
+check(firstInsert > 0 && coverageGuardIndex < firstInsert, "coverage guard must run before first-time assessment creation");
+// The challenge is unique per lesson through a partial index (migration 021), which an upsert on
+// (lesson_id, kind) cannot target: first-time creation must stay a plain insert.
+check(!/onConflict: "lesson_id,kind"/.test(actionSource), "first-time creation must not upsert on (lesson_id, kind)");
 check(coverageGuardIndex < actionSource.indexOf('.eq("status", "draft")'), "coverage guard must run before the draft update branch");
 
 const LESSON =

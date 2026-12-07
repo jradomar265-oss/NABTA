@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { promptContextBlock, type EducationContext } from "../education/context";
+import { DEFAULT_OUTPUT_LOCALE, outputLanguageInstruction, pickLanguage, type Locale } from "./language";
 
 import type { AnalysisFacts, EvidenceState } from "@/lib/learning/analysis";
 
@@ -45,7 +46,8 @@ export interface LearningAnalyst {
   readonly id: string;
   readonly label: string;
   readonly isMock: boolean;
-  analyse(facts: AnalysisFacts, context?: EducationContext | null): Promise<LearningAnalysisRun>;
+  /** `locale` is the interface language of the teacher who asked; observations are written in it (default English). */
+  analyse(facts: AnalysisFacts, context?: EducationContext | null, locale?: Locale): Promise<LearningAnalysisRun>;
 }
 
 const observationSchema = z.object({
@@ -266,7 +268,7 @@ function renderProviderFacts(facts: ProviderAnalysisFacts): string {
 export function factsForPrompt(facts: AnalysisFacts): string {
   return renderProviderFacts(sanitiseAnalysisFactsForProvider(facts));
 }
-export function analysisSystemPrompt(context?: EducationContext | null): string { return [
+export function analysisSystemPrompt(context?: EducationContext | null, locale: Locale = DEFAULT_OUTPUT_LOCALE): string { return [
   "You help a teacher interpret assessment numbers for one class.",
   promptContextBlock(context),
   "You are given a fact sheet that was computed from stored answers. You do not calculate anything yourself.",
@@ -281,6 +283,8 @@ export function analysisSystemPrompt(context?: EducationContext | null): string 
   "- 'challengeItems' comments on how a QUESTION behaved (accuracy, difficulty, not attempted). Cite the supplied numbers; never infer or request answer keys.",
   "- 'difficultyRecommendation' is one of easier/harder/keep with a reason, or null when there is nothing to change.",
   'Return JSON only: {"summary": string, "observations": [{"kind": "strength"|"gap"|"insufficient", "objectiveId": string|null, "statement": string, "evidence": string, "confidence": "high"|"moderate"|"low"}], "challengeItems": [{"questionId": string, "statement": string, "evidence": string, "confidence": "high"|"moderate"|"low"}], "difficultyRecommendation": {"direction": "easier"|"harder"|"keep", "reason": string}|null, "limitations": string[], "insufficientEvidence": boolean}',
+  outputLanguageInstruction(locale),
+  "- When you quote an objective statement or a question prompt, keep it exactly as written. Copy every number exactly as the fact sheet gives it.",
 ].join("\n"); }
 
 export function analysisUserPrompt(facts: AnalysisFacts, objectiveIds: string[], repairReason?: string): string {
@@ -305,8 +309,22 @@ export function analysisUserPrompt(facts: AnalysisFacts, objectiveIds: string[],
 }
 
 /** Honest fallback wording when the facts cannot support conclusions. */
-export function evidenceLimitNote(state: EvidenceState): string {
-  if (state === "none") return "No answers have been recorded for this class yet.";
-  if (state === "insufficient") return "There is not enough evidence yet to draw conclusions about this class.";
-  return "These observations describe one assessment of one class, not the students' overall ability.";
+export function evidenceLimitNote(state: EvidenceState, locale: Locale = DEFAULT_OUTPUT_LOCALE): string {
+  const notes = pickLanguage(EVIDENCE_LIMIT_NOTES, locale);
+  if (state === "none") return notes.none;
+  if (state === "insufficient") return notes.insufficient;
+  return notes.usable;
 }
+
+const EVIDENCE_LIMIT_NOTES = {
+  en: {
+    none: "No answers have been recorded for this class yet.", // i18n-ignore
+    insufficient: "There is not enough evidence yet to draw conclusions about this class.", // i18n-ignore
+    usable: "These observations describe one assessment of one class, not the students' overall ability.", // i18n-ignore
+  },
+  ar: {
+    none: "لم تُسجَّل أي إجابات لهذا الفصل بعد.",
+    insufficient: "لا توجد أدلة كافية بعد لاستخلاص استنتاجات عن هذا الفصل.",
+    usable: "تصف هذه الملاحظات تقييمًا واحدًا لفصل واحد، لا القدرة العامة للطلاب.",
+  },
+};

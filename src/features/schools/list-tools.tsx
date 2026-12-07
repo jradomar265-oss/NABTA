@@ -2,11 +2,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { buttonClasses, Input, inputClasses } from "@/components/ui";
+import { schoolPeople } from "@/i18n/messages/school-people";
+import { getI18n, getMessages } from "@/i18n/server";
 
 const PAGE_SIZE = 25;
 
 /** Search and one optional filter above a school list. Plain GET, so the result can be linked. */
-export function ListSearch({
+export async function ListSearch({
   schoolId,
   label,
   query,
@@ -19,6 +21,7 @@ export function ListSearch({
   filter?: { name: string; label: string; value: string; options: { value: string; label: string }[] };
   children?: ReactNode;
 }) {
+  const t = (await getMessages(schoolPeople)).list;
   return (
     <form className="flex flex-wrap items-end gap-3" role="search">
       <input name="school" type="hidden" value={schoolId} />
@@ -34,7 +37,7 @@ export function ListSearch({
           </select>
         </label>
       ) : null}
-      <button className={buttonClasses("secondary")} type="submit">Search</button>
+      <button className={buttonClasses("secondary")} type="submit">{t.search}</button>
       {children}
     </form>
   );
@@ -46,8 +49,10 @@ export function paginate<T>(rows: T[], requested: string | undefined) {
   return { page, pages, rows: rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
 }
 
-export function Pager({ page, pages, params }: { page: number; pages: number; params: Record<string, string | undefined> }) {
+export async function Pager({ page, pages, params }: { page: number; pages: number; params: Record<string, string | undefined> }) {
   if (pages === 1) return null;
+  const { m, fmt } = await getI18n(schoolPeople);
+  const t = m.list;
   const href = (target: number) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);
@@ -55,10 +60,10 @@ export function Pager({ page, pages, params }: { page: number; pages: number; pa
     return `?${query}`;
   };
   return (
-    <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-3 text-sm text-ink-muted">
-      {page > 1 ? <Link className={buttonClasses("secondary")} href={href(page - 1)}>Previous</Link> : <span />}
-      <span>Page {page} of {pages}</span>
-      {page < pages ? <Link className={buttonClasses("secondary")} href={href(page + 1)}>Next</Link> : <span />}
+    <nav aria-label={t.pages} className="mt-4 flex items-center justify-between gap-3 text-sm text-ink-muted">
+      {page > 1 ? <Link className={buttonClasses("secondary")} href={href(page - 1)}>{t.previous}</Link> : <span />}
+      <span>{fmt.fill(t.pageOf, { page: fmt.number(page), pages: fmt.number(pages) })}</span>
+      {page < pages ? <Link className={buttonClasses("secondary")} href={href(page + 1)}>{t.next}</Link> : <span />}
     </nav>
   );
 }

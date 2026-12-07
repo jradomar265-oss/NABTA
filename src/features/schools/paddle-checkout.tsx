@@ -5,7 +5,15 @@ import { useEffect, useRef, useState } from "react";
 
 import { checkoutStatus, startCheckout } from "@/app/actions/billing";
 import { Icon } from "@/components/ui/icon";
-import { findPlan, usd, type BillingPeriod, type PlanId } from "@/lib/plans";
+import { useI18n } from "@/i18n/client";
+import type { Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/define";
+import { fill, formatCurrency } from "@/i18n/format";
+import { pricing } from "@/i18n/messages/pricing";
+import { schoolSubscription } from "@/i18n/messages/school-subscription";
+import { findPlan, formatUsd, type BillingPeriod, type PlanId } from "@/lib/plans";
+
+type CheckoutText = Messages<typeof schoolSubscription.en>["checkout"];
 
 /** The fields of a Paddle.js checkout event that the order summary reads. */
 type CheckoutEvent = {
@@ -34,6 +42,7 @@ const SETTINGS = {
   frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
   variant: "one-page",
   theme: "light",
+  // Paddle checkout settings are unchanged by localization: the secure frame stays in English.
   locale: "en",
   allowLogout: false,
 };
@@ -72,6 +81,10 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
   schoolId: string; plan: PlanId; period: BillingPeriod; clientToken: string;
 }) {
   const details = findPlan(plan)!;
+  const { m, fmt, locale } = useI18n(schoolSubscription);
+  const copy = useI18n(pricing).m;
+  const t = m.checkout;
+  const formNotLoaded = t.formNotLoaded;
   const [stage, setStage] = useState<Stage>("loading");
   const [message, setMessage] = useState("");
   const [totals, setTotals] = useState<Totals | null>(null);
@@ -104,7 +117,7 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
       .then(async (result) => {
         if ("error" in result) throw new Error(result.error);
         const paddle = await loadPaddle(clientToken).catch(() => {
-          throw new Error("The payment form could not be loaded. Check your connection and reload the page.");
+          throw new Error(formNotLoaded);
         });
         paddle.Checkout.open({ transactionId: result.transactionId, settings: SETTINGS });
       })
@@ -112,7 +125,7 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
         setMessage(error.message);
         setStage("error");
       });
-  }, [schoolId, plan, period, clientToken]);
+  }, [schoolId, plan, period, clientToken, formNotLoaded]);
 
   // After payment, the plan turns on only when Paddle's signed webhook arrives. Watch for it.
   useEffect(() => {
@@ -135,46 +148,46 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
   const back = `/school/subscription?school=${schoolId}`;
   const annual = period === "annual";
   const listPrice = annual ? details.annual : details.monthly;
-  const money = (amount: number) => format(amount, totals?.currency ?? "USD");
+  const money = (amount: number) => format(amount, totals?.currency ?? "USD", locale);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Order summary */}
       <section aria-labelledby="order" className="overflow-hidden rounded-2xl bg-plant-800 text-white lg:sticky lg:top-6">
         <div className="p-6 sm:p-8">
-          <p className="text-sm font-medium text-white/70" id="order">Your order</p>
+          <p className="text-sm font-medium text-white/70" id="order">{t.order}</p>
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-3xl font-semibold">NABTA {details.name}</h2>
-            <p className="text-lg"><span className="font-semibold tabular-nums">{usd(listPrice)}</span><span className="text-white/70">{annual ? " / year" : " / month"}</span></p>
+            <h2 className="text-3xl font-semibold">{fmt.fill(t.product, { plan: details.name })}</h2>
+            <p className="text-lg"><span className="font-semibold tabular-nums">{formatUsd(listPrice, locale)}</span><span className="text-white/70">{annual ? t.perYear : t.perMonth}</span></p>
           </div>
-          <p className="mt-1 text-sm text-white/70">{details.audience}</p>
+          <p className="mt-1 text-sm text-white/70">{copy.plans[details.id].audience}</p>
 
-          <div aria-label="Billing period" className="mt-5 grid grid-cols-2 rounded-full bg-white/10 p-1 text-sm font-medium" role="group">
+          <div aria-label={t.period} className="mt-5 grid grid-cols-2 rounded-full bg-white/10 p-1 text-sm font-medium" role="group">
             {(["monthly", "annual"] as const).map((option) => {
               const on = option === period;
-              const label = option === "annual" ? "Yearly" : "Monthly";
+              const label = option === "annual" ? t.yearly : t.monthly;
               return on || stage === "paid" || stage === "active" ? (
                 <span aria-current={on ? "true" : undefined} className={`flex min-h-11 items-center justify-center rounded-full ${on ? "bg-white text-plant-800" : "text-white/50"}`} key={option}>{label}</span>
               ) : (
                 <Link className="flex min-h-11 items-center justify-center gap-2 rounded-full text-white/85 hover:bg-white/10" href={`/school/subscription/checkout?school=${schoolId}&plan=${plan}&period=${option}`} key={option}>
                   {label}
-                  {option === "annual" ? <span className="rounded-full bg-gold-300 px-2 py-0.5 text-xs font-semibold text-charcoal">2 months free</span> : null}
+                  {option === "annual" ? <span className="rounded-full bg-gold-300 px-2 py-0.5 text-xs font-semibold text-charcoal">{t.free}</span> : null}
                 </Link>
               );
             })}
           </div>
 
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <Limit label="teachers" value={details.limits.teachers} />
-            <Limit label="classes" value={details.limits.classes} />
-            <Limit label="students per class" value={details.limits.studentsPerClass} />
-            <Limit label="teachers per class" value={details.limits.teachersPerClass} />
+            <Limit label={m.switcher.limits.teachers} value={fmt.number(details.limits.teachers)} />
+            <Limit label={m.switcher.limits.classes} value={fmt.number(details.limits.classes)} />
+            <Limit label={m.switcher.limits.studentsPerClass} value={fmt.number(details.limits.studentsPerClass)} />
+            <Limit label={m.switcher.limits.teachersPerClass} value={fmt.number(details.limits.teachersPerClass)} />
           </ul>
           <ul className="mt-5 space-y-2 border-t border-white/15 pt-5 text-sm">
             {details.features.filter((feature) => !feature.soon).slice(0, 4).map((feature) => (
-              <li className="flex items-start gap-2.5 text-white/85" key={feature.label}>
+              <li className="flex items-start gap-2.5 text-white/85" key={feature.key}>
                 <Icon className="mt-0.5 shrink-0 text-plant-300" name="check" size={16} />
-                {feature.label}
+                {copy.features[feature.key]}
               </li>
             ))}
           </ul>
@@ -183,19 +196,19 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
         <dl aria-live="polite" className="space-y-2 bg-black/20 p-6 text-sm sm:px-8">
           {totals ? (
             <>
-              <Row label="Subtotal" value={money(totals.subtotal)} />
-              {totals.discount ? <Row label="Discount" value={`− ${money(totals.discount)}`} /> : null}
-              <Row label="Tax" value={money(totals.tax)} />
+              <Row label={t.subtotal} value={money(totals.subtotal)} />
+              {totals.discount ? <Row label={t.discount} value={fmt.fill(t.minus, { amount: money(totals.discount) })} /> : null}
+              <Row label={t.tax} value={money(totals.tax)} />
               <div className="flex items-baseline justify-between border-t border-white/15 pt-3">
-                <dt className="font-semibold">Due today</dt>
+                <dt className="font-semibold">{t.dueToday}</dt>
                 <dd className="text-2xl font-semibold tabular-nums">{money(totals.total)}</dd>
               </div>
               {totals.recurring !== null ? (
-                <p className="text-white/70">Then {money(totals.recurring)} every {annual ? "year" : "month"}, until you cancel.</p>
+                <p className="text-white/70">{fmt.fill(annual ? t.thenYearly : t.thenMonthly, { amount: money(totals.recurring) })}</p>
               ) : null}
             </>
           ) : (
-            <p className="text-white/70">{stage === "error" ? "Totals are not available." : "Paddle is working out the total, with any tax for your country."}</p>
+            <p className="text-white/70">{stage === "error" ? t.noTotals : t.workingOut}</p>
           )}
         </dl>
       </section>
@@ -203,27 +216,27 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
       {/* Payment */}
       <section aria-labelledby="payment" className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
         {stage === "paid" || stage === "active" || stage === "slow" ? (
-          <Done schoolLink={back} stage={stage} plan={details.name} />
+          <Done plan={details.name} schoolLink={back} stage={stage} t={t} />
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="t-section" id="payment">Payment details</h2>
+              <h2 className="t-section" id="payment">{t.payment}</h2>
               <p className="inline-flex items-center gap-1.5 rounded-full bg-plant-50 px-3 py-1 text-xs font-semibold text-plant-700">
-                <Icon name="lock" size={16} />Secure payment
+                <Icon name="lock" size={16} />{t.secure}
               </p>
             </div>
-            <p className="mt-1 text-sm text-ink-muted">Your card goes straight to Paddle, NABTA&apos;s payment partner. NABTA never sees it.</p>
+            <p className="mt-1 text-sm text-ink-muted">{t.cardNote}</p>
 
             {stage === "error" ? (
               <div className="mt-6 rounded-xl border border-danger-700/30 bg-danger-700/5 p-5 text-sm text-danger-700" role="alert">
-                <p className="font-semibold">The payment form could not open.</p>
+                <p className="font-semibold">{t.couldNotOpen}</p>
                 <p className="mt-1">{message}</p>
-                <Link className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={back}>Back to plans</Link>
+                <Link className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={back}>{t.backToPlans}</Link>
               </div>
             ) : null}
 
             {stage === "loading" ? (
-              <div aria-label="Loading the payment form" className="mt-6 space-y-4" role="status">
+              <div aria-label={t.loadingForm} className="mt-6 space-y-4" role="status">
                 {[0, 1, 2].map((row) => <div className="h-12 animate-pulse rounded-lg bg-surface-muted" key={row} />)}
                 <div className="h-12 animate-pulse rounded-full bg-plant-100" />
               </div>
@@ -232,7 +245,7 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
 
             <p className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-xs text-ink-muted">
               <Icon className="shrink-0" name="lock" size={16} />
-              Test mode (Paddle Sandbox): no real money is taken. Cancel any time from the Subscription page.
+              {t.testMode}
             </p>
           </>
         )}
@@ -241,7 +254,7 @@ export function PaddleCheckout({ schoolId, plan, period, clientToken }: {
   );
 }
 
-function Done({ stage, plan, schoolLink }: { stage: Stage; plan: string; schoolLink: string }) {
+function Done({ stage, plan, schoolLink, t }: { stage: Stage; plan: string; schoolLink: string; t: CheckoutText }) {
   const active = stage === "active";
   return (
     <div aria-live="polite" className="flex flex-col items-center py-10 text-center" role="status">
@@ -249,25 +262,25 @@ function Done({ stage, plan, schoolLink }: { stage: Stage; plan: string; schoolL
         {active ? <Icon name="check" size={28} /> : <span className="size-7 animate-spin rounded-full border-[3px] border-plant-200 border-t-plant-600" />}
       </span>
       <h2 className="mt-5 text-2xl font-semibold text-ink" id="payment">
-        {active ? `${plan} is active` : stage === "slow" ? "Payment received" : "Payment received"}
+        {active ? fill(t.isActive, { plan }) : t.received}
       </h2>
       <p className="mt-2 max-w-[42ch] text-sm leading-6 text-ink-soft">
         {active
-          ? "Your school can now add the teachers and classes in its plan. Paddle emails the receipt."
+          ? t.activeBody
           : stage === "slow"
-            ? "Paddle has not confirmed the subscription yet. It usually takes a minute; the plan turns on by itself."
-            : "Paddle is confirming the subscription. This takes a few seconds."}
+            ? t.slowBody
+            : t.confirmingBody}
       </p>
       {active || stage === "slow" ? (
         <Link className="press mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-plant-600 px-6 font-semibold text-white hover:bg-plant-700" href={schoolLink}>
-          Go to the subscription<Icon name="arrow-right" size={16} />
+          {t.goToSubscription}<Icon name="arrow-right" size={16} />
         </Link>
       ) : null}
     </div>
   );
 }
 
-function Limit({ value, label }: { value: number; label: string }) {
+function Limit({ value, label }: { value: string; label: string }) {
   return (
     <li>
       <span className="block text-lg font-semibold tabular-nums">{value}</span>
@@ -285,9 +298,10 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function format(amount: number, currency: string) {
+/** English keeps its en-US amounts ("$229.00"); Arabic uses the Arabic currency format. */
+function format(amount: number, currency: string, locale: Locale) {
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
+    return locale === "en" ? new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount) : formatCurrency(locale, amount, currency);
   } catch {
     return `${amount.toFixed(2)} ${currency}`;
   }

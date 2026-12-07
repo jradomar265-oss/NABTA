@@ -1,3 +1,7 @@
+import type { Messages } from "@/i18n/define";
+import type { Formatter } from "@/i18n/format";
+import { teacherAnalytics } from "@/i18n/messages/teacher-analytics";
+import { getI18n } from "@/i18n/server";
 import type { Comparison } from "@/lib/learning/compare";
 import {
   SUPPORT_CLASSIFICATION,
@@ -11,7 +15,12 @@ import {
   type StudentRow,
 } from "@/lib/teacher/analytics";
 
+import { localizeEvidence } from "../evidence-text";
 import { StatStrip } from "./stat-strip";
+
+type M = Messages<typeof teacherAnalytics.en>;
+/** Words and formatters for one render, passed down so the parts stay plain functions. */
+type Text = { m: M; fmt: Formatter };
 
 export type InterventionView = {
   id: string;
@@ -75,25 +84,26 @@ function Empty({ children }: { children: React.ReactNode }) {
   );
 }
 
-const percentText = (value: number | null) => (value === null ? "—" : `${value}%`);
+/** Values here are already percentages with at most one decimal (accuracyPercent). */
+const percentText = (fmt: Formatter, value: number | null) => (value === null ? "—" : fmt.percent(value / 100, 1));
 
 /* ------------------------------------------------------------------- filters */
 
-export function AnalyticsFilters({ classrooms, scope, range }: Pick<DashboardProps, "classrooms" | "scope" | "range">) {
+export function AnalyticsFilters({ classrooms, scope, range, m }: Pick<DashboardProps, "classrooms" | "scope" | "range"> & { m: M }) {
   return (
     <form
       className="flex flex-wrap items-end gap-3"
       method="get"
-      action="/teacher/analytics"
+      action="/teacher/analytics" /* i18n-ignore: a route, not text */
     >
       <label className="flex flex-col text-sm text-ink-muted">
-        Classroom
+        {m.filters.classroom}
         <select
           className="mt-1 min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink"
           defaultValue={scope.kind === "classroom" ? scope.id : "all"}
           name="classroom"
         >
-          <option value="all">All classrooms</option>
+          <option value="all">{m.filters.allClassrooms}</option>
           {classrooms.map((classroom) => (
             <option key={classroom.id} value={classroom.id}>
               {classroom.name}
@@ -102,22 +112,22 @@ export function AnalyticsFilters({ classrooms, scope, range }: Pick<DashboardPro
         </select>
       </label>
       <label className="flex flex-col text-sm text-ink-muted">
-        Range
+        {m.filters.range}
         <select
           className="mt-1 min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink"
           defaultValue={range}
           name="range"
         >
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="all">All history</option>
+          <option value="7">{m.filters.last7}</option>
+          <option value="30">{m.filters.last30}</option>
+          <option value="all">{m.filters.all}</option>
         </select>
       </label>
       <button
         className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700"
         type="submit"
       >
-        Apply
+        {m.filters.apply}
       </button>
     </form>
   );
@@ -125,24 +135,24 @@ export function AnalyticsFilters({ classrooms, scope, range }: Pick<DashboardPro
 
 /* ----------------------------------------------------------------------- KPIs */
 
-function KpiRow({ completion, uniqueStudents, enrolmentPlaces, objectives, students, range }: DashboardProps) {
+function KpiRow({ completion, uniqueStudents, enrolmentPlaces, objectives, students, range, m, fmt }: DashboardProps & Text) {
   // Completion is always all-time. When a bounded range is selected the title says so,
   // so a 100% figure is never read as "last 7 days".
-  const completionLabel = range === "all" ? "Challenges done" : "Challenges done, all time";
+  const completionLabel = range === "all" ? m.kpi.challengesDone : m.kpi.challengesDoneAllTime;
   const usable = objectives.filter((row) => row.state === "usable").length;
   const needsSupport = students.filter((row) => row.state === "needs-support").length;
 
   return (
     <StatStrip
       stats={[
-        { label: "Needs support", value: needsSupport, note: TRIAGE_DISCLAIMER },
+        { label: m.kpi.needsSupport, value: fmt.number(needsSupport), note: localizeEvidence(TRIAGE_DISCLAIMER, fmt.locale) },
         {
           label: completionLabel,
-          value: completion.percent === null ? "None yet" : `${completion.percent}%`,
-          note: completion.denominator === 0 ? "No published challenge is assigned yet." : `${completion.numerator} of ${completion.denominator} by current students`,
+          value: completion.percent === null ? m.kpi.noneYet : fmt.percent(completion.percent / 100, 1),
+          note: completion.denominator === 0 ? m.kpi.noChallenge : fmt.fill(m.kpi.byCurrentStudents, { done: fmt.number(completion.numerator), total: fmt.number(completion.denominator) }),
         },
-        { label: "Students", value: uniqueStudents, note: enrolmentPlaces === uniqueStudents ? undefined : `${enrolmentPlaces} enrollments. A student in two classes counts once.` },
-        { label: "Objectives with results", value: `${usable} of ${objectives.length}`, note: `Shown after ${SUPPORT_CLASSIFICATION.minAnswers} answers` },
+        { label: m.kpi.students, value: fmt.number(uniqueStudents), note: enrolmentPlaces === uniqueStudents ? undefined : fmt.fill(m.kpi.enrollments, { n: fmt.number(enrolmentPlaces) }) },
+        { label: m.kpi.objectivesWithResults, value: fmt.fill(m.kpi.ofTotal, { count: fmt.number(usable), total: fmt.number(objectives.length) }), note: fmt.fill(m.kpi.shownAfter, { n: fmt.number(SUPPORT_CLASSIFICATION.minAnswers) }) },
       ]}
     />
   );
@@ -161,11 +171,15 @@ export function withQuietDays(days: ActivityDay[], range: RangeKey, now: Date): 
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-const dayLabel = (date: string) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayLabel = (fmt: Formatter, date: string) => fmt.date(date + "T00:00:00Z", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function ActivityChart({ days }: { days: ActivityDay[] }) {
+/**
+ * Days run in the reading direction: in Arabic the flex row mirrors, so the earliest day sits on the
+ * right and the newest on the left, and the label positions use logical start/end to follow.
+ */
+function ActivityChart({ days, m, fmt }: { days: ActivityDay[] } & Text) {
   if (days.every((day) => day.studies + day.submissions === 0)) {
-    return <Empty>No learning activity was recorded in this range.</Empty>;
+    return <Empty>{m.activity.empty}</Empty>;
   }
 
   const max = Math.max(...days.map((day) => day.studies + day.submissions));
@@ -179,14 +193,14 @@ function ActivityChart({ days }: { days: ActivityDay[] }) {
           const total = day.studies + day.submissions;
           return (
             <div className="flex min-w-0 flex-1 flex-col items-center" key={day.date}>
-              <span className="h-5 text-xs font-semibold tabular-nums text-ink">{total > 0 ? total : ""}</span>
+              <span className="h-5 text-xs font-semibold tabular-nums text-ink">{total > 0 ? fmt.number(total) : ""}</span>
               <div className="flex h-40 w-full max-w-10 flex-col justify-end gap-0.5">
                 {total === 0 ? <div className="h-1.5 rounded-full bg-mint-100" /> : null}
                 {day.submissions > 0 ? <div className="rounded-full bg-violet-500" style={{ height: `${(day.submissions / max) * 100}%` }} /> : null}
                 {day.studies > 0 ? <div className="rounded-full bg-plant-500" style={{ height: `${(day.studies / max) * 100}%` }} /> : null}
               </div>
               <span className="relative mt-2 h-4 w-full text-xs text-ink-muted">
-                {(last - index) % step === 0 ? <span className={`absolute whitespace-nowrap ${index === last ? "end-0" : "start-1/2 -translate-x-1/2 rtl:translate-x-1/2"}`}>{dayLabel(day.date)}</span> : null}
+                {(last - index) % step === 0 ? <span className={`absolute whitespace-nowrap ${index === last ? "end-0" : "start-1/2 -translate-x-1/2 rtl:translate-x-1/2"}`}>{dayLabel(fmt, day.date)}</span> : null}
               </span>
             </div>
           );
@@ -194,26 +208,26 @@ function ActivityChart({ days }: { days: ActivityDay[] }) {
       </div>
 
       <figcaption className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-soft">
-        <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-plant-500" />Lessons studied</span>
-        <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-violet-500" />Challenges submitted</span>
+        <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-plant-500" />{m.activity.studied}</span>
+        <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-3 rounded-full bg-violet-500" />{m.activity.submitted}</span>
       </figcaption>
 
       <div className="sr-only">
         <table>
-        <caption>Learning activity per day</caption>
+        <caption>{m.activity.caption}</caption>
         <thead>
           <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Lessons studied</th>
-            <th scope="col">Challenges submitted</th>
+            <th scope="col">{m.activity.date}</th>
+            <th scope="col">{m.activity.studied}</th>
+            <th scope="col">{m.activity.submitted}</th>
           </tr>
         </thead>
         <tbody>
           {days.map((day) => (
             <tr key={day.date}>
-              <th scope="row">{day.date}</th>
-              <td>{day.studies}</td>
-              <td>{day.submissions}</td>
+              <th scope="row">{dayLabel(fmt, day.date)}</th>
+              <td>{fmt.number(day.studies)}</td>
+              <td>{fmt.number(day.submissions)}</td>
             </tr>
           ))}
         </tbody>
@@ -225,9 +239,9 @@ function ActivityChart({ days }: { days: ActivityDay[] }) {
 
 /* ---------------------------------------------------------------- objectives */
 
-function ObjectiveBars({ objectives }: { objectives: ObjectiveRow[] }) {
+function ObjectiveBars({ objectives, m, fmt }: { objectives: ObjectiveRow[] } & Text) {
   if (objectives.length === 0) {
-    return <Empty>No approved objectives for the lessons in this scope yet.</Empty>;
+    return <Empty>{m.objectives.empty}</Empty>;
   }
 
   return (
@@ -235,16 +249,16 @@ function ObjectiveBars({ objectives }: { objectives: ObjectiveRow[] }) {
       {objectives.map((row) => (
         <li key={row.objectiveId}>
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm leading-6 text-ink">{row.statement}</p>
+            <p className="text-sm leading-6 text-ink" dir="auto">{row.statement}</p>
             {row.state === "usable" ? (
               <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
-                {percentText(row.accuracy)}
+                {percentText(fmt, row.accuracy)}
               </span>
             ) : null}
           </div>
           <p className="mt-0.5 text-xs text-ink-muted">
             {row.lessonTitle}
-            {row.classroomNames.length > 0 ? ` · ${row.classroomNames.join(", ")}` : ""}{row.state === "usable" ? ` · ${row.answers} answers` : ""}
+            {row.classroomNames.length > 0 ? ` · ${fmt.list(row.classroomNames)}` : ""}{row.state === "usable" ? ` · ${fmt.fill(m.objectives.answers, { n: fmt.number(row.answers) })}` : ""}
           </p>
 
           {row.state === "usable" ? (
@@ -254,8 +268,8 @@ function ObjectiveBars({ objectives }: { objectives: ObjectiveRow[] }) {
           ) : (
             <p className="mt-1.5 text-xs font-semibold text-ink-muted">
               {row.state === "none"
-                ? "No evidence yet"
-                : `${row.answers} of ${SUPPORT_CLASSIFICATION.minAnswers} answers needed`}
+                ? m.objectives.noEvidence
+                : fmt.fill(m.objectives.needed, { n: fmt.number(row.answers), min: fmt.number(SUPPORT_CLASSIFICATION.minAnswers) })}
             </p>
           )}
         </li>
@@ -266,15 +280,9 @@ function ObjectiveBars({ objectives }: { objectives: ObjectiveRow[] }) {
 
 /* ------------------------------------------------------------------ students */
 
-const STATE_LABEL: Record<StudentRow["state"], string> = {
-  "needs-support": "Needs support",
-  "no-flag": "On track",
-  insufficient: "Few answers",
-};
-
-function StudentInsights({ students }: { students: StudentRow[] }) {
+function StudentInsights({ students, m, fmt }: { students: StudentRow[] } & Text) {
   if (students.length === 0) {
-    return <Empty>No students are enrolled in this scope yet.</Empty>;
+    return <Empty>{m.students.empty}</Empty>;
   }
 
   return (
@@ -283,10 +291,10 @@ function StudentInsights({ students }: { students: StudentRow[] }) {
         {students.map((row) => (
           <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5" key={row.studentId}>
             <div className="min-w-0">
-              <p className="truncate text-base font-medium text-ink">{row.displayName}</p>
+              <p className="truncate text-base font-medium text-ink" dir="auto">{row.displayName}</p>
               <p className="text-xs text-ink-muted">
-                {row.classroomNames.join(", ") || "—"} · {row.answers} answer{row.answers === 1 ? "" : "s"}
-                {row.accuracy !== null ? ` · ${percentText(row.accuracy)}` : ""}
+                {(row.classroomNames.length ? fmt.list(row.classroomNames) : "") || "—"} · {fmt.plural(m.students.answers, row.answers)}
+                {row.accuracy !== null ? ` · ${percentText(fmt, row.accuracy)}` : ""}
               </p>
             </div>
             <span
@@ -298,14 +306,17 @@ function StudentInsights({ students }: { students: StudentRow[] }) {
                     : "shrink-0 rounded-full bg-mint-50 px-2.5 py-1 text-xs font-semibold text-ink-muted"
               }
             >
-              {STATE_LABEL[row.state]}
+              {m.students.state[row.state]}
             </span>
           </li>
         ))}
       </ul>
       <p className="mt-3 text-xs leading-4 text-ink-muted">
-        {TRIAGE_DISCLAIMER} Classification uses {SUPPORT_CLASSIFICATION.minAnswers}+ answers and a{" "}
-        {SUPPORT_CLASSIFICATION.accuracyBelow * 100}% accuracy line.
+        {fmt.fill(m.students.classification, {
+          disclaimer: localizeEvidence(TRIAGE_DISCLAIMER, fmt.locale),
+          min: fmt.number(SUPPORT_CLASSIFICATION.minAnswers),
+          percent: fmt.percent(SUPPORT_CLASSIFICATION.accuracyBelow),
+        })}
       </p>
     </div>
   );
@@ -313,36 +324,37 @@ function StudentInsights({ students }: { students: StudentRow[] }) {
 
 /* ------------------------------------------------------------- interventions */
 
-function SideLine({ label, side }: { label: string; side: SideEvidence | null }) {
+function SideLine({ label, side, m, fmt }: { label: string; side: SideEvidence | null } & Text) {
   return (
     <div className="min-w-0">
       <p className="text-xs font-semibold text-ink-muted">{label}</p>
       <p className="mt-0.5 text-2xl font-medium tabular-nums text-ink">
-        {side && side.accuracy !== null ? percentText(side.accuracy) : "—"}
+        {side && side.accuracy !== null ? percentText(fmt, side.accuracy) : "—"}
       </p>
-      <p className="text-xs tabular-nums text-ink-muted">{side ? `${side.attempts} answer${side.attempts === 1 ? "" : "s"}` : "not set"}</p>
+      <p className="text-xs tabular-nums text-ink-muted">{side ? fmt.plural(m.interventions.sideAnswers, side.attempts) : m.interventions.notSet}</p>
     </div>
   );
 }
 
-function Verdict({ view }: { view: InterventionView }) {
+function Verdict({ view, m, fmt }: { view: InterventionView } & Text) {
+  const ev = (text: string) => localizeEvidence(text, fmt.locale);
   if (view.unavailableReason) {
-    return <p className="mt-3 text-xs font-semibold text-ink-muted">{view.unavailableReason}</p>;
+    return <p className="mt-3 text-xs font-semibold text-ink-muted">{ev(view.unavailableReason)}</p>;
   }
   if (!view.followUp) {
-    return <p className="mt-3 text-xs font-semibold text-ink-muted">No follow-up assigned yet.</p>;
+    return <p className="mt-3 text-xs font-semibold text-ink-muted">{m.interventions.noFollowUp}</p>;
   }
   const comparison = view.comparison;
   if (!comparison) return null;
   if (comparison.incompatibleReason) {
-    return <p className="mt-3 text-xs font-semibold text-ink-muted">{comparison.incompatibleReason}</p>;
+    return <p className="mt-3 text-xs font-semibold text-ink-muted">{ev(comparison.incompatibleReason)}</p>;
   }
 
   const row = comparison.rows[0];
   if (!row || row.verdict === "not-comparable") {
     return (
       <p className="mt-3 text-xs font-semibold text-ink-muted">
-        Not comparable yet: {row?.reason ?? "one side has too little evidence."}
+        {fmt.fill(m.interventions.notComparable, { reason: row?.reason ? ev(row.reason) : m.interventions.oneSideThin })}
       </p>
     );
   }
@@ -357,19 +369,20 @@ function Verdict({ view }: { view: InterventionView }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-        {row.verdict === "improved" ? "Moved up" : row.verdict === "lower" ? "Moved down" : "Unchanged"}
+        {row.verdict === "improved" ? m.interventions.movedUp : row.verdict === "lower" ? m.interventions.movedDown : m.interventions.unchanged}
       </span>
       <span className="text-xs font-semibold tabular-nums text-ink-muted">
-        {row.deltaPoints !== null && row.deltaPoints > 0 ? "+" : ""}
-        {row.deltaPoints} pts · change between two assessments, not proof of cause
+        {fmt.fill(m.interventions.delta, {
+          delta: row.deltaPoints === null ? "" : fmt.number(row.deltaPoints, { signDisplay: row.deltaPoints > 0 ? "always" : "auto" }),
+        })}
       </span>
     </div>
   );
 }
 
-function InterventionPanel({ interventions }: { interventions: InterventionView[] }) {
+function InterventionPanel({ interventions, m, fmt }: { interventions: InterventionView[] } & Text) {
   if (interventions.length === 0) {
-    return <Empty>No interventions have been created for this scope yet.</Empty>;
+    return <Empty>{m.interventions.empty}</Empty>;
   }
 
   return (
@@ -378,23 +391,23 @@ function InterventionPanel({ interventions }: { interventions: InterventionView[
         <li className="rounded-lg bg-canvas p-4 sm:p-5" key={view.id}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-base font-medium text-ink">{view.title}</p>
+              <p className="text-base font-medium text-ink" dir="auto">{view.title}</p>
               <p className="mt-0.5 text-xs text-ink-muted">
                 {view.classroomName} · {view.objectiveStatement}
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-mint-100 px-3 py-1 text-xs font-medium capitalize text-ink">
-              {view.status}
+              {m.interventions.status[view.status as keyof M["interventions"]["status"]] ?? view.status}
             </span>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-3">
-            <SideLine label="Challenge" side={view.baseline} />
-            <SideLine label="Practice" side={view.practice} />
-            <SideLine label="Follow-up" side={view.followUp} />
+            <SideLine fmt={fmt} label={m.interventions.challenge} m={m} side={view.baseline} />
+            <SideLine fmt={fmt} label={m.interventions.practice} m={m} side={view.practice} />
+            <SideLine fmt={fmt} label={m.interventions.followUp} m={m} side={view.followUp} />
           </div>
-          <Verdict view={view} />
+          <Verdict fmt={fmt} m={m} view={view} />
           <p className="mt-2 text-xs leading-4 text-ink-muted">
-            Practice is shown for context only and never decides the outcome.
+            {m.interventions.practiceContext}
           </p>
         </li>
       ))}
@@ -404,35 +417,36 @@ function InterventionPanel({ interventions }: { interventions: InterventionView[
 
 /* ------------------------------------------------------------------ dashboard */
 
-export function AnalyticsDashboard(props: DashboardProps) {
+export async function AnalyticsDashboard(props: DashboardProps) {
+  const { m, fmt } = await getI18n(teacherAnalytics);
   return (
     <div className="space-y-4">
-      <AnalyticsFilters classrooms={props.classrooms} range={props.range} scope={props.scope} />
+      <AnalyticsFilters classrooms={props.classrooms} m={m} range={props.range} scope={props.scope} />
 
-      <KpiRow {...props} />
+      <KpiRow {...props} fmt={fmt} m={m} />
 
       <Panel
-        hint={`${props.studiesInRange} studied, ${props.submissionsInRange} submitted`}
+        hint={fmt.fill(m.activity.hint, { studied: fmt.number(props.studiesInRange), submitted: fmt.number(props.submissionsInRange) })}
         id="activity"
-        title="Learning activity"
+        title={m.activity.title}
       >
-        <ActivityChart days={props.days} />
+        <ActivityChart days={props.days} fmt={fmt} m={m} />
       </Panel>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Panel id="performance" title="Understanding by objective">
-          <ObjectiveBars objectives={props.objectives} />
+        <Panel id="performance" title={m.objectives.title}>
+          <ObjectiveBars fmt={fmt} m={m} objectives={props.objectives} />
           <p className="mt-3 text-xs leading-4 text-ink-muted">
-            Accuracy combines every recorded challenge, practice and follow-up answer for the objective.
+            {m.objectives.footnote}
           </p>
         </Panel>
-        <Panel id="students" title="Students">
-          <StudentInsights students={props.students} />
+        <Panel id="students" title={m.students.title}>
+          <StudentInsights fmt={fmt} m={m} students={props.students} />
         </Panel>
       </div>
 
-      <Panel id="interventions" title="Did the practice help?">
-        <InterventionPanel interventions={props.interventions} />
+      <Panel id="interventions" title={m.interventions.title}>
+        <InterventionPanel fmt={fmt} interventions={props.interventions} m={m} />
       </Panel>
 
     </div>

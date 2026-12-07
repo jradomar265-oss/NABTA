@@ -4,6 +4,12 @@ import { Icon } from "@/components/ui/icon";
 import { cx } from "@/components/ui";
 import type { WorldQuest } from "@/features/student-world/types";
 import { StemTrack } from "./stem-track";
+import type { Messages } from "@/i18n/define";
+import type { Formatter } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
+import { studentPath } from "@/i18n/messages/student-path";
+
+type PathText = Messages<typeof studentPath.en>;
 
 /**
  * Knowledge Stem — NABTA's progression system.
@@ -50,7 +56,8 @@ function Medallion({ state }: { state: State }) {
   return <span className={cx(base, "size-13 border border-line bg-surface-muted text-ink-soft")}><Icon name="lock" size={20} /></span>;
 }
 
-function LessonFocus({ quest }: { quest: WorldQuest }) {
+async function LessonFocus({ quest }: { quest: WorldQuest }) {
+  const { m: t, fmt } = await getI18n(studentPath);
   const state = STATE_OF[quest.status];
   const started = quest.status === "studied";
   return (
@@ -65,21 +72,21 @@ function LessonFocus({ quest }: { quest: WorldQuest }) {
             {quest.challengeQuestions > 0 ? (
               <div className="flex items-center gap-1.5">
                 <Icon className="text-ink-muted" name="book" size={16} />
-                <dt className="sr-only">Questions</dt>
-                <dd className="t-meta">{quest.challengeQuestions} questions</dd>
+                <dt className="sr-only">{t.stem.questionsTerm}</dt>
+                <dd className="t-meta">{fmt.plural(t.questions, quest.challengeQuestions)}</dd>
               </div>
             ) : null}
             {quest.challengeMaxXp > 0 ? (
               <div className="flex items-center gap-1.5">
                 <Icon className="text-forest-900/70" name="bolt" size={16} />
-                <dt className="sr-only">Reward</dt>
-                <dd className="t-meta text-forest-900/80">{quest.challengeMaxXp} XP</dd>
+                <dt className="sr-only">{t.stem.rewardTerm}</dt>
+                <dd className="t-meta text-forest-900/80">{fmt.fill(t.xp, { xp: fmt.number(quest.challengeMaxXp) })}</dd>
               </div>
             ) : null}
             <div className="flex items-center gap-1.5">
               <Icon className="text-ink-muted" name="layers" size={16} />
-              <dt className="sr-only">Status</dt>
-              <dd className="t-meta">{state === "active" ? "In progress" : "Ready to start"}</dd>
+              <dt className="sr-only">{t.stem.statusTerm}</dt>
+              <dd className="t-meta">{state === "active" ? t.stem.inProgress : t.stem.readyToStart}</dd>
             </div>
           </dl>
 
@@ -87,7 +94,7 @@ function LessonFocus({ quest }: { quest: WorldQuest }) {
             className="press mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-lime-500 px-6 text-base font-semibold text-forest-900 shadow-[0_10px_24px_-14px_rgba(150,220,79,.9)] hover:bg-lime-600"
             href={`/student/quest/${quest.id}`}
           >
-            {started ? "Continue lesson" : "Start lesson"}
+            {started ? t.cta.continueLesson : t.cta.start}
             <Icon name="chevron" size={16} />
           </Link>
         </div>
@@ -109,7 +116,7 @@ function LessonFocus({ quest }: { quest: WorldQuest }) {
   );
 }
 
-function Node({ quest, index, isLast }: { quest: WorldQuest; index: number; isLast: boolean }) {
+function Node({ quest, index, isLast, t, fmt }: { quest: WorldQuest; index: number; isLast: boolean; t: PathText; fmt: Formatter }) {
   const state = STATE_OF[quest.status];
   const href = `/student/quest/${quest.id}`;
   const locked = state === "locked";
@@ -133,15 +140,15 @@ function Node({ quest, index, isLast }: { quest: WorldQuest; index: number; isLa
         <div className="mt-4 w-full max-w-[26rem] rounded-xl border border-mint-200 bg-surface p-4 text-start shadow-[0_8px_20px_-16px_rgba(20,35,27,.5)]">
           <div className="flex items-start justify-between gap-3">
             <h3 className="t-section leading-snug">{quest.title}</h3>
-            <span className="shrink-0 rounded-full bg-lime-50 px-2.5 py-0.5 text-xs font-semibold text-forest-800">Current</span>
+            <span className="shrink-0 rounded-full bg-lime-50 px-2.5 py-0.5 text-xs font-semibold text-forest-800">{t.stem.current}</span>
           </div>
           {quest.objective ? <p className="t-body mt-1 line-clamp-2">{quest.objective}</p> : null}
           <div className="mt-3 flex items-center gap-4">
-            {quest.challengeQuestions > 0 ? <span className="t-meta">{quest.challengeQuestions} questions</span> : null}
-            {quest.challengeMaxXp > 0 ? <span className="t-meta text-forest-900/80">{quest.challengeMaxXp} XP</span> : null}
+            {quest.challengeQuestions > 0 ? <span className="t-meta">{fmt.plural(t.questions, quest.challengeQuestions)}</span> : null}
+            {quest.challengeMaxXp > 0 ? <span className="t-meta text-forest-900/80">{fmt.fill(t.xp, { xp: fmt.number(quest.challengeMaxXp) })}</span> : null}
           </div>
           <Link className="press mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-plant-700 hover:text-plant-800" href={href}>
-            Continue <Icon name="chevron" size={16} />
+            {t.cta.continue} <Icon name="chevron" size={16} />
           </Link>
         </div>
       ) : (
@@ -153,30 +160,31 @@ function Node({ quest, index, isLast }: { quest: WorldQuest; index: number; isLa
           ) : state === "waiting" ? (
               <>
                 <p className="text-sm font-semibold text-ink-soft">{quest.title}</p>
-                <p className="mt-0.5 text-xs font-semibold text-plant-600">Waiting for your teacher</p>
+                <p className="mt-0.5 text-xs font-semibold text-plant-600">{t.stem.waiting}</p>
               </>
             ) : locked ? (
             <>
               <p className="text-sm font-semibold text-ink-muted">{quest.title}</p>
-              <p className="mt-0.5 text-xs leading-4 text-ink-muted">Finish the earlier lesson in this class to unlock</p>
+              <p className="mt-0.5 text-xs leading-4 text-ink-muted">{t.lockedShort}</p>
             </>
           ) : (
             <>
               <Link className="press text-sm font-semibold text-ink-soft hover:text-plant-700" href={href}>{quest.title}</Link>
               <p className="mt-0.5 text-xs font-semibold text-plant-600">
-                {quest.challengeQuestions > 0 ? `${quest.challengeQuestions} questions` : "Start lesson"}
-                {quest.challengeMaxXp > 0 ? ` · ${quest.challengeMaxXp} XP` : ""}
+                {quest.challengeQuestions > 0 ? fmt.plural(t.questions, quest.challengeQuestions) : t.cta.start}
+                {quest.challengeMaxXp > 0 ? ` · ${fmt.fill(t.xp, { xp: fmt.number(quest.challengeMaxXp) })}` : ""}
               </p>
             </>
           )}
         </div>
       )}
-      {isLast ? null : <span className="sr-only">then</span>}
+      {isLast ? null : <span className="sr-only">{t.stem.then}</span>}
     </li>
   );
 }
 
-export function KnowledgeStem({ quests, activeId }: { quests: WorldQuest[]; activeId?: string }) {
+export async function KnowledgeStem({ quests, activeId }: { quests: WorldQuest[]; activeId?: string }) {
+  const { m: t, fmt } = await getI18n(studentPath);
   // Bottom-to-top: the first lesson sits at the bottom and later lessons rise
   // above it. Reversing keeps DOM order and visual order identical, so keyboard
   // navigation follows the same order the eye reads.
@@ -220,16 +228,16 @@ export function KnowledgeStem({ quests, activeId }: { quests: WorldQuest[]; acti
               <p className="flex-1 truncate text-xs font-semibold text-forest-800">{section.name}</p>
               {section.continued ? (
                 <span className="shrink-0 rounded-full bg-lime-400/50 px-2 py-0.5 text-xs font-semibold text-forest-900">
-                  Continued
+                  {t.stem.continued}
                 </span>
               ) : null}
               <span className="shrink-0 text-xs text-ink-soft">
-                {section.items.filter((item) => item.quest.status === "completed").length} of {section.items.length}
+                {fmt.fill(t.stem.sectionCount, { done: fmt.number(section.items.filter((item) => item.quest.status === "completed").length), total: fmt.number(section.items.length) })}
               </span>
             </div>
             <ul className="flex flex-col items-center">
               {section.items.map(({ quest, index }) => (
-                <Node index={index} isLast={index === ordered.length - 1} key={quest.id} quest={quest} />
+                <Node fmt={fmt} index={index} isLast={index === ordered.length - 1} key={quest.id} quest={quest} t={t} />
               ))}
             </ul>
           </li>

@@ -1,7 +1,10 @@
 import { Skeleton } from "@/components/ui";
+import { getI18n } from "@/i18n/server";
+import { studentHome } from "@/i18n/messages/student-home";
 
 /** Route-level loading state for the student workspace. */
-export default function StudentLoading() {
+export default async function StudentLoading() {
+  const { m } = await getI18n(studentHome);
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -21,7 +24,7 @@ export default function StudentLoading() {
         <Skeleton className="h-4 w-32" />
         {[0, 1, 2].map((row) => <Skeleton className="mx-auto h-20 w-full max-w-md rounded-xl" key={row} />)}
       </div>
-      <span className="sr-only">Loading your learning workspace</span>
+      <span className="sr-only">{m.loading}</span>
     </div>
   );
 }

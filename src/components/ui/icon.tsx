@@ -45,6 +45,7 @@ export type IconName =
   | "water"
   | "growth"
   | "gift"
+  | "globe"
   | "x";
 
 const STROKE_WEIGHT = 1.8;
@@ -107,6 +108,8 @@ const PATHS: Record<IconName, Spec> = {
   growth: { d: "M4 19h16M7 16v-4M11 16V8M15 16v-6M19 16V5" },
   gift: { d: "M4.5 10.5h15V20h-15v-9.5ZM3.5 7.5h17v3h-17v-3ZM12 7.5V20M12 7.5H8.2a2.2 2.2 0 1 1 0-4.4C10.5 3.1 12 5.4 12 7.5ZM12 7.5h3.8a2.2 2.2 0 1 0 0-4.4C13.5 3.1 12 5.4 12 7.5Z" },
   x: { d: "M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" },
+  // Language: a globe. Symmetric, so it is not mirrored in RTL.
+  globe: { d: "M3.6 12h16.8M12 3.6c2.3 2.4 3.4 5.2 3.4 8.4s-1.1 6-3.4 8.4M12 3.6C9.7 6 8.6 8.8 8.6 12s1.1 6 3.4 8.4", extra: <circle cx="12" cy="12" r="8.4" /> },
 };
 
 export function Icon({

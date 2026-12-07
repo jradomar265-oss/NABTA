@@ -1,4 +1,5 @@
 import type { EducationContext } from "../education/context";
+import type { Locale } from "./language";
 
 import { z } from "zod";
 
@@ -61,6 +62,8 @@ export type ChallengeInput = {
    * intentionally ignores it so deterministic output is unchanged.
    */
   lessonContext?: ChallengeLessonContext | null;
+  /** Interface language of the teacher who asked; questions are written in it. Defaults to English. */
+  locale?: Locale;
 };
 
 export type ChallengeRun = {

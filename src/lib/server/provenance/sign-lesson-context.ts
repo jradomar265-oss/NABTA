@@ -22,12 +22,12 @@ import { createHash, createHmac } from "node:crypto";
 
 if (typeof window !== "undefined") {
   throw new Error(
-    "Lesson-context provenance signing must never be imported into a browser bundle.",
+    "Lesson-context provenance signing must never be imported into a browser bundle.", // i18n-ignore
   );
 }
 if (typeof process === "undefined" || process.versions === undefined || !process.versions.node) {
   throw new Error(
-    "Lesson-context provenance signing requires a Node.js server runtime.",
+    "Lesson-context provenance signing requires a Node.js server runtime.", // i18n-ignore
   );
 }
 
@@ -127,17 +127,17 @@ export function signLessonContextPayload(
 ): string {
   if (typeof secret !== "string" || secret.length === 0) {
     throw new Error(
-      "Lesson-context provenance signing secret is missing; generation is refused.",
+      "Lesson-context provenance signing secret is missing; generation is refused.", // i18n-ignore
     );
   }
   if (utf8ByteLength(secret) < LESSON_CONTEXT_PROVENANCE_SECRET_MIN_BYTES) {
     throw new Error(
-      "Lesson-context provenance signing secret is shorter than 32 bytes; generation is refused.",
+      "Lesson-context provenance signing secret is shorter than 32 bytes; generation is refused.", // i18n-ignore
     );
   }
   if (Array.from(fields.contextText).length > LESSON_CONTEXT_PROVENANCE_MAX_CONTEXT_CHARS) {
     throw new Error(
-      "Lesson-context provenance context is too large; generation is refused.",
+      "Lesson-context provenance context is too large; generation is refused.", // i18n-ignore
     );
   }
   return createHmac("sha256", Buffer.from(secret, "utf8"))

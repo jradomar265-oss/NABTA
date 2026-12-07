@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Icon } from "@/components/ui/icon";
+import { useI18n } from "@/i18n/client";
+import { studentBuddy } from "@/i18n/messages/student-buddy";
 
 type LessonOption = { id: string; title: string };
 
@@ -46,12 +48,14 @@ function findMention(value: string, cursor: number): MentionState | null {
 
 function SendButton() {
   const { pending } = useFormStatus();
+  const { m } = useI18n(studentBuddy);
+  const label = pending ? m.composer.sending : m.composer.send;
   return (
     <button
-      aria-label={pending ? "Sending question" : "Send question"}
+      aria-label={label}
       className="grid size-11 shrink-0 place-items-center rounded-full bg-lime-500 text-forest-900 transition hover:bg-lime-600 disabled:cursor-wait disabled:opacity-60"
       disabled={pending}
-      title={pending ? "Sending question" : "Send question"}
+      title={label}
       type="submit"
     >
       {pending ? (
@@ -72,6 +76,8 @@ export function StudyBuddyComposer({
   lessons: LessonOption[];
   defaultAssignmentId: string;
 }) {
+  const { m, fmt } = useI18n(studentBuddy);
+  const t = m.composer;
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
@@ -168,11 +174,11 @@ export function StudyBuddyComposer({
     const controller = window as RecognitionWindow;
     const SpeechRecognition = controller.SpeechRecognition ?? controller.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setVoiceError("Voice input is not supported in this browser. You can type your question instead.");
+      setVoiceError(t.voiceUnsupported);
       return;
     }
     const instance = new SpeechRecognition();
-    instance.lang = "en-US";
+    instance.lang = t.speechLang;
     instance.interimResults = false;
     instance.continuous = false;
     instance.onresult = (event) => {
@@ -184,8 +190,8 @@ export function StudyBuddyComposer({
     instance.onerror = (event) => {
       setVoiceError(
         event.error === "not-allowed" || event.error === "service-not-allowed"
-          ? "Microphone permission was not granted. Allow microphone access and try again."
-          : "Voice input could not start. You can type your question instead.",
+          ? t.voiceDenied
+          : t.voiceFailed,
       );
       setListening(false);
     };
@@ -198,7 +204,7 @@ export function StudyBuddyComposer({
       setRecognition(instance);
       setListening(true);
     } catch {
-      setVoiceError("Voice input could not start. You can type your question instead.");
+      setVoiceError(t.voiceFailed);
       setListening(false);
     }
   }
@@ -212,13 +218,13 @@ export function StudyBuddyComposer({
           role="listbox"
         >
           <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-ink-muted">
-            Lessons
+            {t.lessons}
           </p>
           {suggestions.length > 0 ? (
             suggestions.map((lesson, index) => (
               <button
                 aria-selected={index === activeIndex}
-                className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm font-semibold ${
+                className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-start text-sm font-semibold ${
                   index === activeIndex ? "bg-lime-50 text-forest-800" : "text-ink-soft hover:bg-surface-muted"
                 }`}
                 id={`study-buddy-lesson-${lesson.id}`}
@@ -233,7 +239,7 @@ export function StudyBuddyComposer({
               </button>
             ))
           ) : (
-            <p className="px-2.5 py-2 text-xs leading-5 text-ink-muted">No lessons match that search.</p>
+            <p className="px-2.5 py-2 text-xs leading-5 text-ink-muted">{t.noMatch}</p>
           )}
         </div>
       ) : null}
@@ -242,7 +248,7 @@ export function StudyBuddyComposer({
         <input name="assignmentId" type="hidden" value={defaultAssignmentId} />
         <input name="returnTo" type="hidden" value="buddy" />
         <label className="block">
-          <span className="sr-only">Ask Study Buddy</span>
+          <span className="sr-only">{t.label}</span>
           <textarea
             aria-activedescendant={
               suggestionsOpen && suggestions[activeIndex]
@@ -258,7 +264,7 @@ export function StudyBuddyComposer({
             name="question"
             onChange={(event) => updateText(event.target.value, event.target.selectionStart)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask anything about your lessons… type @ to mention a lesson"
+            placeholder={t.placeholder}
             ref={textareaRef}
             required
             role="combobox"
@@ -274,7 +280,7 @@ export function StudyBuddyComposer({
 
         <div className="mt-3 flex items-center justify-end gap-2">
           <button
-            aria-label={listening ? "Stop voice input" : "Ask with voice"}
+            aria-label={listening ? t.voiceStop : t.voiceStart}
             aria-pressed={listening}
             className={`grid size-11 shrink-0 place-items-center rounded-full border transition ${
               listening
@@ -282,7 +288,7 @@ export function StudyBuddyComposer({
                 : "border-line bg-surface text-ink-soft hover:bg-surface-muted"
             }`}
             onClick={startVoice}
-            title={listening ? "Stop voice input" : "Ask with voice"}
+            title={listening ? t.voiceStop : t.voiceStart}
             type="button"
           >
             <Icon name={listening ? "mic-off" : "mic"} size={20} />
@@ -290,7 +296,7 @@ export function StudyBuddyComposer({
           <SendButton />
         </div>
         <p className="mt-2 text-xs leading-5 text-ink-muted">
-          Type <span className="font-semibold">@</span> to mention a lesson. Study Buddy gives hints, never challenge answers.
+          {fmt.rich(t.hint, { b: (chunk) => <span className="font-semibold">{chunk}</span> })}
         </p>
       </form>
     </div>

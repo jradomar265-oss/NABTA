@@ -37,7 +37,7 @@ export function regenerationBlockReason(state: AssessmentRegenerationState): str
         : state.status === "published"
           ? "published"
           : "no longer a draft";
-    return `This challenge is already ${label}. Regenerating would overwrite a live assessment; nothing was changed. Keep this challenge and create a new lesson for a fresh assessment.`;
+    return `This challenge is already ${label}. Regenerating would overwrite a live assessment; nothing was changed. Keep this challenge and create a new lesson for a fresh assessment.`; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   if (state.submissionCount === null) {

@@ -33,12 +33,12 @@ export async function loadClassroomStudentNames(
   const students: ClassroomStudentName[] = [];
   for (const classroomId of ids) {
     const { data, error } = await supabase.rpc("class_students", { p_classroom_id: classroomId });
-    if (error) return { ok: false, reason: "Student names are unavailable for this classroom." };
+    if (error) return { ok: false, reason: "Student names are unavailable for this classroom." }; // i18n-ignore (internal reason, not shown to users)
 
     const rows = (data ?? []) as { student_id?: unknown; display_name?: unknown }[];
     for (const row of rows) {
       if (typeof row.student_id !== "string" || row.student_id.length === 0) {
-        return { ok: false, reason: "The classroom directory returned an invalid student id." };
+        return { ok: false, reason: "The classroom directory returned an invalid student id." }; // i18n-ignore (internal reason, not shown to users)
       }
       const displayName =
         typeof row.display_name === "string" && row.display_name.trim().length > 0

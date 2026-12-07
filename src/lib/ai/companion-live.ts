@@ -36,7 +36,7 @@ export function createLiveCompanion(options: {
       const contextMissing = input.lessonContent.trim().length < 80;
 
       const ask = (repairReason?: string) =>
-        options.chat(companionSystemPrompt(input.context), companionUserPrompt(input, repairReason));
+        options.chat(companionSystemPrompt(input.context, input.locale), companionUserPrompt(input, repairReason));
 
       const first = parseCompanionAnswer(await ask(), input.lessonContent);
       if (first.ok) {

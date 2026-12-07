@@ -1,33 +1,38 @@
 import Link from "next/link";
 
+import { common } from "@/i18n/messages/common";
+import { siteLandingSections } from "@/i18n/messages/site-landing-sections";
+import { getMessages } from "@/i18n/server";
+
 import { ProductShot } from "./product-shot";
 
-export function Hero() {
+export async function Hero() {
+  const m = await getMessages(siteLandingSections);
+  const c = await getMessages(common);
   return (
     <section className="pb-0 pt-10 text-center sm:pt-14 lg:pt-20">
       <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-10">
-        <p className="t-micro text-plant-600">Learn. Play. Grow.</p>
+        <p className="t-micro text-plant-600">{c.brandTagline}</p>
         <h1 className="mx-auto mt-4 max-w-[18ch] text-4xl font-semibold leading-[1.02] text-ink sm:text-6xl lg:text-6xl">
-          One path. Every student. Visible progress.
+          {m.hero.title}
         </h1>
         <p className="mx-auto mt-5 max-w-[54ch] text-base leading-7 text-ink-soft sm:text-lg">
-          NABTA turns each assigned lesson into the next step on a single learning path — with a
-          companion beside the student and the evidence a teacher needs to help.
+          {m.hero.body}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link className="press inline-flex min-h-12 items-center justify-center rounded-full bg-lime-500 px-6 text-sm font-semibold text-forest-900 shadow-lift hover:bg-lime-600" href="/login">
-            Enter NABTA
+            {m.enter}
           </Link>
           <a className="press inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-surface/70 px-6 text-sm font-semibold text-ink-soft hover:bg-mint-50 hover:text-ink" href="#how">
-            See how it works
+            {m.seeHow}
           </a>
         </div>
         <div aria-hidden="true" className="mt-9 flex flex-wrap items-center justify-center gap-2.5">
-          <span className="t-micro text-ink-muted">Learn</span>
+          <span className="t-micro text-ink-muted">{m.hero.learn}</span>
           <span className="h-px w-6 bg-line-strong" />
-          <span className="t-micro text-plant-700">Prove</span>
+          <span className="t-micro text-plant-700">{m.hero.prove}</span>
           <span className="h-px w-6 bg-line-strong" />
-          <span className="t-micro text-ink-muted">Grow</span>
+          <span className="t-micro text-ink-muted">{m.hero.grow}</span>
         </div>
       </div>
 

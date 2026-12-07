@@ -4,7 +4,7 @@ import { Alert, Badge, Card, EmptyState } from "@/components/ui";
 import { Icon } from "@/components/ui/icon";
 
 import type { EconomyCopy, EconomyLocale } from "@/features/economy/economy-copy";
-import { formatEconomyNumber } from "@/features/economy/economy-copy";
+import { economyIntlLocale, formatEconomyNumber } from "@/features/economy/economy-copy";
 import { collectionState, transactionSign } from "@/features/economy/economy-state";
 
 export type WalletTransactionRow = {
@@ -34,7 +34,7 @@ export function TransactionHistoryPanel({
 }) {
   const state = collectionState(error, transactions);
   const rows = transactions ?? [];
-  const formatter = new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en", {
+  const formatter = new Intl.DateTimeFormat(economyIntlLocale(locale), {
     dateStyle: "medium",
     timeStyle: "short",
   });

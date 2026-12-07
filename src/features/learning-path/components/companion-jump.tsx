@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-
 import { Icon } from "@/components/ui/icon";
+import { useI18n } from "@/i18n/client";
+import { studentLesson } from "@/i18n/messages/student-lesson";
 
 /**
  * CompanionJump - persistent access to the AI Study Buddy.
@@ -14,6 +15,7 @@ import { Icon } from "@/components/ui/icon";
  * anchor, so navigation stays native and the deep link keeps working.
  */
 export function CompanionJump({ targetId = "ask" }: { targetId?: string }) {
+  const { m } = useI18n(studentLesson);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export function CompanionJump({ targetId = "ask" }: { targetId?: string }) {
       onClick={jump}
     >
       <Icon name="ask" size={16} />
-      Ask NABTA
+      {m.jump}
     </a>
   );
 }

@@ -1,9 +1,38 @@
 import { directDifficulty, type DifficultyDirection, type DifficultyMix } from "@/lib/learning/difficulty-director";
 import type { requireActionRole } from "@/lib/auth/action-role";
+import { pickLanguage, type Locale } from "@/lib/ai/language";
 
 if (typeof window !== "undefined") throw new Error("Difficulty evidence loading is server-only.");
 
 type SupabaseActionClient = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
+
+/** Teacher-facing refusals, in the interface language of the teacher who asked. */
+const TEXT = {
+  en: {
+    classroomUnverified: "The classroom could not be verified.", // i18n-ignore
+    classroomNotOwned: "That classroom does not belong to this teacher.", // i18n-ignore
+    assignmentUnverified: "The classroom assignment could not be verified.", // i18n-ignore
+    notAssigned: "That lesson is not assigned to the selected classroom.", // i18n-ignore
+    analysisUnverified: "The class analysis could not be verified.", // i18n-ignore
+    noAnalysis: "Run the class learning analysis before adapting difficulty.", // i18n-ignore
+    noRecommendation: "The latest analysis has no usable difficulty recommendation.", // i18n-ignore
+    noReason: "The latest analysis recommendation has no reason.", // i18n-ignore
+    badSnapshot: "The analysis evidence snapshot is unavailable or invalid.", // i18n-ignore
+    badStudentCount: "The analysis evidence snapshot has an invalid student count.", // i18n-ignore
+  },
+  ar: {
+    classroomUnverified: "تعذّر التحقق من الفصل.",
+    classroomNotOwned: "هذا الفصل لا يتبع هذا المعلم.",
+    assignmentUnverified: "تعذّر التحقق من إسناد الدرس إلى الفصل.",
+    notAssigned: "هذا الدرس غير مُسنَد إلى الفصل المختار.",
+    analysisUnverified: "تعذّر التحقق من تحليل الفصل.",
+    noAnalysis: "شغّل تحليل تعلّم الفصل قبل تكييف مستوى الصعوبة.",
+    noRecommendation: "لا يتضمّن أحدث تحليل توصية صعوبة قابلة للاستخدام.",
+    noReason: "توصية أحدث تحليل لا تذكر سببًا.",
+    badSnapshot: "لقطة أدلة التحليل غير متاحة أو غير صالحة.",
+    badStudentCount: "عدد الطلاب في لقطة أدلة التحليل غير صالح.",
+  },
+};
 
 export type TrustedDifficultyMix =
   | {
@@ -29,8 +58,11 @@ export async function loadTrustedDifficultyMix(args: {
   classroomId: string;
   lessonId: string;
   questionCount: number;
+  /** Interface language of the teacher; refusals follow it. Defaults to English. */
+  locale?: Locale;
 }): Promise<TrustedDifficultyMix> {
   const { supabase, userId, classroomId, lessonId, questionCount } = args;
+  const t = pickLanguage(TEXT, args.locale);
 
   const { data: classroom, error: classroomError } = await supabase
     .from("classrooms")
@@ -38,8 +70,8 @@ export async function loadTrustedDifficultyMix(args: {
     .eq("id", classroomId)
     .eq("teacher_id", userId)
     .maybeSingle();
-  if (classroomError) return { ok: false, message: "The classroom could not be verified." };
-  if (!classroom) return { ok: false, message: "That classroom does not belong to this teacher." };
+  if (classroomError) return { ok: false, message: t.classroomUnverified };
+  if (!classroom) return { ok: false, message: t.classroomNotOwned };
 
   const { data: assignment, error: assignmentError } = await supabase
     .from("lesson_assignments")
@@ -47,8 +79,8 @@ export async function loadTrustedDifficultyMix(args: {
     .eq("classroom_id", classroomId)
     .eq("lesson_id", lessonId)
     .maybeSingle();
-  if (assignmentError) return { ok: false, message: "The classroom assignment could not be verified." };
-  if (!assignment) return { ok: false, message: "That lesson is not assigned to the selected classroom." };
+  if (assignmentError) return { ok: false, message: t.assignmentUnverified };
+  if (!assignment) return { ok: false, message: t.notAssigned };
 
   const { data: analysis, error: analysisError } = await supabase
     .from("learning_analyses")
@@ -58,8 +90,8 @@ export async function loadTrustedDifficultyMix(args: {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (analysisError) return { ok: false, message: "The class analysis could not be verified." };
-  if (!analysis) return { ok: false, message: "Run the class learning analysis before adapting difficulty." };
+  if (analysisError) return { ok: false, message: t.analysisUnverified };
+  if (!analysis) return { ok: false, message: t.noAnalysis };
 
   const observations = analysis.observations as
     | { difficultyRecommendation?: { direction?: unknown; reason?: unknown } | null }
@@ -68,10 +100,10 @@ export async function loadTrustedDifficultyMix(args: {
   const direction = recommendation?.direction;
   const reason = recommendation?.reason;
   if (direction !== "easier" && direction !== "harder" && direction !== "keep") {
-    return { ok: false, message: "The latest analysis has no usable difficulty recommendation." };
+    return { ok: false, message: t.noRecommendation };
   }
   if (typeof reason !== "string" || reason.trim().length === 0) {
-    return { ok: false, message: "The latest analysis recommendation has no reason." };
+    return { ok: false, message: t.noReason };
   }
 
   const snapshot = analysis.evidence_snapshot as
@@ -81,12 +113,12 @@ export async function loadTrustedDifficultyMix(args: {
       }
     | null;
   if (!snapshot || typeof snapshot !== "object" || !snapshot.totals || !Array.isArray(snapshot.objectives)) {
-    return { ok: false, message: "The analysis evidence snapshot is unavailable or invalid." };
+    return { ok: false, message: t.badSnapshot };
   }
 
   const studentsWithAnswers = snapshot.totals.studentsWithAnswers;
   if (typeof studentsWithAnswers !== "number" || !Number.isInteger(studentsWithAnswers) || studentsWithAnswers < 0) {
-    return { ok: false, message: "The analysis evidence snapshot has an invalid student count." };
+    return { ok: false, message: t.badStudentCount };
   }
 
   const objectives = snapshot.objectives

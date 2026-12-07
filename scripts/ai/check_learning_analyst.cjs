@@ -79,6 +79,9 @@ check(objectiveStatus(2, 1) === "needs-more-evidence", "2 answers must not be en
 check(objectiveStatus(THRESHOLDS.minAttemptsForHypothesis, 1) === "strength" ? false : true, "3 answers at 100% must not yet count as a strength");
 check(objectiveStatus(4, 1) === "strength", "4 answers at 100% should count as a strength");
 check(objectiveStatus(5, 0.4) === "gap", "40% over 5 answers should be a gap");
+// Same boundary as the mastery map (migration 061): a gap is strictly below 60%.
+check(objectiveStatus(5, 0.6) === "on-track", "exactly 60% must not be a gap (the mastery map calls it developing)");
+check(objectiveStatus(10, 0.59) === "gap", "59% must be a gap");
 
 // --- validation: an analyst may not overclaim ---------------------------------
 const good = {

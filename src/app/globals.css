@@ -23,6 +23,36 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ------------------------------------------------------------------ Arabic
+ * Letter-spacing breaks the joins between Arabic letters, and uppercase does nothing,
+ * so both are neutralised in Arabic. Arabic also needs a little more line height:
+ * its marks sit above and below the line and clip in tight English leading. */
+:lang(ar) {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[lang="ar"] body {
+  line-height: 1.7;
+}
+html[lang="ar"] :is(h1, h2, h3, .t-display, .t-page, .s-title) {
+  line-height: 1.35;
+}
+html[lang="ar"] :is(.t-section, .t-body, .t-meta, .t-micro, p, li, dd, dt, label, td, th) {
+  line-height: 1.65;
+}
+/* Emails, codes and URLs stay left-to-right inside Arabic sentences. */
+.ltr-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* One-line truncated text in the Arabic interface is often lesson content or a name in
+   English (lessons keep their own language). Let each line take its direction from its own
+   text, so an English title is cut at its end ("Food chains and…"), not at its start. */
+html[dir="rtl"] .truncate {
+  unicode-bidi: plaintext;
+}
+
 /* Visible, consistent focus ring for keyboard users. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -352,10 +382,10 @@ fieldset:disabled .answer:active { transform: none; }
   display: inline-block;
   width: 0.85em;
   height: 0.85em;
-  margin-right: 0.1em;
+  margin-inline-end: 0.1em;
   vertical-align: -0.12em;
   border: 2px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   border-radius: 999px;
   animation: rot55 0.8s linear infinite;
 }

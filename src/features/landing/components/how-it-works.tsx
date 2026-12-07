@@ -1,20 +1,23 @@
-const STEPS = [
-  { n: "1", title: "Assign", body: "A teacher assigns a lesson to a class. It becomes the next node on that class’s path." },
-  { n: "2", title: "Learn", body: "The student studies the lesson in a quest, with the companion available for questions." },
-  { n: "3", title: "Prove", body: "A short, published challenge checks understanding and is graded when the student submits it." },
-  { n: "4", title: "Grow", body: "Progress and XP update, and the teacher sees the evidence behind them." },
-];
+import { siteLandingSections } from "@/i18n/messages/site-landing-sections";
+import { getMessages } from "@/i18n/server";
 
-export function HowItWorks() {
+export async function HowItWorks() {
+  const t = (await getMessages(siteLandingSections)).how;
+  const STEPS = [
+    { n: "1", ...t.assign },
+    { n: "2", ...t.learn },
+    { n: "3", ...t.prove },
+    { n: "4", ...t.grow },
+  ];
   return (
     <section aria-labelledby="how-title" className="scroll-mt-24 py-12 sm:py-16 lg:py-20" id="how">
       <div className="mx-auto w-full max-w-[75rem] px-5 sm:px-10">
         <div className="max-w-[56ch]">
-          <p className="t-micro text-plant-600">How it works</p>
+          <p className="t-micro text-plant-600">{t.eyebrow}</p>
           <h2 className="mt-3 text-3xl font-semibold leading-[1.08] sm:text-4xl" id="how-title">
-            Assign, learn, prove, grow.
+            {t.title}
           </h2>
-          <p className="mt-4 text-base leading-7 text-ink-soft">Four steps, in the order they happen in NABTA.</p>
+          <p className="mt-4 text-base leading-7 text-ink-soft">{t.intro}</p>
         </div>
 
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -30,8 +33,7 @@ export function HowItWorks() {
         </ol>
 
         <p className="mt-5 text-xs leading-6 text-ink-muted">
-          Only approved, published challenges are visible to students. Students cannot generate or
-          publish assessments or interventions.
+          {t.note}
         </p>
       </div>
     </section>

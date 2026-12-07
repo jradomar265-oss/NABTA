@@ -1,3 +1,5 @@
+import { teacherAnalytics } from "@/i18n/messages/teacher-analytics";
+import { getI18n } from "@/i18n/server";
 import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { compareEvidence } from "@/lib/learning/compare";
@@ -37,6 +39,7 @@ export const dynamic = "force-dynamic";
 export default async function TeacherAnalyticsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireRole("teacher");
   const params = await searchParams;
+  const { m } = await getI18n(teacherAnalytics);
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
 
@@ -70,7 +73,7 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
 
   const classroomNames = supabase
     ? await loadClassroomStudentNames(supabase, scopedClassroomIds)
-    : { ok: false as const, reason: "Server client unavailable." };
+    : { ok: false as const, reason: "Server client unavailable." /* i18n-ignore: internal reason, never shown */ };
   const profilesById = classroomNames.ok ? classroomNames.byStudentId : new Map<string, string>();
 
   // Assignments across the teacher's classrooms, so an objective can be attributed to its class.
@@ -262,8 +265,8 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
   const scopedInterventions = ((interventionRows ?? []) as InterventionRow[]).filter((row) => inScope(scope, row.classroom_id));
 
   const interventionViews: InterventionView[] = scopedInterventions.map((row) => {
-    const objectiveStatement = objectives.find((objective) => objective.id === row.objective_id)?.statement ?? "Objective";
-    const classroomName = classroomsById.get(row.classroom_id) ?? "Classroom";
+    const objectiveStatement = objectives.find((objective) => objective.id === row.objective_id)?.statement ?? m.fallback.objective;
+    const classroomName = classroomsById.get(row.classroom_id) ?? m.fallback.classroom;
     const memberIds = new Set(members.filter((member) => member.classroomId === row.classroom_id).map((member) => member.studentId));
 
     const pairing = pairIntervention(
@@ -311,7 +314,7 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
     const practice = evidenceFor(pairing.practiceAssessmentId);
     const followUp = evidenceFor(pairing.followUpAssessmentId);
 
-    const lesson = { id: row.lesson_id, title: lessonsById.get(row.lesson_id) ?? "Lesson" };
+    const lesson = { id: row.lesson_id, title: lessonsById.get(row.lesson_id) ?? m.fallback.lesson };
     const comparison = followUp && baseline
       ? compareEvidence(
           factsForObjective({ objectiveId: row.objective_id!, statement: objectiveStatement, side: baseline, classroom: { id: row.classroom_id, name: classroomName }, lesson }),
@@ -338,8 +341,8 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
 
   return (
     <section className="max-w-7xl">
-      <h1 className="text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">What your classes are learning</h1>
-      <p className="mt-1 max-w-2xl text-base text-ink-muted">Counted from recorded answers and study. Where there is too little to judge, no number is shown.</p>
+      <h1 className="text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">{m.title}</h1>
+      <p className="mt-1 max-w-2xl text-base text-ink-muted">{m.intro}</p>
 
       <div className="mt-6">
         <AnalyticsDashboard

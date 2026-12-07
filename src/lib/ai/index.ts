@@ -285,54 +285,50 @@ export function resolveCompanion(env: Record<string, string | undefined> = proce
 }
 
 /**
- * Chooses the lesson-context generator from explicit provider selection.
+ * Chooses the lesson-context generator from the same provider contract as every other
+ * AI module (`resolveProviderSelection`), so lesson context can never disagree with the
+ * analyser, the challenge generator or the companion about whether AI is live:
  *
- * `AI_PROVIDER=mock`   -> deterministic mock (no provider call at all).
- * `AI_PROVIDER=openai` -> live OpenAI adapter, requiring OPENAI_API_KEY and an
- *                        explicit OPENAI_MODEL (there is no default model).
- *
- * Missing/empty/unknown configuration throws an actionable error. There is no
- * implicit fallback and no silent mock: the caller must choose a provider.
+ *   AI_PROVIDER empty or `mock` -> deterministic mock (no provider call), like the rest.
+ *   AI_PROVIDER `openai`        -> live OpenAI Responses adapter. It keeps its stricter
+ *                                  rules: the official endpoint only, and an explicit model.
+ *   AI_PROVIDER `gemini`        -> refused with an actionable error. Lesson context uses
+ *                                  OpenAI strict structured output, which has no Gemini
+ *                                  adapter; it never quietly becomes mock.
+ *   Unknown, incomplete or conflicting configuration throws the shared contract's error.
  */
 export function resolveLessonContextGenerator(
   env: Record<string, string | undefined> = process.env,
 ): ResolvedContext {
-  const requested = (env.AI_PROVIDER ?? "").trim().toLowerCase();
+  const selection = resolveProviderSelection(env);
 
-  if (requested === "mock") {
+  if (selection.provider === "mock") {
     return {
       generator: mockLessonContextGenerator,
       setup: {
         isMock: true,
         provider: "mock",
         label: "Mock lesson-context generator (deterministic, no model call)",
-        note: "AI_PROVIDER=mock: the deterministic mock derives the context from the lesson text with fixed rules; no provider is called.",
+        note: mockNote([], "The lesson context is derived from the lesson text with fixed rules; no provider is called."),
       },
     };
   }
 
-  if (requested === "openai" || requested === "openai-compatible") {
-    const options = resolveOpenAIConfig(env);
-    return {
-      generator: createLiveLessonContextGenerator(options),
-      setup: {
-        isMock: false,
-        provider: "openai",
-        label: `OpenAI — ${options.model}`,
-        note: "AI_PROVIDER=openai: live generation is enabled. Every response is validated against the lesson-context contract and the result stays a draft until a teacher reviews and approves it.",
-      },
-    };
-  }
-
-  if (requested.length === 0) {
+  if (selection.provider === "gemini") {
     throw new AiAnalysisError(
-      'AI_PROVIDER is not set. Set AI_PROVIDER to "mock" or "openai" in the server environment.',
-      "provider:missing",
+      'The lesson context needs AI_PROVIDER=openai. It uses OpenAI structured output, which is not available with Gemini. Set AI_PROVIDER to "openai" or "mock".',
+      "provider:unsupported",
     );
   }
 
-  throw new AiAnalysisError(
-    `Unknown AI_PROVIDER "${requested}". Set AI_PROVIDER to "mock" or "openai".`,
-    "provider:unknown",
-  );
+  const options = resolveOpenAIConfig(env);
+  return {
+    generator: createLiveLessonContextGenerator(options),
+    setup: {
+      isMock: false,
+      provider: "openai",
+      label: `OpenAI — ${options.model}`,
+      note: "AI_PROVIDER=openai: live generation is enabled. Every response is validated against the lesson-context contract and the result stays a draft until a teacher reviews and approves it.",
+    },
+  };
 }

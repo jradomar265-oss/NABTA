@@ -6,6 +6,12 @@ import { Alert, buttonClasses, inputClasses } from "@/components/ui";
 import { Icon } from "@/components/ui/icon";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { resolveBankGenerator } from "@/lib/ai/objective-bank";
+import type { Messages } from "@/i18n/define";
+import { teacherStudioBanks } from "@/i18n/messages/teacher-studio-banks";
+import { common } from "@/i18n/messages/common";
+import { displayOption } from "@/i18n/answers";
+import type { Locale } from "@/i18n/config";
+import { getI18n, getMessages } from "@/i18n/server";
 import { requireRole } from "@/lib/auth/require-role";
 import { loadBank, type BankQuestionRow } from "@/lib/learning/plans";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -15,18 +21,16 @@ export const dynamic = "force-dynamic";
 type Params = Promise<{ objectiveId: string }>;
 type SearchParams = Promise<{ from?: string; error?: string; notice?: string }>;
 
-const NOTICES: Record<string, string> = {
-  written: "The practice bank is written. Read it, then approve it so plans can use it.",
-  approved: "Approved. Students whose plans include this objective will work from it.",
-  draft: "Back to draft. Plans will not use it until you approve it again.",
-  materials: "Your materials are saved.",
-};
-const LEVEL = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+type BankMessages = Messages<typeof teacherStudioBanks.en>;
+const NOTICE_KEYS = ["written", "approved", "draft", "materials"] as const satisfies readonly (keyof BankMessages["notices"])[];
+const isNoticeKey = (value: string): value is (typeof NOTICE_KEYS)[number] => (NOTICE_KEYS as readonly string[]).includes(value);
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /** One objective's practice bank: what the AI wrote, the teacher's materials, and the approval. */
 export default async function ObjectiveBankPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   await requireRole("teacher");
+  const { m, fmt } = await getI18n(teacherStudioBanks);
+  const c = await getMessages(common);
   const { objectiveId } = await params;
   const query = await searchParams;
   if (!UUID.test(objectiveId)) notFound();
@@ -76,52 +80,51 @@ export default async function ObjectiveBankPage({ params, searchParams }: { para
         href={from ? `/teacher/classrooms/${from}/mastery?lesson=${lesson.id}` : "/teacher"}
       >
         <Icon name="arrow-left" size={16} />
-        {from ? "Mastery map" : "Teacher studio"}
+        {from ? m.backToMastery : m.backToStudio}
       </Link>
       <p className="mt-1 text-sm font-medium text-ink-muted">{lesson.title}</p>
-      <h1 className="mt-1 text-3xl font-medium leading-tight text-ink">Practice bank</h1>
+      <h1 className="mt-1 text-3xl font-medium leading-tight text-ink">{m.title}</h1>
       <p className="mt-2 max-w-[68ch] text-base leading-7 text-ink-soft">{objective.statement}</p>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {bank ? (
           <span className={`rounded-full px-3 py-1 text-sm font-semibold ${bank.status === "approved" ? "bg-plant-100 text-plant-700" : "bg-gold-100 text-gold-700"}`}>
-            {bank.status === "approved" ? "Approved" : "Draft, not used by plans yet"}
+            {bank.status === "approved" ? m.status.approved : m.status.draft}
           </span>
         ) : (
-          <span className="rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold text-ink-muted">Not written yet</span>
+          <span className="rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold text-ink-muted">{m.status.none}</span>
         )}
       </div>
 
       {query.error ? <Alert className="mt-4" tone="error">{query.error}</Alert> : null}
-      {query.notice && NOTICES[query.notice] ? <Alert className="mt-4" tone="success">{NOTICES[query.notice]}</Alert> : null}
+      {query.notice && isNoticeKey(query.notice) ? <Alert className="mt-4" tone="success">{m.notices[query.notice]}</Alert> : null}
 
       {isOwner && bank?.status !== "approved" ? (
         <div className="mt-6 rounded-xl border border-line bg-surface p-5">
-          <h2 className="t-section">{bank ? "Write it again" : "Write the practice bank"}</h2>
+          <h2 className="t-section">{bank ? m.write.again : m.write.first}</h2>
           <p className="mt-1 max-w-[64ch] text-sm leading-6 text-ink-muted">
-            The AI writes it once for this objective, from your lesson: another way to explain it, a worked example, a hint for each mistake below,
-            6 practice questions (2 easy, 2 medium, 2 hard) and 6 new questions to check mastery. Every student&apos;s plan then draws on what you approve.
+            {m.write.intro}
           </p>
-          {objective.approved ? null : <p className="mt-2 text-sm font-medium text-danger-700">Approve this objective in the studio first.</p>}
+          {objective.approved ? null : <p className="mt-2 text-sm font-medium text-danger-700">{m.write.approveFirst}</p>}
           {mistakes.length ? (
             <div className="mt-3">
-              <p className="text-sm font-semibold text-ink">Mistakes the class diagnostic found</p>
+              <p className="text-sm font-semibold text-ink">{m.write.mistakesTitle}</p>
               <ul className="mt-1 list-disc space-y-1 ps-5 text-sm leading-6 text-ink-soft">
                 {mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}
               </ul>
             </div>
           ) : (
-            <p className="mt-3 text-sm text-ink-muted">The diagnostic has no notes on wrong answers for this objective, so the hints will be general.</p>
+            <p className="mt-3 text-sm text-ink-muted">{m.write.noMistakes}</p>
           )}
-          {live ? null : <p className="mt-3 text-sm text-ink-muted">This server runs without the live AI model, so it cannot write a bank.</p>}
+          {live ? null : <p className="mt-3 text-sm text-ink-muted">{m.write.notLive}</p>}
           <form action={generateObjectiveBank} className="mt-4">
             {hidden}
             <PendingSubmitButton
               className={buttonClasses(bank ? "secondary" : "primary")}
               disabled={!live || !objective.approved}
-              pendingLabel="Writing the bank… (up to a minute)"
+              pendingLabel={m.write.pending}
             >
-              {bank ? "Write it again (replaces this draft)" : "Write the practice bank"}
+              {bank ? m.write.againButton : m.write.first}
             </PendingSubmitButton>
           </form>
         </div>
@@ -131,22 +134,22 @@ export default async function ObjectiveBankPage({ params, searchParams }: { para
         <>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <article className="rounded-xl border border-line bg-surface p-5">
-              <h2 className="t-section">Another way in</h2>
+              <h2 className="t-section">{m.anotherWay}</h2>
               <p className="mt-2 text-sm leading-6 text-ink-soft">{bank.explanation}</p>
             </article>
             <article className="rounded-xl border border-line bg-surface p-5">
-              <h2 className="t-section">Worked example</h2>
+              <h2 className="t-section">{m.workedExample}</h2>
               <p className="mt-2 text-sm font-medium leading-6 text-ink">{bank.worked_example.problem}</p>
               <ol className="mt-2 list-decimal space-y-1 ps-5 text-sm leading-6 text-ink-soft">
                 {bank.worked_example.steps.map((step, index) => <li key={index}>{step}</li>)}
               </ol>
-              <p className="mt-2 text-sm leading-6 text-ink"><span className="font-semibold">Answer:</span> {bank.worked_example.answer}</p>
+              <p className="mt-2 text-sm leading-6 text-ink"><span className="font-semibold">{m.answer}</span> {bank.worked_example.answer}</p>
             </article>
           </div>
 
           <section aria-labelledby="remedies" className="mt-6 rounded-xl border border-line bg-surface p-5">
-            <h2 className="t-section" id="remedies">Hints for each mistake</h2>
-            <p className="mt-1 text-sm text-ink-muted">A student whose answers show one of these mistakes twice gets its hint in their plan.</p>
+            <h2 className="t-section" id="remedies">{m.remedies.title}</h2>
+            <p className="mt-1 text-sm text-ink-muted">{m.remedies.intro}</p>
             {bank.remedies.length ? (
               <ul className="mt-3 space-y-3">
                 {bank.remedies.map((remedy) => (
@@ -157,33 +160,35 @@ export default async function ObjectiveBankPage({ params, searchParams }: { para
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-ink-muted">No hints matched a mistake from the diagnostic. Students get each question&apos;s own hint.</p>
+              <p className="mt-2 text-sm text-ink-muted">{m.remedies.empty}</p>
             )}
           </section>
 
-          <QuestionGroup questions={practice} title={`Practice (${practice.length})`} />
+          <QuestionGroup locale={fmt.locale} m={m} questions={practice} title={fmt.fill(m.practice, { n: fmt.number(practice.length) })} />
           <QuestionGroup
-            note="Students see these only when they check their mastery, two rounds of three."
+            locale={fmt.locale}
+            m={m}
+            note={m.checkNote}
             questions={checks}
-            title={`Mastery check (${checks.length})`}
+            title={fmt.fill(m.check, { n: fmt.number(checks.length) })}
           />
 
           <section aria-labelledby="materials" className="mt-6 rounded-xl border border-line bg-surface p-5">
-            <h2 className="t-section" id="materials">Your materials</h2>
-            <p className="mt-1 text-sm text-ink-muted">A note or a link (a video, a worksheet) that students see with this objective in their plan.</p>
+            <h2 className="t-section" id="materials">{m.materials.title}</h2>
+            <p className="mt-1 text-sm text-ink-muted">{m.materials.intro}</p>
             {isOwner ? (
               <form action={saveBankMaterials} className="mt-3 grid gap-3">
                 {hidden}
-                <label className="block text-sm font-semibold text-ink" htmlFor="note">Note to students</label>
+                <label className="block text-sm font-semibold text-ink" htmlFor="note">{m.materials.note}</label>
                 <textarea className={`${inputClasses} min-h-24 py-2`} defaultValue={bank.teacher_note ?? ""} id="note" maxLength={600} name="note" />
-                <label className="block text-sm font-semibold text-ink" htmlFor="link">Link (https)</label>
-                <input className={inputClasses} defaultValue={bank.teacher_link ?? ""} id="link" name="link" placeholder="https://" type="url" />
+                <label className="block text-sm font-semibold text-ink" htmlFor="link">{m.materials.link}</label>
+                <input className={inputClasses} defaultValue={bank.teacher_link ?? ""} dir="ltr" id="link" name="link" placeholder="https://" type="url" />
                 <div>
-                  <PendingSubmitButton className={buttonClasses("secondary")} pendingLabel="Saving…">Save materials</PendingSubmitButton>
+                  <PendingSubmitButton className={buttonClasses("secondary")} pendingLabel={c.states.saving}>{m.materials.save}</PendingSubmitButton>
                 </div>
               </form>
             ) : (
-              <p className="mt-3 text-sm leading-6 text-ink-soft">{bank.teacher_note || "No note."} {bank.teacher_link ? <a className="text-plant-700 underline" href={bank.teacher_link} rel="noreferrer" target="_blank">{bank.teacher_link}</a> : null}</p>
+              <p className="mt-3 text-sm leading-6 text-ink-soft">{bank.teacher_note || m.materials.noNote} {bank.teacher_link ? <a className="ltr-value text-plant-700 underline" href={bank.teacher_link} rel="noreferrer" target="_blank">{bank.teacher_link}</a> : null}</p>
             )}
           </section>
 
@@ -192,18 +197,18 @@ export default async function ObjectiveBankPage({ params, searchParams }: { para
               {bank.status === "draft" ? (
                 <form action={approveObjectiveBank}>
                   {hidden}
-                  <PendingSubmitButton className={buttonClasses("primary")} pendingLabel="Approving…">Approve the bank</PendingSubmitButton>
+                  <PendingSubmitButton className={buttonClasses("primary")} pendingLabel={m.approving}>{m.approve}</PendingSubmitButton>
                 </form>
               ) : (
                 <form action={returnObjectiveBankToDraft}>
                   {hidden}
-                  <PendingSubmitButton className={buttonClasses("secondary")} pendingLabel="Saving…">Return to draft to change it</PendingSubmitButton>
+                  <PendingSubmitButton className={buttonClasses("secondary")} pendingLabel={c.states.saving}>{m.returnToDraft}</PendingSubmitButton>
                 </form>
               )}
               <p className="max-w-[56ch] text-sm text-ink-muted">
                 {bank.status === "draft"
-                  ? "Approve once you have read it. Plans use approved banks only."
-                  : "While students are working on it, the bank stays approved."}
+                  ? m.approveHelp
+                  : m.approvedHelp}
               </p>
             </div>
           ) : null}
@@ -213,7 +218,7 @@ export default async function ObjectiveBankPage({ params, searchParams }: { para
   );
 }
 
-function QuestionGroup({ title, note, questions }: { title: string; note?: string; questions: BankQuestionRow[] }) {
+function QuestionGroup({ m, locale, title, note, questions }: { m: BankMessages; locale: Locale; title: string; note?: string; questions: BankQuestionRow[] }) {
   if (questions.length === 0) return null;
   return (
     <section className="mt-6">
@@ -222,21 +227,21 @@ function QuestionGroup({ title, note, questions }: { title: string; note?: strin
       <ol className="mt-3 space-y-3">
         {questions.map((question) => (
           <li className="rounded-xl border border-line bg-surface p-4" key={question.id}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{LEVEL[question.difficulty]}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{m.level[question.difficulty]}</p>
             <p className="mt-1 text-sm font-medium leading-6 text-ink">{question.prompt}</p>
             <ul className="mt-2 grid gap-1 text-sm">
               {question.options.map((option, index) => (
                 <li className={`rounded-md px-3 py-1.5 ${index === question.correct_index ? "bg-plant-100 font-medium text-plant-700" : "bg-surface-muted text-ink-soft"}`} key={index}>
-                  {index === question.correct_index ? <span className="sr-only">Correct answer: </span> : null}
-                  {option}
+                  {index === question.correct_index ? <span className="sr-only">{m.correctAnswer}</span> : null}
+                  {displayOption(option, locale)}
                   {index !== question.correct_index && question.option_misconceptions?.[index] ? (
                     <span className="block text-xs text-ink-muted">{question.option_misconceptions[index]}</span>
                   ) : null}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">Hint:</span> {question.hint}</p>
-            <p className="text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">Why:</span> {question.explanation}</p>
+            <p className="mt-2 text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">{m.hint}</span> {question.hint}</p>
+            <p className="text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">{m.why}</span> {question.explanation}</p>
           </li>
         ))}
       </ol>

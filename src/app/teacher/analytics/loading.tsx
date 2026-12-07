@@ -1,7 +1,10 @@
 import { Skeleton } from "@/components/ui";
+import { teacherAnalytics } from "@/i18n/messages/teacher-analytics";
+import { getMessages } from "@/i18n/server";
 
 /** Route-level loading state for Teacher Analytics. */
-export default function AnalyticsLoading() {
+export default async function AnalyticsLoading() {
+  const m = await getMessages(teacherAnalytics);
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-6">
       <div className="space-y-3">
@@ -18,7 +21,7 @@ export default function AnalyticsLoading() {
         <Skeleton className="h-64 w-full rounded-xl" />
         <Skeleton className="h-64 w-full rounded-xl" />
       </div>
-      <span className="sr-only">Loading classroom analytics</span>
+      <span className="sr-only">{m.loading}</span>
     </div>
   );
 }

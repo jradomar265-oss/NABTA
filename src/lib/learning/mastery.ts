@@ -25,12 +25,24 @@ export type MasteryCell = {
   lastAnsweredAt: string;
 };
 
-export const MASTERY_LABEL: Record<MasteryStatus, string> = {
-  mastered: "Mastered",
-  developing: "Developing",
-  gap: "Gap",
-  insufficient: "Not enough answers",
+/** Teacher-facing mastery labels per interface language ("en" | "ar", same values as Locale in src/i18n/config.ts). */
+export const MASTERY_LABELS: Record<"en" | "ar", Record<MasteryStatus, string>> = {
+  en: {
+    mastered: "Mastered",
+    developing: "Developing",
+    gap: "Gap",
+    insufficient: "Not enough answers", // i18n-ignore (English half of a bilingual table)
+  },
+  ar: {
+    mastered: "متقَن",
+    developing: "قيد النمو",
+    gap: "فجوة",
+    insufficient: "إجابات غير كافية",
+  },
 };
+
+/** English labels, kept for existing callers; prefer MASTERY_LABELS[locale]. */
+export const MASTERY_LABEL: Record<MasteryStatus, string> = MASTERY_LABELS.en;
 
 export const MASTERY_POLICY = { minAnswers: 3, mastered: 80, developing: 60 } as const;
 

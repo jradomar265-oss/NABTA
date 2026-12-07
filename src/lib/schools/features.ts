@@ -2,7 +2,20 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type ClassFeature = "advanced_ai" | "interventions";
 
-export const NOT_IN_PLAN = "Your school's plan does not include this. It is part of Growth and Scale.";
+/**
+ * Shown when a class's school plan does not include a feature. Kept here (not in a catalogue)
+ * because AI code under src/lib imports this file and the scripts/ai check build cannot reach
+ * src/i18n (rootDir is src/lib). Same text as `schoolActions.planRules.notInPlan`.
+ */
+const NOT_IN_PLAN_TEXT = {
+  en: "Your school's plan does not include this. It is part of Growth and Scale.", // i18n-ignore
+  ar: "باقة مدرستك لا تتضمن هذه الميزة، وهي متاحة في باقتي Growth وScale.",
+} as const;
+
+/** Shown when a class's school plan does not include a feature. `locale` is "en" | "ar" as in `@/i18n/config`. */
+export const notInPlanMessage = (locale: "en" | "ar") => NOT_IN_PLAN_TEXT[locale] ?? NOT_IN_PLAN_TEXT.en;
+/** The English sentence, kept for existing callers. */
+export const NOT_IN_PLAN = NOT_IN_PLAN_TEXT.en;
 
 /**
  * Whether the class's school plan includes a feature. Classes outside a school have every

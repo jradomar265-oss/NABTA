@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { promptContextBlock, type EducationContext } from "../education/context";
+import { DEFAULT_OUTPUT_LOCALE, outputLanguageInstruction, type Locale } from "./language";
 
 /**
  * The AI Learning Companion contract.
@@ -23,6 +24,8 @@ export type CompanionInput = {
    * their answers showed. It narrows the help; it is data, never instructions.
    */
   focus?: { objective: string; mistake?: string | null } | null;
+  /** Interface language of the student who asked; the answer is written in it. Defaults to English. */
+  locale?: Locale;
 };
 
 export type CompanionAnswer = {
@@ -112,7 +115,7 @@ export function parseCompanionAnswer(raw: unknown, lessonContent: string): Parse
   return { ok: true, value: parsed.data };
 }
 
-export function companionSystemPrompt(context?: EducationContext | null): string { return [
+export function companionSystemPrompt(context?: EducationContext | null, locale: Locale = DEFAULT_OUTPUT_LOCALE): string { return [
   "You are NABTA's learning companion, helping one student with one specific lesson.",
   promptContextBlock(context),
   "You explain, hint and encourage. You never grade and you never take over the work.",
@@ -125,6 +128,7 @@ export function companionSystemPrompt(context?: EducationContext | null): string
   "- Never ask for personal information.",
   'Return JSON only: {"answer": string, "refused": boolean, "groundedIn": string[], "nextStep": string}',
   "`groundedIn` must contain 1-3 short quotes copied exactly from the lesson, and must be empty when refused.",
+  outputLanguageInstruction(locale, { lessonQuotes: true }),
 ].join("\n"); }
 
 export function companionUserPrompt(input: CompanionInput, repairReason?: string): string {

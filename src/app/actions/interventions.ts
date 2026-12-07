@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { getI18n } from "@/i18n/server";
+import { aiActions } from "@/i18n/messages/ai-actions";
 import { requireActionRole } from "@/lib/auth/action-role";
 import { parseInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
 import { runInterventionCreation } from "@/lib/server/ai-actions/interventions-core";
@@ -16,6 +18,7 @@ function back(classroomId: string, kind: "error" | "notice", message: string): n
 
 /** Create a draft intervention owned by one approved objective. */
 export async function createIntervention(formData: FormData) {
+  const { m, locale } = await getI18n(aiActions);
   const parsed = z.object({
     classroomId: z.string().uuid(),
     lessonId: z.string().uuid(),
@@ -29,13 +32,13 @@ export async function createIntervention(formData: FormData) {
     scope: formData.get("scope") ?? "class",
     studentId: formData.get("studentId") || undefined,
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("Choose an objective to build practice for."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.chooseObjective));
   const { classroomId, lessonId, objectiveId, scope, studentId } = parsed.data;
   const { supabase, user } = await requireActionRole("teacher");
   try {
     await runInterventionCreation({
       supabase, user, classroomId, lessonId, objectiveId,
-      scope, studentId: studentId ?? null,
+      scope, studentId: studentId ?? null, locale,
     });
   } catch (error) {
     if (!isCoreActionSignal(error)) throw error;
@@ -46,6 +49,7 @@ export async function createIntervention(formData: FormData) {
 
 /** Save teacher review text and review marker. Any edit invalidates an earlier approval. */
 export async function reviewIntervention(formData: FormData) {
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({
     interventionId: z.string().uuid(),
     classroomId: z.string().uuid(),
@@ -57,7 +61,7 @@ export async function reviewIntervention(formData: FormData) {
     title: formData.get("title"),
     rationale: formData.get("rationale"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be reviewed."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notReviewed));
   const { supabase, user } = await requireActionRole("teacher");
   const { data: intervention } = await supabase
     .from("interventions")
@@ -66,14 +70,14 @@ export async function reviewIntervention(formData: FormData) {
     .eq("teacher_id", user.id)
     .maybeSingle();
   if (!intervention || intervention.classroom_id !== parsed.data.classroomId) {
-    redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+    redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
   }
   if (intervention.status !== "draft") {
-    redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent("Only a draft can be reviewed.")}`);
+    redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent(m.interventions.onlyDraftReview)}`);
   }
   const plan = parseInterventionPlan(intervention.plan);
   if (!plan) {
-    redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent("The stored intervention plan is invalid.")}`);
+    redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent(m.interventions.planInvalid)}`);
   }
 
   const { error } = await supabase
@@ -86,15 +90,16 @@ export async function reviewIntervention(formData: FormData) {
       reviewed_revision: planRevision(plan),
     })
     .eq("id", intervention.id);
-  if (error) redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent("The review could not be saved.")}`);
+  if (error) redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent(m.interventions.reviewNotSaved)}`);
 
   revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
   revalidatePath(`/teacher/interventions/${intervention.id}`);
-  redirect(`/teacher/interventions/${intervention.id}?notice=${encodeURIComponent("Review saved. Approve when the plan is ready.")}`);
+  redirect(`/teacher/interventions/${intervention.id}?notice=${encodeURIComponent(m.interventions.reviewSaved)}`);
 }
 
 /** Save teacher-edited intervention questions. The RPC invalidates review/approval. */
 export async function saveInterventionQuestions(formData: FormData) {
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({
     interventionId: z.string().uuid(),
     classroomId: z.string().uuid(),
@@ -102,11 +107,11 @@ export async function saveInterventionQuestions(formData: FormData) {
     interventionId: formData.get("interventionId"),
     classroomId: formData.get("classroomId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
 
   const questionIds = formData.getAll("questionId").filter((value): value is string => typeof value === "string" && value.length > 0);
   if (questionIds.length === 0 || questionIds.length > 50 || new Set(questionIds).size !== questionIds.length) {
-    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent("The question set is invalid.")}`);
+    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent(m.interventions.questionSetInvalid)}`);
   }
 
   const questions = questionIds.map((id) => {
@@ -129,21 +134,22 @@ export async function saveInterventionQuestions(formData: FormData) {
     p_questions: questions,
   });
   if (error) {
-    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent("The question changes could not be saved. Nothing was changed.")}`);
+    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent(m.interventions.questionsNotSaved)}`);
   }
 
   revalidatePath(`/teacher/interventions/${parsed.data.interventionId}`);
   revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
-  redirect(`/teacher/interventions/${parsed.data.interventionId}?notice=${encodeURIComponent("Questions saved. Review and approval were invalidated; review the updated plan before approving.")}`);
+  redirect(`/teacher/interventions/${parsed.data.interventionId}?notice=${encodeURIComponent(m.interventions.questionsSaved)}`);
 }
 
 /** Teacher approval after review. Enforced again by the database transition guard. */
 export async function approveIntervention(formData: FormData) {
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ interventionId: z.string().uuid(), classroomId: z.string().uuid() }).safeParse({
     interventionId: formData.get("interventionId"),
     classroomId: formData.get("classroomId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
   const { supabase, user } = await requireActionRole("teacher");
   const { data: intervention } = await supabase
     .from("interventions")
@@ -151,30 +157,31 @@ export async function approveIntervention(formData: FormData) {
     .eq("id", parsed.data.interventionId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!intervention) back(parsed.data.classroomId, "error", "That intervention could not be found.");
-  if (intervention.status !== "draft") back(parsed.data.classroomId, "error", "Only a draft intervention can be approved.");
+  if (!intervention) back(parsed.data.classroomId, "error", m.interventions.notFound);
+  if (intervention.status !== "draft") back(parsed.data.classroomId, "error", m.interventions.onlyDraftApprove);
   if (!intervention.reviewed_at || intervention.reviewed_by !== user.id || !intervention.reviewed_revision) {
-    back(parsed.data.classroomId, "error", "Review the intervention before approving it.");
+    back(parsed.data.classroomId, "error", m.interventions.reviewFirst);
   }
 
   const { error } = await supabase
     .from("interventions")
     .update({ status: "approved", approved_at: new Date().toISOString() })
     .eq("id", intervention.id);
-  if (error) back(parsed.data.classroomId, "error", "That intervention could not be approved.");
+  if (error) back(parsed.data.classroomId, "error", m.interventions.approveFailed);
 
   revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
   revalidatePath(`/teacher/interventions/${intervention.id}`);
-  back(parsed.data.classroomId, "notice", "Intervention approved. Assign it when you are ready for students to see it.");
+  back(parsed.data.classroomId, "notice", m.interventions.approved);
 }
 
 /** Atomic assignment: verify review/ownership then publish both activities. */
 export async function assignIntervention(formData: FormData) {
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ interventionId: z.string().uuid(), classroomId: z.string().uuid() }).safeParse({
     interventionId: formData.get("interventionId"),
     classroomId: formData.get("classroomId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
   const { supabase, user } = await requireActionRole("teacher");
   const { data: intervention } = await supabase
     .from("interventions")
@@ -183,29 +190,30 @@ export async function assignIntervention(formData: FormData) {
     .eq("teacher_id", user.id)
     .maybeSingle();
   if (!intervention || intervention.classroom_id !== parsed.data.classroomId) {
-    back(parsed.data.classroomId, "error", "That intervention could not be found.");
+    back(parsed.data.classroomId, "error", m.interventions.notFound);
   }
-  if (intervention.status !== "approved") back(parsed.data.classroomId, "error", "Approve the intervention before assigning it.");
+  if (intervention.status !== "approved") back(parsed.data.classroomId, "error", m.interventions.approveFirst);
   const { error } = await supabase.rpc("assign_intervention", { p_intervention: intervention.id });
-  if (error) back(parsed.data.classroomId, "error", "The intervention could not be assigned safely.");
+  if (error) back(parsed.data.classroomId, "error", m.interventions.assignFailed);
   revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
   revalidatePath(`/teacher/interventions/${intervention.id}`);
   revalidatePath("/student");
-  back(parsed.data.classroomId, "notice", "Intervention assigned. Practice is visible to the assigned students; follow-up unlocks after complete practice.");
+  back(parsed.data.classroomId, "notice", m.interventions.assigned);
 }
 
 /** Persist descriptive before/after evidence after follow-up submissions arrive. */
 export async function evaluateIntervention(formData: FormData) {
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ interventionId: z.string().uuid() }).safeParse({
     interventionId: formData.get("interventionId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That intervention could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
   const { supabase, user } = await requireActionRole("teacher");
   try {
     await evaluateInterventionComparable({ supabase, user, interventionId: parsed.data.interventionId });
   } catch {
-    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent("The evaluation could not be saved.")}`);
+    redirect(`/teacher/interventions/${parsed.data.interventionId}?error=${encodeURIComponent(m.interventions.evaluationFailed)}`);
   }
   revalidatePath(`/teacher/interventions/${parsed.data.interventionId}`);
-  redirect(`/teacher/interventions/${parsed.data.interventionId}?notice=${encodeURIComponent("Evaluation saved.")}`);
+  redirect(`/teacher/interventions/${parsed.data.interventionId}?notice=${encodeURIComponent(m.interventions.evaluationSaved)}`);
 }

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { submitChallenge } from "@/app/actions/challenges";
-import { askCompanion } from "@/app/actions/companion";import { markLessonStudiedFromForm } from "@/app/actions/learning";
+import { askCompanion } from "@/app/actions/companion";
+import { markLessonStudiedFromForm } from "@/app/actions/learning";
 import { Icon } from "@/components/ui/icon";
 import { ChallengeForm } from "@/features/learning-path/components/challenge-form";
 import { LessonText } from "@/features/learning-path/components/lesson-text";
@@ -13,6 +14,8 @@ import { decideLessonAccess } from "@/lib/world/progression";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { xpForQuestions } from "@/lib/learning/xp";
+import { getI18n } from "@/i18n/server";
+import { studentLesson } from "@/i18n/messages/student-lesson";
 
 type Params = Promise<{ assignmentId: string }>;
 type SearchParams = Promise<{ error?: string; submitted?: string; askError?: string }>;
@@ -23,11 +26,6 @@ type AnswerRow = { submission_id: string; question_id: string; choice_index: num
 type Assessment = { id: string; title: string; kind: "challenge" | "practice" | "follow_up" };
 type Submission = { id: string; assessment_id: string; score: number; total: number; xp_awarded: number; submitted_at: string };
 
-const KIND_LABEL: Record<Assessment["kind"], { heading: string; hint: string }> = {
-  challenge: { heading: "", hint: "Answer every question. Grading happens on the server." },
-  practice: { heading: "Practice assigned by your teacher", hint: "This practice is not graded as mastery — it is here to help the idea settle." },
-  follow_up: { heading: "Follow-up check", hint: "This check shows what has changed since your first attempt." },
-};
 
 function firstRow<T>(value: T | T[] | null): T | null {
   if (Array.isArray(value)) return value[0] ?? null;
@@ -38,6 +36,12 @@ export default async function QuestPage({ params, searchParams }: { params: Para
   await requireRole("student");
   const { assignmentId } = await params;
   const query = await searchParams;
+  const { m, fmt } = await getI18n(studentLesson);
+  const kindLabel: Record<Assessment["kind"], { heading: string; hint: string }> = {
+    challenge: { heading: "", hint: m.kinds.challengeHint },
+    practice: { heading: m.kinds.practiceHeading, hint: m.kinds.practiceHint },
+    follow_up: { heading: m.kinds.followUpHeading, hint: m.kinds.followUpHint },
+  };
   const supabase = await createSupabaseServerClient();
   if (!supabase) notFound();
 
@@ -180,14 +184,14 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
   return <section className="mx-auto w-full">
     <header>
-    <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-soft underline-offset-4 hover:underline" href="/student"><Icon name="arrow-left" size={16} />Home</Link>
-    <p className="mt-2 text-sm text-ink-muted">{classroom?.name ?? "Class lesson"}</p>
-    <h1 className="s-title">{lesson?.title ?? "Quest"}</h1>
+    <Link className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-soft underline-offset-4 hover:underline" href="/student"><Icon name="arrow-left" size={16} />{m.home}</Link>
+    <p className="mt-2 text-sm text-ink-muted">{classroom?.name ?? m.fallbackClass}</p>
+    <h1 className="s-title">{lesson?.title ?? m.fallbackTitle}</h1>
 
     {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
     {query.submitted && (
       <p className="mt-4 rounded-lg bg-leaf-50 px-4 py-3 text-sm font-semibold text-plant-700" role="status">
-        Your answers were graded on the server. XP is awarded once per activity.
+        {m.submitted}
       </p>
     )}
 
@@ -197,28 +201,28 @@ export default async function QuestPage({ params, searchParams }: { params: Para
       <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
 
     <article className="rounded-xl border border-line bg-surface p-5 sm:p-7">
-      <h2 className="text-xl font-semibold text-ink">The lesson</h2>
+      <h2 className="text-xl font-semibold text-ink">{m.lessonHeading}</h2>
       {lesson?.content?.trim() ? (
         <LessonText className="mt-4" content={lesson.content} />
       ) : (
         <p className="mt-4 rounded-xl border border-dashed border-line-strong p-4 text-sm leading-6 text-ink-muted">
-          This lesson has no written material yet. You can still ask NABTA about the topic below.
+          {m.noContent}
         </p>
       )}
       {!studied && (
         <form action={markLessonStudiedFromForm} className="mt-5">
           <input name="assignmentId" type="hidden" value={assignment.id} />
           <button className="pop" type="submit">
-            Mark this lesson studied
+            {m.markStudied}
           </button>
           <p className="mt-2 text-xs leading-5 text-ink-muted">
             {challengeSubmitted
-              ? "You already submitted the challenge — you can still mark the lesson studied."
-              : "Study progress is separate from the challenge. Marking it studied never scores the challenge for you."}
+              ? m.studiedAfterChallenge
+              : m.studySeparate}
           </p>
         </form>
       )}
-      {studied && <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-lime-100 px-4 py-2 text-sm font-medium text-forest-700"><Icon name="check" size={16} />Studied</p>}
+      {studied && <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-lime-100 px-4 py-2 text-sm font-medium text-forest-700"><Icon name="check" size={16} />{m.studied}</p>}
     </article>
 
     {/* Learning Companion — grounded in this lesson, never in the answer key */}
@@ -227,7 +231,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
     {assessments.length === 0 && (
       <p className="mt-5 rounded-lg border border-dashed border-line-strong p-6 text-sm leading-6 text-ink-muted">
-        Your teacher has not published an activity for this lesson yet. Studying it still moves your path forward.
+        {m.noActivity}
       </p>
     )}
 
@@ -235,7 +239,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
       const items = questionsByAssessment.get(assessment.id) ?? [];
       const submission = latestByAssessment.get(assessment.id);
       const answers = submission ? answersBySubmission.get(submission.id) : undefined;
-      const label = KIND_LABEL[assessment.kind];
+      const label = kindLabel[assessment.kind];
       const maxXp = xpForQuestions(items.length, items.length);
       // A published activity can legitimately have no readable questions yet (the
       // teacher is still writing them, or the bank was emptied). The card must still
@@ -246,15 +250,15 @@ export default async function QuestPage({ params, searchParams }: { params: Para
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-xl font-semibold text-ink">{label.heading || assessment.title}</h2>
           <p className="text-xs font-semibold text-ink-muted">
-            {items.length} questions{assessment.kind === "challenge" ? ` · up to ${maxXp} XP` : ""}
+            {fmt.plural(m.questions, items.length)}{assessment.kind === "challenge" ? fmt.fill(m.upToXp, { xp: fmt.number(maxXp) }) : ""}
           </p>
         </div>
 
         {awaitingQuestions && (
           <p className="mt-2 rounded-xl border border-dashed border-line-strong p-4 text-sm leading-6 text-ink-muted">
             {submission
-              ? "Your submission is saved. This activity has no reviewable questions right now."
-              : "This activity is published, but its questions are not available yet. Check back soon."}
+              ? m.awaitingSaved
+              : m.awaitingNotYet}
           </p>
         )}
 
@@ -262,7 +266,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
           <>
             <p className="mt-1 text-xs leading-5 text-ink-muted">{label.hint}</p>
             <ChallengeForm action={submitChallenge} assessmentId={assessment.id} assignmentId={assignment.id} questions={items.map(({ id, prompt, options }) => ({ id, prompt, options }))} />
-            <a className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-plant-700 underline underline-offset-4 lg:hidden" href="#ask"><Icon name="ask" size={20} />Stuck? Ask your buddy</a>
+            <a className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-plant-700 underline underline-offset-4 lg:hidden" href="#ask"><Icon name="ask" size={20} />{m.stuck}</a>
           </>
         )}
 
@@ -270,10 +274,10 @@ export default async function QuestPage({ params, searchParams }: { params: Para
           <>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-forest-700 p-5 text-white">
               <div>
-                <p className="text-2xl font-semibold">{submission.score} of {submission.total} correct</p>
-                <p className="mt-1 text-sm text-white">Submitted {new Date(submission.submitted_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+                <p className="text-2xl font-semibold">{fmt.fill(m.score, { score: fmt.number(submission.score), total: fmt.number(submission.total) })}</p>
+                <p className="mt-1 text-sm text-white">{fmt.fill(m.submittedAt, { date: fmt.date(submission.submitted_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}</p>
               </div>
-              {submission.xp_awarded > 0 ? <p className="rounded-full bg-gold-300 px-4 py-2 text-base font-semibold text-charcoal">+{submission.xp_awarded} XP</p> : null}
+              {submission.xp_awarded > 0 ? <p className="rounded-full bg-gold-300 px-4 py-2 text-base font-semibold text-charcoal">+{fmt.number(submission.xp_awarded)} XP</p> : null}
             </div>
             <ol className="mt-4 space-y-4">
               {items.map((question, index) => {
@@ -284,12 +288,12 @@ export default async function QuestPage({ params, searchParams }: { params: Para
                       {index + 1}. {question.prompt}
                     </p>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${answer?.is_correct ? "bg-lime-100 text-forest-700" : "bg-gold-100 text-ink"}`}>
-                      {answer?.is_correct ? "Correct" : "Not yet"}
+                      {answer?.is_correct ? m.correct : m.notYet}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-ink-soft">Your answer: <span className="font-semibold">{answer ? question.options[answer.choice_index] : "—"}</span></p>
+                  <p className="mt-2 text-sm text-ink-soft">{m.yourAnswer} <span className="font-semibold">{answer ? question.options[answer.choice_index] : "—"}</span></p>
                   {answer && !answer.is_correct && (
-                    <p className="mt-1 text-sm text-ink-soft">Correct answer: <span className="font-semibold">{question.options[answer.correct_index] ?? "—"}</span></p>
+                    <p className="mt-1 text-sm text-ink-soft">{m.correctAnswer} <span className="font-semibold">{question.options[answer.correct_index] ?? "—"}</span></p>
                   )}
                   {answer?.explanation && <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-sm leading-6 text-ink-muted">{answer.explanation}</p>}
                 </li>;
@@ -303,7 +307,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
       <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">
       {objectiveRows && objectiveRows.length > 0 && (
         <div className="rounded-xl bg-lime-500 p-5 text-charcoal">
-          <h2 className="text-lg font-semibold">What you are learning</h2>
+          <h2 className="text-lg font-semibold">{m.objectives}</h2>
           <ul className="mt-2 list-disc space-y-1 ps-5 text-sm leading-6">
             {(objectiveRows as { statement: string }[]).map((objective) => <li key={objective.statement}>{objective.statement}</li>)}
           </ul>
@@ -311,19 +315,19 @@ export default async function QuestPage({ params, searchParams }: { params: Para
       )}
 
         <div className="rounded-xl border border-line bg-surface p-5">
-          <h2 className="text-lg font-semibold text-ink">Your progress</h2>
+          <h2 className="text-lg font-semibold text-ink">{m.progress.title}</h2>
           <ul className="mt-3 space-y-2">
             <li className={studied ? "flex items-center gap-2.5 rounded-xl border border-leaf-100 bg-leaf-50 px-3 py-2.5 text-sm font-semibold text-leaf-700" : "flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm font-semibold text-ink-muted"}>
               <span aria-hidden="true" className={studied ? "grid size-5 shrink-0 place-items-center rounded-full bg-leaf-600 text-white" : "size-2.5 shrink-0 rounded-full border-2 border-line-strong"}>
                 {studied ? <Icon name="check" size={16} /> : null}
               </span>
-              {studied ? "Lesson studied" : "Lesson not studied yet"}
+              {studied ? m.progress.studied : m.progress.notStudied}
             </li>
             <li className={challengeSubmitted ? "flex items-center gap-2.5 rounded-xl border border-leaf-100 bg-leaf-50 px-3 py-2.5 text-sm font-semibold text-leaf-700" : "flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm font-semibold text-ink-muted"}>
               <span aria-hidden="true" className={challengeSubmitted ? "grid size-5 shrink-0 place-items-center rounded-full bg-leaf-600 text-white" : "size-2.5 shrink-0 rounded-full border-2 border-line-strong"}>
                 {challengeSubmitted ? <Icon name="check" size={16} /> : null}
               </span>
-              {challengeSubmitted ? "Challenge submitted" : "Challenge not submitted"}
+              {challengeSubmitted ? m.progress.submitted : m.progress.notSubmitted}
             </li>
           </ul>
         </div>
@@ -331,21 +335,21 @@ export default async function QuestPage({ params, searchParams }: { params: Para
 
           <ScrollToHash id="ask" />
       <section className="scroll-mt-6 rounded-xl bg-violet-100 p-5 text-ink" id="ask">
-        <h2 className="text-lg font-semibold">Stuck? Ask your buddy</h2>
-        <p className="mt-1 text-sm leading-6 text-ink-soft">It explains this lesson and gives hints. It never hands over challenge answers, and your teacher can see what you ask.</p>
+        <h2 className="text-lg font-semibold">{m.stuck}</h2>
+        <p className="mt-1 text-sm leading-6 text-ink-soft">{m.ask.body}</p>
 
         {query.askError && <p className="mt-4 rounded-xl bg-danger-50 px-3 py-2 text-xs text-danger-700" role="alert">{query.askError}</p>}
 
         <form action={askCompanion} className="mt-4">
           <input name="assignmentId" type="hidden" value={assignment.id} />
           <label className="block">
-            <span className="sr-only">Your question</span>
-            <textarea className="min-h-24 w-full resize-none rounded-lg border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:outline-3 focus:outline-violet-500" maxLength={600} name="question" placeholder="What is confusing you?" required />
+            <span className="sr-only">{m.ask.label}</span>
+            <textarea className="min-h-24 w-full resize-none rounded-lg border border-line-strong bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-muted focus:outline-3 focus:outline-violet-500" maxLength={600} name="question" placeholder={m.ask.placeholder} required />
           </label>
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-xs text-ink-soft">Type @ and a lesson title to mention it.</span>
+            <span className="text-xs text-ink-soft">{m.ask.mentionHint}</span>
             <button className="press inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-violet-500 px-4 text-sm font-semibold text-charcoal" type="submit">
-              Ask
+              {m.ask.submit}
               <Icon name="arrow-right" size={16} />
             </button>
           </div>
@@ -357,7 +361,7 @@ export default async function QuestPage({ params, searchParams }: { params: Para
             <li className={`rounded-xl border bg-surface p-3 ${turn.refused ? "border-gold-100 bg-surface" : "border-line"}`} key={`${turn.created_at}-${turn.question}`}>
               <p className="text-sm font-semibold text-ink">{turn.question}</p>
               <LessonText className="mt-1.5 text-sm leading-6 text-ink-soft" content={turn.answer} />
-              {turn.refused && <p className="mt-1 text-xs font-semibold text-gold-700">Outside this lesson</p>}
+              {turn.refused && <p className="mt-1 text-xs font-semibold text-gold-700">{m.ask.outside}</p>}
             </li>
           ))}
         </ol>

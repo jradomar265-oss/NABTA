@@ -52,7 +52,7 @@ function observation(objectiveId, accuracy) {
     recentOccasionAt: NOW,
     evidenceState: "usable",
     persistent: true,
-    persistentGap: accuracy <= IMPROVEMENT_POLICY.gapAccuracy,
+    persistentGap: accuracy < IMPROVEMENT_POLICY.gapAccuracy,
   };
 }
 function activity(assessmentId, kind, objectiveId, status = "published", title = "Practice") {

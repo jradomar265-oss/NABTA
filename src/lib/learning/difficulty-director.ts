@@ -85,8 +85,8 @@ const TIE_ORDER: Record<DifficultyDirection, readonly DifficultyLevel[]> = {
 };
 
 const SCOPE_LIMITATIONS = [
-  "Class-level evidence from one assessment; this does not describe any individual student's ability.",
-  "No difficulty change is applied automatically; teacher confirmation is required before generation.",
+  "Class-level evidence from one assessment; this does not describe any individual student's ability.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
+  "No difficulty change is applied automatically; teacher confirmation is required before generation.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
 ];
 
 function isNonNegativeInteger(value: unknown): value is number {
@@ -126,63 +126,63 @@ function invalid(reason: string): DifficultyDirectorResult {
  */
 export function directDifficulty(input: DifficultyDirectorInput): DifficultyDirectorResult {
   if (!input || typeof input !== "object") {
-    return invalid("The difficulty recommendation is invalid.");
+    return invalid("The difficulty recommendation is invalid."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (!DIRECTIONS.includes(input.direction)) {
-    return invalid("The difficulty recommendation direction is not recognized.");
+    return invalid("The difficulty recommendation direction is not recognized."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (typeof input.reason !== "string" || input.reason.trim().length === 0) {
-    return invalid("A teacher-facing reason is required for a difficulty recommendation.");
+    return invalid("A teacher-facing reason is required for a difficulty recommendation."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (!Number.isInteger(input.questionCount) || input.questionCount < MIN_QUESTIONS || input.questionCount > MAX_QUESTIONS) {
-    return invalid(`Question count must be an integer from ${MIN_QUESTIONS} to ${MAX_QUESTIONS}.`);
+    return invalid(`Question count must be an integer from ${MIN_QUESTIONS} to ${MAX_QUESTIONS}.`); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   const evidence = input.evidence;
   if (!evidence || typeof evidence !== "object") {
-    return invalid("Aggregate evidence is required before difficulty can be adapted.");
+    return invalid("Aggregate evidence is required before difficulty can be adapted."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (!isNonNegativeInteger(evidence.studentsWithAnswers) || evidence.studentsWithAnswers < MIN_STUDENTS) {
-    return invalid(`At least ${MIN_STUDENTS} students with answers are required before changing difficulty.`);
+    return invalid(`At least ${MIN_STUDENTS} students with answers are required before changing difficulty.`); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
   if (!Array.isArray(evidence.objectives) || evidence.objectives.length === 0) {
-    return invalid("At least one assessed objective with aggregate evidence is required.");
+    return invalid("At least one assessed objective with aggregate evidence is required."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   for (const objective of evidence.objectives) {
     if (!objective || typeof objective !== "object" || typeof objective.objectiveId !== "string" || objective.objectiveId.trim().length === 0) {
-      return invalid("Every evidence row must reference an assessed objective.");
+      return invalid("Every evidence row must reference an assessed objective."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
     if (!isNonNegativeInteger(objective.attempts)) {
-      return invalid("Objective attempts must be a non-negative integer.");
+      return invalid("Objective attempts must be a non-negative integer."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
     if (!isNonNegativeInteger(objective.studentsAttempted)) {
-      return invalid("Objective student counts must be a non-negative integer.");
+      return invalid("Objective student counts must be a non-negative integer."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
     if (objective.attempts < MIN_ANSWERS_PER_OBJECTIVE) {
-      return invalid(`Each objective needs at least ${MIN_ANSWERS_PER_OBJECTIVE} answers before difficulty can be adapted.`);
+      return invalid(`Each objective needs at least ${MIN_ANSWERS_PER_OBJECTIVE} answers before difficulty can be adapted.`); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
     if (objective.studentsAttempted < MIN_STUDENTS) {
-      return invalid(`Each objective needs answers from at least ${MIN_STUDENTS} students.`);
+      return invalid(`Each objective needs answers from at least ${MIN_STUDENTS} students.`); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
     if (objective.studentsAttempted > objective.attempts) {
-      return invalid("Objective student counts cannot exceed the number of answers.");
+      return invalid("Objective student counts cannot exceed the number of answers."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
     if (objective.studentsAttempted > evidence.studentsWithAnswers) {
-      return invalid("Objective student counts cannot exceed the class total.");
+      return invalid("Objective student counts cannot exceed the class total."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     }
   }
 
   const mix = allocate(input.questionCount, input.direction);
   if (mix.easy + mix.medium + mix.hard !== input.questionCount) {
     // Defensive: a policy bug must refuse rather than return a malformed mix.
-    return invalid("The computed difficulty mix did not match the requested question count.");
+    return invalid("The computed difficulty mix did not match the requested question count."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   const limitations = [...SCOPE_LIMITATIONS];
-  if (input.direction === "keep") limitations.push("Evidence supports keeping the current difficulty; no change is proposed.");
+  if (input.direction === "keep") limitations.push("Evidence supports keeping the current difficulty; no change is proposed."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   if (evidence.studentsWithAnswers === MIN_STUDENTS) {
-    limitations.push("Evidence is at the minimum student threshold; review the analysis before applying.");
+    limitations.push("Evidence is at the minimum student threshold; review the analysis before applying."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   return {

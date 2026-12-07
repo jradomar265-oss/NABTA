@@ -466,8 +466,26 @@ async function main() {
 
     /* ---- C. resolver --------------------------------------------------- */
     const resolver = indexModule.resolveLessonContextGenerator;
-    checkThrowsSync(() => resolver({}), "resolver with no AI_PROVIDER must throw", /AI_PROVIDER/i);
+    // One contract for every AI module (resolveProviderSelection): an empty AI_PROVIDER is mock here too.
+    check(resolver({}).setup.isMock === true, "resolver with no AI_PROVIDER must be mock, like every other AI module");
     checkThrowsSync(() => resolver({ AI_PROVIDER: "unknown-provider" }), "unknown AI_PROVIDER must throw", /AI_PROVIDER/i);
+    checkThrowsSync(
+      () => resolver({ AI_PROVIDER: "gemini", AI_API_KEY: KEY, AI_MODEL: MODEL }),
+      "gemini must be refused with an actionable error naming AI_PROVIDER=openai (never a quiet mock)",
+      /AI_PROVIDER=openai/,
+    );
+    checkThrowsSync(
+      () => resolver({ AI_PROVIDER: "openai", AI_API_KEY: KEY, OPENAI_API_KEY: `${KEY}-other`, AI_MODEL: MODEL }),
+      "conflicting canonical and legacy keys must throw, as in the shared contract",
+      /Conflicting AI configuration/,
+    );
+    // Parity: lesson context agrees with the analyser, the challenge generator and the companion
+    // about live versus mock for every configuration they all accept.
+    for (const env of [{}, { AI_PROVIDER: "mock" }, { OPENAI_API_KEY: KEY, OPENAI_MODEL: MODEL }, baseEnv(), { AI_PROVIDER: "openai-compatible", AI_API_KEY: KEY, AI_MODEL: MODEL }]) {
+      const ours = resolver(env).setup.isMock;
+      const theirs = [indexModule.resolveLessonAnalyzer(env).setup.isMock, indexModule.resolveChallengeGenerator(env).setup.isMock, indexModule.resolveCompanion(env).setup.isMock];
+      check(theirs.every((value) => value === ours), `lesson context must agree with the other modules on live/mock for ${Object.keys(env).join("+") || "an empty environment"}`);
+    }
     checkThrowsSync(
       () => resolver({ AI_PROVIDER: "openai", OPENAI_MODEL: MODEL }),
       "openai without OPENAI_API_KEY must throw naming OPENAI_API_KEY",
@@ -483,11 +501,9 @@ async function main() {
       "openai with neither OPENAI_API_KEY nor OPENAI_MODEL must name a missing OpenAI variable",
       /OPENAI_(API_KEY|MODEL)/,
     );
-    checkThrowsSync(
-      () => resolver({ OPENAI_API_KEY: KEY, OPENAI_MODEL: MODEL }),
-      "OPENAI credentials with no AI_PROVIDER must not silently fall back",
-      /AI_PROVIDER/i,
-    );
+    // OpenAI credentials alone never start live calls: without AI_PROVIDER=openai it stays mock.
+    check(resolver({ OPENAI_API_KEY: KEY, OPENAI_MODEL: MODEL }).setup.isMock === true,
+      "OPENAI credentials with no AI_PROVIDER must stay mock (no live call without an explicit provider)");
 
     const resolvedMock = resolver({ AI_PROVIDER: "mock" });
     check(resolvedMock.setup.isMock === true, "AI_PROVIDER=mock must report isMock true");

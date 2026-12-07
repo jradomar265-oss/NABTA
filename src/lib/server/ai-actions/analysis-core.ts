@@ -2,10 +2,12 @@ import { CoreActionSignal } from "./signals";
 
 import type { requireActionRole } from "@/lib/auth/action-role";
 import { AiAnalysisError, resolveLearningAnalyst } from "@/lib/ai";
+import { aiErrorMessage } from "@/lib/ai/error-text";
+import { contentLanguage, pickLanguage, type Locale } from "@/lib/ai/language";
 import { buildAnalysisFacts, type AnswerRow, type QuestionRow } from "@/lib/learning/analysis";
 import { scopeEvidenceToClassroom } from "@/lib/learning/classroom-evidence";
 import { contextFromClassroom } from "@/lib/education/context";
-import { classHasFeature, NOT_IN_PLAN } from "@/lib/schools/features";
+import { classHasFeature, notInPlanMessage } from "@/lib/schools/features";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
 
 /**
@@ -22,9 +24,35 @@ type CoreSupabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
 function revalidatePath(_path: string): void { void _path; }
 function redirect(url: string): never { throw new CoreActionSignal(url); }
 
-export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: { id: string }; classroomId: string }): Promise<never> {
+/** Teacher-facing text, in the interface language of the teacher who started the analysis. */
+const TEXT = {
+  en: {
+    lookupFailed: (detail: string) => `The class lookup failed: ${detail}`, // i18n-ignore
+    notFound: "That class could not be found. It may belong to another teacher, or it may have been deleted.", // i18n-ignore
+    noLessons: "This class has no assigned lessons yet, so there is nothing to analyse.", // i18n-ignore
+    noObjectives: "Approve at least one learning objective before analysing this class.", // i18n-ignore
+    student: "Student",
+    unsafeEvidence: "The evidence could not be safely attributed to this classroom. No analysis was saved.", // i18n-ignore
+    failed: "The class could not be analysed. Nothing was saved.", // i18n-ignore
+    notSaved: "The analysis ran but could not be saved, so nothing was stored.", // i18n-ignore
+  },
+  ar: {
+    lookupFailed: (detail: string) => `تعذّر البحث عن الفصل: ${detail}`,
+    notFound: "تعذّر العثور على هذا الفصل. ربما يتبع معلمًا آخر، أو ربما حُذف.",
+    noLessons: "لم تُسنَد أي دروس إلى هذا الفصل بعد، لذلك لا يوجد ما يُحلَّل.",
+    noObjectives: "اعتمد هدف تعلّم واحدًا على الأقل قبل تحليل هذا الفصل.",
+    student: "طالب",
+    unsafeEvidence: "تعذّر التأكد من أن الأدلة تخص هذا الفصل وحده، لذلك لم يُحفظ أي تحليل.",
+    failed: "تعذّر تحليل الفصل، ولم يُحفظ شيء.",
+    notSaved: "اكتمل التحليل لكن تعذّر حفظه، لذلك لم يُخزَّن شيء.",
+  },
+};
+
+export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: { id: string }; classroomId: string; locale?: Locale }): Promise<never> {
   if (typeof window !== "undefined") throw new Error("AI action cores are server-only.");
   const { supabase, user, classroomId } = args;
+  const locale = args.locale ?? "en";
+  const t = pickLanguage(TEXT, locale);
   const fallback = "/teacher";
   const page = `/teacher/classrooms/${classroomId}`;
 
@@ -47,17 +75,17 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
       classroomId,
       userId: user.id,
     });
-    redirect(`${fallback}?error=${encodeURIComponent(`The class lookup failed: ${classroomError.message}`)}`);
+    redirect(`${fallback}?error=${encodeURIComponent(t.lookupFailed(classroomError.message))}`);
   }
 
   if (!classroom) {
     console.error("[analysis] classroom not found", { classroomId, userId: user.id });
     redirect(
-      `${fallback}?error=${encodeURIComponent("That class could not be found. It may belong to another teacher, or it may have been deleted.")}`,
+      `${fallback}?error=${encodeURIComponent(t.notFound)}`,
     );
   }
 
-  if (!await classHasFeature(supabase, classroomId, "advanced_ai")) redirect(`${page}?error=${encodeURIComponent(NOT_IN_PLAN)}`);
+  if (!await classHasFeature(supabase, classroomId, "advanced_ai")) redirect(`${page}?error=${encodeURIComponent(notInPlanMessage(locale))}`);
 
   const { data: assignmentRows } = await supabase
     .from("lesson_assignments")
@@ -70,7 +98,7 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
   const lessonIds = Array.from(new Set(lessons.map((lesson) => lesson.id)));
 
   if (lessonIds.length === 0) {
-    redirect(`${page}?error=${encodeURIComponent("This class has no assigned lessons yet, so there is nothing to analyse.")}`);
+    redirect(`${page}?error=${encodeURIComponent(t.noLessons)}`);
   }
 
   const { data: objectiveRows } = await supabase
@@ -82,7 +110,7 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
 
   const objectives = ((objectiveRows ?? []) as { id: string; statement: string }[]).map((row) => ({ id: row.id, statement: row.statement }));
   if (objectives.length === 0) {
-    redirect(`${page}?error=${encodeURIComponent("Approve at least one learning objective before analysing this class.")}`);
+    redirect(`${page}?error=${encodeURIComponent(t.noObjectives)}`);
   }
 
   const { data: memberRows } = await supabase
@@ -93,7 +121,7 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
   const nameByStudentId = classroomNames.ok ? classroomNames.byStudentId : new Map<string, string>();
   const students = ((memberRows ?? []) as { student_id: string }[]).map((row) => ({
     id: row.student_id,
-    displayName: nameByStudentId.get(row.student_id) ?? "Student",
+    displayName: nameByStudentId.get(row.student_id) ?? t.student,
   }));
   const memberStudentIds = students.map((student) => student.id);
 
@@ -141,7 +169,7 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
       submissions: rawSubmissions,
     });
     if (!scopedEvidence.ok) {
-      redirect(`${page}?error=${encodeURIComponent("The evidence could not be safely attributed to this classroom. No analysis was saved.")}`);
+      redirect(`${page}?error=${encodeURIComponent(t.unsafeEvidence)}`);
     }
     submissions = scopedEvidence.submissions.map((submission) => ({ id: submission.id, student_id: submission.studentId }));
 
@@ -189,13 +217,22 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
   const { analyst } = resolveLearningAnalyst();
   const started = Date.now();
 
-  let outcome: { ok: true; run: Awaited<ReturnType<typeof analyst.analyse>> } | { ok: false; message: string; detail?: string };
+  let outcome: { ok: true; run: Awaited<ReturnType<typeof analyst.analyse>> } | { ok: false; message: string; audit: string; detail?: string };
   try {
-    outcome = { ok: true, run: await analyst.analyse(computed, contextFromClassroom(classroom)) };
+    // The analysis is a report on lesson material: it uses the lessons' own language (all the
+    // class's lesson titles, objectives and questions together), not the interface language.
+    const contentLocale = contentLanguage(
+      ...lessons.map((lesson) => lesson.title),
+      ...objectives.map((objective) => objective.statement),
+      ...questions.map((question) => question.prompt),
+    );
+    outcome = { ok: true, run: await analyst.analyse(computed, contextFromClassroom(classroom), contentLocale) };
   } catch (error) {
     outcome = {
       ok: false,
-      message: error instanceof AiAnalysisError ? error.message : "The class could not be analysed. Nothing was saved.",
+      message: aiErrorMessage(error, locale, t.failed),
+      // The audit row keeps the original English text; the teacher sees `message`.
+      audit: aiErrorMessage(error, "en", TEXT.en.failed),
       detail: error instanceof AiAnalysisError ? error.detail : undefined,
     };
   }
@@ -213,7 +250,7 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
       input_chars: JSON.stringify(computed).length,
       objective_count: outcome.ok ? outcome.run.observations.observations.length : 0,
       repaired: outcome.ok ? outcome.run.repaired : false,
-      error_message: outcome.ok ? null : outcome.message.slice(0, 400),
+      error_message: outcome.ok ? null : outcome.audit.slice(0, 400),
     })
     .select("id")
     .single();
@@ -236,7 +273,7 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
   });
 
   if (insertError) {
-    redirect(`${page}?error=${encodeURIComponent("The analysis ran but could not be saved, so nothing was stored.")}`);
+    redirect(`${page}?error=${encodeURIComponent(t.notSaved)}`);
   }
 
   revalidatePath(page);

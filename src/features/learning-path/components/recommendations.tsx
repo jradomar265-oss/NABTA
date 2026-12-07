@@ -7,9 +7,18 @@ import {
   recommendationPresentation,
 } from "@/lib/learning/recommendation-view";
 import type { StudentLearningRecommendation } from "@/lib/server/learning/improvement";
+import { IMPROVEMENT_LIMITATION } from "@/lib/learning/improvement";
+import type { Messages } from "@/i18n/define";
+import type { Locale } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
+import { studentHome } from "@/i18n/messages/student-home";
+import { localizeEvidence } from "@/features/teacher-analytics/evidence-text";
 
-function RecommendationCard({ recommendation }: { recommendation: StudentLearningRecommendation }) {
-  const presentation = recommendationPresentation(recommendation.status);
+type Copy = Messages<typeof studentHome.en>["recommendations"];
+
+function RecommendationCard({ recommendation, t, locale }: { recommendation: StudentLearningRecommendation; t: Copy; locale: Locale }) {
+  const presentation = recommendationPresentation(recommendation.status, locale);
+  const limitation = recommendation.limitations[0];
 
   return (
     <Card as="li" className="p-5">
@@ -23,7 +32,7 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
               {presentation.eyebrow}
             </p>
             <h3 className="mt-1 text-lg font-semibold leading-snug text-ink">
-              {recommendation.statement || "A skill worth revisiting"}
+              {recommendation.statement || t.fallbackStatement}
             </h3>
           </div>
         </div>
@@ -32,16 +41,16 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
 
       <p className="mt-3 text-sm leading-6 text-ink-muted">{presentation.description}</p>
       {recommendation.rationale ? (
-        <p className="mt-1 text-sm leading-6 text-ink-soft">{recommendation.rationale}</p>
+        <p className="mt-1 text-sm leading-6 text-ink-soft">{localizeEvidence(recommendation.rationale, locale)}</p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-3.5 py-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-ink-muted">Try next</p>
+          <p className="text-xs font-semibold text-ink-muted">{t.tryNext}</p>
           <p className="mt-0.5 truncate text-sm font-semibold text-ink">
-            {recommendation.activityTitle ?? activityKindLabel(recommendation.activityKind)}
+            {recommendation.activityTitle ?? activityKindLabel(recommendation.activityKind, locale)}
           </p>
-          <p className="text-xs text-ink-muted">{activityKindLabel(recommendation.activityKind)}</p>
+          <p className="text-xs text-ink-muted">{activityKindLabel(recommendation.activityKind, locale)}</p>
         </div>
         {presentation.canStart ? (
           <form action={startLearningRecommendation}>
@@ -53,46 +62,48 @@ function RecommendationCard({ recommendation }: { recommendation: StudentLearnin
         ) : (
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-700">
             <Icon name="check" size={16} />
-            Finished
+            {t.finished}
           </span>
         )}
       </div>
 
       {!presentation.isComplete ? (
         <p className="mt-3 text-xs leading-5 text-ink-muted">
-          {recommendation.limitations[0] ?? "This is guidance to try another activity, not a label."}
+          {limitation === IMPROVEMENT_LIMITATION ? t.limitation : (limitation ? localizeEvidence(limitation, locale) : t.guidance)}
         </p>
       ) : null}
     </Card>
   );
 }
 
-export function StudentRecommendations({
+export async function StudentRecommendations({
   recommendations,
   error,
 }: {
   recommendations: StudentLearningRecommendation[];
   error?: string;
 }) {
+  const { m, locale } = await getI18n(studentHome);
+  const t = m.recommendations;
   return (
     <section aria-labelledby="practice-suggestions" className="rounded-2xl border border-line bg-surface p-5">
-      <h2 className="text-lg font-semibold text-ink" id="practice-suggestions">Practice for you</h2>
+      <h2 className="text-lg font-semibold text-ink" id="practice-suggestions">{t.title}</h2>
       {error ? (
         <p className="mt-2 text-sm leading-6 text-ink-muted">
-          Practice suggestions are not available right now. Your lessons and progress are still here.
+          {t.unavailable}
         </p>
       ) : recommendations.length === 0 ? (
-        <p className="mt-2 text-sm leading-6 text-ink-muted">No extra practice is needed right now.</p>
+        <p className="mt-2 text-sm leading-6 text-ink-muted">{t.none}</p>
       ) : (
         <ul className="mt-3 space-y-3">
           {recommendations.map((recommendation) => (
-            <RecommendationCard key={recommendation.id} recommendation={recommendation} />
+            <RecommendationCard key={recommendation.id} locale={locale} recommendation={recommendation} t={t} />
           ))}
         </ul>
       )}
       <form action={refreshStudentRecommendations} className="mt-4">
-        <PendingSubmitButton className={buttonClasses("secondary", "sm", "rounded-full")} pendingLabel="Checking…">
-          Check for new practice
+        <PendingSubmitButton className={buttonClasses("secondary", "sm", "rounded-full")} pendingLabel={t.checking}>
+          {t.refresh}
         </PendingSubmitButton>
       </form>
     </section>

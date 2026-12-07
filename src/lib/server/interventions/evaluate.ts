@@ -230,7 +230,7 @@ export async function compareIntervention(args: Args) {
     ...comparability.notes,
     ...comparability.mismatches.map((mismatch) => `${mismatch.area}: ${mismatch.detail}`),
     ...(comparison.incompatibleReason ? [comparison.incompatibleReason] : []),
-    ...(baselineAttempts < 3 || followupAttempts < 3 ? ["Fewer than 3 answers on at least one occasion; movement is not treated as reliable."] : []),
+    ...(baselineAttempts < 3 || followupAttempts < 3 ? ["Fewer than 3 answers on at least one occasion; movement is not treated as reliable."] : []), // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   ];
 
   return {

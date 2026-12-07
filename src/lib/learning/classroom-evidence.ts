@@ -52,14 +52,14 @@ function uniqueNonEmpty(values: readonly string[]): string[] | null {
  */
 export function scopeEvidenceToClassroom(input: ClassroomEvidenceScopeInput): ClassroomEvidenceScopeResult {
   const classroomId = input.classroomId?.trim();
-  if (!classroomId) return { ok: false, reason: "The classroom id is missing." };
+  if (!classroomId) return { ok: false, reason: "The classroom id is missing." }; // i18n-ignore (internal reason, not shown to users)
 
   const lessonIds = uniqueNonEmpty(input.lessonIds);
-  if (!lessonIds) return { ok: false, reason: "The classroom has an invalid lesson assignment." };
+  if (!lessonIds) return { ok: false, reason: "The classroom has an invalid lesson assignment." }; // i18n-ignore (internal reason, not shown to users)
   const lessonSet = new Set(lessonIds);
 
   const memberStudentIds = uniqueNonEmpty(input.memberStudentIds);
-  if (!memberStudentIds) return { ok: false, reason: "The classroom has an invalid student membership." };
+  if (!memberStudentIds) return { ok: false, reason: "The classroom has an invalid student membership." }; // i18n-ignore (internal reason, not shown to users)
   const memberSet = new Set(memberStudentIds);
 
   const assessmentIds: string[] = [];
@@ -67,11 +67,11 @@ export function scopeEvidenceToClassroom(input: ClassroomEvidenceScopeInput): Cl
   for (const assessment of input.assessments) {
     const id = assessment.id?.trim();
     const lessonId = assessment.lessonId?.trim();
-    if (!id || !lessonId) return { ok: false, reason: "An assessment has a missing identity or lesson." };
+    if (!id || !lessonId) return { ok: false, reason: "An assessment has a missing identity or lesson." }; // i18n-ignore (internal reason, not shown to users)
     if (!lessonSet.has(lessonId)) {
-      return { ok: false, reason: "An assessment is not attached to a lesson assigned to this classroom." };
+      return { ok: false, reason: "An assessment is not attached to a lesson assigned to this classroom." }; // i18n-ignore (internal reason, not shown to users)
     }
-    if (assessmentById.has(id)) return { ok: false, reason: "An assessment is duplicated in the evidence set." };
+    if (assessmentById.has(id)) return { ok: false, reason: "An assessment is duplicated in the evidence set." }; // i18n-ignore (internal reason, not shown to users)
     assessmentById.set(id, { id, lessonId });
     assessmentIds.push(id);
   }
@@ -85,13 +85,13 @@ export function scopeEvidenceToClassroom(input: ClassroomEvidenceScopeInput): Cl
     const studentId = submission.studentId?.trim();
     const assessmentId = submission.assessmentId?.trim();
     if (!id || !studentId || !assessmentId) {
-      return { ok: false, reason: "A submission has a missing identity, student or assessment." };
+      return { ok: false, reason: "A submission has a missing identity, student or assessment." }; // i18n-ignore (internal reason, not shown to users)
     }
-    if (seenSubmissionIds.has(id)) return { ok: false, reason: "A submission is duplicated in the evidence set." };
+    if (seenSubmissionIds.has(id)) return { ok: false, reason: "A submission is duplicated in the evidence set." }; // i18n-ignore (internal reason, not shown to users)
     seenSubmissionIds.add(id);
 
     if (!assessmentById.has(assessmentId)) {
-      return { ok: false, reason: "A submission references an assessment outside this classroom's evidence set." };
+      return { ok: false, reason: "A submission references an assessment outside this classroom's evidence set." }; // i18n-ignore (internal reason, not shown to users)
     }
 
     if (!memberSet.has(studentId)) {

@@ -1,15 +1,28 @@
-/** Turns the plan rules of migration 054 into something a person can act on. */
-const RULES: [string, string][] = [
-  ["limit: teachers in class", "This class has the most teachers your plan allows."],
-  ["limit: students in class", "This class is full. Your plan does not allow more students in one class."],
-  ["limit: teachers", "Your school has the most teachers its plan allows."],
-  ["limit: classes", "Your school has the most classes its plan allows. Archive one, or move to a larger plan."],
-  ["no active plan", "Your school has no active plan, so nobody new can be added. Existing members keep their access."],
-  ["does not include this feature", "Your school's plan does not include this."],
-  ["class is archived", "That class is archived."],
-  ["last active Owner", "The last active Owner cannot be removed."],
+import type { Locale } from "@/i18n/config";
+import { pick } from "@/i18n/define";
+import { schoolActions } from "@/i18n/messages/school-actions";
+
+type RuleKey = keyof typeof schoolActions.en.dbErrors;
+
+/**
+ * Turns the plan rules of migration 054 into something a person can act on.
+ * The first value is a substring of the database error (English, never translated);
+ * the second names the sentence in the school-actions catalogue.
+ */
+const RULES: [string, RuleKey][] = [
+  ["limit: teachers in class", "teachersInClass"],
+  ["limit: students in class", "studentsInClass"],
+  ["limit: teachers", "teachers"],
+  ["limit: classes", "classes"],
+  ["no active plan", "noActivePlan"],
+  ["over its plan limits", "overLimits"],
+  ["does not include this feature", "notIncluded"],
+  ["class is archived", "classArchived"],
+  ["last active Owner", "lastOwner"],
 ];
 
-export function schoolError(error: { message: string }, fallback: string) {
-  return RULES.find(([rule]) => error.message.includes(rule))?.[1] ?? fallback;
+/** `fallback` is already in the caller's language; `locale` picks the language of a matched rule. */
+export function schoolError(error: { message: string }, fallback: string, locale: Locale = "en") {
+  const key = RULES.find(([rule]) => error.message.includes(rule))?.[1];
+  return key ? pick(schoolActions, locale).dbErrors[key] : fallback;
 }

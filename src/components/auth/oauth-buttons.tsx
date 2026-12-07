@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import { authLogin } from "@/i18n/messages/auth-login";
+import { getMessages } from "@/i18n/server";
+
 function GoogleMark() {
   return (
     <svg aria-hidden="true" className="size-[18px] shrink-0" viewBox="0 0 48 48">
@@ -11,14 +14,15 @@ function GoogleMark() {
   );
 }
 
-export function OAuthButtons() {
+export async function OAuthButtons() {
+  const m = await getMessages(authLogin);
   return (
     <Link
       className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-soft transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2"
       href="/auth/continue?provider=google"
     >
       <GoogleMark />
-      Continue with Google
+      {m.google}
     </Link>
   );
 }

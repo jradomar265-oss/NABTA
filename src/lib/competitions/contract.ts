@@ -6,6 +6,10 @@
  * Only fields that those migrations actually expose are declared here.
  */
 
+import type { Locale } from "@/i18n/config";
+import { pick } from "@/i18n/define";
+import { teacherCompetitions } from "@/i18n/messages/teacher-competitions";
+
 export const COMPETITION_STATUSES = ["draft", "published", "closed"] as const;
 export type CompetitionStatus = (typeof COMPETITION_STATUSES)[number];
 
@@ -106,69 +110,78 @@ export const RPC = {
   classStudents: "class_students",
 } as const;
 
+export type CompetitionErrorKey = keyof (typeof teacherCompetitions)["en"]["errors"];
+
 /**
  * PostgreSQL raises plain-text exceptions from these functions. Translate the
  * known ones into teacher/student-facing sentences; never surface raw SQL.
+ * The patterns match the database's English text; the sentences live in the
+ * teacher-competitions catalogue.
  */
-const ERROR_MAP: Array<[RegExp, string]> = [
-  [/not authenticated/i, "Your session expired. Sign in again."],
-  [/not authorized for this classroom/i, "You do not have access to this classroom."],
-  [/dates required/i, "Set both the opening and closing time."],
-  [/assessment must be a challenge/i, "Only a published challenge can host a competition."],
-  [/closure fields must be empty before publication/i, "This competition already has close data."],
-  [/active_revision must be 0 in a draft/i, "This competition cannot be published in its current state."],
-  [/only a closed competition can be rebuilt/i, "Only a closed competition can be recalculated."],
-  [/an audit reason of at least 5 characters is required/i, "Give a reason of at least 5 characters."],
-  [/competition must be closed with a completed revision/i, "Close the competition before awarding rewards."],
-  [/no XP reward configured/i, "No XP reward is configured for this competition."],
-  [/already voided/i, "That award is already voided."],
-  [/voiding requires a meaningful reason|a reason is required to void an award/i, "Give a reason of at least 5 characters."],
-  [/competition not found/i, "That competition could not be found."],
-  [/award not found/i, "That award could not be found."],
-  [/assessment must be published/i, "Choose an assessment your teacher has published."],
-  [/only a challenge can host a competition/i, "Only a published challenge can host a competition."],
-  [/assessment belongs to a different teacher/i, "That assessment belongs to another teacher."],
-  [/assessment lesson is not assigned to this classroom/i, "Assign the lesson to this class first."],
-  [/assessment not found/i, "That assessment could not be found."],
-  [/classroom not found/i, "That class could not be found."],
-  [/only a draft can be published/i, "Only a draft can be published."],
-  [/only a draft can be edited/i, "Only drafts can be edited."],
-  [/only a published competition can be closed/i, "Only a published competition can be closed."],
-  [/competition already closed/i, "This competition is already closed."],
-  [/invalid transition/i, "That status change is not allowed."],
-  [/published configuration is immutable/i, "Published competitions cannot be changed."],
-  [/early closure requires an audit reason/i, "An early close needs a reason of at least 10 characters."],
-  [/closes_at must be in the future/i, "The closing time must be in the future."],
-  [/closes_at must follow opens_at|opens_at must precede closes_at/i, "The closing time must be after the opening time."],
-  [/xp_reward out of range|participation_xp out of range|marks_reward out of range|winner_count out of range/i, "One of the reward values is out of range."],
-  [/title too short|title must be/i, "Give the competition a title of at least 3 characters."],
-  [/rewards unlock at the scheduled closing time/i, "Rewards unlock at the scheduled closing time, even if the competition closed early."],
-  [/marks unlock at the scheduled closing time/i, "Marks unlock at the scheduled closing time."],
-  [/void all active awards before rebuilding results/i, "Void the active awards before recalculating results."],
-  [/the active revision is not complete|no completed revision exists/i, "Results are not ready yet."],
-  [/revision is not complete|revision does not exist/i, "Results for this competition are not complete."],
-  [/student is not in the active result snapshot/i, "That student is not part of this competition's results."],
-  [/marks already approved/i, "These marks were already approved. Void the award first."],
-  [/marks exceed the configured maximum/i, "That is more than the marks configured for this competition."],
-  [/marks must be greater than zero/i, "Marks must be greater than zero."],
-  [/a reason is required to void an award/i, "Give a reason of at least 5 characters."],
-  [/award is already voided/i, "That award is already voided."],
-  [/awards must target the active revision/i, "The competition results changed. Reload and try again."],
-  [/is_winner must match the snapshot/i, "The award details no longer match the results."],
-  [/duplicate key value/i, "This class already has a competition for that assessment."],
-  [/permission denied/i, "You do not have permission to do that."],
+const ERROR_MAP: Array<[RegExp, CompetitionErrorKey]> = [
+  [/not authenticated/i, "sessionExpired"],
+  [/not authorized for this classroom/i, "noAccess"],
+  [/dates required/i, "datesRequired"],
+  [/assessment must be a challenge/i, "challengeOnly"],
+  [/closure fields must be empty before publication/i, "closeData"],
+  [/active_revision must be 0 in a draft/i, "cannotPublish"],
+  [/only a closed competition can be rebuilt/i, "rebuildClosedOnly"],
+  [/an audit reason of at least 5 characters is required/i, "reasonFive"],
+  [/competition must be closed with a completed revision/i, "closeFirst"],
+  [/no XP reward configured/i, "noXpReward"],
+  [/already voided/i, "alreadyVoided"],
+  [/voiding requires a meaningful reason|a reason is required to void an award/i, "reasonFive"],
+  [/competition not found/i, "competitionNotFound"],
+  [/award not found/i, "awardNotFound"],
+  [/assessment must be published/i, "assessmentPublished"],
+  [/only a challenge can host a competition/i, "challengeOnly"],
+  [/assessment belongs to a different teacher/i, "otherTeacher"],
+  [/assessment lesson is not assigned to this classroom/i, "assignLesson"],
+  [/assessment not found/i, "assessmentNotFound"],
+  [/classroom not found/i, "classNotFound"],
+  [/only a draft can be published/i, "draftPublishOnly"],
+  [/only a draft can be edited/i, "draftEditOnly"],
+  [/only a published competition can be closed/i, "publishedCloseOnly"],
+  [/competition already closed/i, "alreadyClosed"],
+  [/invalid transition/i, "badTransition"],
+  [/published configuration is immutable/i, "immutable"],
+  [/early closure requires an audit reason/i, "earlyReason"],
+  [/closes_at must be in the future/i, "closesFuture"],
+  [/closes_at must follow opens_at|opens_at must precede closes_at/i, "closesAfterOpens"],
+  [/xp_reward out of range|participation_xp out of range|marks_reward out of range|winner_count out of range/i, "rewardRange"],
+  [/title too short|title must be/i, "titleShort"],
+  [/rewards unlock at the scheduled closing time/i, "rewardsUnlock"],
+  [/marks unlock at the scheduled closing time/i, "marksUnlock"],
+  [/void all active awards before rebuilding results/i, "voidBeforeRebuild"],
+  [/the active revision is not complete|no completed revision exists/i, "resultsNotReady"],
+  [/revision is not complete|revision does not exist/i, "resultsIncomplete"],
+  [/student is not in the active result snapshot/i, "notInResults"],
+  [/marks already approved/i, "marksApproved"],
+  [/marks exceed the configured maximum/i, "marksOverMax"],
+  [/marks must be greater than zero/i, "marksPositive"],
+  [/a reason is required to void an award/i, "reasonFive"],
+  [/award is already voided/i, "alreadyVoided"],
+  [/awards must target the active revision/i, "resultsChanged"],
+  [/is_winner must match the snapshot/i, "awardMismatch"],
+  [/duplicate key value/i, "duplicate"],
+  [/permission denied/i, "permission"],
 ];
 
-export function competitionErrorMessage(raw: string | null | undefined): string {
+/** The catalogue key for a raw database error. */
+export function competitionErrorKey(raw: string | null | undefined): CompetitionErrorKey {
   const message = (raw ?? "").trim();
-  if (!message) return "Something went wrong. Please try again.";
-  for (const [pattern, friendly] of ERROR_MAP) {
-    if (pattern.test(message)) return friendly;
+  if (!message) return "empty";
+  for (const [pattern, key] of ERROR_MAP) {
+    if (pattern.test(message)) return key;
   }
   // Unknown database text: never echo it verbatim.
-  return "That action could not be completed. Please check the details and try again.";
+  return "unknown";
+}
+
+export function competitionErrorMessage(raw: string | null | undefined, locale: Locale = "en"): string {
+  return pick(teacherCompetitions, locale).errors[competitionErrorKey(raw)];
 }
 
 /** Leaderboard visibility is decided by the database; this is the user-facing note. */
-export const LEADERBOARD_EMPTY_MESSAGE =
-  "No class XP has been awarded yet. Rankings appear once work is graded.";
+export const leaderboardEmptyMessage = (locale: Locale = "en") => pick(teacherCompetitions, locale).leaderboardEmpty;
+export const LEADERBOARD_EMPTY_MESSAGE = leaderboardEmptyMessage("en");

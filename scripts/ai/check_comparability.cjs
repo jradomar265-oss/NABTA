@@ -49,6 +49,21 @@ const repeated = checkComparability(base, base);
 check(repeated.comparable === false, "identical question sets must not be comparable");
 check(repeated.mismatches.some((mismatch) => mismatch.area === "distinctness"), "repeated questions must be reported as not distinct");
 
+// --- Arabic questions --------------------------------------------------------
+// Different Arabic questions must stay distinct (they once all normalised to "").
+const arabicPrompts = ["ما الكسر المكافئ للكسر ١/٢؟", "أي الكسرين أكبر: 3/4 أم 5/8؟", "ما البسط في الكسر 3/5؟", "رتّب الكسور من الأصغر إلى الأكبر."];
+const arabicFollowUp = ["اكتب كسرًا يكافئ 2/3.", "ما المقام في الكسر 7/9؟", "أي كسر أصغر: 1/3 أم 1/4؟", "اجمع 1/4 و 2/4."];
+const arabicBase = arabicPrompts.map((prompt, index) => question(71 + index, { prompt }));
+const arabicPair = checkComparability(arabicBase, arabicFollowUp.map((prompt, index) => question(81 + index, { prompt })));
+check(arabicPair.comparable === true, `distinct Arabic questions must be comparable, mismatches: ${JSON.stringify(arabicPair.mismatches)}`);
+check(new Set(profileAssessment(arabicBase).prompts).size === arabicPrompts.length, "distinct Arabic prompts must keep distinct normalised forms");
+// The same Arabic question, with diacritics, tatweel or different punctuation, is still a repeat.
+const arabicRepeat = checkComparability(
+  arabicBase,
+  [question(91, { prompt: "ما الكسرُ المُكافِئ للكسر ١/٢ ؟" }), question(92, { prompt: "اكتب كسرًا يكافئ 2/3." }), question(93, { prompt: "ما المقـام في الكسر 7/9؟" }), question(94, { prompt: "اجمع 1/4 و 2/4." })],
+);
+check(arabicRepeat.comparable === false && arabicRepeat.mismatches.some((mismatch) => mismatch.area === "distinctness" && /^1 /.test(mismatch.detail)), `a vowelled copy of an Arabic question must count as exactly one repeat, got: ${JSON.stringify(arabicRepeat.mismatches)}`);
+
 // --- type mix drift ----------------------------------------------------------
 const mixedTypes = checkComparability(base, [question(21), question(22), question(23), question(24, { kind: "true_false" })]);
 check(mixedTypes.comparable === true || mixedTypes.mismatches.every((mismatch) => mismatch.area === "kinds"), "a type change must only be reported under kinds");

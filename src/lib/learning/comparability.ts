@@ -50,7 +50,7 @@ export type Comparability = {
 };
 
 export const COMPARABILITY_LIMITATION =
-  "Matching question counts, types and difficulty labels does not prove the two assessments measure the same thing equally well. Treat any movement as a signal to investigate, not as a measurement of learning.";
+  "Matching question counts, types and difficulty labels does not prove the two assessments measure the same thing equally well. Treat any movement as a signal to investigate, not as a measurement of learning."; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
 
 const MAX_COUNT_DRIFT = 1;
 const MAX_SHARE_DRIFT = 0.25;
@@ -79,8 +79,20 @@ export function profileAssessment(questions: QuestionProfileInput[]): Assessment
   };
 }
 
+/**
+ * Reduces a prompt to its words, so two questions that differ only in spacing, case or
+ * punctuation count as the same question. Arabic letters and digits are kept (an earlier
+ * version kept only a-z0-9, which turned every Arabic question into the same string and made
+ * any Arabic pair look repeated). Arabic diacritics and tatweel are removed first, inside the
+ * word, so a vowelled and an unvowelled copy still match.
+ */
 function normalise(prompt: string): string {
-  return prompt.toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
+  return prompt
+    .toLowerCase()
+    .replace(/[ـً-ٰٟ]/g, "")
+    .replace(/[^a-z0-9ء-غف-ي٠-٩ٱ-ۓ۰-۹ۺ-ۿ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function shares(counts: Record<string, number>, total: number): Record<string, number> {
@@ -111,17 +123,17 @@ export function checkComparability(
   if (initial.questionCount === 0 || followUp.questionCount === 0) {
     return {
       comparable: false,
-      mismatches: [{ area: "count", detail: "One of the two assessments has no questions." }],
+      mismatches: [{ area: "count", detail: "One of the two assessments has no questions." }], // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       notes: [],
       limitations: [COMPARABILITY_LIMITATION],
-      headline: "Not directly comparable: one assessment has no questions.",
+      headline: "Not directly comparable: one assessment has no questions.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     };
   }
 
   if (Math.abs(initial.questionCount - followUp.questionCount) > MAX_COUNT_DRIFT) {
     mismatches.push({
       area: "count",
-      detail: `The first assessment has ${initial.questionCount} questions and the follow-up has ${followUp.questionCount}.`,
+      detail: `The first assessment has ${initial.questionCount} questions and the follow-up has ${followUp.questionCount}.`, // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     });
   }
 
@@ -155,7 +167,7 @@ export function checkComparability(
   }
 
   if (!initial.difficultyRecorded || !followUp.difficultyRecorded) {
-    notes.push("Difficulty was not recorded for both assessments, so difficulty could not be matched at all.");
+    notes.push("Difficulty was not recorded for both assessments, so difficulty could not be matched at all."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   } else {
     const initialDifficultyShares = shares(initial.difficulties, initial.questionCount);
     const followUpDifficultyShares = shares(followUp.difficulties, followUp.questionCount);
@@ -164,7 +176,7 @@ export function checkComparability(
       if (drift > MAX_SHARE_DRIFT) {
         mismatches.push({
           area: "difficulty",
-          detail: `The share of ${level} questions differs by ${Math.round(drift * 100)} percentage points.`,
+          detail: `The share of ${level} questions differs by ${Math.round(drift * 100)} percentage points.`, // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
         });
       }
     }
@@ -180,7 +192,7 @@ export function checkComparability(
 
   const comparable = mismatches.length === 0;
   const headline = comparable
-    ? "The two assessments match on count, question types, objective coverage, difficulty and distinctness."
+    ? "The two assessments match on count, question types, objective coverage, difficulty and distinctness." // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     : `Not directly comparable: ${mismatches.length} difference${mismatches.length === 1 ? "" : "s"} found. Score movement is not reliable evidence of learning here.`;
 
   return { comparable, mismatches, notes, limitations: [COMPARABILITY_LIMITATION], headline };

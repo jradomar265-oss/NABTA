@@ -3,6 +3,7 @@ import type { Model, ModelRequest, ModelResponse } from "@openai/agents";
 import type { requireActionRole } from "@/lib/auth/action-role";
 import { resolveChallengeGenerator } from "@/lib/ai";
 import { completeChat, type ChatConfig, type ChatMessage } from "@/lib/ai/chat";
+import type { Locale } from "@/lib/ai/language";
 import { createInterventionDraft } from "@/lib/server/ai-actions/interventions-core";
 import { isCoreActionSignal } from "@/lib/server/ai-actions/signals";
 import { compareIntervention } from "@/lib/server/interventions/evaluate";
@@ -18,7 +19,17 @@ import { loadClassData } from "./class-data";
 import { runFollowUp, ToolRefusal, type AgentLog, type AgentWorld } from "./run";
 
 type Supabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
-type Scope = { supabase: Supabase; teacherId: string; classroomId: string; goal: string; canPractise: boolean };
+/** `locale` is the interface language of the teacher who started the run; what the agent writes follows it. */
+type Scope = { supabase: Supabase; teacherId: string; classroomId: string; goal: string; canPractise: boolean; locale?: Locale };
+
+/** Why the practice was proposed, stored with the draft in the teacher's language. Numbers and quoted questions are inserted as they are. */
+function draftRationale(objective: Parameters<AgentWorld["draft"]>[0], locale: Locale | undefined): string {
+  const mistake = objective.commonMistake;
+  if (locale === "ar") {
+    return `كانت ${objective.correctPercent}% من ${objective.answers} إجابة عن هذا الهدف صحيحة، من ${objective.students} طالب (${objective.source}).${mistake ? ` أكثر الأخطاء شيوعًا: اختيار «${mistake.chosen}» في «${mistake.question}»` : ""}`;
+  }
+  return `${objective.correctPercent}% of ${objective.answers} answers on this objective were correct, from ${objective.students} students (${objective.source}).${mistake ? ` Most common mistake: choosing "${mistake.chosen}" for "${mistake.question}"` : ""}`;
+}
 
 export const ASSIGN_TOOL = "practice.assign";
 export const STALE_AFTER_MS = 4 * 60_000;
@@ -60,7 +71,7 @@ export async function practiceHash(supabase: Supabase, interventionId: string): 
 }
 
 /** Runs after the response is sent. Every ending, good or bad, is written to the run. */
-export async function executeFollowUpRun({ supabase, teacherId, classroomId, goal, canPractise, runId }: Scope & { runId: string }): Promise<void> {
+export async function executeFollowUpRun({ supabase, teacherId, classroomId, goal, canPractise, locale, runId }: Scope & { runId: string }): Promise<void> {
   let seq = 0;
   let costUsd = 0;
   let inputTokens = 0;
@@ -134,12 +145,13 @@ export async function executeFollowUpRun({ supabase, teacherId, classroomId, goa
             lessonId: objective.lessonId,
             objectiveId: objective.objectiveId,
             generator: budget ? resolveChallengeGenerator(process.env, complete).generator : undefined,
+            locale,
             evidence: {
               studentsWithAnswers: objective.students,
               attempts: objective.answers,
               studentsAttempted: objective.students,
               focus: focus || undefined,
-              rationale: `${objective.correctPercent}% of ${objective.answers} answers on this objective were correct, from ${objective.students} students (${objective.source}).${objective.commonMistake ? ` Most common mistake: choosing "${objective.commonMistake.chosen}" for "${objective.commonMistake.question}"` : ""}`.slice(0, 1000),
+              rationale: draftRationale(objective, locale).slice(0, 1000),
             },
           });
         } catch (error) {
@@ -188,7 +200,7 @@ export async function executeFollowUpRun({ supabase, teacherId, classroomId, goa
       model = new BudgetedModel(watched, budget, runId, teacherId, modelName(), () => {});
     }
 
-    const outcome = await runFollowUp({ goal, canPractise, world, log, model, signal: AbortSignal.timeout(RUN_TIMEOUT_MS) });
+    const outcome = await runFollowUp({ goal, canPractise, locale, world, log, model, signal: AbortSignal.timeout(RUN_TIMEOUT_MS) });
     await event("result", outcome);
     const waiting = outcome.decision === "practice_ready";
     await finishRun({ status: waiting ? "awaiting_approval" : outcome.decision === "cannot_continue" ? "blocked" : "completed", finished_at: new Date().toISOString() });

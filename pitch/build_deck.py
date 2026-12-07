@@ -723,7 +723,7 @@ text(s, Inches(10.9), Inches(4.3), Inches(1.7), Inches(1.4),
      [[("QR to the demo video or test access (replace with your link).", {"size": 8.5, "color": RGBColor(0x9D, 0xB6, 0xA8)})]],
      line_spacing=1.0)
 text(s, Inches(0.9), Inches(6.30), Inches(11.6), Inches(0.4),
-     [[("Learn. Play. Grow.", {"size": 9, "color": RGBColor(0x7F, 0x95, 0x8A)})]])
+     [[("Plant (learn) · Grow (understand) · Bear fruit (excel)", {"size": 9, "color": RGBColor(0x7F, 0x95, 0x8A)})]])
 footer(s, 14, TOTAL, dark=True)
 notes(s, """CLOSING — 10 seconds.
 Say: "The demo link is on the slide and stays live until the Championship ends. Ask me about the approval gate, the tests, or the numbers."

@@ -5,21 +5,25 @@ import { useState } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icon";
 import type { WorldQuest } from "@/features/student-world/types";
+import { useI18n } from "@/i18n/client";
+import { studentHome } from "@/i18n/messages/student-home";
 
 type Status = WorldQuest["status"];
 
 const LEAVES_SHOWN = 5;
 
-const LOOK: Record<Status, { leaf: string; icon: IconName; label: string; action: string | null }> = {
-  completed: { leaf: "fill-lime-500", icon: "check", label: "Completed", action: "Review lesson" },
-  studied: { leaf: "fill-lime-300", icon: "star", label: "Studied. The challenge is next", action: "Take the challenge" },
-  available: { leaf: "fill-gold-300", icon: "play", label: "Ready to study", action: "Start lesson" },
-  waiting: { leaf: "fill-plant-400", icon: "book", label: "Waiting for your teacher", action: "Open lesson" },
-  locked: { leaf: "fill-plant-700", icon: "lock", label: "Finish the lesson before this one first", action: null },
+const LOOK: Record<Status, { leaf: string; icon: IconName; hasAction: boolean }> = {
+  completed: { leaf: "fill-lime-500", icon: "check", hasAction: true },
+  studied: { leaf: "fill-lime-300", icon: "star", hasAction: true },
+  available: { leaf: "fill-gold-300", icon: "play", hasAction: true },
+  waiting: { leaf: "fill-plant-400", icon: "book", hasAction: true },
+  locked: { leaf: "fill-plant-700", icon: "lock", hasAction: false },
 };
 
 /** The student's lessons as one plant. Tapping a leaf shows that lesson. */
 export function LessonPlant({ quests, nextId }: { quests: WorldQuest[]; nextId: string | null }) {
+  const { m, fmt } = useI18n(studentHome);
+  const t = m.plant;
   const nextIndex = quests.findIndex((quest) => quest.id === nextId);
   const focus = nextIndex < 0 ? quests.length - 1 : nextIndex;
   const start = Math.max(0, Math.min(focus - 2, quests.length - LEAVES_SHOWN));
@@ -28,23 +32,24 @@ export function LessonPlant({ quests, nextId }: { quests: WorldQuest[]; nextId: 
   const [selectedId, setSelectedId] = useState(quests[focus].id);
   const selected = quests.find((quest) => quest.id === selectedId) ?? quests[focus];
   const look = LOOK[selected.status];
+  const action = selected.status === "locked" ? null : t.action[selected.status];
   const grown = quests.filter((quest) => quest.status === "completed").length;
 
   return (
-    <section aria-label="Your lessons" className="grid items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-forest-700 p-5 text-white sm:grid-cols-[minmax(0,1fr)_20rem] sm:p-7">
+    <section aria-label={t.label} className="grid items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-forest-700 p-5 text-white sm:grid-cols-[minmax(0,1fr)_20rem] sm:p-7">
       <div className="min-w-0 sm:self-stretch sm:flex sm:flex-col">
-        <p className="text-sm text-white">{grown} of {quests.length} {quests.length === 1 ? "leaf" : "leaves"} grown</p>
+        <p className="text-sm text-white">{fmt.plural(t.grown, quests.length, { grown: fmt.number(grown) })}</p>
         <div aria-live="polite" className="mt-4 sm:mt-auto">
           <p className="text-sm text-white">{selected.classroomName}</p>
           <h2 className="mt-1 text-balance text-3xl font-semibold leading-tight">{selected.title}</h2>
           <p className="mt-2 text-sm text-white">
-            {look.label}
-            {selected.challengeQuestions > 0 && selected.status !== "completed" ? `, up to ${selected.challengeMaxXp} XP` : ""}
+            {t.status[selected.status]}
+            {selected.challengeQuestions > 0 && selected.status !== "completed" ? fmt.fill(t.upToXp, { xp: fmt.number(selected.challengeMaxXp) }) : ""}
           </p>
         </div>
         <div className="mt-5 min-h-13 sm:mb-auto">
-          {look.action ? (
-            <Link className="pop pop-gold" href={`/student/quest/${selected.id}`}>{look.action}</Link>
+          {look.hasAction && action ? (
+            <Link className="pop pop-gold" href={`/student/quest/${selected.id}`}>{action}</Link>
           ) : null}
         </div>
       </div>
@@ -59,7 +64,7 @@ export function LessonPlant({ quests, nextId }: { quests: WorldQuest[]; nextId: 
         </span>
         {leaves.map((quest, index) => (
           <button
-            aria-label={`${quest.title}. ${LOOK[quest.status].label}`}
+            aria-label={fmt.fill(t.leafLabel, { title: quest.title, status: t.status[quest.status] })}
             aria-pressed={quest.id === selected.id}
             className="plant-leaf"
             data-side={index % 2 === 0 ? "right" : "left"}

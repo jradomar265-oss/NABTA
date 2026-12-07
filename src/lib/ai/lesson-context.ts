@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { Locale } from "./language";
+
 /**
  * Frozen Phase 1 contract for the private, teacher-reviewed lesson context.
  *
@@ -75,9 +77,13 @@ export type LessonContextGeneration = {
   run: LessonContextRun;
 };
 
-/** The provider-independent capability the server actions call. */
+/**
+ * The provider-independent capability the server actions call. `locale` is the
+ * interface language of the teacher who asked (default English); it is kept apart from
+ * the source so it never changes the source hash or the allow-listed input.
+ */
 export interface LessonContextGenerator {
-  generate(input: LessonContextSource): Promise<LessonContextGeneration>;
+  generate(input: LessonContextSource, locale?: Locale): Promise<LessonContextGeneration>;
 }
 
 const sourceObjectiveSchema = z.object({

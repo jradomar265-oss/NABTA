@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireActionRole } from "@/lib/auth/action-role";
+import { teacherStudioActions } from "@/i18n/messages/teacher-studio-actions";
+import { getI18n } from "@/i18n/server";
 
 function teacherError(message: string): never {
   redirect(`/teacher?error=${encodeURIComponent(message)}`);
@@ -14,6 +16,7 @@ function studentError(message: string): never {
 }
 
 export async function createClassroom(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({
     name: z.string().trim().min(1).max(80),
     // Education context is optional: a class without it still works, prompts fall back
@@ -27,7 +30,7 @@ export async function createClassroom(formData: FormData) {
     subject: formData.get("subject") ?? "",
     curriculum: formData.get("curriculum") ?? "",
   });
-  if (!parsed.success) teacherError("Enter a class name of up to 80 characters, and a grade between 1 and 12 if you set one.");
+  if (!parsed.success) teacherError(m.teacher.classInvalid);
   const { supabase, user } = await requireActionRole("teacher");
   const { error } = await supabase.from("classrooms").insert({
     name: parsed.data.name,
@@ -36,18 +39,19 @@ export async function createClassroom(formData: FormData) {
     subject: parsed.data.subject || null,
     curriculum: parsed.data.curriculum || null,
   });
-  if (error) teacherError("We could not create that class. Please try again.");
+  if (error) teacherError(m.teacher.classFailed);
   revalidatePath("/teacher");
   redirect("/teacher?notice=class-created");
 }
 
 export async function createLesson(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({
     title: z.string().trim().min(1).max(160),
     learningObjective: z.string().trim().max(500),
     content: z.string().trim().min(40, "Lesson text must contain at least 40 characters of meaningful content.").max(20000),
   }).safeParse({ title: formData.get("title"), learningObjective: formData.get("learningObjective"), content: formData.get("content") });
-  if (!parsed.success) teacherError("Add a title and at least 40 characters of meaningful lesson text. The objective note is optional.");
+  if (!parsed.success) teacherError(m.teacher.lessonInvalid);
   const { supabase, user } = await requireActionRole("teacher");
   const { error } = await supabase.from("lessons").insert({
     teacher_id: user.id,
@@ -55,17 +59,20 @@ export async function createLesson(formData: FormData) {
     learning_objective: parsed.data.learningObjective,
     content: parsed.data.content,
   });
-  if (error) teacherError("We could not save that lesson. Please try again.");
+  if (error) teacherError(m.teacher.lessonFailed);
   revalidatePath("/teacher");
   redirect("/teacher?notice=lesson-saved");
 }
 
 export async function assignLesson(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({ lessonId: z.string().uuid(), classroomId: z.string().uuid() }).safeParse({ lessonId: formData.get("lessonId"), classroomId: formData.get("classroomId") });
-  if (!parsed.success) teacherError("Choose both a class and a lesson.");
+  if (!parsed.success) teacherError(m.teacher.assignInvalid);
   const { supabase } = await requireActionRole("teacher");
   const { error } = await supabase.from("lesson_assignments").upsert({ lesson_id: parsed.data.lessonId, classroom_id: parsed.data.classroomId }, { onConflict: "lesson_id,classroom_id" });
-  if (error) teacherError("We could not assign that lesson. Please try again.");
+  if (error) teacherError(error.message.includes("over its plan limits")
+    ? m.teacher.assignOverLimit
+    : m.teacher.assignFailed);
   // Assigning a lesson whose assignment was archived brings it back.
   await supabase
     .from("lesson_assignments")
@@ -79,16 +86,18 @@ export async function assignLesson(formData: FormData) {
 }
 
 export async function joinClassroom(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({ code: z.string().trim().regex(/^[a-zA-Z0-9]{6}$/) }).safeParse({ code: formData.get("code") });
-  if (!parsed.success) studentError("Enter the six-character class code from your teacher.");
+  if (!parsed.success) studentError(m.student.codeInvalid);
   const { supabase } = await requireActionRole("student");
   const { error } = await supabase.rpc("join_classroom_by_code", { p_join_code: parsed.data.code });
-  if (error) studentError("That class code could not be joined. Check it with your teacher and try again.");
+  if (error) studentError(m.student.codeFailed);
   revalidatePath("/student");
   redirect("/student?notice=class-joined");
 }
 
 export async function saveOnboardingProfile(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({
     displayName: z.string().trim().min(1).max(80),
     avatarKey: z.enum(["sprout", "sun", "leaf"]),
@@ -97,7 +106,7 @@ export async function saveOnboardingProfile(formData: FormData) {
     avatarKey: formData.get("avatarKey"),
   });
   if (!parsed.success) {
-    redirect("/onboarding?step=profile&error=" + encodeURIComponent("Choose a name and one of the available growth markers."));
+    redirect("/onboarding?step=profile&error=" + encodeURIComponent(m.student.profileInvalidGrowth));
   }
 
   const { supabase, user } = await requireActionRole("student");
@@ -106,7 +115,7 @@ export async function saveOnboardingProfile(formData: FormData) {
     .update({ display_name: parsed.data.displayName, avatar_key: parsed.data.avatarKey })
     .eq("id", user.id);
   if (error) {
-    redirect("/onboarding?step=profile&error=" + encodeURIComponent("We could not save your profile. Please try again."));
+    redirect("/onboarding?step=profile&error=" + encodeURIComponent(m.student.profileFailed));
   }
 
   revalidatePath("/onboarding");
@@ -114,6 +123,7 @@ export async function saveOnboardingProfile(formData: FormData) {
 }
 
 export async function completeStudentRegistration(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({
     displayName: z.string().trim().min(1).max(80),
     avatarKey: z.enum(["sprout", "sun", "leaf"]),
@@ -124,13 +134,13 @@ export async function completeStudentRegistration(formData: FormData) {
     code: formData.get("code"),
   });
   if (!parsed.success) {
-    redirect("/onboarding?step=class&error=" + encodeURIComponent("Enter your name, choose a marker, and use the six-character class code from your teacher."));
+    redirect("/onboarding?step=class&error=" + encodeURIComponent(m.student.registrationInvalid));
   }
 
   const { supabase, user } = await requireActionRole("student");
   const { error: joinError } = await supabase.rpc("join_classroom_by_code", { p_join_code: parsed.data.code });
   if (joinError) {
-    redirect("/onboarding?step=class&error=" + encodeURIComponent("That class code could not be joined. Check it with your teacher."));
+    redirect("/onboarding?step=class&error=" + encodeURIComponent(m.student.registrationCodeFailed));
   }
 
   const { error: profileError } = await supabase
@@ -142,21 +152,23 @@ export async function completeStudentRegistration(formData: FormData) {
     })
     .eq("id", user.id);
   if (profileError) {
-    redirect("/onboarding?step=class&error=" + encodeURIComponent("Your class was joined, but your profile could not be saved. Please try again."));
+    redirect("/onboarding?step=class&error=" + encodeURIComponent(m.student.registrationProfileFailed));
   }
 
   revalidatePath("/student");
   redirect("/onboarding/complete");
 }
 
-export async function saveStudentOnboarding(formData: FormData) {  const parsed = z.object({
+export async function saveStudentOnboarding(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
+  const parsed = z.object({
     displayName: z.string().trim().min(1).max(80),
     avatarKey: z.enum(["sprout", "sun", "leaf"]),
   }).safeParse({ displayName: formData.get("displayName"), avatarKey: formData.get("avatarKey") });
-  if (!parsed.success) studentError("Choose a name and one of the available character markers.");
+  if (!parsed.success) studentError(m.student.profileInvalidCharacter);
   const { supabase, user } = await requireActionRole("student");
   const { error } = await supabase.from("profiles").update({ display_name: parsed.data.displayName, avatar_key: parsed.data.avatarKey, onboarding_completed: true }).eq("id", user.id);
-  if (error) studentError("We could not save your learning profile. Please try again.");
+  if (error) studentError(m.student.learningProfileFailed);
   revalidatePath("/student");
   redirect("/student?notice=profile-saved");
 }
@@ -167,18 +179,19 @@ export async function saveStudentOnboarding(formData: FormData) {  const parsed 
  * the session-scoped client and the profiles update policy/column grants.
  */
 export async function updateStudentProfile(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.object({
     displayName: z.string().trim().min(1).max(80),
     avatarKey: z.enum(["sprout", "sun", "leaf"]),
   }).safeParse({ displayName: formData.get("displayName"), avatarKey: formData.get("avatarKey") });
-  if (!parsed.success) redirect("/student/profile?error=" + encodeURIComponent("Choose a name and one of the available character markers."));
+  if (!parsed.success) redirect("/student/profile?error=" + encodeURIComponent(m.student.profileInvalidCharacter));
 
   const { supabase, user } = await requireActionRole("student");
   const { error } = await supabase
     .from("profiles")
     .update({ display_name: parsed.data.displayName, avatar_key: parsed.data.avatarKey })
     .eq("id", user.id);
-  if (error) redirect("/student/profile?error=" + encodeURIComponent("We could not update your profile. Please try again."));
+  if (error) redirect("/student/profile?error=" + encodeURIComponent(m.student.profileUpdateFailed));
 
   revalidatePath("/student");
   revalidatePath("/student/profile");
@@ -193,18 +206,20 @@ export async function updateStudentProfile(formData: FormData) {
  * table grants are select-only so no client can write progress or XP directly.
  */
 export async function markLessonStudied(assignmentId: string) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.string().uuid().safeParse(assignmentId);
-  if (!parsed.success) studentError("That quest could not be found.");
+  if (!parsed.success) studentError(m.student.questNotFound);
   const { supabase } = await requireActionRole("student");
   const { error } = await supabase.rpc("mark_lesson_studied", { p_assignment: parsed.data });
-  if (error) studentError("We could not save your study progress. Please try again.");
+  if (error) studentError(m.student.studyFailed);
   revalidatePath("/student");
 }
 
 /** Form-friendly wrapper so a plain <form action> can mark study from the quest page. */
 export async function markLessonStudiedFromForm(formData: FormData) {
+  const { m } = await getI18n(teacherStudioActions);
   const parsed = z.string().uuid().safeParse(formData.get("assignmentId"));
-  if (!parsed.success) studentError("That quest could not be found.");
+  if (!parsed.success) studentError(m.student.questNotFound);
   await markLessonStudied(parsed.data);
   revalidatePath("/student");
 }

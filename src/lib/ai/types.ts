@@ -1,10 +1,14 @@
 /** Shared contracts for the provider-independent AI layer. */
 
+import type { Locale } from "./language";
+
 export type LessonAnalysisInput = {
   lessonId: string;
   title: string;
   learningObjectiveHint: string;
   content: string;
+  /** Interface language of the teacher who asked; the objectives are written in it. Defaults to English. */
+  locale?: Locale;
 };
 
 export type AnalyzedObjective = {

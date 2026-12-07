@@ -9,6 +9,8 @@ const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 const page = read("../../src/app/teacher/classrooms/[classroomId]/page.tsx");
 const action = read("../../src/app/actions/economy.ts");
 const panel = read("../../src/features/economy/components/classroom-shop-settings-panel.tsx");
+// The panel's words live in its bilingual catalogue; the panel must read them from there.
+const panelCopy = read("../../src/i18n/messages/student-economy.ts");
 
 let pass = 0;
 let fail = 0;
@@ -42,16 +44,20 @@ test("teacher page loads the owning classroom's shop setting", () => {
 });
 
 test("settings panel is default-off and explicit about scope", () => {
-  includes(panel, "Shop off", "off label");
-  includes(panel, "Shop on", "on label");
-  includes(panel, "off by default", "default-off copy");
-  includes(panel, "does not add items, prices, purchases or Wallet XP", "scope boundary");
+  includes(panel, "getI18n(studentEconomy)", "panel catalogue");
+  includes(panel, "shopEnabled ? t.on : t.off", "on/off label wiring");
+  includes(panel, "{t.body}", "scope copy wiring");
+  includes(panelCopy, "Shop off", "off label");
+  includes(panelCopy, "Shop on", "on label");
+  includes(panelCopy, "off by default", "default-off copy");
+  includes(panelCopy, "does not add items, prices, purchases or Wallet XP", "scope boundary");
 });
 
 test("settings change requires explicit confirmation", () => {
   includes(panel, 'name="confirm"', "confirmation field");
   includes(panel, "required", "required confirmation");
-  includes(panel, "I understand", "confirmation copy");
+  includes(panel, "{t.confirm}", "confirmation copy wiring");
+  includes(panelCopy, "I understand", "confirmation copy");
 });
 
 test("settings panel calls only the existing RPC through the server action", () => {
@@ -72,7 +78,8 @@ test("server action rechecks teacher role and classroom ownership", () => {
 
 test("settings load failure has a retry action", () => {
   includes(panel, "retryHref", "retry prop");
-  includes(panel, "Try loading the classroom shop setting again", "retry accessible name");
+  includes(panel, "aria-label={t.retryLabel}", "retry accessible name wiring");
+  includes(panelCopy, "Try loading the classroom shop setting again", "retry accessible name");
   includes(page, "isRetryableLoadError", "retry classification");
 });
 

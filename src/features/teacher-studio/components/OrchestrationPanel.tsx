@@ -2,6 +2,8 @@ import { runOrchestrationStep } from "@/app/actions/orchestration";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { planOrchestrationMock } from "@/lib/ai/orchestrator-mock";
 import type { OrchestrationCapability } from "@/lib/ai/orchestrator";
+import { teacherStudioOrchestration } from "@/i18n/messages/teacher-studio-orchestration";
+import { getI18n } from "@/i18n/server";
 
 export type OrchestrationPanelProps = {
   lessonId: string;
@@ -16,26 +18,8 @@ export type OrchestrationPanelProps = {
 
 type StepState = "completed" | "awaiting_approval" | "ready" | "blocked";
 
-const STEP_LABELS: Record<OrchestrationCapability, string> = {
-  lesson_context: "Private lesson context",
-  assessment: "Challenges",
-  learning_analysis: "Learning analysis",
-  intervention_plan: "Intervention plan",
-};
+/** Step names, blurbs and state labels live in the teacher-studio-orchestration catalogue. */
 
-const STEP_BLURB: Record<OrchestrationCapability, string> = {
-  lesson_context: "Generate a private draft context for this lesson.",
-  assessment: "Generate draft questions grounded in the approved objectives.",
-  learning_analysis: "Interpret evidence for an assigned classroom.",
-  intervention_plan: "Draft practice and a follow-up check for one objective.",
-};
-
-const STATE_LABEL: Record<StepState, string> = {
-  completed: "Completed",
-  awaiting_approval: "Awaiting approval",
-  ready: "Ready",
-  blocked: "Blocked",
-};
 
 const STATE_CLASS: Record<StepState, string> = {
   completed: "bg-lime-50 text-forest-800",
@@ -57,7 +41,7 @@ const DISPLAY_ORDER: OrchestrationCapability[] = [
  * server action; every button submits exactly one step. Approval, publishing and
  * assignment still happen only in the existing panels below.
  */
-export function OrchestrationPanel({
+export async function OrchestrationPanel({
   lessonId,
   teacherId,
   contextStatus,
@@ -67,6 +51,8 @@ export function OrchestrationPanel({
   analysisClassroomIds,
   interventions,
 }: OrchestrationPanelProps) {
+  const { m, fmt } = await getI18n(teacherStudioOrchestration);
+  const n = m.notes;
   const plan = planOrchestrationMock({
     lessonId,
     teacherId,
@@ -81,28 +67,28 @@ export function OrchestrationPanel({
   const stateFor = (capability: OrchestrationCapability): { state: StepState; note: string } => {
     switch (capability) {
       case "lesson_context":
-        if (contextStatus === "approved") return { state: "completed", note: "Approved by the teacher." };
-        if (contextStatus === "draft") return { state: "awaiting_approval", note: "Review and approve it in the Private lesson context panel above." };
-        return { state: "ready", note: "Creates a draft; nothing is visible to students." };
+        if (contextStatus === "approved") return { state: "completed", note: n.contextApproved };
+        if (contextStatus === "draft") return { state: "awaiting_approval", note: n.contextDraft };
+        return { state: "ready", note: n.contextReady };
       case "assessment":
-        if (assessmentStatus === "draft") return { state: "awaiting_approval", note: "Review questions and approve in the Challenges panel above." };
-        if (hasApprovedAssessment) return { state: "completed", note: "Approved; publishing remains manual." };
-        if (approvedObjectives.length === 0) return { state: "blocked", note: "Approve at least one learning objective first." };
-        if (!hasApprovedContext) return { state: "blocked", note: "Approve the lesson context first." };
-        return { state: "ready", note: "Creates a draft challenge set; nothing is published." };
+        if (assessmentStatus === "draft") return { state: "awaiting_approval", note: n.assessmentDraft };
+        if (hasApprovedAssessment) return { state: "completed", note: n.assessmentApproved };
+        if (approvedObjectives.length === 0) return { state: "blocked", note: n.needObjective };
+        if (!hasApprovedContext) return { state: "blocked", note: n.needContext };
+        return { state: "ready", note: n.assessmentReady };
       case "learning_analysis":
-        if (analysisClassroomIds.length > 0) return { state: "completed", note: "An analysis exists for an assigned classroom." };
-        if (!hasApprovedAssessment) return { state: "blocked", note: "Approve the challenge set first." };
-        if (classrooms.length === 0) return { state: "blocked", note: "Assign this lesson to a classroom first." };
-        return { state: "ready", note: "Runs for the selected classroom only." };
+        if (analysisClassroomIds.length > 0) return { state: "completed", note: n.analysisDone };
+        if (!hasApprovedAssessment) return { state: "blocked", note: n.needAssessment };
+        if (classrooms.length === 0) return { state: "blocked", note: n.needClassroom };
+        return { state: "ready", note: n.analysisReady };
       case "intervention_plan": {
         const existing = interventions.find((row) => row.status === "draft");
-        if (existing) return { state: "awaiting_approval", note: "Review and approve the intervention draft above." };
-        if (interventions.length > 0) return { state: "completed", note: "An intervention plan already exists." };
-        if (analysisClassroomIds.length === 0) return { state: "blocked", note: "Run the learning analysis first." };
-        if (classrooms.length === 0) return { state: "blocked", note: "Assign this lesson to a classroom first." };
-        if (approvedObjectives.length === 0) return { state: "blocked", note: "Approve an objective first." };
-        return { state: "ready", note: "Creates a draft plan; assignment remains manual." };
+        if (existing) return { state: "awaiting_approval", note: n.interventionDraft };
+        if (interventions.length > 0) return { state: "completed", note: n.interventionDone };
+        if (analysisClassroomIds.length === 0) return { state: "blocked", note: n.needAnalysis };
+        if (classrooms.length === 0) return { state: "blocked", note: n.needClassroom };
+        if (approvedObjectives.length === 0) return { state: "blocked", note: n.needApprovedObjective };
+        return { state: "ready", note: n.interventionReady };
       }
     }
   };
@@ -113,11 +99,11 @@ export function OrchestrationPanel({
     <div className="rounded-xl border border-line bg-mint-50/40 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-forest-800">Guided workflow</p>
-          <p className="mt-0.5 text-xs text-ink-muted">One step per request. Every draft waits for your approval.</p>
+          <p className="text-xs font-semibold text-forest-800">{m.title}</p>
+          <p className="mt-0.5 text-xs text-ink-muted">{m.intro}</p>
         </div>
         <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-forest-800">
-          {completedCount}/{DISPLAY_ORDER.length} done
+          {fmt.fill(m.progress, { done: fmt.number(completedCount), total: fmt.number(DISPLAY_ORDER.length) })}
         </span>
       </div>
 
@@ -131,13 +117,13 @@ export function OrchestrationPanel({
             <li className="rounded-lg border border-line bg-surface p-3" key={capability}>
               <div className="flex items-start justify-between gap-2">
                 <p className="text-xs font-semibold text-forest-800">
-                  <span className="text-ink-muted">{index + 1}.</span> {STEP_LABELS[capability]}
+                  <span className="text-ink-muted">{fmt.number(index + 1)}.</span> {m.steps[capability]}
                 </p>
                 <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${STATE_CLASS[state]}`}>
-                  {STATE_LABEL[state]}
+                  {m.states[state]}
                 </span>
               </div>
-              <p className="mt-1 text-xs leading-5 text-ink-muted">{STEP_BLURB[capability]}</p>
+              <p className="mt-1 text-xs leading-5 text-ink-muted">{m.blurbs[capability]}</p>
               <p className="mt-1 text-xs leading-5 text-ink-soft">{note}</p>
 
               {state === "ready" && step && (
@@ -148,7 +134,7 @@ export function OrchestrationPanel({
                   {capability === "intervention_plan" && <input name="includeIntervention" type="hidden" value="true" />}
                   {needsClassroom && (
                     <label className="min-w-[9rem] flex-1 text-xs font-semibold text-ink-muted">
-                      Classroom
+                      {m.classroom}
                       <select className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-surface px-2 text-xs" name="classroomId" required>
                         {classrooms.map((classroom) => <option key={classroom.id} value={classroom.id}>{classroom.name}</option>)}
                       </select>
@@ -156,7 +142,7 @@ export function OrchestrationPanel({
                   )}
                   {needsObjective && (
                     <label className="min-w-[9rem] flex-1 text-xs font-semibold text-ink-muted">
-                      Objective
+                      {m.objective}
                       <select className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-surface px-2 text-xs" name="objectiveId" required>
                         {approvedObjectives.map((objective) => <option key={objective.id} value={objective.id}>{objective.statement}</option>)}
                       </select>
@@ -164,9 +150,9 @@ export function OrchestrationPanel({
                   )}
                   <PendingSubmitButton
                     className="press min-h-11 rounded-full bg-plant-600 px-4 text-xs font-semibold text-white hover:bg-plant-700 disabled:opacity-70"
-                    pendingLabel="Running step…"
+                    pendingLabel={m.running}
                   >
-                    Run step
+                    {m.run}
                   </PendingSubmitButton>
                 </form>
               )}

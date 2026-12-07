@@ -41,6 +41,11 @@ export const THRESHOLDS = {
   /** A strength needs a stronger record than a weakness, because praise is a claim too. */
   minAttemptsForStrength: 4,
   strengthAccuracy: 0.8,
+  /**
+   * A gap is strictly below this share correct (owner decision, 2026-12-05): exactly 60% is
+   * "developing", as on the mastery map (classroom_mastery, migration 061) and the school view
+   * (school_axis, migration 067).
+   */
   gapAccuracy: 0.6,
 } as const;
 
@@ -124,7 +129,7 @@ export function objectiveStatus(
   if (attempts < THRESHOLDS.minAttemptsForHypothesis) return "needs-more-evidence";
   if (accuracy === null) return "not-assessed";
   if (attempts >= THRESHOLDS.minAttemptsForStrength && accuracy >= THRESHOLDS.strengthAccuracy) return "strength";
-  if (accuracy <= THRESHOLDS.gapAccuracy) return "gap";
+  if (accuracy < THRESHOLDS.gapAccuracy) return "gap";
   return "on-track";
 }
 
@@ -294,7 +299,7 @@ export function buildAnalysisFacts(input: {
 
   const insufficientReasons: string[] = [];
   if (totalAnswers === 0) {
-    insufficientReasons.push("No student has submitted this challenge yet, so there is nothing to analyse.");
+    insufficientReasons.push("No student has submitted this challenge yet, so there is nothing to analyse."); // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   } else {
     if (studentsWithAnswers < THRESHOLDS.minStudentsForClassJudgement) {
       insufficientReasons.push(

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { teacherLearningImprovement } from "@/i18n/messages/teacher-learning-improvement";
+import { getMessages } from "@/i18n/server";
 import { requireActionRole } from "@/lib/auth/action-role";
 import {
   refreshStudentLearningRecommendations,
@@ -72,6 +74,7 @@ export async function refreshLearningRecommendations(
   classroomId?: string | null,
 ): Promise<RefreshRecommendationsResult> {
   const { supabase, user } = await requireActionRole("student");
+  const m = await getMessages(teacherLearningImprovement);
   try {
     const recommendations = await refreshStudentLearningRecommendations({
       supabase,
@@ -81,7 +84,7 @@ export async function refreshLearningRecommendations(
     return { ok: true, recommendations };
   } catch (error) {
     logRecommendationRefreshDiagnostic(error);
-    return { ok: false, error: "Recommendations could not be refreshed." };
+    return { ok: false, error: m.refreshFailed };
   }
 }
 
@@ -91,11 +94,12 @@ export async function refreshLearningRecommendations(
  */
 export async function refreshStudentRecommendations(): Promise<void> {
   const { supabase, user } = await requireActionRole("student");
+  const m = await getMessages(teacherLearningImprovement);
   try {
     await refreshStudentLearningRecommendations({ supabase, user });
   } catch (error) {
     logRecommendationRefreshDiagnostic(error);
-    redirect("/student?recommendationError=" + encodeURIComponent("Practice suggestions could not be refreshed."));
+    redirect("/student?recommendationError=" + encodeURIComponent(m.suggestionsRefreshFailed));
   }
   revalidatePath("/student");
   redirect("/student");
@@ -107,10 +111,11 @@ export async function refreshStudentRecommendations(): Promise<void> {
  * publication and the assignment are re-derived from the authenticated session.
  */
 export async function startLearningRecommendation(formData: FormData): Promise<never> {
+  const m = await getMessages(teacherLearningImprovement);
   const parsed = z.object({ recommendationId: z.string().uuid() }).safeParse({
     recommendationId: formData.get("recommendationId"),
   });
-  if (!parsed.success) recommendationError("That practice suggestion could not be found.");
+  if (!parsed.success) recommendationError(m.notFound);
 
   const { supabase } = await requireActionRole("student");
   const { data: recommendation } = await supabase
@@ -118,13 +123,13 @@ export async function startLearningRecommendation(formData: FormData): Promise<n
     .select("id, status, classroom_id, lesson_id, assessment_id")
     .eq("id", parsed.data.recommendationId)
     .maybeSingle();
-  if (!recommendation) recommendationError("That practice suggestion could not be found.");
+  if (!recommendation) recommendationError(m.notFound);
   if (recommendation.status === "completed") {
     revalidatePath("/student");
     redirect("/student");
   }
   if (recommendation.status === "dismissed" || recommendation.status === "superseded") {
-    recommendationError("That practice suggestion is no longer available.");
+    recommendationError(m.noLongerAvailable);
   }
 
   const { data: assignment } = await supabase
@@ -133,7 +138,7 @@ export async function startLearningRecommendation(formData: FormData): Promise<n
     .eq("lesson_id", recommendation.lesson_id)
     .eq("classroom_id", recommendation.classroom_id)
     .maybeSingle();
-  if (!assignment) recommendationError("That practice is not available in your lessons right now.");
+  if (!assignment) recommendationError(m.notInLessons);
 
   if (recommendation.assessment_id) {
     const { data: assessment } = await supabase
@@ -142,7 +147,7 @@ export async function startLearningRecommendation(formData: FormData): Promise<n
       .eq("id", recommendation.assessment_id)
       .maybeSingle();
     if (!assessment || assessment.status !== "published") {
-      recommendationError("That practice is not available right now.");
+      recommendationError(m.notAvailable);
     }
   }
 
@@ -152,7 +157,7 @@ export async function startLearningRecommendation(formData: FormData): Promise<n
       p_event: "shown",
       p_metadata: {},
     });
-    if (error) recommendationError("That practice could not be opened.");
+    if (error) recommendationError(m.couldNotOpen);
   }
   if (recommendation.status === "active" || recommendation.status === "shown") {
     const { error } = await supabase.rpc("record_learning_recommendation_event", {
@@ -160,7 +165,7 @@ export async function startLearningRecommendation(formData: FormData): Promise<n
       p_event: "started",
       p_metadata: {},
     });
-    if (error) recommendationError("That practice could not be started.");
+    if (error) recommendationError(m.couldNotStart);
   }
 
   revalidatePath("/student");

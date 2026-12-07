@@ -7,6 +7,7 @@ import {
 } from "./analysis";
 import type { AnalysisFacts } from "@/lib/learning/analysis";
 import type { EducationContext } from "@/lib/education/context";
+import type { Locale } from "./language";
 import { AiAnalysisError } from "./types";
 
 /** A chat transport: takes a system and user message, returns the model's text. */
@@ -33,12 +34,12 @@ export function createLiveLearningAnalyst(options: {
     label: options.label,
     isMock: false,
 
-    async analyse(facts: AnalysisFacts, context?: EducationContext | null): Promise<LearningAnalysisRun> {
+    async analyse(facts: AnalysisFacts, context?: EducationContext | null, locale?: Locale): Promise<LearningAnalysisRun> {
       const started = Date.now();
       const objectiveIds = facts.objectives.map((objective) => objective.objectiveId).filter(Boolean) as string[];
 
       const ask = (repairReason?: string) =>
-        options.chat(analysisSystemPrompt(context), analysisUserPrompt(facts, objectiveIds, repairReason));
+        options.chat(analysisSystemPrompt(context, locale), analysisUserPrompt(facts, objectiveIds, repairReason));
 
       const first = parseObservations(await ask(), facts);
       if (first.ok) {

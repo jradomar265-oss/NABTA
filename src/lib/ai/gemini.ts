@@ -5,7 +5,8 @@ import {
   type ChallengeRun,
 } from "./challenge";
 import { parseAnalysis } from "./schema";
-import { ANALYSIS_SYSTEM_PROMPT, challengeSystemPrompt, analysisUserPrompt, challengeUserPrompt } from "./prompts";
+import { offObjective } from "./objective-fit";
+import { lessonAnalysisSystemPrompt, challengeSystemPrompt, analysisUserPrompt, challengeUserPrompt } from "./prompts";
 import { AiAnalysisError, type AnalyzerRun, type LessonAnalysisInput, type LessonAnalyzer } from "./types";
 
 /**
@@ -197,7 +198,7 @@ export function createGeminiAnalyzer(config: GeminiConfig): LessonAnalyzer {
     async analyze(input: LessonAnalysisInput): Promise<AnalyzerRun> {
       const started = Date.now();
       const ask = (repairReason?: string) =>
-        callGemini(config, ANALYSIS_SYSTEM_PROMPT, analysisUserPrompt(input, repairReason));
+        callGemini(config, lessonAnalysisSystemPrompt(input.locale), analysisUserPrompt(input, repairReason));
 
       const first = parseAnalysis(await ask());
       if (first.ok) {
@@ -230,14 +231,21 @@ export function createGeminiChallengeGenerator(config: GeminiConfig): ChallengeG
       const started = Date.now();
       const allowed = input.objectives.map((objective) => objective.id);
       const ask = (repairReason?: string) =>
-        callGemini(config, challengeSystemPrompt(input.context), challengeUserPrompt(input, repairReason));
+        callGemini(config, challengeSystemPrompt(input.context, input.locale), challengeUserPrompt(input, repairReason));
 
-      const first = parseChallenge(await ask(), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix });
+      // A question that practises another operation than its objective counts as a failed answer.
+      const fitted = (parsed: ReturnType<typeof parseChallenge>): ReturnType<typeof parseChallenge> => {
+        if (!parsed.ok) return parsed;
+        const off = parsed.value.questions.map((question) => offObjective(question, input.objectives)).filter(Boolean);
+        return off.length ? { ok: false, reason: off.join("; ") } : parsed;
+      };
+
+      const first = fitted(parseChallenge(await ask(), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix }));
       if (first.ok) {
         return { challenge: first.value, provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: false };
       }
 
-      const second = parseChallenge(await ask(first.reason), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix });
+      const second = fitted(parseChallenge(await ask(first.reason), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix }));
       if (second.ok) {
         return { challenge: second.value, provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: true };
       }

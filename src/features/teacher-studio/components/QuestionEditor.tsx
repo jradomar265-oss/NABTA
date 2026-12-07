@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 
 import { updateQuestion } from "@/app/actions/assessments";
+import { useI18n } from "@/i18n/client";
+import { teacherStudioChallenges } from "@/i18n/messages/teacher-studio-challenges";
 
 /**
  * Question editor.
@@ -27,6 +29,8 @@ export function QuestionEditor({
   correctIndex: number;
   explanation: string;
 }) {
+  const { m: messages, fmt } = useI18n(teacherStudioChallenges);
+  const m = messages.editor;
   const [optionText, setOptionText] = useState(options.join("\n"));
   const [selected, setSelected] = useState(correctIndex);
 
@@ -57,7 +61,7 @@ export function QuestionEditor({
       <input name="questionId" type="hidden" value={questionId} />
 
       <label className="block text-xs font-semibold text-ink-soft">
-        Question
+        {m.question}
         <textarea
           className="mt-1 min-h-14 w-full rounded-lg border border-line px-2 py-1.5 text-sm font-normal"
           defaultValue={prompt}
@@ -69,7 +73,7 @@ export function QuestionEditor({
 
       <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
         <label className="block text-xs font-semibold text-ink-soft">
-          Options <span className="font-normal text-ink-soft">(one per line)</span>
+          {m.options} <span className="font-normal text-ink-soft">{m.optionsHint}</span>
           <textarea
             className="mt-1 min-h-24 w-full rounded-lg border border-line px-2 py-1.5 font-mono text-sm font-normal"
             name="options"
@@ -81,19 +85,19 @@ export function QuestionEditor({
 
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-ink-soft">
-            Format
+            {m.format}
             <select
               className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm font-normal"
               defaultValue={kind}
               name="kind"
             >
-              <option value="multiple_choice">Multiple choice</option>
-              <option value="true_false">True / false</option>
+              <option value="multiple_choice">{messages.kind.multipleChoice}</option>
+              <option value="true_false">{messages.kind.trueFalse}</option>
             </select>
           </label>
 
           <label className="block text-xs font-semibold text-ink-soft">
-            Correct answer
+            {m.correctAnswer}
             <select
               className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm font-normal"
               disabled={lines.length === 0}
@@ -102,10 +106,10 @@ export function QuestionEditor({
               value={String(safeIndex)}
             >
               {lines.length === 0
-                ? <option value="0">Add an option first</option>
+                ? <option value="0">{m.addOptionFirst}</option>
                 : lines.map((line, index) => (
                   <option key={`${index}-${line}`} value={index}>
-                    {index + 1}. {line.slice(0, 28)}
+                    {fmt.fill(m.optionItem, { n: fmt.number(index + 1), text: line.slice(0, 28) })}
                   </option>
                 ))}
             </select>
@@ -115,23 +119,22 @@ export function QuestionEditor({
 
       {listChanged && (
         <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft">
-          You changed the options. The saved answer key refers to a position, so check the
-          correct answer above before saving.
+          {m.listChanged}
         </p>
       )}
       {duplicates.length > 0 && (
         <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft" role="alert">
-          Duplicate option{duplicates.length === 1 ? "" : "s"}: {duplicates.join(", ")}. Options must be distinct.
+          {fmt.plural(m.duplicates, duplicates.length, { list: duplicates.join(m.listSeparator) })}
         </p>
       )}
       {tooFewOptions && (
         <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs leading-5 text-ink-soft" role="alert">
-          A question needs at least two options.
+          {m.tooFew}
         </p>
       )}
 
       <label className="block text-xs font-semibold text-ink-soft">
-        Explanation <span className="font-normal text-ink-soft">(shown to the student only after they answer)</span>
+        {m.explanation} <span className="font-normal text-ink-soft">{m.explanationHint}</span>
         <textarea
           className="mt-1 min-h-12 w-full rounded-lg border border-line px-2 py-1.5 text-sm font-normal"
           defaultValue={explanation}
@@ -146,7 +149,7 @@ export function QuestionEditor({
         disabled={blocked}
         type="submit"
       >
-        Save question
+        {m.save}
       </button>
     </form>
   );

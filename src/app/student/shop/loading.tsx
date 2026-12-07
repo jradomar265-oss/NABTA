@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui";
 
 import { getEconomyCopy } from "@/features/economy/economy-copy";
+import { getLocale } from "@/i18n/server";
 
-export default function ShopLoading() {
-  const copy = getEconomyCopy("en");
+export default async function ShopLoading() {
+  const copy = getEconomyCopy(await getLocale());
 
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-5" role="status">

@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
 import { Alert, EmptyState } from "@/components/ui";
+import { PlanOverageNotice } from "@/features/schools/plan-overage";
+import { schoolOverview } from "@/i18n/messages/school-overview";
+import { getMessages } from "@/i18n/server";
 import type { SchoolContext } from "@/lib/schools/context";
 
 /** Shared header and messages for every school portal page. Navigation lives in the portal shell. */
@@ -30,19 +33,21 @@ export function SchoolFrame({
       </header>
       {error ? <Alert tone="error">{error}</Alert> : null}
       {notice ? <Alert tone="success">{notice}</Alert> : null}
+      {context.canManage ? <PlanOverageNotice schoolId={context.school.id} /> : null}
       {children}
     </div>
   );
 }
 
-export function NoSchool({ managersOnly = false }: { managersOnly?: boolean }) {
+export async function NoSchool({ managersOnly = false }: { managersOnly?: boolean }) {
+  const t = (await getMessages(schoolOverview)).frame;
   if (managersOnly) {
-    return <EmptyState description="Ask a school owner or admin if you need something from here." icon="lock" title="This page is for school owners and admins" />;
+    return <EmptyState description={t.managersOnlyBody} icon="lock" title={t.managersOnlyTitle} />;
   }
   return (
     <EmptyState
-      description="You are not an active member of a school. Your own classes are unaffected."
-      title="No school workspace"
+      description={t.noSchoolBody}
+      title={t.noSchoolTitle}
     />
   );
 }

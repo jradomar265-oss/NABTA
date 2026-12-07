@@ -4,8 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { getI18n } from "@/i18n/server";
+import { aiActions } from "@/i18n/messages/ai-actions";
 import { requireActionRole } from "@/lib/auth/action-role";
-import { AiAnalysisError, resolveCompanion } from "@/lib/ai";
+import { resolveCompanion } from "@/lib/ai";
+import { aiErrorMessage } from "@/lib/ai/error-text";
+import { contentLanguage } from "@/lib/ai/language";
 import { contextFromClassroom } from "@/lib/education/context";
 import { resolveLessonReference, questionWithReferencedLesson, type ReferenceLesson } from "@/lib/learning/lesson-reference";
 
@@ -24,14 +28,15 @@ function back(assignmentId: string, key: "error" | "askError", message: string):
  * what was discussed. Nothing here writes XP or completion.
  */
 export async function askCompanion(formData: FormData) {
+  const { m, fmt, locale } = await getI18n(aiActions);
   const parsed = z.object({
     assignmentId: z.string().uuid(),
-    question: z.string().trim().min(3, "Ask a slightly longer question.").max(MAX_QUESTION),
+    question: z.string().trim().min(3, m.companion.questionLength).max(MAX_QUESTION),
   }).safeParse({ assignmentId: formData.get("assignmentId"), question: formData.get("question") });
 
   const rawAssignmentId = typeof formData.get("assignmentId") === "string" ? String(formData.get("assignmentId")) : "unknown";
   if (!parsed.success) {
-    back(rawAssignmentId, "askError", "Ask a question between 3 and 600 characters.");
+    back(rawAssignmentId, "askError", m.companion.questionLength);
   }
 
   const returnToBuddy = formData.get("returnTo") === "buddy";
@@ -54,7 +59,7 @@ export async function askCompanion(formData: FormData) {
     .eq("student_id", user.id)
     .gt("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if ((askedToday ?? 0) >= MAX_QUESTIONS_PER_DAY) {
-    fail("askError", `You have asked ${MAX_QUESTIONS_PER_DAY} questions today. Try again tomorrow, or ask your teacher.`);
+    fail("askError", fmt.plural(m.companion.dailyLimit, MAX_QUESTIONS_PER_DAY));
   }
 
   // RLS already scopes this to the student's own assignments.
@@ -64,7 +69,7 @@ export async function askCompanion(formData: FormData) {
     .eq("id", parsed.data.assignmentId)
     .maybeSingle();
   if (!assignment) {
-    fail("askError", "That lesson could not be found.");
+    fail("askError", m.companion.lessonNotFound);
     return;
   }
 
@@ -83,6 +88,8 @@ export async function askCompanion(formData: FormData) {
     curriculum: string | null;
   } | null;
   let targetQuestion = parsed.data.question;
+  // The student's own words, without an @lesson reference, decide the answer's language.
+  let askedText = parsed.data.question;
 
   if (parsed.data.question.includes("@")) {
     // Only the signed-in student's RLS-visible assignments are candidates. A title
@@ -112,10 +119,10 @@ export async function askCompanion(formData: FormData) {
     const resolved = resolveLessonReference(parsed.data.question, references);
 
     if (resolved.status === "ambiguous") {
-      fail("askError", "More than one lesson has that name. Please include more of the title.");
+      fail("askError", m.companion.ambiguous);
     }
     if (resolved.status === "not_found") {
-      fail("askError", "I could not find that lesson in your classes. Check the title and try again.");
+      fail("askError", m.companion.referenceNotFound);
     }
     if (resolved.status === "resolved") {
       const target = rows.find((row) => row.id === resolved.lesson.assignmentId);
@@ -124,7 +131,7 @@ export async function askCompanion(formData: FormData) {
         ? (Array.isArray(target.classrooms) ? target.classrooms[0] : target.classrooms)
         : null;
       if (!target || !targetLessonRow) {
-        fail("askError", "That lesson is not available right now.");
+        fail("askError", m.companion.unavailable);
         return;
       }
       targetAssignmentId = target.id;
@@ -132,11 +139,12 @@ export async function askCompanion(formData: FormData) {
       targetLesson = targetLessonRow;
       targetClassroom = targetClassroomRow;
       const cleanedQuestion = resolved.question.trim();
+      askedText = cleanedQuestion;
       targetQuestion = questionWithReferencedLesson(cleanedQuestion, resolved.referencedTitle);
     }
   }
 
-  const lessonTitle = (targetLesson?.title as string | undefined) ?? "This lesson";
+  const lessonTitle = (targetLesson?.title as string | undefined) ?? m.companion.thisLesson;
   const lessonContent = (targetLesson?.content as string | undefined) ?? "";
   const page = `/student/quest/${targetAssignmentId}#ask`;
 
@@ -169,7 +177,7 @@ export async function askCompanion(formData: FormData) {
       .eq("id", planStep)
       .maybeSingle();
     const objective = stepRow ? (Array.isArray(stepRow.lesson_objectives) ? stepRow.lesson_objectives[0] : stepRow.lesson_objectives) as { statement: string; lesson_id: string } | null : null;
-    if (!stepRow || !objective) return fail("askError", "That plan step could not be found.");
+    if (!stepRow || !objective) return fail("askError", m.companion.stepNotFound);
     if (objective.lesson_id === targetLessonId) focus = { objective: objective.statement, mistake: stepRow.misconception };
   }
 
@@ -187,12 +195,15 @@ export async function askCompanion(formData: FormData) {
         recentTurns,
         context,
         focus,
+        // The buddy answers in the language the student asked in; a question with no letters
+        // (only numbers or symbols) gets the lesson's own language. Lesson quotes stay verbatim.
+        locale: /[A-Za-zء-ي]/.test(askedText) ? contentLanguage(askedText) : contentLanguage(lessonTitle, lessonContent),
       }),
     };
   } catch (error) {
     outcome = {
       ok: false,
-      message: error instanceof AiAnalysisError ? error.message : "The companion could not answer just now. Please try again.",
+      message: aiErrorMessage(error, locale, m.companion.failed),
     };
   }
 
@@ -213,7 +224,7 @@ export async function askCompanion(formData: FormData) {
     context_missing: outcome.run.contextMissing,
   });
 
-  if (insertError) fail("askError", "Your question was answered but could not be saved, so nothing was stored.");
+  if (insertError) fail("askError", m.companion.notSaved);
 
   revalidatePath(page);
   revalidatePath("/student/buddy");

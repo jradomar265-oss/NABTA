@@ -29,9 +29,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
   dashboard: <><rect x="3.5" y="3.5" width="7" height="9" rx="2" /><rect x="13.5" y="3.5" width="7" height="5" rx="2" /><rect x="13.5" y="11.5" width="7" height="9" rx="2" /><rect x="3.5" y="15.5" width="7" height="5" rx="2" /></>,
 };
 
+/** Icons that point along the reading direction; the shared `[data-dir]` rule mirrors them in RTL. */
+const DIRECTIONAL = new Set<IconName>(["chevron-right", "chevron-left", "send", "log-out"]);
+
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, "name">) {
   return (
-    <svg aria-hidden="true" fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} viewBox="0 0 24 24" width={size} {...rest}>
+    <svg aria-hidden="true" data-dir={DIRECTIONAL.has(name) ? "" : undefined} fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} viewBox="0 0 24 24" width={size} {...rest}>
       {PATHS[name]}
     </svg>
   );

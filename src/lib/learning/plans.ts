@@ -1,16 +1,28 @@
-﻿import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Practice banks and student plans (individual plans, phase B). Reads go through RLS. */
 
 export type BankStatus = "draft" | "approved";
 export type StepStatus = "active" | "queued" | "mastered" | "needs_teacher";
 
-export const STEP_LABEL: Record<StepStatus, string> = {
-  active: "Working on it",
-  queued: "Next",
-  mastered: "Mastered",
-  needs_teacher: "Needs your help",
+/** Teacher-facing step labels per interface language ("en" | "ar", same values as Locale in src/i18n/config.ts). */
+export const STEP_LABELS: Record<"en" | "ar", Record<StepStatus, string>> = {
+  en: {
+    active: "Working on it", // i18n-ignore (English half of a bilingual table)
+    queued: "Next",
+    mastered: "Mastered",
+    needs_teacher: "Needs your help", // i18n-ignore (English half of a bilingual table)
+  },
+  ar: {
+    active: "يعمل عليه",
+    queued: "التالي",
+    mastered: "أتقنه",
+    needs_teacher: "يحتاج مساعدتك",
+  },
 };
+
+/** English labels, kept for existing callers; prefer STEP_LABELS[locale]. */
+export const STEP_LABEL: Record<StepStatus, string> = STEP_LABELS.en;
 
 export type BankQuestionRow = {
   id: string;

@@ -22,6 +22,9 @@ import { resolveLearningAnalyst } from "@/lib/ai";
 import type { LearningObservations } from "@/lib/ai";
 import { buildAnalysisFacts, type AnalysisFacts, type AnswerRow, type QuestionRow } from "@/lib/learning/analysis";
 import type { AssessmentKind } from "@/lib/learning/compare";
+import { localizeEvidence } from "@/features/teacher-analytics/evidence-text";
+import { getI18n } from "@/i18n/server";
+import { teacherClassroom } from "@/i18n/messages/teacher-classroom";
 
 type Params = Promise<{ classroomId: string }>;
 type SearchParams = Promise<{ error?: string; notice?: string }>;
@@ -38,6 +41,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
   await requireRole("teacher");
   const { classroomId } = await params;
   const query = await searchParams;
+  const { m, fmt, locale } = await getI18n(teacherClassroom);
   const supabase = await createSupabaseServerClient();
   if (!supabase) notFound();
 
@@ -144,7 +148,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
   const nameByStudentId = classroomNames.ok ? classroomNames.byStudentId : new Map<string, string>();
   const students = ((memberRows ?? []) as { student_id: string }[]).map((row) => ({
     id: row.student_id,
-    displayName: nameByStudentId.get(row.student_id) ?? "Student",
+    displayName: nameByStudentId.get(row.student_id) ?? m.student,
   }));
 
   const facts: AnalysisFacts = buildAnalysisFacts({
@@ -167,15 +171,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
     | { id: string; provider: string; model: string; observations: StoredObservation; insufficient_evidence: boolean; created_at: string }
     | undefined;
 
-  const analysedAt = latest
-    ? new Date(latest.created_at).toLocaleString(undefined, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : null;
+  const analysedAt = latest ? fmt.dateTime(latest.created_at) : null;
 
   const { setup } = resolveLearningAnalyst();
 
@@ -214,7 +210,7 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       submittedAt: "",
     })),
   );
-  const objectivesNeedingEvidence = facts.objectives.filter((objective) => objective.attempts < 3).length;
+  const objectivesNeedingEvidence = facts.objectives.filter((objective) => objective.attempts < 3).length; // i18n-ignore (a comparison, not text)
 
   // Per-lesson state for the assigned-lesson cards. Challenge state is taken from the
   // stored assessment, never inferred from what was generated.
@@ -245,9 +241,10 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       />
 
       {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
-      {query.notice === "analysis-saved" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Analysis saved. The numbers below were computed from stored answers; the observations are interpretations.</p>}
-      {query.notice === "challenges-generated" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Adapted challenge draft generated. The approved difficulty mix was applied to the next draft only; review and approve it from the teacher studio.</p>}
-      {query.notice === "Classroom shop setting saved." && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">Classroom shop setting saved.</p>}
+      {query.notice === "analysis-saved" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{m.notices.analysisSaved}</p>}
+      {query.notice === "challenges-generated" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{m.notices.challengesGenerated}</p>}
+      {/* The economy action sends this exact English sentence as the notice value. */}
+      {query.notice === "Classroom shop setting saved." /* i18n-ignore */ && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{m.notices.shopSaved}</p>}
 
       <div className="scroll-mt-32" id="overview">
       <ClassroomSnapshot
@@ -260,12 +257,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       />
       </div>
 
-      <nav aria-label="Classroom sections" className="sticky top-16 z-20 mt-4 border-b border-line bg-canvas lg:top-0">
+      <nav aria-label={m.sections.label} className="sticky top-16 z-20 mt-4 border-b border-line bg-canvas lg:top-0">
         <ul className="flex overflow-x-auto">
           {[
-            { href: "#lessons", label: "Lessons" },
-            { href: "#evidence", label: "Understanding" },
-            ...(leads ? [{ href: "#analysis", label: "Analysis" }, { href: "#interventions", label: "Practice" }, { href: "#shop-settings", label: "Shop" }] : []),
+            { href: "#lessons", label: m.sections.lessons },
+            { href: "#evidence", label: m.sections.understanding },
+            ...(leads ? [{ href: "#analysis", label: m.sections.analysis }, { href: "#interventions", label: m.sections.practice }, { href: "#shop-settings", label: m.sections.shop }] : []),
           ].map((item) => (
             <li className="shrink-0" key={item.href}>
               <a className="inline-flex min-h-12 items-center px-3 text-sm text-ink-muted underline-offset-8 hover:text-ink hover:underline" href={item.href}>{item.label}</a>
@@ -276,12 +273,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="lessons">
-          <h2 className="text-lg font-semibold text-ink">Assigned lessons</h2>
+          <h2 className="text-lg font-semibold text-ink">{m.lessons.title}</h2>
           <AssignedLessons classroomId={classroomId} lessons={lessonCards} />
         </section>
 
         <section className="scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="evidence">
-          <h2 className="text-lg font-semibold text-ink">Understanding by objective</h2>
+          <h2 className="text-lg font-semibold text-ink">{m.evidence.title}</h2>
           <ObjectiveEvidence objectives={facts.objectives} />
         </section>
       </div>
@@ -292,56 +289,56 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       <section className="mt-4 scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="analysis">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-[62ch]">
-            <h2 className="text-lg font-semibold text-ink">Learning analysis</h2>
+            <h2 className="text-lg font-semibold text-ink">{m.analysis.title}</h2>
             <p className="mt-1 text-sm leading-6 text-ink-muted">
-              AI-assisted observations about this class&rsquo;s recorded answers. Check them against the numbers above. They never change grades, XP or assignments.
+              {m.analysis.intro}
             </p>
           </div>
           {hasAnalysis ? <form action={generateLearningAnalysis}>
             <input name="classroomId" type="hidden" value={classroom.id as string} />
-            <PendingSubmitButton className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700 disabled:opacity-70" pendingLabel="Analysing…">
-              {latest ? "Re-run analysis" : "Generate analysis"}
+            <PendingSubmitButton className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700 disabled:opacity-70" pendingLabel={m.analysis.analysing}>
+              {latest ? m.analysis.rerun : m.analysis.generate}
             </PendingSubmitButton>
-          </form> : <p className="max-w-64 text-sm text-ink-muted">Your school&rsquo;s plan does not include new analyses. They are part of Growth and Scale.</p>}
+          </form> : <p className="max-w-64 text-sm text-ink-muted">{m.analysis.notInPlan}</p>}
         </div>
         <p className="mt-3 text-sm text-ink-muted" id="interpretation">
-          {facts.totals.answers} answer{facts.totals.answers === 1 ? "" : "s"} on record{latest ? ", last run " + analysedAt : ", not run yet"}
+          {fmt.fill(latest ? m.analysis.lastRun : m.analysis.notRun, { answers: fmt.plural(m.analysis.answersOnRecord, facts.totals.answers), when: analysedAt ?? "" })}
         </p>
 
         {latest && (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="text-ink-muted">{latest.provider}{latest.model ? ` · ${latest.model}` : ""}</span>
+              <span className="text-ink-muted" dir="ltr">{latest.provider}{latest.model ? ` · ${latest.model}` : ""}</span>
               <span className="text-ink-muted">{analysedAt}</span>
-              {latest.insufficient_evidence && <span className="rounded-full bg-danger-50 px-3 py-1 text-danger-700">Insufficient evidence</span>}
+              {latest.insufficient_evidence && <span className="rounded-full bg-danger-50 px-3 py-1 text-danger-700">{m.analysis.insufficient}</span>}
             </div>
 
-            <p className="text-sm leading-6 text-ink">{latest.observations.summary}</p>
+            <p className="text-sm leading-6 text-ink" dir="auto">{latest.observations.summary}</p>
 
             <ul className="space-y-2">
               {latest.observations.observations.map((observation, index) => (
                 <li className="rounded-lg border border-line bg-surface px-3 py-2" key={`${observation.objectiveId ?? "none"}-${index}`}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${observation.kind === "strength" ? "bg-leaf-50 text-plant-700" : observation.kind === "gap" ? "bg-danger-50 text-danger-700" : "bg-mint-50 text-ink-muted"}`}>
-                      {observation.kind}
+                      {m.analysis.kind[observation.kind] ?? observation.kind}
                     </span>
-                    <span className="text-xs text-ink-muted">{observation.confidence} confidence</span>
+                    <span className="text-xs text-ink-muted">{m.analysis.confidence[observation.confidence] ?? observation.confidence}</span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-ink">{observation.statement}</p>
-                  <p className="mt-1 text-xs italic text-ink-muted">Evidence: {observation.evidence}</p>
+                  <p className="mt-1 text-sm font-semibold text-ink" dir="auto">{observation.statement}</p>
+                  <p className="mt-1 text-xs italic text-ink-muted">{fmt.fill(m.analysis.evidence, { text: observation.evidence })}</p>
                 </li>
               ))}
             </ul>
 
             {latest.observations.challengeItems.length > 0 && (
               <div className="rounded-lg border border-line bg-surface px-3 py-2">
-                <p className="text-xs font-semibold text-ink-muted">How the questions behaved</p>
+                <p className="text-xs font-semibold text-ink-muted">{m.analysis.questionsBehaved}</p>
                 <ul className="mt-1 space-y-2">
                   {latest.observations.challengeItems.map((item, index) => (
                     <li key={`${item.questionId}-${index}`}>
-                      <p className="text-sm font-semibold text-ink">{item.statement}</p>
-                      <p className="text-xs italic text-ink-muted">Evidence: {item.evidence}</p>
-                      <p className="text-xs text-ink-muted">{item.confidence} confidence</p>
+                      <p className="text-sm font-semibold text-ink" dir="auto">{item.statement}</p>
+                      <p className="text-xs italic text-ink-muted">{fmt.fill(m.analysis.evidence, { text: item.evidence })}</p>
+                      <p className="text-xs text-ink-muted">{m.analysis.confidence[item.confidence] ?? item.confidence}</p>
                     </li>
                   ))}
                 </ul>
@@ -350,16 +347,16 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
 
             {latest.observations.difficultyRecommendation && (
               <p className="rounded-lg bg-mint-50 px-3 py-2 text-sm text-leaf-700">
-                <span className="font-semibold">{latest.observations.difficultyRecommendation.direction}</span>{" "}
+                <span className="font-semibold">{m.analysis.direction[latest.observations.difficultyRecommendation.direction] ?? latest.observations.difficultyRecommendation.direction}</span>{" "}
                 — {latest.observations.difficultyRecommendation.reason}
               </p>
             )}
 
             {latest.observations.limitations.length > 0 && (
               <div className="rounded-lg bg-surface-muted px-4 py-3 text-xs leading-5 text-ink-soft">
-                <p className="font-semibold">What this analysis cannot tell you</p>
-                <ul className="mt-1 list-disc pl-4">
-                  {latest.observations.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
+                <p className="font-semibold">{m.analysis.cannotTell}</p>
+                <ul className="mt-1 list-disc ps-4">
+                  {latest.observations.limitations.map((limitation) => <li key={limitation}>{localizeEvidence(limitation, locale)}</li>)}
                 </ul>
               </div>
             )}
@@ -387,12 +384,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       />
       {/* INTERVENTIONS — teacher approval is mandatory before students see anything */}
       <section className="mt-4 scroll-mt-32 rounded-xl border border-line bg-surface p-5 sm:p-6" id="interventions">
-        <h2 className="text-lg font-semibold text-ink">Targeted practice</h2>
+        <h2 className="text-lg font-semibold text-ink">{m.practice.title}</h2>
         <p className="mt-1 max-w-[68ch] text-sm leading-6 text-ink-muted">
-          Practice for one objective, then a follow-up check. Students see nothing until you approve and assign it.
+          {m.practice.intro}
         </p>
 
-        {!hasPractice ? <p className="mt-4 text-sm text-ink-soft">Your school&rsquo;s plan does not include new practice. It is part of Growth and Scale.</p> : objectiveRows ? (
+        {!hasPractice ? <p className="mt-4 text-sm text-ink-soft">{m.practice.notInPlan}</p> : objectiveRows ? (
           <div className="mt-4 divide-y divide-line border-y border-line">
             {facts.objectives
               .filter((objective) => objective.objectiveId && (objective.status === "gap" || objective.status === "needs-more-evidence"))
@@ -404,20 +401,20 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
                     <input name="classroomId" type="hidden" value={classroom.id as string} />
                     <input name="lessonId" type="hidden" value={lessonId} />
                     <input name="objectiveId" type="hidden" value={objective.objectiveId as string} />
-                    <p className="min-w-0 basis-full text-sm leading-6 text-ink lg:flex-1 lg:basis-0">{objective.statement}</p>
-                    <label><span className="sr-only">Who gets this practice</span>
+                    <p className="min-w-0 basis-full text-sm leading-6 text-ink lg:flex-1 lg:basis-0" dir="auto">{objective.statement}</p>
+                    <label><span className="sr-only">{m.practice.who}</span>
                       <select className="min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm text-ink" defaultValue="" name="studentId">
-                        <option value="">Whole class</option>
+                        <option value="">{m.practice.wholeClass}</option>
                         {students.map((student) => <option key={student.id} value={student.id}>{student.displayName}</option>)}
                       </select>
                     </label>
-                    <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" name="scope" type="submit" value="class">Create class practice</button>
-                    <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" name="scope" type="submit" value="student">Create for student</button>
+                    <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" name="scope" type="submit" value="class">{m.practice.createClass}</button>
+                    <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" name="scope" type="submit" value="student">{m.practice.createStudent}</button>
                   </form>
                 );
               })}
             {facts.objectives.every((objective) => objective.status !== "gap" && objective.status !== "needs-more-evidence") && (
-              <p className="py-4 text-sm text-ink-muted">No objective is currently flagged for practice. Generate a learning analysis after more answers arrive.</p>
+              <p className="py-4 text-sm text-ink-muted">{m.practice.noneFlagged}</p>
             )}
           </div>
         ) : null}
@@ -427,33 +424,33 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
             {interventions.map((intervention) => (
               <li className="rounded-lg bg-canvas p-4" key={intervention.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-base font-semibold text-ink">{intervention.title}</p>
+                  <p className="text-base font-semibold text-ink" dir="auto">{intervention.title}</p>
                   <span className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${intervention.status === "assigned" ? "bg-leaf-50 text-plant-700" : intervention.status === "approved" ? "bg-turquoise-50 text-turquoise-700" : "bg-gold-100 text-ink"}`}>
-                    {intervention.status}
+                    {m.practice.status[intervention.status as keyof typeof m.practice.status] ?? intervention.status}
                   </span>
                 </div>
-                <p className="mt-1 max-w-[72ch] text-sm leading-6 text-ink-soft">{intervention.rationale}</p>
+                <p className="mt-1 max-w-[72ch] text-sm leading-6 text-ink-soft" dir="auto">{localizeEvidence(intervention.rationale, locale)}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {intervention.status === "draft" && (
                     <Link className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" href={`/teacher/interventions/${intervention.id}`}>
-                      {intervention.reviewed_at ? "Review and approve" : "Review questions"}
+                      {intervention.reviewed_at ? m.practice.reviewApprove : m.practice.reviewQuestions}
                     </Link>
                   )}
                   {intervention.status === "approved" && (
                     <form action={assignIntervention}>
                       <input name="interventionId" type="hidden" value={intervention.id} />
                       <input name="classroomId" type="hidden" value={classroomId} />
-                      <button className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700" type="submit">Assign to class</button>
+                      <button className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700" type="submit">{m.practice.assign}</button>
                     </form>
                   )}
-                  {intervention.status === "assigned" && <Link className="press inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline" href={`/teacher/interventions/${intervention.id}`}>View evidence / evaluate</Link>}
+                  {intervention.status === "assigned" && <Link className="press inline-flex min-h-11 items-center text-xs font-semibold text-plant-700 underline" href={`/teacher/interventions/${intervention.id}`}>{m.practice.viewEvidence}</Link>}
                 </div>
               </li>
             ))}
           </ul>
         )}
         <Link className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-plant-700 underline underline-offset-4" href={"/teacher/analytics?classroom=" + classroomId}>
-          See before and after in analytics
+          {m.practice.beforeAfter}
         </Link>
       </section>
 

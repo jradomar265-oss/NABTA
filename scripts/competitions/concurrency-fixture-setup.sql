@@ -23,27 +23,32 @@ on conflict (classroom_id, student_id) do update set joined_at=excluded.joined_a
 
 insert into public.lessons (id, teacher_id, title, content) values
  ('f7200000-0000-4000-8000-000000000001','7e000000-0000-4000-8000-000000000001','Concurrency Lesson 1','Fixture lesson one for concurrency verification.'),
- ('f7200000-0000-4000-8000-000000000002','7e000000-0000-4000-8000-000000000001','Concurrency Lesson 2','Fixture lesson two for concurrency verification.')
+ ('f7200000-0000-4000-8000-000000000002','7e000000-0000-4000-8000-000000000001','Concurrency Lesson 2','Fixture lesson two for concurrency verification.'),
+ ('f7200000-0000-4000-8000-000000000003','7e000000-0000-4000-8000-000000000001','Concurrency Lesson 3','Fixture lesson three: a challenge nobody has submitted yet (one submission per activity, migration 068).')
 on conflict (id) do update set content=excluded.content;
 
 insert into public.lesson_assignments (lesson_id, classroom_id) values
  ('f7200000-0000-4000-8000-000000000001','f7000000-0000-4000-8000-000000000001'),
- ('f7200000-0000-4000-8000-000000000002','f7000000-0000-4000-8000-000000000001')
+ ('f7200000-0000-4000-8000-000000000002','f7000000-0000-4000-8000-000000000001'),
+ ('f7200000-0000-4000-8000-000000000003','f7000000-0000-4000-8000-000000000001')
 on conflict (lesson_id, classroom_id) do nothing;
 
 insert into public.assessments (id, lesson_id, teacher_id, title, status, kind) values
  ('f7300000-0000-4000-8000-000000000001','f7200000-0000-4000-8000-000000000001','7e000000-0000-4000-8000-000000000001','Concurrency Challenge 1','published','challenge'),
- ('f7300000-0000-4000-8000-000000000002','f7200000-0000-4000-8000-000000000002','7e000000-0000-4000-8000-000000000001','Concurrency Challenge 2','published','challenge')
+ ('f7300000-0000-4000-8000-000000000002','f7200000-0000-4000-8000-000000000002','7e000000-0000-4000-8000-000000000001','Concurrency Challenge 2','published','challenge'),
+ ('f7300000-0000-4000-8000-000000000003','f7200000-0000-4000-8000-000000000003','7e000000-0000-4000-8000-000000000001','Concurrency Challenge 3','published','challenge')
 on conflict (id) do update set status='published';
 
 insert into public.questions (id, assessment_id, position, kind, prompt, options) values
  ('f7400000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001',0,'multiple_choice','Fixture question 1',array['A','B']),
- ('f7400000-0000-4000-8000-000000000002','f7300000-0000-4000-8000-000000000002',0,'multiple_choice','Fixture question 2',array['A','B'])
+ ('f7400000-0000-4000-8000-000000000002','f7300000-0000-4000-8000-000000000002',0,'multiple_choice','Fixture question 2',array['A','B']),
+ ('f7400000-0000-4000-8000-000000000003','f7300000-0000-4000-8000-000000000003',0,'multiple_choice','Fixture question 3',array['A','B'])
 on conflict (id) do update set prompt=excluded.prompt;
 
 insert into public.answer_keys (question_id, correct_index, explanation) values
  ('f7400000-0000-4000-8000-000000000001',0,'Fixture answer 1'),
- ('f7400000-0000-4000-8000-000000000002',0,'Fixture answer 2')
+ ('f7400000-0000-4000-8000-000000000002',0,'Fixture answer 2'),
+ ('f7400000-0000-4000-8000-000000000003',0,'Fixture answer 3')
 on conflict (question_id) do update set correct_index=excluded.correct_index;
 
 insert into public.submissions (student_id, assessment_id, attempt_no, score, total, submitted_at) values

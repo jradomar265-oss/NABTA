@@ -9,6 +9,7 @@ import {
   type LessonContextSource,
   type LessonContextV1,
 } from "./lesson-context";
+import { DEFAULT_OUTPUT_LOCALE, outputLocale, pickLanguage, type Locale } from "./language";
 import { AiAnalysisError } from "./types";
 
 /**
@@ -59,7 +60,7 @@ function firstClause(text: string, max: number): string {
 
 function sentences(text: string): string[] {
   return collapse(text)
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?؟])\s+/)
     .map((sentence) => sentence.trim())
     .filter(Boolean);
 }
@@ -116,20 +117,85 @@ function extractFacts(text: string, source: LessonContextFactSource): Fact[] {
   return facts;
 }
 
-const SKILL_KEYWORDS: Array<[RegExp, string]> = [
-  [/explain|describe|summar/i, "explaining"],
-  [/compare|contrast|order/i, "comparing"],
-  [/identify|name|label|recognis|recogniz/i, "identifying"],
-  [/calculate|compute|solve|work out/i, "problem solving"],
-  [/analys|analyz|interpret/i, "analysis"],
-  [/diagram|graph|chart|model|table/i, "interpreting representations"],
-  [/experiment|observe|measure/i, "scientific observation"],
-  [/sequence|steps|process/i, "sequencing"],
-  [/vocabulary|term|definition/i, "subject vocabulary"],
-  [/reason|justify|explain why/i, "reasoning"],
+// The Arabic keywords only let the mock read Arabic lesson text; English text matches as before.
+const SKILL_KEYWORDS: Array<[RegExp, string, string]> = [
+  [/explain|describe|summar|يشرح|اشرح|يصف|صف|لخّص|لخص/i, "explaining", "الشرح"],
+  [/compare|contrast|order|يقارن|قارن|مقارنة|ترتيب|رتّب/i, "comparing", "المقارنة"],
+  [/identify|name|label|recognis|recogniz|يحدّد|يحدد|حدّد|يسمّي|يتعرّف/i, "identifying", "التعرّف والتسمية"],
+  [/calculate|compute|solve|work out|احسب|يحسب|حلّ|يحل/i, "problem solving", "حل المسائل"],
+  [/analys|analyz|interpret|حلّل|يحلل|تحليل|فسّر|يفسر/i, "analysis", "التحليل"],
+  [/diagram|graph|chart|model|table|رسم|مخطط|نموذج|جدول/i, "interpreting representations", "قراءة التمثيلات"],
+  [/experiment|observe|measure|تجربة|لاحظ|يلاحظ|قِس|يقيس/i, "scientific observation", "الملاحظة العلمية"],
+  [/sequence|steps|process|خطوات|مراحل|تسلسل/i, "sequencing", "ترتيب الخطوات"],
+  [/vocabulary|term|definition|مفردات|مصطلح|تعريف/i, "subject vocabulary", "مفردات المادة"],
+  [/reason|justify|explain why|برّر|يبرر|علّل|يعلل|استدلال/i, "reasoning", "الاستدلال"],
 ];
 
-const MISCONCEPTION_SIGNAL = /often confuse|commonly (?:confus|mistak)|common (?:mistake|misconception)|(?:may|might) think|misconception|students (?:think|believe)|confuse[sd]? /i;
+const MISCONCEPTION_SIGNAL = /often confuse|commonly (?:confus|mistak)|common (?:mistake|misconception)|(?:may|might) think|misconception|students (?:think|believe)|confuse[sd]? |يخلط|خطأ شائع|أخطاء شائعة|فهم خاطئ|مفهوم خاطئ|قد يظن|يظن الطلاب|يعتقد الطلاب/i;
+
+/** Everything the mock writes itself, in both interface languages. Lesson text is quoted as written. */
+const TEXT = {
+  en: {
+    fallbackConcept: "Lesson topic", // i18n-ignore
+    genericSkill: "reading comprehension",
+    gradeTerm: "Grade level", // i18n-ignore
+    gradeFact: (grade: number) => `The classroom context tags this lesson as Grade ${grade}.`, // i18n-ignore
+    subjectTerm: "Subject",
+    curriculumTerm: "Curriculum",
+    subjectFact: (value: string) => `The classroom context tags this lesson as ${value}.`, // i18n-ignore
+    curriculumFact: (value: string) => `The classroom context tags this lesson as ${value}.`, // i18n-ignore
+    untitled: "Untitled lesson", // i18n-ignore
+    overviewTitle: (title: string) => `This lesson, "${title}", is summarised from the teacher-supplied context.`,
+    overviewHint: (hint: string) => `The teacher's objective hint is: ${hint}.`, // i18n-ignore
+    overviewBegins: (excerpt: string) => `The lesson text begins: ${excerpt}.`, // i18n-ignore
+    overviewNoContent: "No lesson content was supplied, so the overview does not infer any lesson detail.", // i18n-ignore
+    overviewObjectives: (count: number) => `${count} approved objective${count === 1 ? "" : "s"} are linked to this lesson.`,
+    overviewFiller: "Lesson context summary.", // i18n-ignore
+    expectedLevel: (grade: number) => `Grade ${grade}`,
+    notSpecified: "not specified",
+    uncertain: {
+      grade: "Grade level is missing from the lesson context, so the expected level is not specified.", // i18n-ignore
+      subject: "Subject is missing from the lesson context, so subject-specific terminology was not added.", // i18n-ignore
+      curriculum: "Curriculum is missing from the lesson context, so no curriculum-specific standards or vocabulary were referenced.", // i18n-ignore
+      objectives: "No approved objectives were supplied, so objective-linked skills and outcome mappings are empty.", // i18n-ignore
+      content: "Lesson content is missing, so the overview and facts are based only on the title and objective hint.", // i18n-ignore
+      facts: "No explicit definitions were found in the supplied lesson text or objectives, so no text-derived facts were added.", // i18n-ignore
+      misconceptions: "No misconceptions are stated in the lesson, and none were invented.", // i18n-ignore
+      skills: "No objective skills or skill keywords were found, so the skills list is limited to a generic reading-comprehension label.", // i18n-ignore
+      concept: "The title is too short to derive concepts, so a generic topic label is used.", // i18n-ignore
+    },
+  },
+  ar: {
+    fallbackConcept: "موضوع الدرس",
+    genericSkill: "فهم المقروء",
+    gradeTerm: "الصف الدراسي",
+    gradeFact: (grade: number) => `يصنّف سياق الفصل هذا الدرس ضمن الصف ${grade}.`,
+    subjectTerm: "المادة",
+    curriculumTerm: "المنهج",
+    subjectFact: (value: string) => `يصنّف سياق الفصل هذا الدرس ضمن مادة ${value}.`,
+    curriculumFact: (value: string) => `يصنّف سياق الفصل هذا الدرس ضمن منهج ${value}.`,
+    untitled: "درس بلا عنوان",
+    overviewTitle: (title: string) => `هذا ملخص لدرس «${title}» مأخوذ من السياق الذي قدّمه المعلم.`,
+    overviewHint: (hint: string) => `ملاحظة المعلم عن الهدف: ${hint}.`,
+    overviewBegins: (excerpt: string) => `يبدأ نص الدرس هكذا: ${excerpt}.`,
+    overviewNoContent: "لم يُقدَّم محتوى للدرس، لذلك لا يستنتج الملخص أي تفاصيل عنه.",
+    overviewObjectives: (count: number) => `عدد الأهداف المعتمدة المرتبطة بهذا الدرس: ${count}.`,
+    overviewFiller: "ملخص سياق الدرس.",
+    expectedLevel: (grade: number) => `الصف ${grade}`,
+    notSpecified: "غير محدد",
+    uncertain: {
+      grade: "لا يذكر سياق الدرس الصف الدراسي، لذلك لم يُحدَّد المستوى المتوقع.",
+      subject: "لا يذكر سياق الدرس المادة، لذلك لم تُضف مصطلحات خاصة بها.",
+      curriculum: "لا يذكر سياق الدرس المنهج، لذلك لم يُشَر إلى معايير أو مفردات خاصة بمنهج معيّن.",
+      objectives: "لم تُقدَّم أهداف معتمدة، لذلك بقيت المهارات المرتبطة بالأهداف وروابط النتائج فارغة.",
+      content: "محتوى الدرس غير موجود، لذلك يعتمد الملخص والحقائق على العنوان وملاحظة الهدف فقط.",
+      facts: "لم يُعثر على تعريفات صريحة في نص الدرس أو الأهداف، لذلك لم تُضف حقائق مأخوذة من النص.",
+      misconceptions: "لا يذكر الدرس أي مفاهيم خاطئة، ولم يُختلَق أيٌّ منها.",
+      skills: "لم يُعثر على مهارات للأهداف ولا على كلمات تدل على مهارات، لذلك اقتصرت قائمة المهارات على تسمية عامة هي فهم المقروء.",
+      concept: "العنوان أقصر من أن تُستخرج منه مفاهيم، لذلك استُخدمت تسمية عامة للموضوع.",
+    },
+  },
+};
 
 type Derived = {
   context: LessonContextV1;
@@ -137,7 +203,9 @@ type Derived = {
   usedFallbackConcept: boolean;
 };
 
-function derive(source: LessonContextSource): Derived {
+function derive(source: LessonContextSource, locale: Locale): Derived {
+  const t = pickLanguage(TEXT, locale);
+  const arabic = locale === "ar";
   const materialText = (source.materials ?? [])
     .map((material) => material.text.trim())
     .filter(Boolean)
@@ -169,7 +237,7 @@ function derive(source: LessonContextSource): Derived {
   ]).slice(0, 12);
   if (concepts.length === 0) {
     usedFallbackConcept = true;
-    concepts.push("Lesson topic");
+    concepts.push(t.fallbackConcept);
   }
 
   // ---- skills: approved-objective skills, then keywords actually present in the text ----
@@ -182,7 +250,8 @@ function derive(source: LessonContextSource): Derived {
   }
   const dedupedSkills = dedupe(skills);
   const lowerContent = content.toLowerCase();
-  for (const [pattern, label] of SKILL_KEYWORDS) {
+  for (const [pattern, english, arabicLabel] of SKILL_KEYWORDS) {
+    const label = arabic ? arabicLabel : english;
     if (pattern.test(lowerContent) && !dedupedSkills.some((skill) => skill.toLowerCase() === label)) {
       dedupedSkills.push(label);
     }
@@ -190,7 +259,7 @@ function derive(source: LessonContextSource): Derived {
   let usedGenericSkills = false;
   if (dedupedSkills.length === 0) {
     usedGenericSkills = true;
-    dedupedSkills.push("reading comprehension");
+    dedupedSkills.push(t.genericSkill);
   }
   const finalSkills = dedupedSkills.slice(0, 10);
 
@@ -207,22 +276,22 @@ function derive(source: LessonContextSource): Derived {
   for (const fact of extractFacts(objectiveStatements.join(" "), "objective")) pushFact(fact);
   if (source.grade !== null) {
     pushFact({
-      term: "Grade level",
-      definition: `The classroom context tags this lesson as Grade ${source.grade}.`,
+      term: t.gradeTerm,
+      definition: t.gradeFact(source.grade),
       source: "context",
     });
   }
   if (source.subject !== null && source.subject.trim().length > 0) {
     pushFact({
-      term: "Subject",
-      definition: `The classroom context tags this lesson as ${crop(source.subject, 80)}.`,
+      term: t.subjectTerm,
+      definition: t.subjectFact(crop(source.subject, 80)),
       source: "context",
     });
   }
   if (source.curriculum !== null && source.curriculum.trim().length > 0) {
     pushFact({
-      term: "Curriculum",
-      definition: `The classroom context tags this lesson as ${crop(source.curriculum, 80)}.`,
+      term: t.curriculumTerm,
+      definition: t.curriculumFact(crop(source.curriculum, 80)),
       source: "context",
     });
   }
@@ -255,53 +324,53 @@ function derive(source: LessonContextSource): Derived {
   }
 
   // ---- overview: title + objective hint + first sentences of the lesson text ----
-  const title = crop(source.title, 160) || "Untitled lesson";
+  const title = crop(source.title, 160) || t.untitled;
   const overviewParts: string[] = [
-    `This lesson, "${title}", is summarised from the teacher-supplied context.`,
+    t.overviewTitle(title),
   ];
   if (hint) {
-    overviewParts.push(`The teacher's objective hint is: ${firstClause(hint, 240)}.`);
+    overviewParts.push(t.overviewHint(firstClause(hint, 240)));
   }
   if (content) {
     const excerpt = sentences(content).slice(0, 2).join(" ");
-    overviewParts.push(`The lesson text begins: ${crop(excerpt || content, 400)}.`);
+    overviewParts.push(t.overviewBegins(crop(excerpt || content, 400)));
   } else {
-    overviewParts.push("No lesson content was supplied, so the overview does not infer any lesson detail.");
+    overviewParts.push(t.overviewNoContent);
   }
   if (objectiveStatements.length > 0) {
-    overviewParts.push(`${objectiveStatements.length} approved objective${objectiveStatements.length === 1 ? "" : "s"} are linked to this lesson.`);
+    overviewParts.push(t.overviewObjectives(objectiveStatements.length));
   }
   let overview = crop(overviewParts.join(" "), 1200);
-  if (overview.length < 20) overview = crop(`${overview} Lesson context summary.`, 1200);
+  if (overview.length < 20) overview = crop(`${overview} ${t.overviewFiller}`, 1200);
 
   // ---- uncertainties: every missing source field is stated explicitly ----
   const uncertainties: string[] = [];
   if (source.grade === null) {
-    uncertainties.push("Grade level is missing from the lesson context, so the expected level is not specified.");
+    uncertainties.push(t.uncertain.grade);
   }
   if (source.subject === null || source.subject.trim().length === 0) {
-    uncertainties.push("Subject is missing from the lesson context, so subject-specific terminology was not added.");
+    uncertainties.push(t.uncertain.subject);
   }
   if (source.curriculum === null || source.curriculum.trim().length === 0) {
-    uncertainties.push("Curriculum is missing from the lesson context, so no curriculum-specific standards or vocabulary were referenced.");
+    uncertainties.push(t.uncertain.curriculum);
   }
   if (objectiveStatements.length === 0) {
-    uncertainties.push("No approved objectives were supplied, so objective-linked skills and outcome mappings are empty.");
+    uncertainties.push(t.uncertain.objectives);
   }
   if (content.length === 0) {
-    uncertainties.push("Lesson content is missing, so the overview and facts are based only on the title and objective hint.");
+    uncertainties.push(t.uncertain.content);
   }
   if (textDerivedFactCount === 0) {
-    uncertainties.push("No explicit definitions were found in the supplied lesson text or objectives, so no text-derived facts were added.");
+    uncertainties.push(t.uncertain.facts);
   }
   if (misconceptions.length === 0) {
-    uncertainties.push("No misconceptions are stated in the lesson, and none were invented.");
+    uncertainties.push(t.uncertain.misconceptions);
   }
   if (usedGenericSkills) {
-    uncertainties.push("No objective skills or skill keywords were found, so the skills list is limited to a generic reading-comprehension label.");
+    uncertainties.push(t.uncertain.skills);
   }
   if (usedFallbackConcept) {
-    uncertainties.push("The title is too short to derive concepts, so a generic topic label is used.");
+    uncertainties.push(t.uncertain.concept);
   }
 
   return {
@@ -313,7 +382,7 @@ function derive(source: LessonContextSource): Derived {
       facts: finalFacts,
       skills: finalSkills,
       objectives: objectiveStatements,
-      expectedLevel: source.grade !== null ? `Grade ${source.grade}` : "not specified",
+      expectedLevel: source.grade !== null ? t.expectedLevel(source.grade) : t.notSpecified,
       misconceptions,
       assessableConcepts,
       outcomeMappings,
@@ -328,7 +397,7 @@ function derive(source: LessonContextSource): Derived {
  * so mock mode cannot drift into shapes the application would reject.
  */
 export const mockLessonContextGenerator: LessonContextGenerator = {
-  async generate(input: LessonContextSource): Promise<LessonContextGeneration> {
+  async generate(input: LessonContextSource, locale: Locale = DEFAULT_OUTPUT_LOCALE): Promise<LessonContextGeneration> {
     const parsedSource = lessonContextSourceSchema.safeParse(input);
     if (!parsedSource.success) {
       throw new AiAnalysisError(
@@ -338,7 +407,7 @@ export const mockLessonContextGenerator: LessonContextGenerator = {
     }
 
     const source = parsedSource.data;
-    const derived = derive(source);
+    const derived = derive(source, outputLocale(locale));
 
     const parsed = lessonContextSchema.safeParse(derived.context);
     if (!parsed.success) {

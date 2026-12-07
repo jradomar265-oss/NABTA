@@ -1,6 +1,10 @@
-export default function SchoolLoading() {
+import { schoolPeople } from "@/i18n/messages/school-people";
+import { getMessages } from "@/i18n/server";
+
+export default async function SchoolLoading() {
+  const m = await getMessages(schoolPeople);
   return (
-    <div className="mx-auto w-full max-w-5xl animate-pulse space-y-8 px-4 py-8 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading school workspace">
+    <div className="mx-auto w-full max-w-5xl animate-pulse space-y-8 px-4 py-8 sm:px-6 lg:px-8" aria-busy="true" aria-label={m.loading}>
       <div className="space-y-3">
         <div className="h-3 w-28 rounded bg-surface-muted" />
         <div className="min-h-11 w-72 max-w-full rounded bg-surface-muted" />

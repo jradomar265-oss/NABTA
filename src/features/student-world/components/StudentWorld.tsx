@@ -10,6 +10,8 @@ import { clampCamera, fitCamera, screenToWorld, zoomAtPoint, type Camera } from 
 import { createPathSampler } from "../systems/path";
 import { drawFrame, type PlayerState } from "../systems/renderer";
 import { LAYOUT_URL, NODE_SHEET, PLAYER_SHEET, SPRITE_BASE, type WorldLayout, type WorldQuest } from "../types";
+import { useI18n } from "@/i18n/client";
+import { studentPath } from "@/i18n/messages/student-path";
 
 const WALK_SPEED = 0.00022; // path fraction per millisecond
 
@@ -27,6 +29,8 @@ export function StudentWorld({
   /** Fill the viewport instead of sitting inside page chrome. */
   fullBleed?: boolean;
 }) {
+  const { m, fmt } = useI18n(studentPath);
+  const t = m.world;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [layout, setLayout] = useState<WorldLayout | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -370,7 +374,7 @@ export function StudentWorld({
     <div className={fullBleed ? "h-[100dvh] w-full" : "mt-8"}>
       <div className={fullBleed ? "relative h-full w-full overflow-hidden bg-[#1d3b33]" : "relative overflow-hidden rounded-xl border-4 border-[#284c42] bg-[#1d3b33] shadow-[0_24px_70px_-32px_rgba(15,45,37,0.85)]"}>
         <canvas
-          aria-label="NABTA learning world. Use the quest list below the map to move between lessons."
+          aria-label={t.canvasLabel}
           className={fullBleed ? "block h-full w-full touch-none select-none" : "block aspect-[3/2] w-full touch-none select-none"}
           ref={canvasRef}
           role="img"
@@ -385,17 +389,17 @@ export function StudentWorld({
           xp={xp}
         />
 
-        {/* Zoom + recenter controls */}
-        <div className="absolute bottom-3 right-3 flex overflow-hidden rounded-lg border-2 border-[#6d8578] bg-[#22343a]/95 text-white sm:bottom-4 sm:right-4">
-          <button aria-label="Zoom out" className="size-9 text-lg hover:bg-white/10" onClick={() => zoomBy(1 / 1.15)} type="button">
+        {/* Zoom + recenter controls, in the bottom reading-end corner. */}
+        <div className="absolute bottom-3 end-3 flex overflow-hidden rounded-lg border-2 border-[#6d8578] bg-[#22343a]/95 text-white sm:bottom-4 sm:end-4">
+          <button aria-label={t.zoomOut} className="size-9 text-lg hover:bg-white/10" onClick={() => zoomBy(1 / 1.15)} type="button">
             −
           </button>
-          <button aria-label="Zoom in" className="size-9 border-l border-[#6d8578] text-lg hover:bg-white/10" onClick={() => zoomBy(1.15)} type="button">
+          <button aria-label={t.zoomIn} className="size-9 border-s border-[#6d8578] text-lg hover:bg-white/10" onClick={() => zoomBy(1.15)} type="button">
             +
           </button>
           <button
-            aria-label="Recentre on my current quest"
-            className="size-9 border-l border-[#6d8578] text-sm hover:bg-white/10"
+            aria-label={t.recentre}
+            className="size-9 border-s border-[#6d8578] text-sm hover:bg-white/10"
             onClick={() => {
               const slot = activeQuest?.slot ?? 0;
               const node = layout?.nodes.find((candidate) => candidate.slot === slot);
@@ -411,11 +415,11 @@ export function StudentWorld({
         </div>
 
         {!ready && !loadError && (
-          <div className="absolute inset-0 grid place-items-center bg-[#1d3b33]/80 text-sm font-semibold text-white">Growing your world…</div>
+          <div className="absolute inset-0 grid place-items-center bg-[#1d3b33]/80 text-sm font-semibold text-white">{t.loading}</div>
         )}
         {loadError && (
           <div className="absolute inset-0 grid place-items-center bg-[#1d3b33]/90 px-6 text-center text-sm font-semibold text-white">
-            The world could not be loaded ({loadError}). Your lessons are still listed below.
+            {fmt.fill(t.loadError, { reason: loadError })}
           </div>
         )}
       </div>
@@ -426,37 +430,39 @@ export function StudentWorld({
           {selected ? (
             <>
               <p className="text-xs font-semibold text-[#b65e35]">
-                {selected.classroomName} ·{" "}
-                {selected.status === "completed"
-                  ? "Challenge completed"
-                  : selected.status === "studied"
-                    ? "Studied"
-                    : selected.status === "locked"
-                      ? "Locked"
-                      : "Ready to study"}
+                {fmt.fill(t.selectedMeta, {
+                  classroom: selected.classroomName,
+                  status: selected.status === "completed"
+                    ? t.status.completed
+                    : selected.status === "studied"
+                      ? t.status.studied
+                      : selected.status === "locked"
+                        ? t.status.locked
+                        : t.status.ready,
+                })}
               </p>
               <h2 className="mt-2 text-xl font-semibold">{selected.title}</h2>
-              {selected.objective && <p className="mt-2 text-sm font-semibold text-[#496451]">Goal: {selected.objective}</p>}
+              {selected.objective && <p className="mt-2 text-sm font-semibold text-[#496451]">{fmt.fill(t.goal, { objective: selected.objective })}</p>}
               {selected.challengeQuestions > 0 && (
                 <p className="mt-3 rounded-lg bg-[#f3f6ef] px-3 py-2 text-xs font-semibold text-[#3f6249]">
-                  {selected.challengeQuestions} challenge question{selected.challengeQuestions === 1 ? "" : "s"} · up to {selected.challengeMaxXp} XP
+                  {fmt.plural(t.challengeQuestions, selected.challengeQuestions, { xp: fmt.number(selected.challengeMaxXp) })}
                 </p>
               )}
               <p className="mt-3 text-sm leading-6 text-[#62776d]">
                 {selected.status === "locked"
-                  ? "Finish the lesson before this one to open this quest."
+                  ? t.body.locked
                   : selected.status === "completed"
-                    ? "You have submitted this challenge. You can review your answers and explanations any time."
+                    ? t.body.completed
                     : selected.status === "studied"
-                      ? "Studied. Open the challenge to earn XP for what you understood."
-                      : "Read the lesson with your teacher, then open the challenge when you are ready."}
+                      ? t.body.studied
+                      : t.body.ready}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   className="min-h-11 rounded-lg bg-[#1f674a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#174f39]"
                   href={`/student/quest/${selected.id}`}
                 >
-                  {selected.status === "completed" ? "Review my results" : selected.challengeQuestions > 0 ? "Open the challenge" : "Open this quest"}
+                  {selected.status === "completed" ? t.reviewResults : selected.challengeQuestions > 0 ? t.openChallenge : t.openQuest}
                 </Link>
                 {selected.status === "available" && (
                   <button
@@ -465,24 +471,24 @@ export function StudentWorld({
                     onClick={() => study(selected)}
                     type="button"
                   >
-                    {pending ? "Saving…" : "Mark studied only"}
+                    {pending ? t.saving : t.markStudied}
                   </button>
                 )}
               </div>
             </>
           ) : (
-            <p className="text-sm text-[#62776d]">Select a quest medallion on the map, or pick one from the list.</p>
+            <p className="text-sm text-[#62776d]">{t.selectHint}</p>
           )}
         </section>
 
         <section className="rounded-xl border border-[#dce4d8] bg-surface p-5">
-          <h2 className="text-sm font-semibold text-[#b65e35]">Your quest path</h2>
-          <p className="mt-1 text-xs text-[#62776d]">{studied} studied · {completed} completed</p>
+          <h2 className="text-sm font-semibold text-[#b65e35]">{t.pathTitle}</h2>
+          <p className="mt-1 text-xs text-[#62776d]">{fmt.fill(t.pathSummary, { studied: fmt.number(studied), completed: fmt.number(completed) })}</p>
           <ol className="mt-3 space-y-2">
             {quests.map((quest) => (
               <li key={quest.id}>
                 <button
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-start text-sm ${
                     quest.slot === selectedSlot ? "border-[#1f674a] bg-[#edf3e9]" : "border-[#e3eadf] hover:bg-[#f6f8f2]"
                   }`}
                   onClick={() => {
@@ -495,17 +501,17 @@ export function StudentWorld({
                   <span className="font-semibold text-[#29483c]">{quest.title}</span>
                   <span className="shrink-0 text-xs font-semibold text-[#6a7d72]">
                     {quest.status === "completed"
-                      ? "Completed"
+                      ? t.listStatus.completed
                       : quest.status === "studied"
-                        ? "Studied"
+                        ? t.listStatus.studied
                         : quest.status === "locked"
-                          ? "Locked"
-                          : "Available"}
+                          ? t.listStatus.locked
+                          : t.listStatus.available}
                   </span>
                 </button>
               </li>
             ))}
-            {quests.length === 0 && <li className="text-sm text-[#62776d]">No lessons assigned yet.</li>}
+            {quests.length === 0 && <li className="text-sm text-[#62776d]">{t.noLessons}</li>}
           </ol>
         </section>
       </div>

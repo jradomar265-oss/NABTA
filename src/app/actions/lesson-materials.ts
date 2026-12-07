@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { teacherStudioMaterials } from "@/i18n/messages/teacher-studio-materials";
+import { getI18n } from "@/i18n/server";
 import { requireActionRole } from "@/lib/auth/action-role";
 import {
   LESSON_MATERIAL_BUCKET,
@@ -24,10 +26,11 @@ function displayName(value: string): string {
 }
 
 export async function uploadLessonMaterial(formData: FormData): Promise<never> {
+  const { m, fmt } = await getI18n(teacherStudioMaterials);
   const parsed = z.object({ lessonId: uuid }).safeParse({ lessonId: formData.get("lessonId") });
   const file = formData.get("material");
-  if (!parsed.success || !(file instanceof File)) back("Choose a lesson and a TXT, PDF or DOCX file.", "error");
-  if (file.size === 0) back("The selected file is empty.", "error");
+  if (!parsed.success || !(file instanceof File)) back(m.actions.chooseFile, "error");
+  if (file.size === 0) back(m.actions.emptyFile, "error");
 
   const { supabase, user } = await requireActionRole("teacher");
   const lessonId = parsed.data.lessonId;
@@ -37,7 +40,7 @@ export async function uploadLessonMaterial(formData: FormData): Promise<never> {
     .eq("id", lessonId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!lesson) back("That lesson does not belong to you.", "error");
+  if (!lesson) back(m.actions.lessonNotYours, "error");
 
   const bytes = Buffer.from(await file.arrayBuffer());
   let extracted;
@@ -46,10 +49,10 @@ export async function uploadLessonMaterial(formData: FormData): Promise<never> {
   } catch (error) {
     if (error instanceof MaterialValidationError) {
       console.error("[lesson-materials] extraction rejected", { stage: error.stage, reason: error.message });
-      back(error.message, "error");
+      back(fmt.fill(m.errors[error.code], { limit: error.limit === undefined ? "" : fmt.number(error.limit) }), "error");
     }
     console.error("[lesson-materials] extraction failed", { stage: "unexpected" });
-    back("The file could not be read safely. Check that it is a valid TXT, PDF or DOCX file.", "error");
+    back(m.actions.unreadable, "error");
   }
 
   const storagePath = `${lessonId}/${randomUUID()}.${extracted.extension}`;
@@ -57,7 +60,7 @@ export async function uploadLessonMaterial(formData: FormData): Promise<never> {
   const { error: uploadError } = await supabase.storage
     .from(LESSON_MATERIAL_BUCKET)
     .upload(storagePath, bytes, { contentType: extracted.mimeType, upsert: false });
-  if (uploadError) back("The file could not be stored. Please try again.", "error");
+  if (uploadError) back(m.actions.storeFailed, "error");
 
   const { data: previous } = await supabase
     .from("lesson_materials")
@@ -84,19 +87,20 @@ export async function uploadLessonMaterial(formData: FormData): Promise<never> {
 
   if (metadataError) {
     await supabase.storage.from(LESSON_MATERIAL_BUCKET).remove([storagePath]);
-    back("The material metadata could not be saved. The uploaded file was removed.", "error");
+    back(m.actions.metadataFailed, "error");
   }
 
   if (previous?.storage_path && previous.storage_path !== storagePath) {
     await supabase.storage.from(LESSON_MATERIAL_BUCKET).remove([previous.storage_path]);
   }
 
-  back("Lesson material uploaded and extracted.");
+  back(m.actions.uploaded);
 }
 
 export async function deleteLessonMaterial(formData: FormData): Promise<never> {
+  const { m } = await getI18n(teacherStudioMaterials);
   const parsed = z.object({ materialId: uuid }).safeParse({ materialId: formData.get("materialId") });
-  if (!parsed.success) back("Choose a material to remove.", "error");
+  if (!parsed.success) back(m.actions.chooseMaterial, "error");
 
   const { supabase, user } = await requireActionRole("teacher");
   const { data: material } = await supabase
@@ -105,19 +109,19 @@ export async function deleteLessonMaterial(formData: FormData): Promise<never> {
     .eq("id", parsed.data.materialId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!material) back("That material does not belong to you.", "error");
+  if (!material) back(m.actions.materialNotYours, "error");
 
   const { error: storageError } = await supabase.storage
     .from(LESSON_MATERIAL_BUCKET)
     .remove([material.storage_path]);
-  if (storageError) back("The stored file could not be removed; the material was kept.", "error");
+  if (storageError) back(m.actions.storageRemoveFailed, "error");
 
   const { error: metadataError } = await supabase
     .from("lesson_materials")
     .delete()
     .eq("id", material.id)
     .eq("teacher_id", user.id);
-  if (metadataError) back("The file was removed but its metadata could not be deleted. Please retry.", "error");
+  if (metadataError) back(m.actions.metadataDeleteFailed, "error");
 
-  back("Lesson material removed.");
+  back(m.actions.removed);
 }

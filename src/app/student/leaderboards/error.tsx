@@ -1,6 +1,8 @@
 "use client";
 
 import { Icon } from "@/components/icons";
+import { useI18n } from "@/i18n/client";
+import { studentLeaderboards } from "@/i18n/messages/student-leaderboards";
 
 /**
  * Route-level error boundary for the student leaderboards page.
@@ -15,6 +17,7 @@ export default function LeaderboardsError({
   error: unknown;
   retry: () => void;
 }) {
+  const { m } = useI18n(studentLeaderboards);
   return (
     <div
       className="mx-auto max-w-lg rounded-xl border border-line bg-surface p-7 text-center shadow-soft"
@@ -26,12 +29,12 @@ export default function LeaderboardsError({
       >
         <Icon name="award" />
       </span>
-      <h1 className="mt-4 text-lg font-semibold">Leaderboards could not load</h1>
+      <h1 className="mt-4 text-lg font-semibold">{m.errorTitle}</h1>
       <p className="mt-2 text-sm leading-6 text-ink-muted">
-        Your XP is safe. Try again, and if it keeps happening let your teacher know.
+        {m.errorBody}
       </p>
       <button className="nb-btn nb-btn-lime press mt-5 min-h-11" onClick={() => retry()} type="button">
-        Try again
+        {m.retry}
       </button>
     </div>
   );

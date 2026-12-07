@@ -6,12 +6,13 @@ import { z } from "zod";
 
 import { readPaddleConfig, type PaddleConfig } from "@/lib/billing/config";
 import { paddle, PaddleError, type PaddleSubscription, type PaddleTransaction } from "@/lib/billing/paddle-api";
+import { schoolActions } from "@/i18n/messages/school-actions";
+import { getI18n } from "@/i18n/server";
 import { requireActionRole } from "@/lib/auth/action-role";
 import { CANCEL_REASON_IDS } from "@/lib/billing/cancel-reasons";
 import { canChangeTo, findPlan, type BillingPeriod, type PlanId } from "@/lib/plans";
 
 const schoolOnly = z.object({ schoolId: z.string().uuid() });
-import { loadSchoolOverview } from "@/lib/schools/overview";
 import { createSchoolProvisioningClient } from "@/lib/server/schools/provision";
 
 const choice = z.object({
@@ -37,13 +38,26 @@ function config(): PaddleConfig | null {
   return loaded.ok ? loaded.config : null;
 }
 
-/** A smaller plan must still hold the teachers and classes the school already has. */
+/**
+ * The chosen plan must hold what the school already has: teachers, classes, and students and
+ * teachers in each class. Measured by the database (school_plan_status, migration 066).
+ */
 async function fitsPlan(supabase: Awaited<ReturnType<typeof requireActionRole>>["supabase"], schoolId: string, plan: PlanId) {
-  const overview = await loadSchoolOverview(supabase, schoolId);
+  const { data, error } = await supabase.rpc("school_plan_status", { p_school_id: schoolId, p_plan: plan });
+  const s = (data as null | {
+    max_teachers: number; teachers: number; max_classes: number; classes: number;
+    max_students_per_class: number; classes_over_students: number;
+    max_teachers_per_class: number; classes_over_teachers: number;
+  }[])?.[0];
   const target = findPlan(plan)!;
-  if (!overview) return "The school's usage could not be read.";
-  if (overview.teachers > target.limits.teachers) return `${target.name} allows ${target.limits.teachers} teachers; the school has ${overview.teachers}.`;
-  if (overview.classes > target.limits.classes) return `${target.name} allows ${target.limits.classes} classes; the school has ${overview.classes}.`;
+  const { m, fmt } = await getI18n(schoolActions);
+  const t = m.billing;
+  const say = (template: string, max: number, count: number) => fmt.fill(template, { plan: target.name, max: fmt.number(max), count: fmt.number(count) });
+  if (error || !s) return t.usageUnreadable;
+  if (s.teachers > s.max_teachers) return say(t.tooManyTeachers, s.max_teachers, s.teachers);
+  if (s.classes > s.max_classes) return say(t.tooManyClasses, s.max_classes, s.classes);
+  if (s.classes_over_students > 0) return say(t.studentsPerClass, s.max_students_per_class, s.classes_over_students);
+  if (s.classes_over_teachers > 0) return say(t.teachersPerClass, s.max_teachers_per_class, s.classes_over_teachers);
   return null;
 }
 
@@ -63,23 +77,25 @@ export type CheckoutResult = { transactionId: string } | { error: string };
  * here on the server; the browser only receives the transaction ID to open checkout.
  */
 export async function startCheckout(input: { schoolId: string; plan: string; period: string }): Promise<CheckoutResult> {
+  const { m, fmt } = await getI18n(schoolActions);
+  const t = m.billing;
   const parsed = choice.safeParse(input);
-  if (!parsed.success) return { error: "Choose a plan and a billing period." };
+  if (!parsed.success) return { error: t.choosePlan };
   const { schoolId, plan, period } = parsed.data;
 
   const owner = await ownerOf(schoolId);
-  if (!owner) return { error: "Only the school's owner can subscribe." };
+  if (!owner) return { error: t.ownerSubscribeOnly };
   const paddleConfig = config();
-  if (!paddleConfig) return { error: "Payments are not set up on this server yet." };
+  if (!paddleConfig) return { error: t.notSetUp };
 
   const existing = await currentSubscription(owner.supabase, schoolId);
-  if (existing && existing.status !== "canceled") return { error: "The school already has a subscription. Change the plan instead." };
+  if (existing && existing.status !== "canceled") return { error: t.alreadySubscribed };
   const misfit = await fitsPlan(owner.supabase, schoolId, plan);
   if (misfit) return { error: misfit };
 
   try {
     const { data: school } = await owner.supabase.from("schools").select("name").eq("id", schoolId).maybeSingle();
-    const customerId = await ensureCustomer(paddleConfig, schoolId, owner.user.email ?? "", (school?.name as string | undefined) ?? "School");
+    const customerId = await ensureCustomer(paddleConfig, schoolId, owner.user.email ?? "", (school?.name as string | undefined) ?? "School"); // i18n-ignore: customer name sent to Paddle, not shown in NABTA
     const transaction = await paddle<{ id: string }>(paddleConfig, "POST", "/transactions", {
       items: [{ price_id: paddleConfig.prices[`${plan}_${period as BillingPeriod}`], quantity: 1 }],
       customer_id: customerId,
@@ -87,7 +103,7 @@ export async function startCheckout(input: { schoolId: string; plan: string; per
     });
     return { transactionId: transaction.id };
   } catch (error) {
-    return { error: error instanceof PaddleError ? `Paddle refused the checkout (${error.code}).` : "The checkout could not be started. Try again." };
+    return { error: error instanceof PaddleError ? fmt.fill(t.checkoutRefused, { code: error.code }) : t.checkoutFailed };
   }
 }
 
@@ -119,19 +135,21 @@ async function ensureCustomer(paddleConfig: PaddleConfig, schoolId: string, emai
 }
 
 export async function changePlan(formData: FormData) {
+  const { m, fmt } = await getI18n(schoolActions);
+  const t = m.billing;
   const parsed = choice.safeParse({ schoolId: formData.get("schoolId"), plan: formData.get("plan"), period: formData.get("period") });
   const schoolId = String(formData.get("schoolId") ?? "");
-  if (!parsed.success) return back(schoolId, "Choose a plan and a billing period.", "error");
+  if (!parsed.success) return back(schoolId, t.choosePlan, "error");
   const owner = await ownerOf(schoolId);
-  if (!owner) return back(schoolId, "Only the school's owner can change the plan.", "error");
+  if (!owner) return back(schoolId, t.ownerChangeOnly, "error");
   const paddleConfig = config();
-  if (!paddleConfig) return back(schoolId, "Payments are not set up on this server yet.", "error");
+  if (!paddleConfig) return back(schoolId, t.notSetUp, "error");
 
   const current = await currentSubscription(owner.supabase, schoolId);
-  if (!current || !["active", "trialing"].includes(current.status)) return back(schoolId, "Only an active subscription can change plan.", "error");
-  if (current.plan === parsed.data.plan && current.billing_period === parsed.data.period) return back(schoolId, "That is already the school's plan.", "error");
+  if (!current || !["active", "trialing"].includes(current.status)) return back(schoolId, t.activeOnly, "error");
+  if (current.plan === parsed.data.plan && current.billing_period === parsed.data.period) return back(schoolId, t.samePlan, "error");
   if (!canChangeTo({ plan: current.plan, period: current.billing_period }, parsed.data)) {
-    return back(schoolId, "A subscription can only move to a bigger plan or to yearly billing.", "error");
+    return back(schoolId, t.upOnly, "error");
   }
 
   try {
@@ -140,7 +158,7 @@ export async function changePlan(formData: FormData) {
       proration_billing_mode: "prorated_immediately",
     });
   } catch (error) {
-    return back(schoolId, error instanceof PaddleError ? `Paddle refused the change (${error.code}).` : "The change could not be sent. Try again.", "error");
+    return back(schoolId, error instanceof PaddleError ? fmt.fill(t.changeRefused, { code: error.code }) : t.changeFailed, "error");
   }
   // The plan changes only when Paddle's signed webhook arrives, usually within seconds. Wait for it.
   const name = findPlan(parsed.data.plan)!.name;
@@ -148,10 +166,10 @@ export async function changePlan(formData: FormData) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const now = await currentSubscription(owner.supabase, schoolId);
     if (now?.plan === parsed.data.plan && now.billing_period === parsed.data.period) {
-      return back(schoolId, `The school is now on ${name}, billed ${parsed.data.period === "annual" ? "yearly" : "monthly"}.`);
+      return back(schoolId, fmt.fill(parsed.data.period === "annual" ? t.nowOnYearly : t.nowOnMonthly, { plan: name }));
     }
   }
-  return back(schoolId, "Paddle accepted the change. It shows here as soon as Paddle confirms it; refresh in a minute.");
+  return back(schoolId, t.changePending);
 }
 
 /** For the payment page: has Paddle's webhook turned the payment into an active plan yet? */
@@ -164,6 +182,8 @@ export async function checkoutStatus(schoolId: string): Promise<{ active: boolea
 }
 
 export async function cancelSubscription(formData: FormData) {
+  const { m, fmt } = await getI18n(schoolActions);
+  const t = m.billing;
   const schoolId = String(formData.get("schoolId") ?? "");
   const parsed = z.object({
     schoolId: z.string().uuid(),
@@ -180,58 +200,60 @@ export async function cancelSubscription(formData: FormData) {
     const reason = encodeURIComponent(String(formData.get("reason") ?? ""));
     redirect(`/school/settings/cancel?school=${encodeURIComponent(schoolId)}&step=3&reason=${reason}&error=${encodeURIComponent(message)}`);
   };
-  if (!parsed.success) return retry("Type the school name and tick the box to confirm.");
+  if (!parsed.success) return retry(t.confirmCancel);
   const owner = await ownerOf(schoolId);
-  if (!owner) return back(schoolId, "Only the school's owner can cancel.", "error");
+  if (!owner) return back(schoolId, t.ownerCancelOnly, "error");
 
   const { data: school } = await owner.supabase.from("schools").select("name").eq("id", schoolId).maybeSingle();
   if (!school || parsed.data.confirmName.toLocaleLowerCase() !== String(school.name).trim().toLocaleLowerCase()) {
-    return retry("The name you typed does not match the school name.");
+    return retry(t.nameMismatch);
   }
 
   const paddleConfig = config();
   const current = await currentSubscription(owner.supabase, schoolId);
-  if (!paddleConfig || !current || current.status === "canceled") return back(schoolId, "There is no subscription to cancel.", "error");
+  if (!paddleConfig || !current || current.status === "canceled") return back(schoolId, t.nothingToCancel, "error");
 
   try {
     await paddle(paddleConfig, "POST", `/subscriptions/${current.paddle_subscription_id}/cancel`, { effective_from: "next_billing_period" });
   } catch (error) {
-    return retry(error instanceof PaddleError ? `Paddle refused the cancellation (${error.code}).` : "The cancellation could not be sent.");
+    return retry(error instanceof PaddleError ? fmt.fill(t.cancelRefused, { code: error.code }) : t.cancelFailed);
   }
   revalidatePath("/school/settings");
-  redirect(`/school/settings?school=${encodeURIComponent(schoolId)}&notice=${encodeURIComponent("The subscription is cancelled. The plan stays active until the end of the paid period, and you can undo this here until then.")}`);
+  redirect(`/school/settings?school=${encodeURIComponent(schoolId)}&notice=${encodeURIComponent(t.cancelled)}`);
 }
 
 /** Removes a scheduled cancellation, so the subscription renews as before. */
 export async function keepSubscription(formData: FormData) {
+  const t = (await getI18n(schoolActions)).m.billing;
   const schoolId = String(formData.get("schoolId") ?? "");
-  if (!schoolOnly.safeParse({ schoolId }).success) return back(schoolId, "That request was incomplete.", "error");
+  if (!schoolOnly.safeParse({ schoolId }).success) return back(schoolId, t.incomplete, "error");
   const owner = await ownerOf(schoolId);
-  if (!owner) return back(schoolId, "Only the school's owner can do this.", "error");
+  if (!owner) return back(schoolId, t.ownerOnly, "error");
   const paddleConfig = config();
   const current = await currentSubscription(owner.supabase, schoolId);
-  if (!paddleConfig || !current || current.scheduled_action !== "cancel") return back(schoolId, "No cancellation is scheduled.", "error");
+  if (!paddleConfig || !current || current.scheduled_action !== "cancel") return back(schoolId, t.noCancellation, "error");
   try {
     await paddle(paddleConfig, "PATCH", `/subscriptions/${current.paddle_subscription_id}`, { scheduled_change: null });
   } catch {
-    return back(schoolId, "Paddle did not accept the change. Try again.", "error");
+    return back(schoolId, t.keepFailed, "error");
   }
   if (formData.get("from") === "settings") {
     revalidatePath("/school/settings");
-    redirect(`/school/settings?school=${encodeURIComponent(schoolId)}&notice=${encodeURIComponent("The subscription will renew as before.")}`);
+    redirect(`/school/settings?school=${encodeURIComponent(schoolId)}&notice=${encodeURIComponent(t.renews)}`);
   }
-  return back(schoolId, "The subscription will renew as before.");
+  return back(schoolId, t.renews);
 }
 
 /** Paddle's own customer portal: payment method, invoices, billing details. */
 export async function openBillingPortal(formData: FormData) {
+  const t = (await getI18n(schoolActions)).m.billing;
   const schoolId = String(formData.get("schoolId") ?? "");
-  if (!schoolOnly.safeParse({ schoolId }).success) return back(schoolId, "That request was incomplete.", "error");
+  if (!schoolOnly.safeParse({ schoolId }).success) return back(schoolId, t.incomplete, "error");
   const owner = await ownerOf(schoolId);
-  if (!owner) return back(schoolId, "Only the school's owner can open billing.", "error");
+  if (!owner) return back(schoolId, t.ownerBillingOnly, "error");
   const paddleConfig = config();
   const current = await currentSubscription(owner.supabase, schoolId);
-  if (!paddleConfig || !current) return back(schoolId, "The school has no billing account yet.", "error");
+  if (!paddleConfig || !current) return back(schoolId, t.noBillingAccount, "error");
 
   let url: string;
   try {
@@ -241,21 +263,22 @@ export async function openBillingPortal(formData: FormData) {
     );
     url = session.urls.general.overview;
   } catch {
-    return back(schoolId, "The billing portal could not be opened. Try again.", "error");
+    return back(schoolId, t.portalFailed, "error");
   }
   redirect(url);
 }
 
 /** Opens one invoice, after checking that the transaction belongs to this school. */
 export async function openInvoice(formData: FormData) {
+  const t = (await getI18n(schoolActions)).m.billing;
   const schoolId = String(formData.get("schoolId") ?? "");
   const transactionId = String(formData.get("transactionId") ?? "");
-  if (!schoolOnly.safeParse({ schoolId }).success || !/^txn_[a-z0-9]+$/.test(transactionId)) return back(schoolId, "That invoice request was invalid.", "error");
+  if (!schoolOnly.safeParse({ schoolId }).success || !/^txn_[a-z0-9]+$/.test(transactionId)) return back(schoolId, t.invoiceInvalid, "error");
   const owner = await ownerOf(schoolId);
-  if (!owner) return back(schoolId, "Only the school's owner can open invoices.", "error");
+  if (!owner) return back(schoolId, t.ownerInvoicesOnly, "error");
   const paddleConfig = config();
   const current = await currentSubscription(owner.supabase, schoolId);
-  if (!paddleConfig || !current) return back(schoolId, "The school has no billing account yet.", "error");
+  if (!paddleConfig || !current) return back(schoolId, t.noBillingAccount, "error");
 
   let url: string | null = null;
   let owned = true;
@@ -266,7 +289,7 @@ export async function openInvoice(formData: FormData) {
   } catch {
     url = null;
   }
-  if (!owned) return back(schoolId, "That invoice is not this school's.", "error");
-  if (!url) return back(schoolId, "The invoice is not available yet.", "error");
+  if (!owned) return back(schoolId, t.invoiceNotOurs, "error");
+  if (!url) return back(schoolId, t.invoiceUnavailable, "error");
   redirect(url);
 }

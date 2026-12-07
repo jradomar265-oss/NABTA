@@ -1,10 +1,12 @@
 import { CoreActionSignal } from "./signals";
 
 import type { requireActionRole } from "@/lib/auth/action-role";
-import { AiAnalysisError, resolveChallengeGenerator, type ChallengeGenerator } from "@/lib/ai";
+import { resolveChallengeGenerator, type ChallengeGenerator } from "@/lib/ai";
+import { aiErrorMessage } from "@/lib/ai/error-text";
+import { contentLanguage, pickLanguage, type Locale } from "@/lib/ai/language";
 import type { ChallengeRequirements } from "@/lib/ai/challenge";
 import { contextFromClassroom } from "@/lib/education/context";
-import { classHasFeature, NOT_IN_PLAN } from "@/lib/schools/features";
+import { classHasFeature, notInPlanMessage } from "@/lib/schools/features";
 import { checkComparability } from "@/lib/learning/comparability";
 import { buildInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
 
@@ -21,6 +23,54 @@ function back(classroomId: string, kind: "error" | "notice", message: string): n
 type CoreSupabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
 function redirect(url: string): never { throw new CoreActionSignal(url); }
 
+/**
+ * Teacher-facing text and the titles stored with the draft, in the interface language of
+ * the teacher who asked. Objective statements and lesson titles are inserted as written.
+ */
+const TEXT = {
+  en: {
+    created: "Draft intervention created. Review and approve it before assigning; students cannot see it yet.", // i18n-ignore
+    classNotFound: "That class could not be found.", // i18n-ignore
+    lessonNotFound: "That lesson could not be found.", // i18n-ignore
+    objectiveNotApproved: "That objective is not approved, so it cannot be the target of an intervention.", // i18n-ignore
+    chooseStudent: "Choose a student for a student-scoped intervention.", // i18n-ignore
+    notMember: "That student is not a member of this class.", // i18n-ignore
+    generationFailed: "The practice could not be generated. Nothing was saved.", // i18n-ignore
+    followUpDiffers: (detail: string) => `The follow-up differs from the first check. ${detail}`, // i18n-ignore
+    rationale: (statement: string) =>
+      `Target objective: ${statement}. This intervention was proposed from available class evidence; it is teacher-reviewed before students can see it.`, // i18n-ignore
+    title: (statement: string) => `Practice: ${statement}`,
+    notCreated: "The intervention could not be created. Nothing was assigned.", // i18n-ignore
+    activityNotCreated: (kind: "practice" | "follow_up") => `The ${kind.replace("_", "-")} activity could not be created. Nothing was assigned.`,
+    questionsNotSaved: "The practice questions could not be saved. Nothing was assigned.", // i18n-ignore
+    keysNotSaved: "The answer keys could not be saved. Nothing was assigned.", // i18n-ignore
+    notLinked: "The intervention activities were created but could not be linked. Nothing was assigned.", // i18n-ignore
+    practiceTitle: (lesson: string) => `${lesson} — targeted practice`,
+    followUpTitle: (lesson: string) => `${lesson} — follow-up check`,
+  },
+  ar: {
+    created: "أُنشئت مسودة التدخّل العلاجي. راجعها واعتمدها قبل إسنادها؛ لا يستطيع الطلاب رؤيتها بعد.",
+    classNotFound: "تعذّر العثور على هذا الفصل.",
+    lessonNotFound: "تعذّر العثور على هذا الدرس.",
+    objectiveNotApproved: "هذا الهدف غير معتمد، لذلك لا يمكن أن يكون هدفًا لتدخّل علاجي.",
+    chooseStudent: "اختر طالبًا للتدخّل العلاجي الخاص بطالب واحد.",
+    notMember: "هذا الطالب ليس عضوًا في هذا الفصل.",
+    generationFailed: "تعذّر إنشاء التدريب، ولم يُحفظ شيء.",
+    followUpDiffers: (detail: string) => `يختلف تحقق المتابعة عن التحقق الأول. ${detail}`,
+    rationale: (statement: string) =>
+      `الهدف المستهدف: ${statement}. اقتُرح هذا التدخّل العلاجي بناءً على أدلة الفصل المتاحة، ويراجعه المعلم قبل أن يراه الطلاب.`,
+    title: (statement: string) => `تدريب: ${statement}`,
+    notCreated: "تعذّر إنشاء التدخّل العلاجي، ولم يُسنَد شيء.",
+    activityNotCreated: (kind: "practice" | "follow_up") =>
+      kind === "practice" ? "تعذّر إنشاء نشاط التدريب، ولم يُسنَد شيء." : "تعذّر إنشاء نشاط تحقق المتابعة، ولم يُسنَد شيء.",
+    questionsNotSaved: "تعذّر حفظ أسئلة التدريب، ولم يُسنَد شيء.",
+    keysNotSaved: "تعذّر حفظ مفاتيح الإجابة، ولم يُسنَد شيء.",
+    notLinked: "أُنشئت أنشطة التدخّل العلاجي لكن تعذّر ربطها به، ولم يُسنَد شيء.",
+    practiceTitle: (lesson: string) => `${lesson} — تدريب موجّه`,
+    followUpTitle: (lesson: string) => `${lesson} — تحقق متابعة`,
+  },
+};
+
 function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
@@ -36,17 +86,21 @@ type DraftArgs = {
   /** Set by the follow-up agent: what the class results showed, and its own budgeted generator. */
   evidence?: { studentsWithAnswers: number; attempts: number; studentsAttempted: number; rationale: string; focus?: string };
   generator?: ChallengeGenerator;
+  /** Interface language of the teacher; questions, titles and messages follow it. Defaults to English. */
+  locale?: Locale;
 };
 
 export async function runInterventionCreation(args: DraftArgs): Promise<never> {
   await createInterventionDraft(args);
-  back(args.classroomId, "notice", "Draft intervention created. Review and approve it before assigning; students cannot see it yet.");
+  back(args.classroomId, "notice", pickLanguage(TEXT, args.locale).created);
 }
 
 /** Creates the draft and returns its id. Every refusal is thrown as a CoreActionSignal. */
 export async function createInterventionDraft(args: DraftArgs): Promise<string> {
   if (typeof window !== "undefined") throw new Error("AI action cores are server-only.");
   const { supabase, user, classroomId, lessonId, objectiveId } = args;
+  const locale = args.locale ?? "en";
+  const t = pickLanguage(TEXT, locale);
   const scope = args.scope === "student" ? "student" : "class";
   const studentId = scope === "student" ? args.studentId ?? null : null;
 
@@ -56,8 +110,8 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .eq("id", classroomId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!classroom) back(classroomId, "error", "That class could not be found.");
-  if (!await classHasFeature(supabase, classroomId, "interventions")) back(classroomId, "error", NOT_IN_PLAN);
+  if (!classroom) back(classroomId, "error", t.classNotFound);
+  if (!await classHasFeature(supabase, classroomId, "interventions")) back(classroomId, "error", notInPlanMessage(locale));
 
   const { data: lesson } = await supabase
     .from("lessons")
@@ -65,7 +119,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .eq("id", lessonId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!lesson) back(classroomId, "error", "That lesson could not be found.");
+  if (!lesson) back(classroomId, "error", t.lessonNotFound);
 
   const { data: objective } = await supabase
     .from("lesson_objectives")
@@ -74,17 +128,17 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .eq("teacher_id", user.id)
     .eq("approved", true)
     .maybeSingle();
-  if (!objective) back(classroomId, "error", "That objective is not approved, so it cannot be the target of an intervention.");
+  if (!objective) back(classroomId, "error", t.objectiveNotApproved);
 
   if (scope === "student") {
-    if (!studentId) back(classroomId, "error", "Choose a student for a student-scoped intervention.");
+    if (!studentId) back(classroomId, "error", t.chooseStudent);
     const { data: member } = await supabase
       .from("classroom_memberships")
       .select("student_id")
       .eq("classroom_id", classroomId)
       .eq("student_id", studentId)
       .maybeSingle();
-    if (!member) back(classroomId, "error", "That student is not a member of this class.");
+    if (!member) back(classroomId, "error", t.notMember);
   }
 
   const { data: analysis } = await supabase
@@ -98,6 +152,10 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
   const observations = (analysis?.observations ?? {}) as { limitations?: unknown };
   const limitations = asStringArray(observations.limitations);
 
+  // Questions, titles and the rationale are lesson material and are stored with the record:
+  // they use the lesson's own language. Refusals and notices (`t`) follow the interface.
+  const contentLocale = contentLanguage(lesson.title as string, lesson.content as string | null, objective.statement as string);
+  const c = pickLanguage(TEXT, contentLocale);
   const generator = args.generator ?? resolveChallengeGenerator().generator;
   const objectives = [{
     id: objective.id as string,
@@ -113,11 +171,11 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
         objectives,
         context: contextFromClassroom(classroom),
         requirements,
+        locale: contentLocale,
       });
       return { questions: run.challenge.questions, provider: run.provider, model: run.model, durationMs: run.durationMs };
     } catch (error) {
-      const message = error instanceof AiAnalysisError ? error.message : "The practice could not be generated. Nothing was saved.";
-      back(classroomId, "error", message);
+      back(classroomId, "error", aiErrorMessage(error, locale, t.generationFailed));
     }
   }
 
@@ -147,7 +205,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     firstQuestions.map((question) => ({ ...question, objectiveId: objective.id as string })),
     followUp.questions.map((question, index) => ({ ...question, id: String(index) })),
   );
-  if (!match.comparable) limitations.unshift(...match.mismatches.map((mismatch) => `The follow-up differs from the first check. ${mismatch.detail}`));
+  if (!match.comparable) limitations.unshift(...match.mismatches.map((mismatch) => c.followUpDiffers(mismatch.detail)));
   const followUpMix: Record<string, number> = {};
   for (const question of followUp.questions) followUpMix[question.difficulty] = (followUpMix[question.difficulty] ?? 0) + 1;
 
@@ -168,7 +226,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .select("id")
     .single();
 
-  const rationale = args.evidence?.rationale ?? `Target objective: ${objective.statement as string}. This intervention was proposed from available class evidence; it is teacher-reviewed before students can see it.`;
+  const rationale = args.evidence?.rationale ?? c.rationale(objective.statement as string);
   const plan = buildInterventionPlan({
     classroomId,
     lessonId: lesson.id as string,
@@ -196,7 +254,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
       classroom_id: classroomId,
       lesson_id: lesson.id,
       objective_id: objective.id,
-      title: `Practice: ${(objective.statement as string).slice(0, 120)}`,
+      title: c.title((objective.statement as string).slice(0, 120)),
       rationale,
       status: "draft",
       scope,
@@ -206,7 +264,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     })
     .select("id")
     .single();
-  if (interventionError || !intervention) back(classroomId, "error", "The intervention could not be created. Nothing was assigned.");
+  if (interventionError || !intervention) back(classroomId, "error", t.notCreated);
   const interventionId = intervention.id as string;
 
   async function writeAssessment(kind: "practice" | "follow_up", title: string, items: typeof practice.questions): Promise<string> {
@@ -226,7 +284,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
       })
       .select("id")
       .single();
-    if (error || !assessment) back(classroomId, "error", `The ${kind.replace("_", "-")} activity could not be created. Nothing was assigned.`);
+    if (error || !assessment) back(classroomId, "error", t.activityNotCreated(kind));
 
     for (const [index, question] of items.entries()) {
       const { data: inserted, error: questionError } = await supabase
@@ -242,21 +300,21 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
         })
         .select("id")
         .single();
-      if (questionError || !inserted) back(classroomId, "error", "The practice questions could not be saved. Nothing was assigned.");
+      if (questionError || !inserted) back(classroomId, "error", t.questionsNotSaved);
 
       const { error: keyError } = await supabase.from("answer_keys").insert({
         question_id: inserted.id,
         correct_index: question.correctIndex,
         explanation: question.explanation,
       });
-      if (keyError) back(classroomId, "error", "The answer keys could not be saved. Nothing was assigned.");
+      if (keyError) back(classroomId, "error", t.keysNotSaved);
     }
 
     return assessment.id as string;
   }
 
-  const practiceId = await writeAssessment("practice", `${lesson.title} — targeted practice`, practice.questions);
-  const followUpId = await writeAssessment("follow_up", `${lesson.title} — follow-up check`, followUp.questions);
+  const practiceId = await writeAssessment("practice", c.practiceTitle(lesson.title as string), practice.questions);
+  const followUpId = await writeAssessment("follow_up", c.followUpTitle(lesson.title as string), followUp.questions);
 
   const { error: linkError } = await supabase
     .from("interventions")
@@ -266,7 +324,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
       reviewed_revision: planRevision(plan),
     })
     .eq("id", intervention.id);
-  if (linkError) back(classroomId, "error", "The intervention activities were created but could not be linked. Nothing was assigned.");
+  if (linkError) back(classroomId, "error", t.notLinked);
 
   return interventionId;
 }

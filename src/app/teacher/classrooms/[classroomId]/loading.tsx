@@ -1,4 +1,6 @@
 import { Skeleton } from "@/components/ui";
+import { getMessages } from "@/i18n/server";
+import { teacherClassroom } from "@/i18n/messages/teacher-classroom";
 
 /**
  * Route-level loading state for the classroom detail page.
@@ -6,7 +8,8 @@ import { Skeleton } from "@/components/ui";
  * The inherited teacher skeleton is shaped like the Studio (two-column classes and
  * library grid); this page is a stack of full-width sections, so it needs its own.
  */
-export default function ClassroomLoading() {
+export default async function ClassroomLoading() {
+  const m = await getMessages(teacherClassroom);
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-5">
       {/* header */}
@@ -67,7 +70,7 @@ export default function ClassroomLoading() {
         <Skeleton className="mt-3 h-24 w-full rounded-lg" />
       </div>
 
-      <span className="sr-only">Loading this classroom</span>
+      <span className="sr-only">{m.loading}</span>
     </div>
   );
 }

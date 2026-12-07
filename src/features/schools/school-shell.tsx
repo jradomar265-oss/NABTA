@@ -6,28 +6,32 @@ import { Suspense, type ReactNode } from "react";
 
 import { signOut } from "@/app/actions/auth";
 import { BrandLockup } from "@/components/brand/nabta-logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { useI18n, useMessages } from "@/i18n/client";
+import type { Messages } from "@/i18n/define";
+import { common } from "@/i18n/messages/common";
+import { shell } from "@/i18n/messages/shell";
 import type { SchoolContext } from "@/lib/schools/context";
 
 type Membership = SchoolContext["memberships"][number];
 
-type Item = { path: string; label: string; icon: IconName; manage?: boolean; also?: string };
+type PageKey = keyof Messages<typeof shell.en>["school"]["pages"];
+type Item = { path: string; key: PageKey; icon: IconName; manage?: boolean; also?: string };
 
-/** Pages of the school portal. `manage` pages are for owners and admins only. */
-export const SCHOOL_PAGES: Item[] = [
-  { path: "/school", label: "Overview", icon: "home" },
-  { path: "/school/teachers", label: "Teachers", icon: "profile" },
-  { path: "/school/classes", label: "Classes", icon: "school" },
-  { path: "/school/students", label: "Students", icon: "sprout", also: "/school/invitations" },
-  { path: "/school/assignments", label: "Assignments", icon: "book" },
-  { path: "/school/analytics", label: "Analytics", icon: "progress", manage: true },
-  { path: "/school/axis", label: "NABTA Axis", icon: "spark", manage: true },
-  { path: "/school/reports", label: "Reports", icon: "layers" },
-  { path: "/school/subscription", label: "Subscription", icon: "star", manage: true },
-  { path: "/school/settings", label: "Settings", icon: "lock", manage: true, also: "/school/audit" },
+/** Pages of the school portal. `manage` pages are for owners and admins only. Labels come from the shell catalogue. */
+const SCHOOL_PAGES: Item[] = [
+  { path: "/school", key: "overview", icon: "home" },
+  { path: "/school/teachers", key: "teachers", icon: "profile" },
+  { path: "/school/classes", key: "classes", icon: "school" },
+  { path: "/school/students", key: "students", icon: "sprout", also: "/school/invitations" },
+  { path: "/school/assignments", key: "assignments", icon: "book" },
+  { path: "/school/analytics", key: "analytics", icon: "progress", manage: true },
+  { path: "/school/axis", key: "axis", icon: "spark", manage: true },
+  { path: "/school/reports", key: "reports", icon: "layers" },
+  { path: "/school/subscription", key: "subscription", icon: "star", manage: true },
+  { path: "/school/settings", key: "settings", icon: "lock", manage: true, also: "/school/audit" },
 ];
-
-const ROLE_LABEL: Record<string, string> = { owner: "Owner", admin: "Admin" };
 
 export function SchoolShell(props: { displayName: string; memberships: Membership[]; children: ReactNode }) {
   // useSearchParams needs a Suspense boundary; the fallback is the same shell with no school selected.
@@ -55,6 +59,10 @@ function Shell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const { m } = useI18n(shell);
+  const c = useMessages(common);
+  const t = m.school;
+  const roleLabel = (role: string) => (role === "owner" ? c.roles.owner : role === "admin" ? c.roles.admin : role);
   // Same rule as resolveSchoolContext on the server: the requested school, else the first one.
   const selected = memberships.find((membership) => membership.school_id === selectedId) ?? memberships[0];
   const canManage = selected?.school_role === "owner" || selected?.school_role === "admin";
@@ -70,16 +78,16 @@ function Shell({
       {/* ---------- desktop rail ---------- */}
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-charcoal-line/40 bg-plant-800 text-white lg:flex">
         <div className="px-5 pt-5 [--text-color-ink-muted:var(--color-white)] [--text-color-ink:var(--color-white)]">
-          <BrandLockup size={40} subtitle="School portal" />
+          <BrandLockup size={40} subtitle={t.title} />
         </div>
 
         <div className="mx-3 mt-5 rounded-lg border border-white/15 bg-white/6 px-4 py-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-white/60">School</p>
-          <p className="mt-1 truncate text-sm font-semibold text-white">{selected?.school_name ?? "No school yet"}</p>
-          {selected ? <p className="text-xs text-gold-300">{ROLE_LABEL[selected.school_role] ?? selected.school_role}</p> : null}
+          <p className="text-xs font-medium uppercase tracking-wide text-white/60">{t.school}</p>
+          <p className="mt-1 truncate text-sm font-semibold text-white">{selected?.school_name ?? t.noSchool}</p>
+          {selected ? <p className="text-xs text-gold-300">{roleLabel(selected.school_role)}</p> : null}
           {memberships.length > 1 ? (
             <details className="mt-2 text-sm">
-              <summary className="min-h-11 cursor-pointer content-center text-white/80 hover:text-white">Switch school</summary>
+              <summary className="min-h-11 cursor-pointer content-center text-white/80 hover:text-white">{t.switchSchool}</summary>
               <ul className="space-y-1 pb-1">
                 {memberships
                   .filter((membership) => membership.school_id !== selected?.school_id)
@@ -95,7 +103,7 @@ function Shell({
           ) : null}
         </div>
 
-        <nav aria-label="School portal" className="mt-4 flex-1 space-y-1 overflow-y-auto px-3">
+        <nav aria-label={t.navLabel} className="mt-4 flex-1 space-y-1 overflow-y-auto px-3">
           {pages.map((page) => {
             const active = isActive(page);
             return (
@@ -110,7 +118,7 @@ function Shell({
                 key={page.path}
               >
                 <Icon className={active ? "text-gold-300" : "text-white/70"} name={page.icon} size={20} />
-                {page.label}
+                {t.pages[page.key]}
               </Link>
             );
           })}
@@ -118,10 +126,11 @@ function Shell({
 
         <div className="border-t border-white/15 px-3 py-4">
           <p className="truncate px-4 text-sm font-medium text-white">{displayName}</p>
-          <p className="px-4 text-xs text-white/60">School manager account</p>
+          <p className="px-4 text-xs text-white/60">{t.account}</p>
+          <LanguageSwitcher className="w-full px-4 font-normal" tone="dark" />
           <form action={signOut}>
             <button className="press min-h-11 w-full rounded-lg px-4 text-start text-sm text-white/75 hover:bg-white/8 hover:text-white" type="submit">
-              Sign out
+              {c.actions.signOut}
             </button>
           </form>
         </div>
@@ -132,18 +141,19 @@ function Shell({
         <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">
           <div className="min-w-0">
             <BrandLockup size={30} wordmarkClassName="text-base" />
-            <p className="truncate text-xs font-semibold text-ink-muted">{selected?.school_name ?? "School portal"}</p>
+            <p className="truncate text-xs font-semibold text-ink-muted">{selected?.school_name ?? t.title}</p>
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
             <form action={signOut}>
               <button className="press grid size-11 place-items-center rounded-lg border border-line-strong text-ink-soft hover:bg-mint-50" type="submit">
-                <span className="sr-only">Sign out</span>
+                <span className="sr-only">{c.actions.signOut}</span>
                 <Icon name="arrow-right" size={20} />
               </button>
             </form>
           </div>
         </div>
-        <nav aria-label="School portal" className="flex gap-1 overflow-x-auto px-2 pb-1">
+        <nav aria-label={t.navLabel} className="flex gap-1 overflow-x-auto px-2 pb-1">
           {pages.map((page) => {
             const active = isActive(page);
             return (
@@ -157,7 +167,7 @@ function Shell({
                 href={href(page.path)}
                 key={page.path}
               >
-                {page.label}
+                {t.pages[page.key]}
               </Link>
             );
           })}

@@ -5,6 +5,9 @@
  * supplies a session snapshot, live artifact/approval state and validated plan, and
  * this module decides whether a step may run. Keeping these decisions pure makes
  * the refusal/approval matrix testable without a database.
+ *
+ * Reasons stay English here (they are also log text). The teacher action localizes them by
+ * matching this exact text in the teacher-studio-orchestration catalogue ("i18n-ignore" lines).
  */
 
 import {
@@ -27,9 +30,9 @@ export type SessionDecision = { ok: true } | { ok: false; reason: string };
 
 /** Redirect-free equivalent of the action role gate. */
 export function authorizeOrchestratorSession(snapshot: OrchestratorSessionSnapshot): SessionDecision {
-  if (!snapshot.supabaseAvailable) return { ok: false, reason: "Server authentication is not configured." };
-  if (!snapshot.userId) return { ok: false, reason: "Sign in as a teacher to run orchestration." };
-  if (snapshot.role !== "teacher") return { ok: false, reason: "Only a teacher may run orchestration." };
+  if (!snapshot.supabaseAvailable) return { ok: false, reason: "Server authentication is not configured." }; // i18n-ignore
+  if (!snapshot.userId) return { ok: false, reason: "Sign in as a teacher to run orchestration." }; // i18n-ignore
+  if (snapshot.role !== "teacher") return { ok: false, reason: "Only a teacher may run orchestration." }; // i18n-ignore
   return { ok: true };
 }
 
@@ -41,7 +44,7 @@ export function authorizeLessonOwnership(
   userId: string,
 ): LessonOwnership {
   if (!lesson || lesson.teacherId !== userId) {
-    return { ok: false, reason: "That lesson could not be found for this teacher." };
+    return { ok: false, reason: "That lesson could not be found for this teacher." }; // i18n-ignore
   }
   return { ok: true };
 }
@@ -123,7 +126,7 @@ export function evaluateOrchestrationStep(
   resources: OrchestrationStepResources = {},
 ): StepEvaluation {
   const step = plan.steps.find((candidate) => candidate.id === stepId);
-  if (!step) return { action: "blocked", step: null, reason: "That orchestration step is not part of the server plan." };
+  if (!step) return { action: "blocked", step: null, reason: "That orchestration step is not part of the server plan." }; // i18n-ignore
 
   const ownArtifact = artifactForStep(step, state);
   if (ownArtifact) {
@@ -135,7 +138,7 @@ export function evaluateOrchestrationStep(
           step,
           approvalStepId: step.id,
           approvalKind: kind,
-          message: "The artifact exists as a draft; the teacher must approve it before this workflow continues.",
+          message: "The artifact exists as a draft; the teacher must approve it before this workflow continues.", // i18n-ignore
         };
       }
     }
@@ -143,44 +146,44 @@ export function evaluateOrchestrationStep(
       action: "completed",
       step,
       artifactId: ownArtifact.id,
-      message: "This step already has an artifact; it was not regenerated.",
+      message: "This step already has an artifact; it was not regenerated.", // i18n-ignore
     };
   }
 
   if (step.capability === "assessment") {
     const contextStep = approvalStepFor(plan, "lesson_context");
     if (!state.context || !contextStep) {
-      return { action: "blocked", step, reason: "Generate the lesson context before the assessment step." };
+      return { action: "blocked", step, reason: "Generate the lesson context before the assessment step." }; // i18n-ignore
     }
     if (state.context.status !== "approved") {
-      return awaiting(step, contextStep, "The lesson context needs teacher approval before assessment generation.");
+      return awaiting(step, contextStep, "The lesson context needs teacher approval before assessment generation."); // i18n-ignore
     }
   }
 
   if (step.capability === "learning_analysis") {
     const assessmentStep = approvalStepFor(plan, "assessment");
     if (!state.assessment || !assessmentStep) {
-      return { action: "blocked", step, reason: "Generate the assessment before the analysis step." };
+      return { action: "blocked", step, reason: "Generate the assessment before the analysis step." }; // i18n-ignore
     }
     if (state.assessment.status !== "approved" && state.assessment.status !== "published") {
-      return awaiting(step, assessmentStep, "The assessment needs teacher approval before analysis.");
+      return awaiting(step, assessmentStep, "The assessment needs teacher approval before analysis."); // i18n-ignore
     }
-    if (!resources.classroomId) return { action: "blocked", step, reason: "Choose a classroom for the analysis." };
-    if (!resources.classroomOwned) return { action: "blocked", step, reason: "That classroom does not belong to this teacher." };
-    if (!resources.lessonAssigned) return { action: "blocked", step, reason: "That lesson is not assigned to the selected classroom." };
+    if (!resources.classroomId) return { action: "blocked", step, reason: "Choose a classroom for the analysis." }; // i18n-ignore
+    if (!resources.classroomOwned) return { action: "blocked", step, reason: "That classroom does not belong to this teacher." }; // i18n-ignore
+    if (!resources.lessonAssigned) return { action: "blocked", step, reason: "That lesson is not assigned to the selected classroom." }; // i18n-ignore
   }
 
   if (step.capability === "intervention_plan") {
     const analysisStep = approvalStepFor(plan, "learning_analysis");
     if (!state.analysis || !analysisStep) {
-      return { action: "blocked", step, reason: "Run the learning analysis before planning an intervention." };
+      return { action: "blocked", step, reason: "Run the learning analysis before planning an intervention." }; // i18n-ignore
     }
-    if (!resources.classroomId) return { action: "blocked", step, reason: "Choose a classroom for the intervention." };
-    if (!resources.classroomOwned) return { action: "blocked", step, reason: "That classroom does not belong to this teacher." };
-    if (!resources.lessonAssigned) return { action: "blocked", step, reason: "That lesson is not assigned to the selected classroom." };
-    if (!resources.objectiveId) return { action: "blocked", step, reason: "Choose an approved objective for the intervention." };
+    if (!resources.classroomId) return { action: "blocked", step, reason: "Choose a classroom for the intervention." }; // i18n-ignore
+    if (!resources.classroomOwned) return { action: "blocked", step, reason: "That classroom does not belong to this teacher." }; // i18n-ignore
+    if (!resources.lessonAssigned) return { action: "blocked", step, reason: "That lesson is not assigned to the selected classroom." }; // i18n-ignore
+    if (!resources.objectiveId) return { action: "blocked", step, reason: "Choose an approved objective for the intervention." }; // i18n-ignore
     if (!resources.selectedObjectiveApproved) {
-      return { action: "blocked", step, reason: "That objective is not approved for this lesson." };
+      return { action: "blocked", step, reason: "That objective is not approved for this lesson." }; // i18n-ignore
     }
   }
 
@@ -202,8 +205,8 @@ export function classifyCoreSignalUrl(url: string): CoreSignalOutcome {
     if (error) return { kind: "failure", message: error };
     const notice = parsed.searchParams.get("notice");
     if (notice) return { kind: "success", message: notice };
-    return { kind: "failure", message: "The capability returned an unrecognized outcome, so it was not treated as success." };
+    return { kind: "failure", message: "The capability returned an unrecognized outcome, so it was not treated as success." }; // i18n-ignore
   } catch {
-    return { kind: "failure", message: "The capability returned an invalid outcome, so it was not treated as success." };
+    return { kind: "failure", message: "The capability returned an invalid outcome, so it was not treated as success." }; // i18n-ignore
   }
 }

@@ -1,5 +1,7 @@
 # NABTA — AI Agent Business Canvas & Agent Card
 
+> **Outdated (7 Dec 2026).** Do not copy from this draft. The current answers for all 48 canvas questions and the 13 Agent Card prompts are in `pitch/submission/index.html` (published as the "NABTA Submission Pack" artifact). They include the four teacher interviews of 5–6 December 2026 and the per-student plans. This draft predates both.
+
 **Purpose:** the Create AI Agents Championship submission portal asks for answers built on the 12-section **AI Agent Business Canvas** (48 questions) and the 13-prompt **Agent Card**. This document answers both for NABTA so the portal can be filled in one sitting.
 **Version:** draft 1 · 18 Nov 2026 · companion to `NABTA_Pitch_Deck_v1.pptx`
 

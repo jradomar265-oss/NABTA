@@ -89,7 +89,7 @@ export function compareEvidence(
       improved: 0,
       lower: 0,
       causalClaim: false,
-      statement: "These two sets of evidence cannot be compared, so no change is reported.",
+      statement: "These two sets of evidence cannot be compared, so no change is reported.", // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
       incompatibleReason: compatibility.reason,
     };
   }
@@ -115,7 +115,7 @@ export function compareEvidence(
   const lower = rows.filter((row) => row.verdict === "lower").length;
 
   const statement = comparable === 0
-    ? "No objective had enough answers on both occasions, so no comparison can be made."
+    ? "No objective had enough answers on both occasions, so no comparison can be made." // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
     : `${improved} of ${comparable} comparable objective${comparable === 1 ? "" : "s"} moved up and ${lower} moved down. This is a change between two assessments, not proof of what caused it.`;
 
   return { rows, comparable, improved, lower, causalClaim: false, statement, incompatibleReason: null };
@@ -134,7 +134,7 @@ function buildRow(
     return { objectiveId, statement, before, after, deltaPoints: null, verdict: "not-comparable", reason: `Only ${after.attempts} answer(s) on the follow-up; ${MIN_COMPARABLE_ATTEMPTS} are needed.` };
   }
   if (before.accuracy === null || after.accuracy === null) {
-    return { objectiveId, statement, before, after, deltaPoints: null, verdict: "not-comparable", reason: "One side has no accuracy to compare." };
+    return { objectiveId, statement, before, after, deltaPoints: null, verdict: "not-comparable", reason: "One side has no accuracy to compare." }; // i18n-ignore (English source text; shown in Arabic through localizeEvidence)
   }
 
   const deltaPoints = Math.round((after.accuracy - before.accuracy) * 100);

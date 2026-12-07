@@ -6,6 +6,9 @@
  * and runs exactly one existing core capability. It never accepts a caller-supplied
  * user, Supabase client or plan, and never approves, publishes, assigns or makes an
  * academic decision.
+ *
+ * Reasons stay English here; the teacher action localizes them through the
+ * teacher-studio-orchestration catalogue (lines marked i18n-ignore).
  */
 
 import { z } from "zod";
@@ -86,9 +89,9 @@ async function authenticateTeacher(): Promise<Auth> {
   try {
     supabase = await createSupabaseServerClient();
   } catch {
-    return { ok: false, reason: "Server authentication is not configured." };
+    return { ok: false, reason: "Server authentication is not configured." }; // i18n-ignore
   }
-  if (!supabase) return { ok: false, reason: "Server authentication is not configured." };
+  if (!supabase) return { ok: false, reason: "Server authentication is not configured." }; // i18n-ignore
 
   let userId: string | null = null;
   let role: string | null = null;
@@ -100,7 +103,7 @@ async function authenticateTeacher(): Promise<Auth> {
       role = (profile as { role?: string } | null)?.role ?? null;
     }
   } catch {
-    return { ok: false, reason: "The session could not be verified." };
+    return { ok: false, reason: "The session could not be verified." }; // i18n-ignore
   }
 
   const decision = authorizeOrchestratorSession({ supabaseAvailable: true, userId, role });
@@ -159,7 +162,7 @@ async function loadState(
     objectivesQuery,
   ]);
   if (contextResult.error || assessmentResult.error || objectivesResult.error) {
-    return { ok: false, reason: "The workflow state could not be verified." };
+    return { ok: false, reason: "The workflow state could not be verified." }; // i18n-ignore
   }
 
   const approvedObjectiveIds = ((objectivesResult.data ?? []) as { id: string }[]).map((row) => row.id);
@@ -199,7 +202,7 @@ async function loadState(
         : Promise.resolve({ data: null, error: null }),
     ]);
     if (classroomResult.error || assignmentResult.error || analysisResult.error || interventionResult.error) {
-      return { ok: false, reason: "The workflow state could not be verified." };
+      return { ok: false, reason: "The workflow state could not be verified." }; // i18n-ignore
     }
     resources.classroomOwned = Boolean(classroomResult.data);
     resources.lessonAssigned = Boolean(assignmentResult.data);
@@ -294,7 +297,7 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
       includeIntervention: z.boolean().optional(),
     })
     .safeParse(input);
-  if (!parsed.success) return blocked(null, "The orchestration request is invalid.");
+  if (!parsed.success) return blocked(null, "The orchestration request is invalid."); // i18n-ignore
 
   const auth = await authenticateTeacher();
   if (!auth.ok) return blocked(null, auth.reason);
@@ -306,7 +309,7 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
     .eq("id", lessonId)
     .eq("teacher_id", auth.userId)
     .maybeSingle();
-  if (lessonResult.error) return blocked(stepId, "The lesson could not be verified.");
+  if (lessonResult.error) return blocked(stepId, "The lesson could not be verified."); // i18n-ignore
   const ownership = authorizeLessonOwnership(
     lessonResult.data as { teacher_id: string | null } | null
       ? { teacherId: (lessonResult.data as { teacher_id: string | null }).teacher_id }
@@ -327,7 +330,7 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
     includeIntervention: includeIntervention === true,
   });
   const validated = validateOrchestrationPlan(plan, { lessonId, teacherId: auth.userId });
-  if (!validated.ok) return blocked(stepId, "The server workflow plan could not be validated.");
+  if (!validated.ok) return blocked(stepId, "The server workflow plan could not be validated."); // i18n-ignore
   const serverPlan = validated.plan;
 
   const beforeCompleted = completedStepIds(serverPlan, state);
@@ -369,12 +372,12 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
         await runChallengeGeneration({ supabase: auth.supabase, user: { id: auth.userId }, lessonId, returnTo: "/teacher" });
         break;
       case "learning_analysis":
-        if (!classroomId) return blocked(step.id, "Choose a classroom for the analysis.", beforeCompleted, step.capability);
+        if (!classroomId) return blocked(step.id, "Choose a classroom for the analysis.", beforeCompleted, step.capability); // i18n-ignore
         await runLearningAnalysis({ supabase: auth.supabase, user: { id: auth.userId }, classroomId });
         break;
       case "intervention_plan":
         if (!classroomId || !objectiveId) {
-          return blocked(step.id, "Choose a classroom and approved objective for the intervention.", beforeCompleted, step.capability);
+          return blocked(step.id, "Choose a classroom and approved objective for the intervention.", beforeCompleted, step.capability); // i18n-ignore
         }
         await runInterventionCreation({
           supabase: auth.supabase,
@@ -387,13 +390,13 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
     }
   } catch (error) {
     if (!isCoreActionSignal(error)) {
-      return failed(step, "The capability failed before returning an outcome; nothing else was run.", beforeCompleted);
+      return failed(step, "The capability failed before returning an outcome; nothing else was run.", beforeCompleted); // i18n-ignore
     }
     signalUrl = error.url;
   }
 
   if (!signalUrl) {
-    return failed(step, "The capability returned no outcome; it was not treated as success.", beforeCompleted);
+    return failed(step, "The capability returned no outcome; it was not treated as success.", beforeCompleted); // i18n-ignore
   }
   const classification = classifyCoreSignalUrl(signalUrl);
   if (classification.kind === "failure") {
@@ -410,7 +413,7 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
     objectiveId,
   );
   if (!artifactId) {
-    return failed(step, "The capability reported success but no artifact was persisted, so it was treated as failed.", beforeCompleted);
+    return failed(step, "The capability reported success but no artifact was persisted, so it was treated as failed.", beforeCompleted); // i18n-ignore
   }
 
   const refreshed = await loadState(auth.supabase, auth.userId, lessonId, classroomId, objectiveId);
@@ -420,7 +423,7 @@ export async function executeOrchestrationStep(input: ExecuteOrchestrationInput)
     stepId: step.id,
     capability: step.capability,
     artifactId,
-    message: "Step completed and verified. The artifact remains a draft until the teacher approves it.",
+    message: "Step completed and verified. The artifact remains a draft until the teacher approves it.", // i18n-ignore
     completedSteps: afterCompleted,
   };
 }

@@ -19,8 +19,10 @@ const DB_NAME = process.env.SUPABASE_DB_NAME ?? "postgres";
 const TEACHER = "7e000000-0000-4000-8000-000000000001";
 const STUDENT_1 = "f7100000-0000-4000-8000-000000000001";
 const CLASSROOM = "f7000000-0000-4000-8000-000000000001";
-const ASSESSMENT_1 = "f7300000-0000-4000-8000-000000000001";
-const QUESTION_1 = "f7400000-0000-4000-8000-000000000001";
+// Student 1 already submitted challenges 1 and 2 (fixture), and a student submits an activity
+// once (migration 068), so the submission racing the settlement goes to challenge 3.
+const ASSESSMENT_3 = "f7300000-0000-4000-8000-000000000003";
+const QUESTION_3 = "f7400000-0000-4000-8000-000000000003";
 const RESULTS = [];
 const EVIDENCE = [];
 
@@ -184,7 +186,7 @@ async function main() {
     }, 10000, "A settlement lock");
     const b = spawnSession("nabta_conc_B", claimsSession(
       { sub: STUDENT_1, role: "authenticated" },
-      `select public.submit_challenge('${ASSESSMENT_1}','{"${QUESTION_1}":0}'::jsonb);`,
+      `select public.submit_challenge('${ASSESSMENT_3}','{"${QUESTION_3}":0}'::jsonb);`,
     ));
     const bWaited = await overlapWait("nabta_conc_B", "B waiting on profile");
     const pids = { a: backendPid("nabta_conc_A"), b: backendPid("nabta_conc_B") };

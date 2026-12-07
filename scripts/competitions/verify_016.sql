@@ -337,8 +337,11 @@ do $$ declare cid uuid; r text; aid uuid; begin
   perform pg_temp.chk('B1 rebuild unchanged when source identical', r='unchanged', r);
 end $$;
 reset role;
-insert into public.submissions (student_id, assessment_id, attempt_no, score, total, submitted_at)
-values ('44444444-4444-4444-8444-444444444444','22220000-0000-4000-8000-000000000002', 2, 10, 10, now()-interval '30 minutes');
+-- A source change after closing. Since migration 068 a student submits an activity once, so the
+-- change is a corrected score on the stored submission rather than a second attempt.
+update public.submissions set score = 10
+ where student_id = '44444444-4444-4444-8444-444444444444'
+   and assessment_id = '22220000-0000-4000-8000-000000000002' and attempt_no = 1;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}';
 do $$ declare cid uuid; r text; rev int; begin

@@ -20,6 +20,8 @@ import {
   resolveLessonContextGenerator,
   type LessonContextSource,
 } from "@/lib/ai";
+import { aiErrorMessage } from "@/lib/ai/error-text";
+import { contentLanguage, pickLanguage, type Locale } from "@/lib/ai/language";
 
 /**
  * Server actions for the private (teacher-only) AI lesson context.
@@ -59,8 +61,9 @@ function teacherNotice(returnTo: string, notice: string): never {
 function requestedProviderInfo(env: NodeJS.ProcessEnv = process.env): { provider: string; model: string } {
   const provider = (env.AI_PROVIDER ?? "").trim().toLowerCase();
   if (provider === "openai" || provider === "openai-compatible") return { provider: "openai", model: (env.AI_MODEL ?? env.OPENAI_MODEL ?? "").trim() };
-  if (provider === "mock") return { provider: "mock", model: "mock" };
-  // Any missing/unknown provider is recorded as an explicit failed-attempt
+  // An empty AI_PROVIDER means mock, as for every other AI module (resolveProviderSelection).
+  if (provider === "mock" || provider === "") return { provider: "mock", model: "mock" };
+  // Any unknown or unsupported provider is recorded as an explicit failed-attempt
   // provenance value; the signed RPC accepts this only for status='failed'.
   return { provider: "unconfigured", model: "" };
 }
@@ -250,9 +253,34 @@ type CoreSupabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
 function revalidatePath(_path: string): void { void _path; }
 function redirect(url: string): never { throw new CoreActionSignal(url); }
 
-export async function runLessonContextGeneration(args: { supabase: CoreSupabase; user: { id: string }; lessonId: string; returnTo: string }): Promise<never> {
+/**
+ * Teacher-facing text, in the interface language of the teacher who asked. The signed
+ * audit record keeps its English `errorMessage`; only what the teacher sees changes.
+ */
+const TEXT = {
+  en: {
+    lessonNotFound: "That lesson could not be found.", // i18n-ignore
+    signingMissing: "The lesson context could not be generated because server-side provenance signing is not configured. Nothing was saved.", // i18n-ignore
+    providerInvalid: "The AI provider is not configured correctly. Nothing was saved.", // i18n-ignore
+    generationFailed: "The lesson context could not be generated. Nothing was saved.", // i18n-ignore
+    invalidOutput: "The AI response did not match the required structure. Nothing was saved.", // i18n-ignore
+    notSaved: "The lesson context could not be saved. Nothing was saved.", // i18n-ignore
+  },
+  ar: {
+    lessonNotFound: "تعذّر العثور على هذا الدرس.",
+    signingMissing: "تعذّر إنشاء سياق الدرس لأن توقيع المصدر على الخادم غير مُعَدّ، ولم يُحفظ شيء.",
+    providerInvalid: "مزوّد الذكاء الاصطناعي غير مُعَدّ إعدادًا صحيحًا، ولم يُحفظ شيء.",
+    generationFailed: "تعذّر إنشاء سياق الدرس، ولم يُحفظ شيء.",
+    invalidOutput: "لم يطابق رد الذكاء الاصطناعي البنية المطلوبة، ولم يُحفظ شيء.",
+    notSaved: "تعذّر حفظ سياق الدرس، ولم يُحفظ شيء.",
+  },
+};
+
+export async function runLessonContextGeneration(args: { supabase: CoreSupabase; user: { id: string }; lessonId: string; returnTo: string; locale?: Locale }): Promise<never> {
   if (typeof window !== "undefined") throw new Error("AI action cores are server-only.");
   const { supabase, user, lessonId, returnTo } = args;
+  const locale = args.locale ?? "en";
+  const t = pickLanguage(TEXT, locale);
 
   const { data: lesson } = await supabase
     .from("lessons")
@@ -260,7 +288,7 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
     .eq("id", lessonId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!lesson) teacherError(returnTo, "That lesson could not be found.");
+  if (!lesson) teacherError(returnTo, t.lessonNotFound);
 
   const { data: objectiveRows } = await supabase
     .from("lesson_objectives")
@@ -313,17 +341,11 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
   // no trusted way to persist provenance, so no generation (and no spend) may
   // happen at all.
   if (!provenanceSigningConfigured()) {
-    teacherError(
-      returnTo,
-      "The lesson context could not be generated because server-side provenance signing is not configured. Nothing was saved.",
-    );
+    teacherError(returnTo, t.signingMissing);
   }
   const provenanceSecret = readLessonContextProvenanceSecret();
   if (provenanceSecret === null) {
-    teacherError(
-      returnTo,
-      "The lesson context could not be generated because server-side provenance signing is not configured. Nothing was saved.",
-    );
+    teacherError(returnTo, t.signingMissing);
   }
 
   // Expected version/previous context are derived from a trusted database read,
@@ -364,19 +386,15 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
           ? `provider configuration: ${error.message}`
           : "provider configuration is invalid",
     });
-    teacherError(
-      returnTo,
-      error instanceof AiAnalysisError
-        ? error.message
-        : "The AI provider is not configured correctly. Nothing was saved.",
-    );
+    teacherError(returnTo, aiErrorMessage(error, locale, t.providerInvalid));
   }
 
   const { generator, setup } = resolved;
   const configured = requestedProviderInfo();
   let generated: Awaited<ReturnType<typeof generator.generate>>;
   try {
-    generated = await generator.generate(source);
+    // The context is lesson material: it is written in the lesson's own language.
+    generated = await generator.generate(source, contentLanguage(source.title, source.learningObjectiveHint, source.lessonContent));
   } catch (error) {
     await recordFailedSignedAttempt({
       supabase,
@@ -392,14 +410,9 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
         setup.provider === "openai" ? OPENAI_LESSON_CONTEXT_PROMPT_VERSION : LESSON_CONTEXT_PROMPT_VERSION,
       schemaVersion: LESSON_CONTEXT_SCHEMA_VERSION,
       errorMessage:
-        error instanceof AiAnalysisError ? error.message : "The context could not be generated.",
+        error instanceof AiAnalysisError ? error.message : "The context could not be generated.", // i18n-ignore: signed audit text, never shown
     });
-    teacherError(
-      returnTo,
-      error instanceof AiAnalysisError
-        ? error.message
-        : "The lesson context could not be generated. Nothing was saved.",
-    );
+    teacherError(returnTo, aiErrorMessage(error, locale, t.generationFailed));
   }
 
   // The model output is untrusted input: validate it before anything is stored.
@@ -419,7 +432,7 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
       schemaVersion: generated.run.schemaVersion,
       errorMessage: `invalid model output: ${parsedContext.reason}`,
     });
-    teacherError(returnTo, "The AI response did not match the required structure. Nothing was saved.");
+    teacherError(returnTo, t.invalidOutput);
   }
 
   // Full signed success payload: the SECURITY DEFINER RPC inserts the audit row
@@ -441,7 +454,7 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
     contextText: JSON.stringify(parsedContext.value),
   });
   if (!persisted.ok) {
-    teacherError(returnTo, "The lesson context could not be saved. Nothing was saved.");
+    teacherError(returnTo, t.notSaved);
   }
 
   logUsage({ lessonId: lesson.id, provider: generated.run.provider, model: generated.run.model, run: generated.run });

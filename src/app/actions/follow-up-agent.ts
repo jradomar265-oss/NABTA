@@ -5,13 +5,17 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 
+import { pick } from "@/i18n/define";
+import { getI18n } from "@/i18n/server";
+import { aiActions } from "@/i18n/messages/ai-actions";
+import { contentLanguage } from "@/lib/ai/language";
 import { createFollowUpRun, executeFollowUpRun, practiceHash, STALE_AFTER_MS } from "@/lib/agent/follow-up/server";
 import { requireActionRole } from "@/lib/auth/action-role";
 import { parseInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
-import { canPractise, classAxisLevel, NO_AXIS } from "@/lib/schools/axis";
+import { evaluateInterventionComparable } from "@/lib/server/interventions/evaluate";
+import { canPractise, classAxisLevel, noAxisMessage } from "@/lib/schools/axis";
 
 const PAGE = "/teacher/agent";
-const DEFAULT_GOAL = "Find what this class needs most help with";
 const RUNS_PER_DAY = 20;
 
 function stop(path: string, message: string): never {
@@ -24,29 +28,42 @@ export async function startFollowUpAgent(formData: FormData) {
     classroomId: formData.get("classroomId"),
     goal: formData.get("goal") ?? "",
   });
-  if (!parsed.success) stop(PAGE, "Choose a class first.");
+  const { m, fmt, locale } = await getI18n(aiActions);
+  if (!parsed.success) stop(PAGE, m.chooseClass);
   const { classroomId } = parsed.data;
 
   const { supabase, user } = await requireActionRole("teacher");
   const { data: classroom } = await supabase.from("classrooms").select("id").eq("id", classroomId).eq("teacher_id", user.id).maybeSingle();
-  if (!classroom) stop(PAGE, "You can start the agent only for a class you lead.");
+  if (!classroom) stop(PAGE, m.agent.notYourClass);
   const level = await classAxisLevel(supabase, classroomId);
-  if (level === "none") stop(PAGE, NO_AXIS);
-  const goal = parsed.data.goal.length >= 3 ? parsed.data.goal : `${DEFAULT_GOAL}${canPractise(level) ? ", and prepare practice for it" : ""}.`;
+  if (level === "none") stop(PAGE, noAxisMessage(locale));
+  // The agent's steps, practice and report are about this class's lessons: they use the lessons'
+  // own language. Refusals before the run starts (above) follow the interface language.
+  const { data: lessonRows } = await supabase
+    .from("lesson_assignments")
+    .select("lessons(title, learning_objective)")
+    .eq("classroom_id", classroomId)
+    .limit(20);
+  const lessonTexts = ((lessonRows ?? []) as { lessons: { title: string | null; learning_objective: string | null } | { title: string | null; learning_objective: string | null }[] | null }[])
+    .flatMap((row) => (Array.isArray(row.lessons) ? row.lessons : row.lessons ? [row.lessons] : []))
+    .flatMap((lesson) => [lesson.title, lesson.learning_objective]);
+  const contentLocale = lessonTexts.some(Boolean) ? contentLanguage(...lessonTexts) : locale;
+  const c = pick(aiActions, contentLocale);
+  const goal = parsed.data.goal.length >= 3 ? parsed.data.goal : canPractise(level) ? c.agent.defaultGoalWithPractice : c.agent.defaultGoal;
 
   const { data: active } = await supabase.from("main_agent_runs").select("id").eq("teacher_id", user.id).eq("classroom_id", classroomId)
     .eq("status", "running").gt("started_at", new Date(Date.now() - STALE_AFTER_MS).toISOString()).limit(1).maybeSingle();
   if (active) redirect(`${PAGE}/${active.id}`);
   const { count } = await supabase.from("main_agent_runs").select("id", { count: "exact", head: true }).eq("teacher_id", user.id)
     .gt("started_at", new Date(Date.now() - 86_400_000).toISOString());
-  if ((count ?? 0) >= RUNS_PER_DAY) stop(PAGE, `The agent can run ${RUNS_PER_DAY} times a day. Try again tomorrow.`);
+  if ((count ?? 0) >= RUNS_PER_DAY) stop(PAGE, fmt.plural(m.agent.dailyLimit, RUNS_PER_DAY));
 
-  const scope = { supabase, teacherId: user.id, classroomId, goal, canPractise: canPractise(level) };
+  const scope = { supabase, teacherId: user.id, classroomId, goal, canPractise: canPractise(level), locale: contentLocale };
   let runId: string;
   try {
     runId = await createFollowUpRun(scope);
   } catch {
-    stop(PAGE, "The agent could not start. Try again.");
+    stop(PAGE, m.agent.notStarted);
   }
   after(() => executeFollowUpRun({ ...scope, runId }));
   redirect(`${PAGE}/${runId}`);
@@ -61,7 +78,8 @@ const decisionInput = z.object({ runId: z.string().uuid(), practiceId: z.string(
  */
 export async function decideOnPractice(formData: FormData) {
   const parsed = decisionInput.safeParse({ runId: formData.get("runId"), practiceId: formData.get("practiceId"), seen: formData.get("seen") });
-  if (!parsed.success) stop(PAGE, "That practice could not be found.");
+  const { m } = await getI18n(aiActions);
+  if (!parsed.success) stop(PAGE, m.agent.practiceNotFound);
   const { runId, practiceId, seen } = parsed.data;
   const page = `${PAGE}/${runId}`;
   const approve = formData.get("decision") === "approve";
@@ -69,15 +87,15 @@ export async function decideOnPractice(formData: FormData) {
   const { supabase, user } = await requireActionRole("teacher");
   const { data: practice } = await supabase.from("interventions").select("id, classroom_id, status, plan").eq("id", practiceId).eq("teacher_id", user.id).maybeSingle();
   const plan = parseInterventionPlan(practice?.plan);
-  if (!practice || !plan) stop(page, "That practice could not be found.");
-  if (practice.status !== "draft") stop(page, "This practice was already decided.");
-  if (approve && await practiceHash(supabase, practiceId) !== seen) stop(page, "The questions changed after you opened this page. Read them again, then decide.");
+  if (!practice || !plan) stop(page, m.agent.practiceNotFound);
+  if (practice.status !== "draft") stop(page, m.agent.alreadyDecided);
+  if (approve && await practiceHash(supabase, practiceId) !== seen) stop(page, m.agent.questionsChanged);
 
   const now = new Date().toISOString();
   const { data: taken } = await supabase.from("main_agent_approvals")
     .update(approve ? { status: "approved", approved_by: user.id, input_hash: seen } : { status: "rejected", approved_by: user.id, consumed_at: now })
     .eq("step_id", practiceId).eq("status", "pending").gt("expires_at", now).select("id, run_id");
-  if (!taken?.length) stop(page, "This practice was already decided, or the approval expired.");
+  if (!taken?.length) stop(page, m.agent.decidedOrExpired);
   const approvalId = taken[0].id as string;
   // The run that prepared the practice may be an earlier one than the page it was approved from.
   const closeRuns = () => supabase.from("main_agent_runs").update({ status: "completed", updated_at: now }).in("id", [runId, taken[0].run_id]).eq("status", "awaiting_approval");
@@ -85,7 +103,7 @@ export async function decideOnPractice(formData: FormData) {
   if (!approve) {
     await closeRuns();
     revalidatePath(PAGE, "layout");
-    redirect(`${page}?notice=${encodeURIComponent("Set aside. Students will not see this practice.")}`);
+    redirect(`${page}?notice=${encodeURIComponent(m.agent.setAside)}`);
   }
 
   const review = await supabase.from("interventions")
@@ -95,12 +113,40 @@ export async function decideOnPractice(formData: FormData) {
   if (assigned.error) {
     await supabase.from("interventions").update({ status: "draft", approved_at: null }).eq("id", practiceId).eq("status", "approved");
     await supabase.from("main_agent_approvals").update({ status: "pending", approved_by: null }).eq("id", approvalId);
-    stop(page, "The practice could not be assigned. Students cannot see it. Try again.");
+    stop(page, m.agent.notAssigned);
   }
   await supabase.from("main_agent_approvals").update({ status: "consumed", consumed_at: now }).eq("id", approvalId);
   await closeRuns();
   revalidatePath(PAGE, "layout");
   revalidatePath(`/teacher/classrooms/${practice.classroom_id}`);
   revalidatePath("/student");
-  redirect(`${page}?notice=${encodeURIComponent("Assigned. Students can start the practice now. The follow-up opens for each student after it.")}`);
+  redirect(`${page}?notice=${encodeURIComponent(m.agent.assigned)}`);
+}
+
+const saveInput = z.object({ runId: z.string().uuid(), practiceId: z.string().uuid() });
+
+/**
+ * Saves the before/after result of practice the agent compared, from the run page, so the
+ * teacher does not have to open the practice to keep it. It is the teacher's click, not the
+ * agent's: the comparison is computed again from the stored answers at this moment (the same
+ * code the practice page uses) and saved with causalClaim false, which the database enforces.
+ */
+export async function saveAgentResult(formData: FormData) {
+  const parsed = saveInput.safeParse({ runId: formData.get("runId"), practiceId: formData.get("practiceId") });
+  const { m } = await getI18n(aiActions);
+  if (!parsed.success) stop(PAGE, m.agent.practiceNotFound);
+  const { runId, practiceId } = parsed.data;
+  const page = `${PAGE}/${runId}`;
+
+  const { supabase, user } = await requireActionRole("teacher");
+  const { data: run } = await supabase.from("main_agent_runs").select("id").eq("id", runId).eq("teacher_id", user.id).maybeSingle();
+  if (!run) stop(PAGE, m.agent.practiceNotFound);
+  try {
+    await evaluateInterventionComparable({ supabase, user, interventionId: practiceId });
+  } catch {
+    stop(page, m.agent.resultNotSaved);
+  }
+  revalidatePath(page);
+  revalidatePath(`/teacher/interventions/${practiceId}`);
+  redirect(`${page}?notice=${encodeURIComponent(m.agent.resultSaved)}`);
 }

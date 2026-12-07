@@ -70,7 +70,8 @@ const baseInput = {
   check(!/name="(difficultyMix|direction|evidence)"/.test(panel), "panel must not submit client mix/direction/evidence");
   check(panel.includes('name="confirmDifficulty"') && panel.includes('name="classroomId"'), "panel must submit confirmation/classroom only");
   check(panel.includes("directDifficulty"), "panel must reuse the Director");
-  check(panel.includes("limitations") && panel.includes("Proposed mix"), "panel must show mix, evidence and limitations");
+  // The panel text now comes from a catalogue, so the heading is its `proposedMix` key rather than English text.
+  check(panel.includes("limitations") && (panel.includes("Proposed mix") || panel.includes("proposedMix")), "panel must show mix, evidence and limitations");
 
   // Core must load trusted evidence and only then pass an approved mix to generation.
   check(core.includes("loadTrustedDifficultyMix"), "core must load trusted evidence");

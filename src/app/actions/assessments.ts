@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { getI18n } from "@/i18n/server";
+import { aiActions } from "@/i18n/messages/ai-actions";
 import { requireActionRole } from "@/lib/auth/action-role";
 
 /** Only relative /teacher paths may be used as a redirect target. */
@@ -55,7 +57,8 @@ export async function generateChallenges(formData: FormData): Promise<never> {
       classroomId: formData.get("classroomId"),
       confirmDifficulty: formData.get("confirmDifficulty") === "true",
     });
-  if (!parsed.success) teacherError(returnTo, "Choose a lesson first.");
+  const { m, locale } = await getI18n(aiActions);
+  if (!parsed.success) teacherError(returnTo, m.chooseLesson);
   const { supabase, user } = await requireActionRole("teacher");
   try {
     await runChallengeGeneration({
@@ -65,6 +68,7 @@ export async function generateChallenges(formData: FormData): Promise<never> {
       returnTo,
       difficultyClassroomId: parsed.data.confirmDifficulty ? parsed.data.classroomId : undefined,
       confirmDifficulty: parsed.data.confirmDifficulty,
+      locale,
     });
   } catch (error) {
     if (!isCoreActionSignal(error)) throw error;
@@ -84,6 +88,7 @@ const questionInput = z.object({
 
 export async function updateQuestion(formData: FormData) {
   const returnTo = "/teacher";
+  const { m } = await getI18n(aiActions);
   const options = String(formData.get("options") ?? "")
     .split("\n")
     .map((option) => option.trim())
@@ -99,23 +104,23 @@ export async function updateQuestion(formData: FormData) {
   });
 
   if (!parsed.success) {
-    teacherError(returnTo, "Check the question: it needs a prompt, 2–6 distinct options, a valid correct answer and an explanation.");
+    teacherError(returnTo, m.challenges.checkQuestion);
   }
 
   const { supabase } = await requireActionRole("teacher");
   const data = parsed.data;
 
-  if (data.correctIndex >= data.options.length) teacherError(returnTo, "The correct answer must be one of the listed options.");
+  if (data.correctIndex >= data.options.length) teacherError(returnTo, m.challenges.correctInOptions);
   const normalised = data.options.map((option) => option.toLowerCase());
-  if (new Set(normalised).size !== normalised.length) teacherError(returnTo, "Options must be distinct.");
-  if (data.kind === "true_false" && data.options.length !== 2) teacherError(returnTo, "A true/false question needs exactly two options.");
+  if (new Set(normalised).size !== normalised.length) teacherError(returnTo, m.challenges.distinct);
+  if (data.kind === "true_false" && data.options.length !== 2) teacherError(returnTo, m.challenges.trueFalseTwo);
 
   const { data: question } = await supabase
     .from("questions")
     .select("id, assessment_id, options")
     .eq("id", data.questionId)
     .maybeSingle();
-  if (!question) teacherError(returnTo, "That question could not be found.");
+  if (!question) teacherError(returnTo, m.challenges.questionNotFound);
   const before = (question.options ?? []) as string[];
   const { data: oldKey } = await supabase.from("answer_keys").select("correct_index").eq("question_id", question.id).maybeSingle();
   const optionsChanged =
@@ -127,7 +132,7 @@ export async function updateQuestion(formData: FormData) {
     .from("questions")
     .update({ prompt: data.prompt, kind: data.kind, options: data.options })
     .eq("id", question.id);
-  if (updateError) teacherError(returnTo, "That question could not be saved. Please try again.");
+  if (updateError) teacherError(returnTo, m.challenges.questionNotSaved);
 
   const { error: keyError } = await supabase
     .from("answer_keys")
@@ -141,7 +146,7 @@ export async function updateQuestion(formData: FormData) {
       },
       { onConflict: "question_id" },
     );
-  if (keyError) teacherError(returnTo, "The answer key could not be saved. Please try again.");
+  if (keyError) teacherError(returnTo, m.challenges.keyNotSaved);
 
   await resetToDraft(supabase, question.assessment_id as string);
   revalidatePath("/teacher");
@@ -151,8 +156,9 @@ export async function updateQuestion(formData: FormData) {
 
 export async function deleteQuestion(formData: FormData) {
   const returnTo = "/teacher";
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ questionId: z.string().uuid() }).safeParse({ questionId: formData.get("questionId") });
-  if (!parsed.success) teacherError(returnTo, "That question could not be found.");
+  if (!parsed.success) teacherError(returnTo, m.challenges.questionNotFound);
   const { supabase } = await requireActionRole("teacher");
 
   const { data: question } = await supabase
@@ -160,10 +166,10 @@ export async function deleteQuestion(formData: FormData) {
     .select("id, assessment_id")
     .eq("id", parsed.data.questionId)
     .maybeSingle();
-  if (!question) teacherError(returnTo, "That question could not be found.");
+  if (!question) teacherError(returnTo, m.challenges.questionNotFound);
 
   const { error } = await supabase.from("questions").delete().eq("id", question.id);
-  if (error) teacherError(returnTo, "That question could not be removed. Please try again.");
+  if (error) teacherError(returnTo, m.challenges.questionNotRemoved);
 
   await resetToDraft(supabase, question.assessment_id as string);
   revalidatePath("/teacher");
@@ -174,8 +180,9 @@ export async function deleteQuestion(formData: FormData) {
 /** Teacher approval is mandatory before publishing; status transitions are enforced here, not in the UI. */
 export async function approveAssessment(formData: FormData) {
   const returnTo = "/teacher";
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ assessmentId: z.string().uuid() }).safeParse({ assessmentId: formData.get("assessmentId") });
-  if (!parsed.success) teacherError(returnTo, "That challenge set could not be found.");
+  if (!parsed.success) teacherError(returnTo, m.challenges.setNotFound);
   const { supabase, user } = await requireActionRole("teacher");
 
   const { data: assessment } = await supabase
@@ -183,19 +190,19 @@ export async function approveAssessment(formData: FormData) {
     .select("id, teacher_id")
     .eq("id", parsed.data.assessmentId)
     .maybeSingle();
-  if (!assessment || assessment.teacher_id !== user.id) teacherError(returnTo, "That challenge set could not be found.");
+  if (!assessment || assessment.teacher_id !== user.id) teacherError(returnTo, m.challenges.setNotFound);
 
   const { count } = await supabase
     .from("questions")
     .select("id", { count: "exact", head: true })
     .eq("assessment_id", assessment.id);
-  if (!count) teacherError(returnTo, "Add at least one question before approving.");
+  if (!count) teacherError(returnTo, m.challenges.addQuestionFirst);
 
   const { error } = await supabase
     .from("assessments")
     .update({ status: "approved", approved_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("id", assessment.id);
-  if (error) teacherError(returnTo, "That challenge set could not be approved. Please try again.");
+  if (error) teacherError(returnTo, m.challenges.approveFailed);
 
   revalidatePath("/teacher");
   teacherNotice(returnTo, "assessment-approved");
@@ -203,8 +210,9 @@ export async function approveAssessment(formData: FormData) {
 
 export async function publishAssessment(formData: FormData) {
   const returnTo = "/teacher";
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ assessmentId: z.string().uuid() }).safeParse({ assessmentId: formData.get("assessmentId") });
-  if (!parsed.success) teacherError(returnTo, "That challenge set could not be found.");
+  if (!parsed.success) teacherError(returnTo, m.challenges.setNotFound);
   const { supabase, user } = await requireActionRole("teacher");
 
   const { data: assessment } = await supabase
@@ -212,14 +220,14 @@ export async function publishAssessment(formData: FormData) {
     .select("id, status, teacher_id")
     .eq("id", parsed.data.assessmentId)
     .maybeSingle();
-  if (!assessment || assessment.teacher_id !== user.id) teacherError(returnTo, "That challenge set could not be found.");
-  if (assessment.status !== "approved") teacherError(returnTo, "Approve the challenge set before publishing it to students.");
+  if (!assessment || assessment.teacher_id !== user.id) teacherError(returnTo, m.challenges.setNotFound);
+  if (assessment.status !== "approved") teacherError(returnTo, m.challenges.approveFirst);
 
   const { error } = await supabase
     .from("assessments")
     .update({ status: "published", published_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("id", assessment.id);
-  if (error) teacherError(returnTo, "That challenge set could not be published. Please try again.");
+  if (error) teacherError(returnTo, m.challenges.publishFailed);
 
   revalidatePath("/teacher");
   revalidatePath("/student");
@@ -228,8 +236,9 @@ export async function publishAssessment(formData: FormData) {
 
 export async function unpublishAssessment(formData: FormData) {
   const returnTo = "/teacher";
+  const { m } = await getI18n(aiActions);
   const parsed = z.object({ assessmentId: z.string().uuid() }).safeParse({ assessmentId: formData.get("assessmentId") });
-  if (!parsed.success) teacherError(returnTo, "That challenge set could not be found.");
+  if (!parsed.success) teacherError(returnTo, m.challenges.setNotFound);
   const { supabase, user } = await requireActionRole("teacher");
 
   // Only a published set goes back to "approved". Otherwise this would approve a draft nobody reviewed.
@@ -241,8 +250,8 @@ export async function unpublishAssessment(formData: FormData) {
     .eq("kind", "challenge")
     .eq("status", "published")
     .select("id");
-  if (!error && !changed?.length) teacherError(returnTo, "That challenge set is not published.");
-  if (error) teacherError(returnTo, "That challenge set could not be unpublished. Please try again.");
+  if (!error && !changed?.length) teacherError(returnTo, m.challenges.notPublished);
+  if (error) teacherError(returnTo, m.challenges.unpublishFailed);
 
   revalidatePath("/teacher");
   revalidatePath("/student");

@@ -1,0 +1,148 @@
+import { defineMessages } from "../define";
+
+/**
+ * The public pricing page, and the plan copy shared with the school portal.
+ * Plan names (Core, Growth, Scale) are product names and stay as they are in both languages;
+ * prices and limits come only from src/lib/plans.ts.
+ */
+export const pricing = defineMessages({
+  en: {
+    plans: {
+      core: { audience: "For a small school getting started", includes: "" },
+      growth: { audience: "For a school that acts on its results", includes: "Everything in Core" },
+      scale: { audience: "For a large school led by evidence", includes: "Everything in Growth" },
+    },
+    /** One line per plan feature, keyed by PlanFeature.key in src/lib/plans.ts. */
+    features: {
+      platform: "Core learning platform",
+      lessons: "Lessons, assignments and assessments",
+      basicAi: "Basic AI capabilities",
+      progress: "Student progress",
+      basicReporting: "Basic reporting",
+      axisCore: "NABTA Axis Core: finds where a class needs help",
+      help: "Help center and a setup checklist",
+      advancedAi: "Advanced AI capabilities",
+      analytics: "Advanced analytics: how teachers and classes use NABTA",
+      recommendations: "Learning recommendations",
+      interventions: "Educational interventions",
+      crossClass: "Cross-class reporting",
+      axisExpanded: "NABTA Axis Expanded: prepares practice and compares the result",
+      institutional: "Institutional analytics",
+      intelligence: "School Intelligence Dashboard",
+      customRoles: "Custom roles",
+      checklist: "Setup checklist that covers every Scale feature",
+      axisAdvanced: "NABTA Axis Advanced: every class in one view",
+    },
+    meta: {
+      title: "Pricing | NABTA",
+      description: "NABTA plans for schools: Core, Growth and Scale, billed monthly or annually in US dollars.",
+    },
+    page: {
+      title: "A plan the size of your school",
+      lead: "One price for the whole school, in US dollars.",
+      compare: "Compare the plans",
+      limits: {
+        teachers: "Teachers",
+        classes: "Classrooms",
+        studentsPerClass: "Students in each classroom",
+        teachersPerClass: "Teachers in each classroom",
+      },
+      notIncluded: "Not included",
+      included: "Included",
+      comingLater: "Coming later",
+      beforeYouChoose: "Before you choose",
+      questions: {
+        annual: { q: "How does annual billing work?", a: "You pay for ten months and use twelve." },
+        limit: { q: "What happens when we reach a limit?", a: "You cannot add more until the plan changes. Nobody is removed and no work is deleted." },
+        pay: {
+          q: "Can we pay on this page?",
+          a: "No. The NABTA team first sets up the school account. The school owner then chooses a plan and pays inside the school portal, through Paddle. Nothing is charged on this page.",
+        },
+      },
+      already: "Already have a school on NABTA? <link>See your plan</link>",
+    },
+    cards: {
+      period: "Billing period",
+      monthly: "Monthly",
+      annual: "Annual, two months free",
+      popular: "Most popular",
+      perYear: "per year",
+      perMonth: "per month",
+      start: "Start with {plan}",
+      teachersClasses: "{teachers} teachers and {classes} classrooms",
+      studentsEach: "{n} students in each classroom",
+      teachersEach: "{n} teachers in each classroom",
+      includesPlus: "{includes}, plus",
+      comingLater: "Coming later",
+    },
+  },
+  ar: {
+    plans: {
+      core: { audience: "للمدرسة الصغيرة في بداية الطريق", includes: "" },
+      growth: { audience: "للمدرسة التي تبني قراراتها على نتائجها", includes: "كل ما في باقة Core" },
+      scale: { audience: "للمدرسة الكبيرة التي تُدار بالأدلة", includes: "كل ما في باقة Growth" },
+    },
+    features: {
+      platform: "منصة التعلّم الأساسية",
+      lessons: "الدروس والإسناد والتقييمات",
+      basicAi: "قدرات أساسية في الذكاء الاصطناعي",
+      progress: "متابعة تقدّم الطلاب",
+      basicReporting: "تقارير أساسية",
+      axisCore: "NABTA Axis Core: يحدد أين يحتاج الفصل إلى مساعدة",
+      help: "مركز المساعدة وقائمة إعداد",
+      advancedAi: "قدرات متقدمة في الذكاء الاصطناعي",
+      analytics: "تحليلات متقدمة: كيف يستخدم المعلمون والفصول NABTA",
+      recommendations: "توصيات تعلّم",
+      interventions: "تدخّلات علاجية تعليمية",
+      crossClass: "تقارير مقارنة بين الفصول",
+      axisExpanded: "NABTA Axis Expanded: يُعدّ التدريب ويقارن النتيجة",
+      institutional: "تحليلات على مستوى المؤسسة",
+      intelligence: "لوحة School Intelligence",
+      customRoles: "أدوار مخصّصة",
+      checklist: "قائمة إعداد تشمل كل مزايا باقة Scale",
+      axisAdvanced: "NABTA Axis Advanced: جميع الفصول في عرض واحد",
+    },
+    meta: {
+      title: "الأسعار | NABTA",
+      description: "باقات NABTA للمدارس: Core وGrowth وScale، بفوترة شهرية أو سنوية بالدولار الأمريكي.",
+    },
+    page: {
+      title: "باقة على قدر مدرستك",
+      lead: "سعر واحد للمدرسة كلها، بالدولار الأمريكي.",
+      compare: "قارن بين الباقات",
+      limits: {
+        teachers: "المعلمون",
+        classes: "الفصول",
+        studentsPerClass: "الطلاب في كل فصل",
+        teachersPerClass: "المعلمون في كل فصل",
+      },
+      notIncluded: "غير مشمول",
+      included: "مشمول",
+      comingLater: "قريبًا",
+      beforeYouChoose: "قبل أن تختار",
+      questions: {
+        annual: { q: "كيف تعمل الفوترة السنوية؟", a: "تدفع قيمة عشرة أشهر وتستخدم المنصة اثني عشر شهرًا." },
+        limit: { q: "ماذا يحدث عند بلوغ أحد الحدود؟", a: "لا يمكنك إضافة المزيد حتى تتغير الباقة. لا يُزال أحد، ولا يُحذف أي عمل." },
+        pay: {
+          q: "هل يمكننا الدفع من هذه الصفحة؟",
+          a: "لا. يُعدّ فريق NABTA حساب المدرسة أولًا، ثم يختار مالك المدرسة الباقة ويدفع من داخل بوابة المدرسة عبر Paddle. لا يُحصَّل أي مبلغ من هذه الصفحة.",
+        },
+      },
+      already: "لمدرستك حساب في NABTA؟ <link>اطّلع على باقتك</link>",
+    },
+    cards: {
+      period: "دورة الفوترة",
+      monthly: "شهريًا",
+      annual: "سنويًا، مع شهرين مجانًا",
+      popular: "الأكثر اختيارًا",
+      perYear: "في السنة",
+      perMonth: "في الشهر",
+      start: "ابدأ بباقة {plan}",
+      teachersClasses: "المعلمون: {teachers}، والفصول: {classes}",
+      studentsEach: "الطلاب في كل فصل: {n}",
+      teachersEach: "المعلمون في كل فصل: {n}",
+      includesPlus: "{includes}، إضافة إلى:",
+      comingLater: "قريبًا",
+    },
+  },
+});

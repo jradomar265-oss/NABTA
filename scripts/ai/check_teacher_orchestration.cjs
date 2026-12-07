@@ -33,8 +33,13 @@ check(action.includes("outcome.reason"), "action must surface blocked/failed rea
 check(panel.includes("runOrchestrationStep"), "panel must submit through the teacher action");
 check(panel.includes("planOrchestrationMock"), "panel must reuse the Task 1 plan foundation");
 check(!panel.includes("executeOrchestrationStep"), "panel must not call the executor directly");
-for (const label of ["Completed", "Awaiting approval", "Ready", "Blocked"]) {
-  check(panel.includes(label), `panel must render the ${label} state`);
+// State labels are localized: the panel renders each state through m.states, and the
+// teacher-studio-orchestration catalogue holds the English (and Arabic) labels.
+const panelCatalogue = read("src/i18n/messages/teacher-studio-orchestration.ts");
+check(panel.includes("m.states[state]"), "panel must render each step state label");
+for (const [state, label] of [["completed", "Completed"], ["awaiting_approval", "Awaiting approval"], ["ready", "Ready"], ["blocked", "Blocked"]]) {
+  check(panel.includes(`state: "${state}"`), `panel must produce the ${label} state`);
+  check(panelCatalogue.includes(`${state}: "${label}"`), `panel catalogue must label the ${label} state`);
 }
 for (const capability of ["lesson_context", "assessment", "learning_analysis", "intervention_plan"]) {
   check(panel.includes(capability), `panel must include the ${capability} step`);

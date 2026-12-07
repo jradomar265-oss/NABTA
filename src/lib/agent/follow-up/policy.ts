@@ -122,19 +122,68 @@ export function untreatedGaps(state: RunState): ObjectiveResult[] {
     .sort((a, b) => (a.correctPercent ?? 0) - (b.correctPercent ?? 0) || b.answers - a.answers);
 }
 
+/**
+ * Refusal text. The model reads it, and the teacher sees it on the run page as the step's
+ * detail, so it follows the teacher's interface language. Tool names and decision values
+ * are identifiers and stay in English.
+ */
+const REFUSALS = {
+  en: {
+    readFirst: "Read the class results and the existing practice first.", // i18n-ignore
+    noPractice: "The plan of this class does not include practice.", // i18n-ignore
+    onlyOne: "Only one practice can be prepared in a run.", // i18n-ignore
+    notSaved: "The practice could not be saved in this run.", // i18n-ignore
+    notInClass: "That objective is not in this class.", // i18n-ignore
+    notEnough: (answers: number, students: number) =>
+      `There are not enough answers on this objective: ${answers} from ${students} student${students === 1 ? "" : "s"}. At least ${THRESHOLDS.minAttemptsForHypothesis} answers from ${THRESHOLDS.minStudentsForClassJudgement} students are needed.`,
+    notAGap: (percent: number | null) => `The class answered ${percent}% correctly on this objective, so it is not a gap.`, // i18n-ignore
+    alreadyOpen: "There is already open practice for this objective.", // i18n-ignore
+    readBeforeDeciding: "Read the class results and the existing practice before deciding.", // i18n-ignore
+    nothingBlocking: "Nothing is blocking you. Choose the decision that matches the class data.", // i18n-ignore
+    noneWaiting: "No practice is waiting for the teacher.", // i18n-ignore
+    prepareInstead: "Prepare practice for the gap instead of only naming it.", // i18n-ignore
+    noWeak: "No objective is weak without open practice.", // i18n-ignore
+    noComparison: "No comparison was made in this run.", // i18n-ignore
+    allEnough: "Every objective has enough answers.", // i18n-ignore
+    weakUntreated: "At least one objective is weak and has no open practice.", // i18n-ignore
+    someThin: "Some objectives do not have enough answers yet, so this cannot be said.", // i18n-ignore
+  },
+  ar: {
+    readFirst: "اقرأ نتائج الفصل والتدريب الموجود أولًا.",
+    noPractice: "لا تشمل خطة هذا الفصل التدريب.",
+    onlyOne: "لا يُعَدّ في التشغيل الواحد إلا تدريب واحد.",
+    notSaved: "تعذّر حفظ التدريب في هذا التشغيل.",
+    notInClass: "هذا الهدف ليس في هذا الفصل.",
+    notEnough: (answers: number, students: number) =>
+      `لا توجد إجابات كافية عن هذا الهدف: الإجابات ${answers}، والطلاب ${students}. المطلوب ${THRESHOLDS.minAttemptsForHypothesis} إجابات على الأقل من ${THRESHOLDS.minStudentsForClassJudgement} طلاب.`,
+    notAGap: (percent: number | null) => `أجاب الفصل إجابة صحيحة بنسبة ${percent}% عن هذا الهدف، فهو ليس موضع ضعف.`,
+    alreadyOpen: "يوجد تدريب مفتوح لهذا الهدف.",
+    readBeforeDeciding: "اقرأ نتائج الفصل والتدريب الموجود قبل اتخاذ القرار.",
+    nothingBlocking: "لا شيء يمنعك من المتابعة. اختر القرار الذي يوافق بيانات الفصل.",
+    noneWaiting: "لا يوجد تدريب ينتظر المعلم.",
+    prepareInstead: "جهّز تدريبًا لموضع الضعف بدل الاكتفاء بذكره.",
+    noWeak: "لا يوجد هدف ضعيف بلا تدريب مفتوح.",
+    noComparison: "لم تُجرَ أي مقارنة في هذا التشغيل.",
+    allEnough: "لكل هدف إجابات كافية.",
+    weakUntreated: "يوجد هدف ضعيف واحد على الأقل بلا تدريب مفتوح.",
+    someThin: "بعض الأهداف ليس لها إجابات كافية بعد، لذلك لا يمكن قول ذلك.",
+  },
+};
+
 /** Why a draft is refused, or null. The model cannot override this. */
-export function draftRefusal(state: RunState, ref: string): string | null {
-  if (!state.results || !state.practices) return "Read the class results and the existing practice first.";
-  if (!state.canPractise) return "The plan of this class does not include practice.";
-  if (state.draftedId) return "Only one practice can be prepared in a run.";
-  if (state.draftRefusal) return "The practice could not be saved in this run.";
+export function draftRefusal(state: RunState, ref: string, arabic = false): string | null {
+  const t = arabic ? REFUSALS.ar : REFUSALS.en;
+  if (!state.results || !state.practices) return t.readFirst;
+  if (!state.canPractise) return t.noPractice;
+  if (state.draftedId) return t.onlyOne;
+  if (state.draftRefusal) return t.notSaved;
   const objective = state.results.objectives.find((item) => item.ref === ref);
-  if (!objective) return "That objective is not in this class.";
+  if (!objective) return t.notInClass;
   if (objective.status === "not-assessed" || objective.status === "needs-more-evidence") {
-    return `There are not enough answers on this objective: ${objective.answers} from ${objective.students} student${objective.students === 1 ? "" : "s"}. At least ${THRESHOLDS.minAttemptsForHypothesis} answers from ${THRESHOLDS.minStudentsForClassJudgement} students are needed.`;
+    return t.notEnough(objective.answers, objective.students);
   }
-  if (objective.status !== "gap") return `The class answered ${objective.correctPercent}% correctly on this objective, so it is not a gap.`;
-  if (state.practices.some((practice) => practice.objectiveRef === ref && isOpen(practice))) return "There is already open practice for this objective.";
+  if (objective.status !== "gap") return t.notAGap(objective.correctPercent);
+  if (state.practices.some((practice) => practice.objectiveRef === ref && isOpen(practice))) return t.alreadyOpen;
   return null;
 }
 
@@ -152,31 +201,39 @@ export function allowedNow(state: RunState): string {
 }
 
 /** Why a conclusion does not match what the tools returned, or null. */
-export function decisionRefusal(state: RunState, decision: Decision): string | null {
-  if (!state.results || !state.practices) return "Read the class results and the existing practice before deciding.";
-  if (decision === "cannot_continue") return state.draftRefusal ? null : "Nothing is blocking you. Choose the decision that matches the class data.";
+export function decisionRefusal(state: RunState, decision: Decision, arabic = false): string | null {
+  const t = arabic ? REFUSALS.ar : REFUSALS.en;
+  if (!state.results || !state.practices) return t.readBeforeDeciding;
+  if (decision === "cannot_continue") return state.draftRefusal ? null : t.nothingBlocking;
   const objectives = state.results.objectives;
   const thin = objectives.some((item) => item.status === "not-assessed" || item.status === "needs-more-evidence");
   if (decision === "practice_ready") {
-    return state.draftedId || state.practices.some((practice) => practice.state === "waiting for teacher") ? null : "No practice is waiting for the teacher.";
+    return state.draftedId || state.practices.some((practice) => practice.state === "waiting for teacher") ? null : t.noneWaiting;
   }
   if (decision === "gap_found") {
-    if (state.canPractise) return "Prepare practice for the gap instead of only naming it.";
-    return untreatedGaps(state).length ? null : "No objective is weak without open practice.";
+    if (state.canPractise) return t.prepareInstead;
+    return untreatedGaps(state).length ? null : t.noWeak;
   }
-  if (decision === "result_ready") return state.comparison ? null : "No comparison was made in this run.";
+  if (decision === "result_ready") return state.comparison ? null : t.noComparison;
   if (decision === "need_more_answers") {
     return thin || objectives.length === 0 || state.practices.some((practice) => practice.state === "with students" && !practice.readyToCompare)
-      ? null : "Every objective has enough answers.";
+      ? null : t.allEnough;
   }
-  return untreatedGaps(state).length > 0 ? "At least one objective is weak and has no open practice." : thin ? "Some objectives do not have enough answers yet, so this cannot be said." : null;
+  return untreatedGaps(state).length > 0 ? t.weakUntreated : thin ? t.someThin : null;
 }
-
-/** The result in words. Code writes it, so it never claims a cause or compares checks that differ. */
-export function comparisonMessage({ beforePercent, afterPercent, comparable, notes }: Comparison): string {
+/**
+ * The result in words. Code writes it, so it never claims a cause or compares checks that differ.
+ * `arabic` follows the interface language of the teacher who started the run.
+ */
+export function comparisonMessage({ beforePercent, afterPercent, comparable, notes }: Comparison, arabic = false): string {
+  if (arabic) {
+    return comparable
+      ? `تغيّرت نسبة الإجابات الصحيحة عن هذا الهدف من ${beforePercent}% إلى ${afterPercent}%. هذا تغيّر بين تحققين، وليس دليلًا على سببه.`
+      : `لا يمكن المقارنة بين التحققين مقارنة عادلة. ${notes[0] ?? ""}`.trim();
+  }
   return comparable
-    ? `Correct answers went from ${beforePercent}% to ${afterPercent}% on this objective. This is a change between two checks, not proof of its cause.`
-    : `The two checks cannot be compared fairly. ${notes[0] ?? ""}`.trim();
+    ? `Correct answers went from ${beforePercent}% to ${afterPercent}% on this objective. This is a change between two checks, not proof of its cause.` // i18n-ignore
+    : `The two checks cannot be compared fairly. ${notes[0] ?? ""}`.trim(); // i18n-ignore
 }
 
 /** The most common wrong answer, as counted. The model never describes mistakes itself, because it invents them. */
@@ -190,13 +247,13 @@ const topic = (item: ObjectiveResult, arabic: boolean) =>
 export function gapMessage(state: RunState, decision: "practice_ready" | "gap_found", arabic: boolean): string {
   if (decision === "gap_found") {
     const gaps = untreatedGaps(state).slice(0, 3).map((item) => topic(item, arabic)).join("; ");
-    return arabic ? `يحتاج الصف إلى مساعدة في: ${gaps}.` : `This class needs help with: ${gaps}.`;
+    return arabic ? `يحتاج الفصل إلى مساعدة في: ${gaps}.` : `This class needs help with: ${gaps}.`; // i18n-ignore
   }
   const drafted = state.results?.objectives.find((item) => item.ref === state.draftedRef);
-  if (!drafted) return arabic ? "يوجد تدريب ينتظر مراجعتك، لذلك لم يُعدّ تدريب جديد." : "Practice is already waiting for your review, so nothing new was prepared.";
+  if (!drafted) return arabic ? "يوجد تدريب ينتظر مراجعتك، لذلك لم يُعدّ تدريب جديد." : "Practice is already waiting for your review, so nothing new was prepared."; // i18n-ignore
   return arabic
-    ? `يحتاج الصف إلى مساعدة في: ${topic(drafted, true)}. التدريب جاهز لمراجعتك، ولا يراه الطلاب بعد.`
-    : `This class needs help with: ${topic(drafted, false)}. Practice is ready for your review. Students cannot see it yet.`;
+    ? `يحتاج الفصل إلى مساعدة في: ${topic(drafted, true)}. التدريب جاهز لمراجعتك، ولا يراه الطلاب بعد.`
+    : `This class needs help with: ${topic(drafted, false)}. Practice is ready for your review. Students cannot see it yet.`; // i18n-ignore
 }
 
 export type NextStep =
@@ -205,20 +262,22 @@ export type NextStep =
   | { tool: "compare_result"; input: { practice: string } }
   | { tool: "finish"; input: { decision: Decision; message: string } };
 
-/** The fixed rules used when no live model is configured. */
-export function nextStep(state: RunState): NextStep {
+/** The fixed rules used when no live model is configured. `arabic` sets the language of the finish message. */
+export function nextStep(state: RunState, arabic = false): NextStep {
   const finish = (decision: Decision, message: string): NextStep => ({ tool: "finish", input: { decision, message } });
   if (!state.results) return { tool: "class_results", input: {} };
   if (!state.practices) return { tool: "practice_list", input: {} };
-  if (state.comparison) return finish("result_ready", comparisonMessage(state.comparison));
+  if (state.comparison) return finish("result_ready", comparisonMessage(state.comparison, arabic));
   const ready = state.canPractise && state.practices.find((practice) => practice.readyToCompare);
   if (ready) return { tool: "compare_result", input: { practice: ready.ref } };
-  if (state.draftedId) return finish("practice_ready", gapMessage(state, "practice_ready", false));
+  if (state.draftedId) return finish("practice_ready", gapMessage(state, "practice_ready", arabic));
   if (state.draftRefusal) return finish("cannot_continue", state.draftRefusal);
-  if (state.practices.some((practice) => practice.state === "waiting for teacher")) return finish("practice_ready", gapMessage(state, "practice_ready", false));
+  if (state.practices.some((practice) => practice.state === "waiting for teacher")) return finish("practice_ready", gapMessage(state, "practice_ready", arabic));
   const gap = untreatedGaps(state)[0];
-  if (gap && !state.canPractise) return finish("gap_found", gapMessage(state, "gap_found", false));
+  if (gap && !state.canPractise) return finish("gap_found", gapMessage(state, "gap_found", arabic));
   if (gap) return { tool: "draft_practice", input: { objective: gap.ref } };
-  if (decisionRefusal(state, "need_more_answers") === null) return finish("need_more_answers", "There are not enough answers yet to say where the class needs help.");
-  return finish("no_gap", "No objective is weak enough to need practice now.");
+  if (decisionRefusal(state, "need_more_answers") === null) return finish("need_more_answers", arabic
+    ? "لا توجد إجابات كافية بعد لتحديد ما يحتاج الفصل إلى المساعدة فيه."
+    : "There are not enough answers yet to say where the class needs help."); // i18n-ignore
+  return finish("no_gap", arabic ? "لا يوجد هدف ضعيف إلى حدّ يستدعي التدريب الآن." : "No objective is weak enough to need practice now."); // i18n-ignore
 }

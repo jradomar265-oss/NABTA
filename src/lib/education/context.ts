@@ -78,11 +78,16 @@ export function contextFromClassroom(
   };
 }
 
-/** One-line label for the UI, e.g. "Grade 6 · Mathematics · UAE MOE". */
-export function describeContext(context: EducationContext | null | undefined): string {
-  if (!isContextSet(context)) return "No grade or subject set";
+/**
+ * One-line label for the UI, e.g. "Grade 6 · Mathematics · UAE MOE". `locale` is the
+ * interface language ("en" | "ar", as in `@/i18n/config`); subject and curriculum are
+ * shown as the teacher typed them.
+ */
+export function describeContext(context: EducationContext | null | undefined, locale: "en" | "ar" = "en"): string {
+  const arabic = locale === "ar";
+  if (!isContextSet(context)) return arabic ? "لم يُحدَّد صف دراسي ولا مادة" : "No grade or subject set"; // i18n-ignore
   const parts: string[] = [];
-  if (context!.gradeLevel !== null) parts.push(`Grade ${context!.gradeLevel}`);
+  if (context!.gradeLevel !== null) parts.push(arabic ? `الصف ${context!.gradeLevel}` : `Grade ${context!.gradeLevel}`);
   if (context!.subject) parts.push(context!.subject!);
   if (context!.curriculum) parts.push(context!.curriculum!);
   return parts.join(" · ");

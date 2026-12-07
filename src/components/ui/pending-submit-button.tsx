@@ -3,13 +3,16 @@
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useMessages } from "@/i18n/client";
+import { common } from "@/i18n/messages/common";
+
 /**
  * Submit button with a real pending state from the enclosing form's server action.
  * Disables itself while the action is in flight to prevent duplicate submissions.
  */
 export function PendingSubmitButton({
   children,
-  pendingLabel = "Working…",
+  pendingLabel,
   className,
   disabled = false,
   title,
@@ -21,6 +24,7 @@ export function PendingSubmitButton({
   title?: string;
 }) {
   const { pending } = useFormStatus();
+  const working = useMessages(common).states.working;
   return (
     <button
       aria-disabled={pending || disabled}
@@ -31,7 +35,7 @@ export function PendingSubmitButton({
     >
       {pending ? (
         <>
-          <span aria-hidden="true" className="nabta-button-spinner" /> {pendingLabel}
+          <span aria-hidden="true" className="nabta-button-spinner" /> {pendingLabel ?? working}
         </>
       ) : (
         children

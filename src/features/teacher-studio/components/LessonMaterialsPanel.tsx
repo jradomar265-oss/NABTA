@@ -1,4 +1,8 @@
 import { deleteLessonMaterial, uploadLessonMaterial } from "@/app/actions/lesson-materials";
+import type { Messages } from "@/i18n/define";
+import type { Formatter } from "@/i18n/format";
+import { teacherStudioMaterials } from "@/i18n/messages/teacher-studio-materials";
+import { getI18n } from "@/i18n/server";
 import { MaterialSubmitButton } from "./MaterialSubmitButton";
 
 export type LessonMaterialRow = {
@@ -11,10 +15,12 @@ export type LessonMaterialRow = {
   updated_at: string;
 };
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+function formatBytes(bytes: number, size: Messages<typeof teacherStudioMaterials.en>["size"], fmt: Formatter): string {
+  // One decimal and no digit grouping, as toFixed(1) produced before localization.
+  const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false };
+  if (bytes < 1024) return fmt.fill(size.bytes, { n: fmt.number(bytes, { useGrouping: false }) });
+  if (bytes < 1024 * 1024) return fmt.fill(size.kilobytes, { n: fmt.number(bytes / 1024, oneDecimal) });
+  return fmt.fill(size.megabytes, { n: fmt.number(bytes / (1024 * 1024), oneDecimal) });
 }
 
 function kindLabel(mime: string): string {
@@ -23,15 +29,16 @@ function kindLabel(mime: string): string {
   return "TXT";
 }
 
-export function LessonMaterialsPanel({ lessonId, material }: { lessonId: string; material: LessonMaterialRow | null }) {
+export async function LessonMaterialsPanel({ lessonId, material }: { lessonId: string; material: LessonMaterialRow | null }) {
+  const { m, fmt } = await getI18n(teacherStudioMaterials);
   return (
     <div className="space-y-3">
       <div className="rounded-lg border border-line bg-surface p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold text-ink">Supporting material</p>
+            <p className="text-xs font-semibold text-ink">{m.title}</p>
             <p className="mt-0.5 text-xs leading-5 text-ink-muted">
-              Private evidence for this lesson. TXT, PDF or DOCX, up to 5 MB.
+              {m.intro}
             </p>
           </div>
           {material ? <span className="rounded-md bg-mint-100 px-2 py-0.5 text-xs font-semibold text-forest-900">{kindLabel(material.mime_type)}</span> : null}
@@ -42,18 +49,18 @@ export function LessonMaterialsPanel({ lessonId, material }: { lessonId: string;
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-ink">{material.original_filename}</p>
               <p className="mt-0.5 text-xs text-ink-muted">
-                {formatBytes(material.size_bytes)}, {material.extraction_status === "ready" ? "Text extracted" : "Extraction failed"}
+                {fmt.fill(m.summary, { size: formatBytes(material.size_bytes, m.size, fmt), status: material.extraction_status === "ready" ? m.extracted : m.extractionFailed })}
               </p>
               {material.extraction_error ? <p className="mt-1 text-xs text-danger-700">{material.extraction_error}</p> : null}
             </div>
             <form action={deleteLessonMaterial}>
               <input name="materialId" type="hidden" value={material.id} />
-              <MaterialSubmitButton label="Remove" pendingLabel="Removing…" />
+              <MaterialSubmitButton label={m.remove} pendingLabel={m.removing} />
             </form>
           </div>
         ) : (
           <p className="mt-3 rounded-lg border border-dashed border-line-strong bg-surface p-3 text-xs text-ink-muted">
-            No supporting material yet. The core lesson text remains the source of truth.
+            {m.empty}
           </p>
         )}
       </div>
@@ -61,19 +68,19 @@ export function LessonMaterialsPanel({ lessonId, material }: { lessonId: string;
       <form action={uploadLessonMaterial} className="rounded-lg border border-line bg-surface p-3">
         <input name="lessonId" type="hidden" value={lessonId} />
         <label className="block text-xs font-semibold text-ink" htmlFor={`material-${lessonId}`}>
-          {material ? "Replace supporting material" : "Add supporting material"}
+          {material ? m.replaceLabel : m.addLabel}
         </label>
         <input
           accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          className="mt-2 block min-h-11 w-full cursor-pointer rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-mint-100 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-forest-900"
+          className="mt-2 block min-h-11 w-full cursor-pointer rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-xs file:me-3 file:rounded-md file:border-0 file:bg-mint-100 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-forest-900"
           id={`material-${lessonId}`}
           name="material"
           required
           type="file"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-ink-muted">Validated by content, not extension alone.</span>
-          <MaterialSubmitButton label={material ? "Replace material" : "Upload material"} pendingLabel="Extracting…" />
+          <span className="text-xs text-ink-muted">{m.validated}</span>
+          <MaterialSubmitButton label={material ? m.replace : m.upload} pendingLabel={m.extracting} />
         </div>
       </form>
     </div>

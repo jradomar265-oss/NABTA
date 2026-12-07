@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { AiAnalysisError } from "@/lib/ai";
+import { getI18n } from "@/i18n/server";
+import { aiActions } from "@/i18n/messages/ai-actions";
+import { aiErrorMessage } from "@/lib/ai/error-text";
+import { contentLanguage } from "@/lib/ai/language";
 import { resolveBankGenerator, type BankRun } from "@/lib/ai/objective-bank";
 import { requireActionRole } from "@/lib/auth/action-role";
 import { contextFromClassroom } from "@/lib/education/context";
@@ -34,6 +37,7 @@ function readTarget(formData: FormData) {
 export async function generateObjectiveBank(formData: FormData): Promise<never> {
   const { objectiveId, path } = readTarget(formData);
   const { supabase, user } = await requireActionRole("teacher");
+  const { m, locale } = await getI18n(aiActions);
 
   const { data: objective } = await supabase
     .from("lesson_objectives")
@@ -41,17 +45,17 @@ export async function generateObjectiveBank(formData: FormData): Promise<never> 
     .eq("id", objectiveId)
     .maybeSingle();
   const lesson = objective ? (Array.isArray(objective.lessons) ? objective.lessons[0] : objective.lessons) as { id: string; title: string; content: string | null; teacher_id: string } : null;
-  if (!objective || !lesson) back(path, "error", "That objective could not be found.");
-  if (lesson.teacher_id !== user.id) back(path, "error", "Only the teacher who wrote this lesson can write its practice bank.");
-  if (!objective.approved) back(path, "error", "Approve this objective before writing its practice bank.");
+  if (!objective || !lesson) back(path, "error", m.banks.objectiveNotFound);
+  if (lesson.teacher_id !== user.id) back(path, "error", m.banks.notAuthor);
+  if (!objective.approved) back(path, "error", m.banks.approveObjective);
 
   // Checked before any AI spend: if banks cannot be read, nothing could be saved either.
   const { data: existing, error: bankReadError } = await supabase.from("objective_banks").select("id, status").eq("objective_id", objectiveId).maybeSingle();
-  if (bankReadError) back(path, "error", "Practice banks are not available on this server yet. Nothing was written.");
-  if (existing?.status === "approved") back(path, "error", "This practice bank is approved. Return it to draft before writing it again.");
+  if (bankReadError) back(path, "error", m.banks.unavailable);
+  if (existing?.status === "approved") back(path, "error", m.banks.approvedAlready);
 
   const resolved = resolveBankGenerator();
-  if (!resolved.generator) back(path, "error", resolved.reason);
+  if (!resolved.generator) back(path, "error", resolved.code === "needs-openai" ? m.banks.needsOpenAi : m.banks.noLiveModel);
   const generator = resolved.generator;
 
   // What the diagnostic found on this objective: the prompts students saw and the mistakes behind wrong options.
@@ -84,12 +88,16 @@ export async function generateObjectiveBank(formData: FormData): Promise<never> 
       context: contextFromClassroom(classroom as { grade_level?: number | null; subject?: string | null; curriculum?: string | null } | null),
       misconceptions,
       avoidPrompts,
+      // The practice bank is lesson material: it is written in the lesson's own language.
+      locale: contentLanguage(lesson.title, lesson.content, objective.statement as string),
     });
   } catch (error) {
-    const message = error instanceof AiAnalysisError ? error.message : "The practice bank could not be written. Nothing was saved.";
+    const message = aiErrorMessage(error, locale, m.banks.writeFailed);
+    // The audit row keeps the original English text; the teacher sees `message`.
+    const audit = aiErrorMessage(error, "en", aiActions.en.banks.writeFailed);
     await supabase.from("agent_runs").insert({
       teacher_id: user.id, lesson_id: lesson.id, kind: "objective_bank_generation", provider: generator.id, model: generator.model,
-      status: "failed", duration_ms: 0, input_chars: (lesson.content ?? "").length, objective_count: 0, error_message: message.slice(0, 400),
+      status: "failed", duration_ms: 0, input_chars: (lesson.content ?? "").length, objective_count: 0, error_message: audit.slice(0, 400),
     });
     back(path, "error", message);
   }
@@ -113,9 +121,9 @@ export async function generateObjectiveBank(formData: FormData): Promise<never> 
   let bankId: string;
   if (existing) {
     const { error } = await supabase.from("objective_banks").update(content).eq("id", existing.id).eq("status", "draft");
-    if (error) back(path, "error", "The practice bank changed while it was being written. Nothing was replaced.");
+    if (error) back(path, "error", m.banks.changed);
     const { error: clearError } = await supabase.from("bank_questions").delete().eq("bank_id", existing.id);
-    if (clearError) back(path, "error", "The old questions could not be replaced. Try again.");
+    if (clearError) back(path, "error", m.banks.oldNotReplaced);
     bankId = existing.id;
   } else {
     const { data: created, error } = await supabase
@@ -123,7 +131,7 @@ export async function generateObjectiveBank(formData: FormData): Promise<never> 
       .insert({ ...content, objective_id: objectiveId, lesson_id: lesson.id, teacher_id: user.id })
       .select("id")
       .single();
-    if (error || !created) back(path, "error", "The practice bank could not be saved. Try again.");
+    if (error || !created) back(path, "error", m.banks.notSaved);
     bankId = created.id;
   }
 
@@ -145,25 +153,30 @@ export async function generateObjectiveBank(formData: FormData): Promise<never> 
       option_misconceptions: question.misconceptions?.length === question.options.length ? question.misconceptions : null,
     })),
   );
-  if (questionError) back(path, "error", "The questions could not be saved. Write the bank again.");
+  if (questionError) back(path, "error", m.banks.questionsNotSaved);
 
   revalidatePath(path);
   back(path, "notice", "written");
 }
 
-const BANK_ERRORS: [RegExp, string][] = [
-  [/needs 2 easy/, "The bank needs 2 easy, 2 medium and 2 hard practice questions and 6 check questions before it can be approved."],
-  [/students are working/, "Students are working on this bank in their plans, so it stays approved."],
+/** Database refusals (matched on the English trigger text) and the catalogue key shown for each. */
+const BANK_ERRORS: [RegExp, "needsMix" | "inUse"][] = [
+  [/needs 2 easy/, "needsMix"],
+  [/students are working/, "inUse"],
 ];
 
 async function setBankStatus(formData: FormData, status: "approved" | "draft"): Promise<never> {
   const { path } = readTarget(formData);
   const bankId = uuid.safeParse(formData.get("bankId"));
-  if (!bankId.success) back(path, "error", "That practice bank could not be found.");
+  const { m } = await getI18n(aiActions);
+  if (!bankId.success) back(path, "error", m.banks.bankNotFound);
   const { supabase } = await requireActionRole("teacher");
   const { data, error } = await supabase.from("objective_banks").update({ status }).eq("id", bankId.data).select("id");
-  if (error) back(path, "error", BANK_ERRORS.find(([pattern]) => pattern.test(error.message))?.[1] ?? "The practice bank could not be updated.");
-  if (!data?.length) back(path, "error", "Only the teacher who wrote this lesson can change its practice bank.");
+  if (error) {
+    const known = BANK_ERRORS.find(([pattern]) => pattern.test(error.message))?.[1];
+    back(path, "error", known ? m.banks[known] : m.banks.updateFailed);
+  }
+  if (!data?.length) back(path, "error", m.banks.notAuthorChange);
   revalidatePath(path);
   back(path, "notice", status === "approved" ? "approved" : "draft");
 }
@@ -186,14 +199,15 @@ export async function saveBankMaterials(formData: FormData): Promise<never> {
       link: z.union([z.literal(""), z.string().trim().max(500).url().refine((value) => value.startsWith("https://"), "https only")]),
     })
     .safeParse({ bankId: formData.get("bankId"), note: formData.get("note") ?? "", link: String(formData.get("link") ?? "").trim() });
-  if (!parsed.success) back(path, "error", "The note can be up to 600 characters, and the link must start with https://.");
+  const { m } = await getI18n(aiActions);
+  if (!parsed.success) back(path, "error", m.banks.materialsInvalid);
   const { supabase } = await requireActionRole("teacher");
   const { data, error } = await supabase
     .from("objective_banks")
     .update({ teacher_note: parsed.data.note || null, teacher_link: parsed.data.link || null })
     .eq("id", parsed.data.bankId)
     .select("id");
-  if (error || !data?.length) back(path, "error", "Your materials could not be saved.");
+  if (error || !data?.length) back(path, "error", m.banks.materialsNotSaved);
   revalidatePath(path);
   back(path, "notice", "materials");
 }
@@ -205,7 +219,7 @@ export async function buildClassPlans(formData: FormData): Promise<never> {
   const path = `/teacher/classrooms/${classroomId.data}/plans`;
   const { supabase } = await requireActionRole("teacher");
   const { data, error } = await supabase.rpc("build_class_plans", { p_classroom_id: classroomId.data });
-  if (error) back(path, "error", "The plans could not be built. Only a teacher of this class can build them.");
+  if (error) back(path, "error", (await getI18n(aiActions)).m.banks.plansFailed);
   const row = (Array.isArray(data) ? data[0] : data) as { plans_created: number; steps_added: number } | null;
   revalidatePath(path);
   redirect(`${path}?built=${row?.plans_created ?? 0}.${row?.steps_added ?? 0}`);
@@ -220,9 +234,8 @@ export async function resolvePlanStep(formData: FormData): Promise<never> {
   const { supabase } = await requireActionRole("teacher");
   const { error } = await supabase.rpc("resolve_plan_step", { p_step: stepId.data });
   if (error) {
-    back(path, "error", error.message.includes("not waiting")
-      ? "This objective is no longer waiting for you."
-      : "This could not be saved. Only a teacher of this class can do it.");
+    const { m } = await getI18n(aiActions);
+    back(path, "error", error.message.includes("not waiting") ? m.banks.notWaiting : m.banks.resolveFailed);
   }
   revalidatePath("/teacher");
   revalidatePath(`/teacher/classrooms/${classroomId.data}/plans`);

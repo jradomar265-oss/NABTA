@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { getI18n } from "@/i18n/server";
+import { aiActions } from "@/i18n/messages/ai-actions";
 import { requireActionRole } from "@/lib/auth/action-role";
 
 /**
@@ -49,10 +51,11 @@ import { runLessonContextGeneration } from "@/lib/server/ai-actions/lesson-conte
 export async function generateLessonContext(formData: FormData): Promise<never> {
   const returnTo = safeReturnTo(formData.get("returnTo"));
   const parsed = z.object({ lessonId: uuid }).safeParse({ lessonId: formData.get("lessonId") });
-  if (!parsed.success) teacherError(returnTo, "Choose a lesson first.");
+  const { m, locale } = await getI18n(aiActions);
+  if (!parsed.success) teacherError(returnTo, m.chooseLesson);
   const { supabase, user } = await requireActionRole("teacher");
   try {
-    await runLessonContextGeneration({ supabase, user, lessonId: parsed.data.lessonId, returnTo });
+    await runLessonContextGeneration({ supabase, user, lessonId: parsed.data.lessonId, returnTo, locale });
   } catch (error) {
     if (!isCoreActionSignal(error)) throw error;
     revalidatePath("/teacher");
@@ -70,7 +73,8 @@ export async function approveLessonContext(formData: FormData): Promise<never> {
   const parsed = z
     .object({ lessonId: uuid, contextId: uuid })
     .safeParse({ lessonId: formData.get("lessonId"), contextId: formData.get("contextId") });
-  if (!parsed.success) teacherError(returnTo, "Choose a context version to approve.");
+  const { m } = await getI18n(aiActions);
+  if (!parsed.success) teacherError(returnTo, m.context.chooseVersion);
 
   const { supabase, user } = await requireActionRole("teacher");
 
@@ -80,7 +84,7 @@ export async function approveLessonContext(formData: FormData): Promise<never> {
     .eq("id", parsed.data.lessonId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!lesson) teacherError(returnTo, "That lesson could not be found.");
+  if (!lesson) teacherError(returnTo, m.lessonNotFound);
 
   const { data: context } = await supabase
     .from("lesson_contexts")
@@ -89,9 +93,9 @@ export async function approveLessonContext(formData: FormData): Promise<never> {
     .eq("lesson_id", lesson.id)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!context) teacherError(returnTo, "That context version could not be found.");
-  if (context.generation_status !== "succeeded") teacherError(returnTo, "A failed generation cannot be approved.");
-  if (context.status !== "draft") teacherError(returnTo, "Only a draft context can be approved.");
+  if (!context) teacherError(returnTo, m.context.versionNotFound);
+  if (context.generation_status !== "succeeded") teacherError(returnTo, m.context.failedGeneration);
+  if (context.status !== "draft") teacherError(returnTo, m.context.onlyDraft);
 
   // A single statement on purpose: the migration-019 update guard supersedes the
   // previously approved version inside the same BEFORE UPDATE trigger transaction,
@@ -109,11 +113,11 @@ export async function approveLessonContext(formData: FormData): Promise<never> {
   if (approveError) {
     const message = approveError.message ?? "";
     if (/already approved|supersede/i.test(message)) {
-      teacherError(returnTo, "Another context version is already approved. Reload and try again.");
+      teacherError(returnTo, m.context.alreadyApproved);
     }
-    teacherError(returnTo, "The context version could not be approved.");
+    teacherError(returnTo, m.context.approveFailed);
   }
-  if (!approved) teacherError(returnTo, "That context version is no longer a draft. Reload and try again.");
+  if (!approved) teacherError(returnTo, m.context.noLongerDraft);
 
   revalidatePath("/teacher");
   teacherNotice(returnTo, "context-approved");

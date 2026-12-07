@@ -56,7 +56,7 @@ The Axis agent (055) and individual plans (061–064) came after Phase 11 and re
    - The test school's subscription in the real database still reads Scale, annual, active, with no scheduled change or cancellation.
    - So the change to Core and the cancel have not been verified end to end on the real stack, only in the local tests.
 2. **No email is sent.** Invitations appear inside the app only.
-3. **Owner and Admin cannot read individual students' academic records.** The policies do not allow it. This was a decision taken for privacy, not an oversight.
+3. **Owner and Admin can read each student's academic record.** Corrected on 2026-12-06: an earlier version of this report said the opposite. `school_student_record` (migration 051) gives an Owner or Admin every student in their school: lessons, study dates, attempts and best challenge score. The page is `/school/students/[studentId]`. A school teacher gets only students in their own classes. Study-assistant questions are not included. The owner decided on 2026-12-06 to keep this behaviour and state it plainly, also on `/student-data`.
 4. **Migration 047 has no rollback script.**
 5. **Most browser tests ran against a local stand-in for the Supabase API.** The tests on the real stack covered:
    - sign-in;

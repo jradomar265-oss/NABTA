@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActionRole } from "@/lib/auth/action-role";
+import { getI18n } from "@/i18n/server";
+import { studentEconomy } from "@/i18n/messages/student-economy";
 
 function back(classroomId: string, message: string, kind: "notice" | "error" = "notice"): never {
   revalidatePath(`/teacher/classrooms/${classroomId}`);
@@ -12,6 +14,8 @@ function back(classroomId: string, message: string, kind: "notice" | "error" = "
 }
 
 export async function setClassroomShopEnabled(formData: FormData) {
+  const { m } = await getI18n(studentEconomy);
+  const t = m.action;
   const parsed = z.object({
     classroomId: z.string().uuid(),
     enabled: z.enum(["true", "false"]),
@@ -23,7 +27,7 @@ export async function setClassroomShopEnabled(formData: FormData) {
   });
 
   if (!parsed.success) {
-    redirect("/teacher?error=Confirm%20the%20shop%20setting%20change%20before%20continuing.");
+    redirect(`/teacher?error=${encodeURIComponent(t.confirmFirst)}`);
   }
 
   const { supabase, user } = await requireActionRole("teacher");
@@ -35,7 +39,7 @@ export async function setClassroomShopEnabled(formData: FormData) {
     .maybeSingle();
 
   if (!classroom) {
-    back(parsed.data.classroomId, "That classroom could not be found.", "error");
+    back(parsed.data.classroomId, t.notFound, "error");
   }
 
   const { error } = await supabase.rpc("set_classroom_shop_enabled", {
@@ -44,8 +48,8 @@ export async function setClassroomShopEnabled(formData: FormData) {
   });
 
   if (error) {
-    back(parsed.data.classroomId, "The shop setting could not be updated. Nothing was changed.", "error");
+    back(parsed.data.classroomId, t.failed, "error");
   }
 
-  back(parsed.data.classroomId, "Classroom shop setting saved.");
+  back(parsed.data.classroomId, t.saved);
 }

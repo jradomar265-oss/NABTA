@@ -5,7 +5,26 @@ import {
   type CompanionInput,
   type CompanionRun,
 } from "./companion";
+import { pickLanguage } from "./language";
 import { AiAnalysisError } from "./types";
+
+/** What the mock says, in both interface languages. The lesson quote itself is never translated. */
+const TEXT = {
+  en: {
+    tooShort: "I cannot explain this one yet because your lesson text is too short for me to work from. Ask your teacher to add more detail.", // i18n-ignore
+    notCovered: "That is not covered in this lesson, so I would only be guessing. Try asking about the ideas in the lesson text, or ask your teacher.", // i18n-ignore
+    goal: (objective: string) => ` The lesson goal is: ${objective}`,
+    answer: (quote: string, goal: string) => `Your lesson says: "${quote}"${goal} Read that sentence again and find the part that answers your question.`,
+    nextStep: "Try one example yourself, then check it against the sentence above.", // i18n-ignore
+  },
+  ar: {
+    tooShort: "لا أستطيع أن أشرح هذا بعد، لأن نص درسك أقصر من أن أعتمد عليه. اطلب من معلمك أن يضيف تفاصيل أكثر.",
+    notCovered: "هذا لا يتناوله الدرس، فإن أجبت عنه كنت أخمّن فقط. اسأل عن الأفكار الموجودة في نص الدرس، أو اسأل معلمك.",
+    goal: (objective: string) => ` هدف الدرس: ${objective}`,
+    answer: (quote: string, goal: string) => `يقول درسك: «${quote}»${goal} اقرأ هذه الجملة مرة أخرى، وابحث فيها عن الجزء الذي يجيب عن سؤالك.`,
+    nextStep: "جرّب مثالًا واحدًا بنفسك، ثم قارنه بالجملة السابقة.",
+  },
+};
 
 /**
  * Deterministic stand-in for the learning companion.
@@ -21,22 +40,28 @@ const STOP_WORDS = new Set([
   "how", "what", "why", "when", "does", "do", "did", "can", "could", "i", "my", "me", "you",
   "it", "this", "that", "these", "those", "with", "at", "be", "have", "has", "not", "but",
   "if", "so", "then", "there", "they", "them", "we", "our", "please", "help", "explain",
+  // Arabic question and filler words, so an Arabic question matches on its ideas too.
+  "ماذا", "لماذا", "كيف", "متى", "هل", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "على", "إلى", "الى", "عن", "من", "في",
+  "اشرح", "ساعدني", "أريد", "اريد", "أفهم", "افهم", "معنى", "يعني", "الدرس",
 ]);
 
 // "Help me understand this lesson" names no idea from the text, but it is about the lesson.
 const ABOUT_THE_LESSON = /\b(understand|summar\w*|explain|overview|about|start)\b[^?]*\b(this|the) lesson\b/i;
+const ABOUT_THE_LESSON_AR = /(أفهم|افهم|فهم|لخص|لخّص|ملخص|اشرح|شرح|عن|ابدأ|أبدأ)[^؟?]*(هذا الدرس|الدرس)/;
 
 function words(text: string): string[] {
   return text
     .toLowerCase()
-    .replace(/[^a-z0-9/\s.]/g, " ")
+    // Arabic diacritics and the elongation mark carry no meaning for matching.
+    .replace(/[ً-ٰٟـ]/g, "")
+    .replace(/[^a-z0-9/\s.ء-ي]/g, " ")
     .split(/\s+/)
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 }
 
 function sentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?؟])\s+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence.length > 0);
 }
@@ -52,9 +77,11 @@ export const mockCompanion: Companion = {
 
     // Too little lesson text means there is nothing to ground an answer in. Say so
     // rather than producing a plausible-sounding guess.
+    const t = pickLanguage(TEXT, input.locale);
+
     if (lesson.length < 80) {
       const result: CompanionAnswer = {
-        answer: "I cannot explain this one yet because your lesson text is too short for me to work from. Ask your teacher to add more detail.",
+        answer: t.tooShort,
         refused: true,
         groundedIn: [],
         nextStep: "",
@@ -75,9 +102,9 @@ export const mockCompanion: Companion = {
     const best = candidates[0];
 
     // The sort is stable, so with no overlap `best` is the lesson's opening sentence.
-    if (!best || (best.score === 0 && !ABOUT_THE_LESSON.test(input.question))) {
+    if (!best || (best.score === 0 && !ABOUT_THE_LESSON.test(input.question) && !ABOUT_THE_LESSON_AR.test(input.question))) {
       const refusal: CompanionAnswer = {
-        answer: "That is not covered in this lesson, so I would only be guessing. Try asking about the ideas in the lesson text, or ask your teacher.",
+        answer: t.notCovered,
         refused: true,
         groundedIn: [],
         nextStep: "",
@@ -91,12 +118,12 @@ export const mockCompanion: Companion = {
     const source = best.sentence.replace(/\s+/g, " ").trim();
     const quote = source.length > 160 ? `${source.slice(0, 157)}...` : source;
 
-    const objective = input.objectives[0] ? ` The lesson goal is: ${input.objectives[0]}` : "";
+    const objective = input.objectives[0] ? t.goal(input.objectives[0]) : "";
     const answer: CompanionAnswer = {
-      answer: `Your lesson says: "${quote}"${objective} Read that sentence again and find the part that answers your question.`,
+      answer: t.answer(quote, objective),
       refused: false,
       groundedIn: [quote],
-      nextStep: "Try one example yourself, then check it against the sentence above.",
+      nextStep: t.nextStep,
     };
 
     const parsed = parseCompanionAnswer(answer, lesson);

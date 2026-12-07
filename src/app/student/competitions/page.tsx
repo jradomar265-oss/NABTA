@@ -3,16 +3,22 @@ import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadStudentCompetitionsView, type StudentCompetitionItem } from "@/lib/competitions/queries";
 import type { CompetitionRow } from "@/lib/competitions/contract";
+import type { Messages } from "@/i18n/define";
+import type { Formatter } from "@/i18n/format";
+import { getI18n } from "@/i18n/server";
+import { studentCompetitions } from "@/i18n/messages/student-competitions";
 
 export const dynamic = "force-dynamic";
 
 type Phase = "upcoming" | "open" | "awaiting" | "completed";
 
-const PHASE_STYLE: Record<Phase, { chip: string; label: string }> = {
-  upcoming: { chip: "bg-turquoise-50 text-forest-800", label: "Upcoming" },
-  open: { chip: "bg-lime-100 text-forest-800", label: "Open now" },
-  awaiting: { chip: "bg-gold-100 text-ink", label: "Awaiting results" },
-  completed: { chip: "bg-mint-100 text-ink-soft", label: "Completed" },
+type Text = Messages<typeof studentCompetitions.en>;
+
+const PHASE_STYLE: Record<Phase, { chip: string }> = {
+  upcoming: { chip: "bg-turquoise-50 text-forest-800" },
+  open: { chip: "bg-lime-100 text-forest-800" },
+  awaiting: { chip: "bg-gold-100 text-ink" },
+  completed: { chip: "bg-mint-100 text-ink-soft" },
 };
 
 /**
@@ -28,8 +34,8 @@ function phaseOf(competition: CompetitionRow, now: number): Phase {
   return "awaiting";
 }
 
-function formatWhen(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+function formatWhen(fmt: Formatter, iso: string): string {
+  return fmt.date(iso, {
     weekday: "short",
     day: "2-digit",
     month: "short",
@@ -38,20 +44,24 @@ function formatWhen(iso: string): string {
   });
 }
 
-function formatDeadline(iso: string, now: number): string {
+function formatDeadline(t: Text, fmt: Formatter, iso: string, now: number): string {
   const diff = new Date(iso).getTime() - now;
   const abs = Math.abs(diff);
   const minutes = Math.round(abs / 60000);
   const hours = Math.round(abs / 3600000);
   const days = Math.round(abs / 86400000);
-  const span = minutes < 60 ? `${minutes} min` : hours < 36 ? `${hours} h` : `${days} days`;
-  return diff >= 0 ? `in ${span}` : `${span} ago`;
+  const span = minutes < 60
+    ? fmt.plural(t.deadline.minutes, minutes)
+    : hours < 36
+      ? fmt.plural(t.deadline.hours, hours)
+      : fmt.plural(t.deadline.days, days);
+  return fmt.fill(diff >= 0 ? t.deadline.future : t.deadline.past, { span });
 }
 
-function awardLabel(kind: string): string {
-  if (kind === "xp_winner") return "Winner XP";
-  if (kind === "xp_participation") return "Participation XP";
-  return "Marks";
+function awardLabel(t: Text, kind: string): string {
+  if (kind === "xp_winner") return t.award.winner;
+  if (kind === "xp_participation") return t.award.participation;
+  return t.award.marks;
 }
 
 type OwnSubmission = { assessment_id: string; score: number; total: number; submitted_at: string };
@@ -59,32 +69,41 @@ type OwnSubmission = { assessment_id: string; score: number; total: number; subm
 function YourStatus({
   item,
   ownSubmission,
+  t,
+  fmt,
 }: {
   item: StudentCompetitionItem;
   ownSubmission: OwnSubmission | undefined;
+  t: Text;
+  fmt: Formatter;
 }) {
   const { competition, result, awards } = item;
+  const s = t.status;
 
   const rows: Array<{ label: string; value: string; tone?: "good" | "muted" }> = [];
 
   if (ownSubmission) {
     rows.push({
-      label: "Your submission",
-      value: `${ownSubmission.score} / ${ownSubmission.total} correct · ${formatWhen(ownSubmission.submitted_at)}`,
+      label: s.submission,
+      value: fmt.fill(s.submissionValue, { score: fmt.number(ownSubmission.score), total: fmt.number(ownSubmission.total), when: formatWhen(fmt, ownSubmission.submitted_at) }),
     });
   } else if (competition.status === "published") {
-    rows.push({ label: "Your submission", value: "Not submitted yet", tone: "muted" });
+    rows.push({ label: s.submission, value: s.notSubmitted, tone: "muted" });
   }
 
   if (result) {
-    const pct = (result.best_pct * 100).toFixed(0);
     rows.push({
-      label: "Your result",
-      value: `${result.is_winner ? "Winner" : `Rank ${result.ord}`} · ${result.best_score}/${result.best_total} · ${pct}%`,
+      label: s.result,
+      value: fmt.fill(s.resultValue, {
+        place: result.is_winner ? s.winner : fmt.fill(s.rank, { n: fmt.number(result.ord) }),
+        score: fmt.number(result.best_score),
+        total: fmt.number(result.best_total),
+        percent: fmt.percent(result.best_pct),
+      }),
       tone: result.is_winner ? "good" : undefined,
     });
   } else if (competition.status === "closed") {
-    rows.push({ label: "Your result", value: "You were not in this round's results", tone: "muted" });
+    rows.push({ label: s.result, value: s.notInResults, tone: "muted" });
   }
 
   const xpAwards = awards.filter(
@@ -104,19 +123,19 @@ function YourStatus({
 
   if (awards.length > 0) {
     rows.push({
-      label: "Your rewards",
+      label: s.rewards,
       value: [
-        settledXp > 0 ? `+${settledXp} XP settled` : null,
-        pendingXp > 0 ? `${pendingXp} XP pending settlement` : null,
-        legacyXp > 0 ? `${legacyXp} legacy competition points` : null,
-        marks > 0 ? `${marks} marks` : null,
+        settledXp > 0 ? fmt.fill(s.settledXp, { xp: fmt.number(settledXp) }) : null,
+        pendingXp > 0 ? fmt.fill(s.pendingXp, { xp: fmt.number(pendingXp) }) : null,
+        legacyXp > 0 ? fmt.plural(s.legacyPoints, legacyXp) : null,
+        marks > 0 ? fmt.plural(s.marks, marks) : null,
       ]
         .filter(Boolean)
         .join(" · "),
       tone: "good",
     });
   } else if (competition.status === "closed") {
-    rows.push({ label: "Your rewards", value: "Not awarded yet", tone: "muted" });
+    rows.push({ label: s.rewards, value: s.notAwarded, tone: "muted" });
   }
 
   if (rows.length === 0) return null;
@@ -145,13 +164,14 @@ function YourStatus({
 
 export default async function StudentCompetitionsPage() {
   const profile = await requireRole("student");
+  const { m: t, fmt } = await getI18n(studentCompetitions);
   const view = await loadStudentCompetitionsView();
 
   if (view.status === "unconfigured") {
     return (
       <section>
-        <h1 className="s-title">Competitions</h1>
-        <p className="mt-3 nb-card p-5 text-sm text-ink-muted">Competitions are not connected in this environment yet.</p>
+        <h1 className="s-title">{t.title}</h1>
+        <p className="mt-3 nb-card p-5 text-sm text-ink-muted">{t.unconfigured}</p>
       </section>
     );
   }
@@ -196,19 +216,19 @@ export default async function StudentCompetitionsPage() {
 
   return (
     <section>
-      <h1 className="s-title">Competitions</h1>
+      <h1 className="s-title">{t.title}</h1>
       <p className="mt-2 max-w-xl text-base text-ink-muted">
-        Timed challenges from your lessons. Your best attempt before the deadline counts.
+        {t.intro}
       </p>
 
       {ranked.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-lime-100 px-3 text-xs font-semibold text-forest-800">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-500" />
-            {openCount} open now
+            {fmt.fill(t.openCount, { n: fmt.number(openCount) })}
           </span>
           <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink-soft">
-            {ranked.length} total
+            {fmt.fill(t.totalCount, { n: fmt.number(ranked.length) })}
           </span>
         </div>
       )}
@@ -220,13 +240,12 @@ export default async function StudentCompetitionsPage() {
               <Icon name="award" size={20} />
             </span>
             <div>
-              <p className="text-base font-semibold">No competitions yet</p>
+              <p className="text-base font-semibold">{t.emptyTitle}</p>
               <p className="mt-1 text-xs leading-6 text-ink-muted">
-                When your teacher opens a competition for one of your classes, it shows up here with its deadline and
-                your own result. Your challenges and XP keep counting as normal in the meantime.
+                {t.emptyBody}
               </p>
               <p className="mt-3 text-xs font-semibold text-ink-soft">
-                Classes you are in: {view.classrooms.length > 0 ? view.classrooms.map((room) => room.name).join(", ") : "none yet"}
+                {fmt.fill(t.classes, { list: view.classrooms.length > 0 ? fmt.list(view.classrooms.map((room) => room.name)) : t.noClasses })}
               </p>
             </div>
           </div>
@@ -245,7 +264,7 @@ export default async function StudentCompetitionsPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${style.chip}`}>
-                        {style.label}
+                        {t.phase[phase]}
                       </span>
                       <span className="text-sm text-ink">{classroomName}</span>
                     </div>
@@ -253,19 +272,19 @@ export default async function StudentCompetitionsPage() {
                   </div>
                   <div className="text-ink sm:text-end">
                     <p className="text-sm">
-                      {phase === "upcoming" ? "Opens" : phase === "completed" ? "Closed" : "Closes"}
+                      {phase === "upcoming" ? t.opens : phase === "completed" ? t.closed : t.closes}
                     </p>
                     <p className="text-base font-semibold">
-                      {formatWhen(phase === "upcoming" ? competition.opens_at : competition.closes_at)}
+                      {formatWhen(fmt, phase === "upcoming" ? competition.opens_at : competition.closes_at)}
                     </p>
                     <p className="text-sm">
                       {phase === "open"
-                        ? formatDeadline(competition.closes_at, now)
+                        ? formatDeadline(t, fmt, competition.closes_at, now)
                         : phase === "upcoming"
-                          ? formatDeadline(competition.opens_at, now)
+                          ? formatDeadline(t, fmt, competition.opens_at, now)
                           : phase === "completed"
-                            ? `scored ${competition.closed_at ? formatDeadline(competition.closed_at, now) : ""}`.trim()
-                            : "waiting for your teacher to close it"}
+                            ? fmt.fill(t.scored, { when: competition.closed_at ? formatDeadline(t, fmt, competition.closed_at, now) : "" }).trim()
+                            : t.waitingClose}
                     </p>
                   </div>
                 </div>
@@ -274,42 +293,48 @@ export default async function StudentCompetitionsPage() {
                 <div className="flex flex-wrap gap-2">
                   {competition.xp_reward > 0 && (
                     <span className="inline-flex min-h-8 items-center rounded-full bg-lime-100 px-3 text-sm text-forest-700">
-                      Winner +{competition.xp_reward} XP
+                      {fmt.fill(t.chips.winner, { xp: fmt.number(competition.xp_reward) })}
                     </span>
                   )}
                   {competition.participation_xp > 0 && (
                     <span className="inline-flex min-h-8 items-center rounded-full bg-lime-100 px-3 text-sm text-forest-700">
-                      Taking part +{competition.participation_xp} XP
+                      {fmt.fill(t.chips.participation, { xp: fmt.number(competition.participation_xp) })}
                     </span>
                   )}
                   {Number(competition.marks_reward) > 0 && (
                     <span className="inline-flex min-h-8 items-center rounded-full bg-lime-100 px-3 text-sm text-forest-700">
-                      Up to {Number(competition.marks_reward)} marks
+                      {fmt.plural(t.chips.marks, Number(competition.marks_reward))}
                     </span>
                   )}
                   <span className="inline-flex min-h-8 items-center rounded-full bg-lime-100 px-3 text-sm text-forest-700">
-                    Top {competition.winner_count}
+                    {fmt.fill(t.chips.top, { n: fmt.number(competition.winner_count) })}
                   </span>
                 </div>
 
-                <YourStatus item={item} ownSubmission={ownSubmission} />
+                <YourStatus fmt={fmt} item={item} ownSubmission={ownSubmission} t={t} />
 
                 {phase === "open" && (
                   <p className="mt-3 text-xs leading-5 text-ink-muted">
                     {ownSubmission
-                      ? "Submitted. A better attempt inside the window can still improve your best score."
-                      : "Open your lesson and submit the challenge before the deadline to be part of this round."}
+                      ? t.openSubmitted
+                      : t.openNotSubmitted}
                   </p>
                 )}
                 {phase === "awaiting" && (
                   <p className="mt-3 text-xs leading-5 text-ink-muted">
-                    The window is closed and your teacher has not closed the competition yet. Results and rewards appear
-                    right after that.
+                    {t.awaitingNote}
                   </p>
                 )}
                 {phase === "completed" && awards.length > 0 && (
                   <p className="mt-3 text-xs leading-5 text-ink-muted">
-                    Rewards: {awards.map((award) => `${awardLabel(award.kind)} ${Number(award.amount)}${award.settlement_eligible ? (award.settled ? " (settled)" : " (pending settlement)") : " (legacy points)"}`).join(" · ")}. Settled competition XP is part of your total XP. Pending and legacy rewards are not spendable XP.
+                    {fmt.fill(t.rewardsNote, {
+                      list: awards
+                        .map((award) => fmt.fill(award.settlement_eligible ? (award.settled ? t.award.settled : t.award.pending) : t.award.legacy, {
+                          label: awardLabel(t, award.kind),
+                          amount: fmt.number(Number(award.amount)),
+                        }))
+                        .join(" · "),
+                    })}
                   </p>
                 )}
                 </div>
@@ -320,7 +345,7 @@ export default async function StudentCompetitionsPage() {
       )}
 
       <p className="mt-5 text-xs leading-5 text-ink-muted">
-        Signed in as {profile.display_name}. You only ever see your own results and rewards.
+        {fmt.fill(t.signedInAs, { name: profile.display_name })}
       </p>
     </section>
   );

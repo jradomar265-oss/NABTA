@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireActionRole } from "@/lib/auth/action-role";
+import { teacherCompetitions } from "@/i18n/messages/teacher-competitions";
+import { getI18n } from "@/i18n/server";
 import { RPC, competitionErrorMessage } from "@/lib/competitions/contract";
 
 /**
@@ -71,19 +73,20 @@ const updateSchema = z.object({
 });
 
 export async function createCompetition(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = createSchema.safeParse({
     classroomId: formData.get("classroomId"),
     assessmentId: formData.get("assessmentId"),
     title: formData.get("title"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("Check the competition fields."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(e.checkFields));
   const { classroomId, assessmentId, title } = parsed.data;
 
   const opensAt = parseDate(formData.get("opensAt"));
   const closesAt = parseDate(formData.get("closesAt"));
-  if (!opensAt || !closesAt) actionError(classroomId, "Set both the opening and closing time.");
+  if (!opensAt || !closesAt) actionError(classroomId, e.datesRequired);
   if (closesAt.getTime() <= opensAt.getTime()) {
-    actionError(classroomId, "The closing time must be after the opening time.");
+    actionError(classroomId, e.closesAfterOpens);
   }
 
   const rewards = z.object({
@@ -98,11 +101,11 @@ export async function createCompetition(formData: FormData): Promise<never> {
     marksReward: formData.get("marksReward") ?? 0,
     winnerCount: formData.get("winnerCount") ?? 3,
   });
-  if (!rewardParsed.success) actionError(classroomId, "One of the reward values is out of range.");
+  if (!rewardParsed.success) actionError(classroomId, e.rewardRange);
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   const { error } = await supabase.rpc(RPC.createDraft, {
@@ -116,26 +119,27 @@ export async function createCompetition(formData: FormData): Promise<never> {
     p_marks_reward: rewardParsed.data.marksReward,
     p_winner_count: rewardParsed.data.winnerCount,
   });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, "competition-created");
 }
 
 export async function updateCompetitionDraft(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = updateSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
     title: formData.get("title"),
   });
-  if (!parsed.success) actionError(String(formData.get("classroomId") ?? ""), "Check the competition fields.");
+  if (!parsed.success) actionError(String(formData.get("classroomId") ?? ""), e.checkFields);
   const { classroomId, competitionId, title } = parsed.data;
 
   const opensAt = parseDate(formData.get("opensAt"));
   const closesAt = parseDate(formData.get("closesAt"));
-  if (!opensAt || !closesAt) actionError(classroomId, "Set both the opening and closing time.");
+  if (!opensAt || !closesAt) actionError(classroomId, e.datesRequired);
   if (closesAt.getTime() <= opensAt.getTime()) {
-    actionError(classroomId, "The closing time must be after the opening time.");
+    actionError(classroomId, e.closesAfterOpens);
   }
 
   const rewards = z.object({
@@ -150,11 +154,11 @@ export async function updateCompetitionDraft(formData: FormData): Promise<never>
     marksReward: formData.get("marksReward") ?? 0,
     winnerCount: formData.get("winnerCount") ?? 3,
   });
-  if (!rewardParsed.success) actionError(classroomId, "One of the reward values is out of range.");
+  if (!rewardParsed.success) actionError(classroomId, e.rewardRange);
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   const { error } = await supabase.rpc(RPC.updateDraft, {
@@ -167,7 +171,7 @@ export async function updateCompetitionDraft(formData: FormData): Promise<never>
     p_marks_reward: rewardParsed.data.marksReward,
     p_winner_count: rewardParsed.data.winnerCount,
   });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, "competition-updated");
@@ -176,31 +180,33 @@ export async function updateCompetitionDraft(formData: FormData): Promise<never>
 const idSchema = z.object({ classroomId: uuid, competitionId: uuid });
 
 export async function publishCompetition(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = idSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That competition could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(e.competitionNotFound));
   const { classroomId, competitionId } = parsed.data;
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   const { error } = await supabase.rpc(RPC.publish, { p_competition_id: competitionId });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, "competition-published");
 }
 
 export async function closeCompetition(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = idSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That competition could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(e.competitionNotFound));
   const { classroomId, competitionId } = parsed.data;
 
   const rawReason = formData.get("reason");
@@ -211,78 +217,81 @@ export async function closeCompetition(formData: FormData): Promise<never> {
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   const { error } = await supabase.rpc(RPC.close, {
     p_competition_id: competitionId,
     p_reason: reason,
   });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, "competition-closed");
 }
 
 export async function rebuildCompetitionResults(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = idSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That competition could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(e.competitionNotFound));
   const { classroomId, competitionId } = parsed.data;
 
   const reason = reasonText.safeParse(formData.get("reason"));
-  if (!reason.success) actionError(classroomId, "Give a reason of at least 5 characters.");
+  if (!reason.success) actionError(classroomId, e.reasonFive);
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   const { data, error } = await supabase.rpc(RPC.rebuild, {
     p_competition_id: competitionId,
     p_reason: reason.data,
   });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, data === "unchanged" ? "results-unchanged" : "results-rebuilt");
 }
 
 export async function awardCompetitionXp(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = idSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That competition could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(e.competitionNotFound));
   const { classroomId, competitionId } = parsed.data;
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   // The database decides eligibility (closed + scheduled closing time reached)
   // and is idempotent: a second call inserts nothing new.
   const { error } = await supabase.rpc(RPC.awardXp, { p_competition_id: competitionId });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, "xp-awarded");
 }
 
 export async function settleCompetitionXp(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = idSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
   });
-  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent("That competition could not be found."));
+  if (!parsed.success) redirect("/teacher?error=" + encodeURIComponent(e.competitionNotFound));
   const { classroomId, competitionId } = parsed.data;
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   // Explicit teacher action. The RPC preflights every award before writing any
@@ -290,7 +299,7 @@ export async function settleCompetitionXp(formData: FormData): Promise<never> {
   const { data, error } = await supabase.rpc(RPC.settleXp, {
     p_competition_id: competitionId,
   });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(
@@ -309,6 +318,7 @@ const marksSchema = z.object({
 });
 
 export async function approveCompetitionMarks(formData: FormData): Promise<never> {
+  const { m: { errors: e }, locale } = await getI18n(teacherCompetitions);
   const parsed = marksSchema.safeParse({
     classroomId: formData.get("classroomId"),
     competitionId: formData.get("competitionId"),
@@ -316,13 +326,13 @@ export async function approveCompetitionMarks(formData: FormData): Promise<never
     amount: formData.get("amount"),
   });
   if (!parsed.success) {
-    redirect("/teacher?error=" + encodeURIComponent("Check the marks value and try again."));
+    redirect("/teacher?error=" + encodeURIComponent(e.checkMarks));
   }
   const { classroomId, competitionId, studentId, amount } = parsed.data;
 
   const { supabase, user } = await requireActionRole("teacher");
   if (!(await ownsClassroom(supabase, classroomId, user.id))) {
-    actionError(classroomId, "You do not have access to this classroom.");
+    actionError(classroomId, e.noAccess);
   }
 
   // `studentId` only addresses a row; the database verifies the student is in the
@@ -332,7 +342,7 @@ export async function approveCompetitionMarks(formData: FormData): Promise<never
     p_student_id: studentId,
     p_amount: amount,
   });
-  if (error) actionError(classroomId, competitionErrorMessage(error.message));
+  if (error) actionError(classroomId, competitionErrorMessage(error.message, locale));
 
   revalidatePath(competitionsPath(classroomId));
   actionNotice(classroomId, "marks-approved");

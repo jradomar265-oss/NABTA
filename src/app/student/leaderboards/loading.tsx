@@ -1,7 +1,10 @@
 import { Skeleton } from "@/components/ui";
+import { getI18n } from "@/i18n/server";
+import { studentLeaderboards } from "@/i18n/messages/student-leaderboards";
 
 /** Route-level loading state for the student leaderboards page. */
-export default function LeaderboardsLoading() {
+export default async function LeaderboardsLoading() {
+  const { m } = await getI18n(studentLeaderboards);
   return (
     <div aria-busy="true" aria-live="polite">
       <div className="space-y-3">
@@ -37,7 +40,7 @@ export default function LeaderboardsLoading() {
         </div>
       ))}
 
-      <span className="sr-only">Loading leaderboards</span>
+      <span className="sr-only">{m.loading}</span>
     </div>
   );
 }

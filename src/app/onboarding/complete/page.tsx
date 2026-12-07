@@ -2,10 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Icon } from "@/components/ui/icon";
+import { authOnboarding } from "@/i18n/messages/auth-onboarding";
+import { getI18n } from "@/i18n/server";
 import { homeFor } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export default async function OnboardingCompletePage() {
+  const { m, fmt } = await getI18n(authOnboarding);
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login");
   const { data: { user } } = await supabase.auth.getUser();
@@ -38,11 +41,11 @@ export default async function OnboardingCompletePage() {
             </span>
           ))}
         </div>
-        <h1 className="mt-6 text-balance text-3xl font-semibold leading-tight sm:text-4xl">You&apos;re in, {profile.display_name}!</h1>
+        <h1 className="mt-6 text-balance text-3xl font-semibold leading-tight sm:text-4xl">{fmt.fill(m.complete.title, { name: profile.display_name })}</h1>
         <p className="mx-auto mt-3 max-w-sm text-base leading-7 text-white">
-          {classroomName ? `You joined ${classroomName}. ` : ""}Your lessons are on your home screen.
+          {classroomName ? fmt.fill(m.complete.bodyWithClass, { classroom: classroomName }) : m.complete.body}
         </p>
-        <Link className="pop pop-gold mt-7" href="/student">Open my home</Link>
+        <Link className="pop pop-gold mt-7" href="/student">{m.complete.openHome}</Link>
       </div>
     </main>
   );

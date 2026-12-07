@@ -2,6 +2,8 @@ import { CoreActionSignal } from "./signals";
 
 import type { requireActionRole } from "@/lib/auth/action-role";
 import { AiAnalysisError, parseLessonContext, resolveChallengeGenerator } from "@/lib/ai";
+import { aiErrorMessage } from "@/lib/ai/error-text";
+import { contentLanguage, pickLanguage, type Locale } from "@/lib/ai/language";
 import type { ChallengeLessonContext } from "@/lib/ai/challenge";
 import { missingObjectiveIds } from "@/lib/ai/challenge";
 import { loadTrustedDifficultyMix } from "./difficulty-context";
@@ -78,6 +80,44 @@ type CoreSupabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
 function revalidatePath(_path: string): void { void _path; }
 function redirect(url: string): never { throw new CoreActionSignal(url); }
 
+/** Teacher-facing text, in the interface language of the teacher who asked. */
+const TEXT = {
+  en: {
+    lessonNotFound: "That lesson could not be found.", // i18n-ignore
+    noObjectives: "Approve at least one learning objective before generating challenges.", // i18n-ignore
+    tooManyObjectives: (count: number) =>
+      `This lesson has ${count} approved objectives, but a challenge can cover at most 8. Merge or unapprove objectives before generating, so every objective can be covered.`, // i18n-ignore
+    chooseClassroom: "Choose the classroom whose analysis should guide this difficulty mix.", // i18n-ignore
+    failed: "Challenges could not be generated. Nothing was saved.", // i18n-ignore
+    missingObjectives: (count: number) =>
+      `The generated challenge did not include a question for ${count} approved objective${count === 1 ? "" : "s"}. Nothing was saved; try again or approve fewer objectives.`,
+    changed: "This challenge changed while it was being generated (it may have been approved or published). Nothing was replaced; reload and try again.", // i18n-ignore
+    attemptsAppeared: "Student attempts appeared while the challenge was being generated. Nothing was replaced; reload and try again.", // i18n-ignore
+    notCreated: "The challenge set could not be created. Please try again.", // i18n-ignore
+    notReplaced: "Previous questions could not be replaced. Please try again.", // i18n-ignore
+    questionsNotSaved: "The questions could not be saved. Please try again.", // i18n-ignore
+    keyNotSaved: "The answer key could not be saved. Nothing was published.", // i18n-ignore
+    challengeTitle: (lesson: string) => `${lesson} — challenge`, // i18n-ignore
+  },
+  ar: {
+    lessonNotFound: "تعذّر العثور على هذا الدرس.",
+    noObjectives: "اعتمد هدف تعلّم واحدًا على الأقل قبل إنشاء التحديات.",
+    tooManyObjectives: (count: number) =>
+      `عدد الأهداف المعتمدة لهذا الدرس ${count}، لكن التحدي يغطي 8 أهداف على الأكثر. ادمج بعض الأهداف أو ألغِ اعتمادها قبل الإنشاء، حتى يُغطّى كل هدف.`,
+    chooseClassroom: "اختر الفصل الذي يوجّه تحليلُه مزيجَ الصعوبة هذا.",
+    failed: "تعذّر إنشاء التحديات، ولم يُحفظ شيء.",
+    missingObjectives: (count: number) =>
+      `لم يتضمّن التحدي المُنشأ سؤالًا لبعض الأهداف المعتمدة (عددها: ${count}). لم يُحفظ شيء؛ حاول مرة أخرى أو اعتمد أهدافًا أقل.`,
+    changed: "تغيّر هذا التحدي في أثناء إنشائه (ربما اعتُمد أو نُشر). لم يُستبدل شيء؛ أعد تحميل الصفحة وحاول مرة أخرى.",
+    attemptsAppeared: "ظهرت محاولات للطلاب في أثناء إنشاء التحدي. لم يُستبدل شيء؛ أعد تحميل الصفحة وحاول مرة أخرى.",
+    notCreated: "تعذّر إنشاء مجموعة التحدي. حاول مرة أخرى.",
+    notReplaced: "تعذّر استبدال الأسئلة السابقة. حاول مرة أخرى.",
+    questionsNotSaved: "تعذّر حفظ الأسئلة. حاول مرة أخرى.",
+    keyNotSaved: "تعذّر حفظ مفتاح الإجابة، ولم يُنشر شيء.",
+    challengeTitle: (lesson: string) => `${lesson} — تحدٍّ`,
+  },
+};
+
 export async function runChallengeGeneration(args: {
   supabase: CoreSupabase;
   user: { id: string };
@@ -85,9 +125,13 @@ export async function runChallengeGeneration(args: {
   returnTo: string;
   difficultyClassroomId?: string;
   confirmDifficulty?: boolean;
+  /** Interface language of the teacher, for messages. Questions follow the lesson's own language. Defaults to English. */
+  locale?: Locale;
 }): Promise<never> {
   if (typeof window !== "undefined") throw new Error("AI action cores are server-only.");
   const { supabase, user, lessonId, returnTo, difficultyClassroomId, confirmDifficulty } = args;
+  const locale = args.locale ?? "en";
+  const t = pickLanguage(TEXT, locale);
 
   const { data: lesson } = await supabase
     .from("lessons")
@@ -95,7 +139,7 @@ export async function runChallengeGeneration(args: {
     .eq("id", lessonId)
     .eq("teacher_id", user.id)
     .maybeSingle();
-  if (!lesson) teacherError(returnTo, "That lesson could not be found.");
+  if (!lesson) teacherError(returnTo, t.lessonNotFound);
 
   const { data: objectiveRows } = await supabase
     .from("lesson_objectives")
@@ -106,14 +150,13 @@ export async function runChallengeGeneration(args: {
     .order("position", { ascending: true });
 
   const objectives = (objectiveRows ?? []) as { id: string; statement: string; skills: string[] | null }[];
+  // Questions and the challenge title are lesson material: they use the lesson's own language.
+  const contentLocale = contentLanguage(lesson.title as string, lesson.content as string | null, ...objectives.map((objective) => objective.statement));
   if (objectives.length === 0) {
-    teacherError(returnTo, "Approve at least one learning objective before generating challenges.");
+    teacherError(returnTo, t.noObjectives);
   }
   if (objectives.length > 8) {
-    teacherError(
-      returnTo,
-      `This lesson has ${objectives.length} approved objectives, but a challenge can cover at most 8. Merge or unapprove objectives before generating, so every objective can be covered.`,
-    );
+    teacherError(returnTo, t.tooManyObjectives(objectives.length));
   }
   // The challenge is the class's diagnostic: 3 questions per objective (owner decision,
   // 2026-12-05), so each student's mastery of each objective rests on 3 answers.
@@ -132,7 +175,7 @@ export async function runChallengeGeneration(args: {
   let difficultyMix: { easy: number; medium: number; hard: number } | undefined;
   if (confirmDifficulty) {
     if (!difficultyClassroomId) {
-      teacherError(returnTo, "Choose the classroom whose analysis should guide this difficulty mix.");
+      teacherError(returnTo, t.chooseClassroom);
     }
     const trusted = await loadTrustedDifficultyMix({
       supabase,
@@ -140,6 +183,7 @@ export async function runChallengeGeneration(args: {
       classroomId: difficultyClassroomId,
       lessonId: lesson.id,
       questionCount: requiredQuestionCount,
+      locale,
     });
     if (!trusted.ok) teacherError(returnTo, trusted.message);
     difficultyMix = trusted.mix;
@@ -186,13 +230,14 @@ export async function runChallengeGeneration(args: {
   const { generator } = resolveChallengeGenerator();
   const started = Date.now();
 
-  let outcome: { ok: true; run: Awaited<ReturnType<typeof generator.generate>> } | { ok: false; message: string; detail?: string };
+  let outcome: { ok: true; run: Awaited<ReturnType<typeof generator.generate>> } | { ok: false; message: string; audit: string; detail?: string };
   try {
     const run = await generator.generate({
       title: lesson.title,
       content: lesson.content ?? "",
       context,
       lessonContext,
+      locale: contentLocale,
       requirements: { questionCount: requiredQuestionCount, perObjective: QUESTIONS_PER_OBJECTIVE, ...(difficultyMix ? { difficultyMix } : {}) },
       objectives: objectives.map((objective) => ({ id: objective.id, statement: objective.statement, skills: objective.skills ?? [] })),
     });
@@ -200,7 +245,9 @@ export async function runChallengeGeneration(args: {
   } catch (error) {
     outcome = {
       ok: false,
-      message: error instanceof AiAnalysisError ? error.message : "Challenges could not be generated. Nothing was saved.",
+      message: aiErrorMessage(error, locale, t.failed),
+      // The audit row keeps the original English text; the teacher sees `message`.
+      audit: aiErrorMessage(error, "en", TEXT.en.failed),
       detail: error instanceof AiAnalysisError ? error.detail : undefined,
     };
   }
@@ -216,7 +263,7 @@ export async function runChallengeGeneration(args: {
       duration_ms: Date.now() - started,
       input_chars: (lesson.content ?? "").length,
       objective_count: 0,
-      error_message: outcome.message.slice(0, 400),
+      error_message: outcome.audit.slice(0, 400),
     });
     revalidatePath("/teacher");
     teacherError(returnTo, outcome.message, outcome.detail);
@@ -236,10 +283,7 @@ export async function runChallengeGeneration(args: {
     objectives.map((objective) => objective.id),
   );
   if (missingObjectives.length > 0) {
-    teacherError(
-      returnTo,
-      `The generated challenge did not include a question for ${missingObjectives.length} approved objective${missingObjectives.length === 1 ? "" : "s"}. Nothing was saved; try again or approve fewer objectives.`,
-    );
+    teacherError(returnTo, t.missingObjectives(missingObjectives.length));
   }
 
   const { data: runRow } = await supabase
@@ -267,7 +311,7 @@ export async function runChallengeGeneration(args: {
     const { data: updated, error: updateError } = await supabase
       .from("assessments")
       .update({
-        title: `${lesson.title} — challenge`,
+        title: pickLanguage(TEXT, contentLocale).challengeTitle(lesson.title as string),
         kind: "challenge" as const,
         status: "draft",
         approved_at: null,
@@ -281,10 +325,7 @@ export async function runChallengeGeneration(args: {
       .select("id")
       .maybeSingle();
     if (updateError || !updated) {
-      teacherError(
-        returnTo,
-        "This challenge changed while it was being generated (it may have been approved or published). Nothing was replaced; reload and try again.",
-      );
+      teacherError(returnTo, t.changed);
     }
     assessment = updated as { id: string };
 
@@ -292,36 +333,33 @@ export async function runChallengeGeneration(args: {
     // attempt may have appeared while generation/the status update was running.
     const attemptsNow = await countAssessmentSubmissions(supabase, assessment.id);
     if (attemptsNow === null || attemptsNow > 0) {
-      teacherError(
-        returnTo,
-        "Student attempts appeared while the challenge was being generated. Nothing was replaced; reload and try again.",
-      );
+      teacherError(returnTo, t.attemptsAppeared);
     }
   } else {
+    // No challenge exists for this lesson (checked above), so this is a plain insert. The
+    // database allows one challenge per lesson (partial unique index, migration 021): a
+    // challenge created meanwhile makes this insert fail rather than overwrite it.
     const { data: created, error: assessmentError } = await supabase
       .from("assessments")
-      .upsert(
-        {
-          lesson_id: lesson.id,
-          teacher_id: user.id,
-          title: `${lesson.title} — challenge`,
-          kind: "challenge" as const,
-          status: "draft",
-          approved_at: null,
-          published_at: null,
-          agent_run_id: runRow?.id ?? null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "lesson_id,kind" },
-      )
+      .insert({
+        lesson_id: lesson.id,
+        teacher_id: user.id,
+        title: pickLanguage(TEXT, contentLocale).challengeTitle(lesson.title as string),
+        kind: "challenge" as const,
+        status: "draft",
+        approved_at: null,
+        published_at: null,
+        agent_run_id: runRow?.id ?? null,
+        updated_at: new Date().toISOString(),
+      })
       .select("id")
       .single();
-    if (assessmentError || !created) teacherError(returnTo, "The challenge set could not be created. Please try again.");
+    if (assessmentError || !created) teacherError(returnTo, t.notCreated);
     assessment = created as { id: string };
   }
 
   const { error: clearError } = await supabase.from("questions").delete().eq("assessment_id", assessment.id);
-  if (clearError) teacherError(returnTo, "Previous questions could not be replaced. Please try again.");
+  if (clearError) teacherError(returnTo, t.notReplaced);
 
   for (const [index, question] of run.challenge.questions.entries()) {
     const { data: inserted, error: questionError } = await supabase
@@ -338,7 +376,7 @@ export async function runChallengeGeneration(args: {
       .select("id")
       .single();
 
-    if (questionError || !inserted) teacherError(returnTo, "The questions could not be saved. Please try again.");
+    if (questionError || !inserted) teacherError(returnTo, t.questionsNotSaved);
 
     const { error: keyError } = await supabase.from("answer_keys").insert({
       question_id: inserted.id,
@@ -346,7 +384,7 @@ export async function runChallengeGeneration(args: {
       explanation: question.explanation,
       option_misconceptions: question.misconceptions?.length === question.options.length ? question.misconceptions : null,
     });
-    if (keyError) teacherError(returnTo, "The answer key could not be saved. Nothing was published.");
+    if (keyError) teacherError(returnTo, t.keyNotSaved);
   }
 
   revalidatePath("/teacher");

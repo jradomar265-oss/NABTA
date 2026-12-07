@@ -3,6 +3,8 @@
 import { useState, useSyncExternalStore } from "react";
 
 import { Icon } from "@/components/ui/icon";
+import { useI18n } from "@/i18n/client";
+import { studentHome } from "@/i18n/messages/student-home";
 
 export type LearningEvent = { at: string; kind: "lesson" | "challenge"; title: string };
 
@@ -11,6 +13,8 @@ const never = () => () => {};
 
 /** The last seven days, in the student's own time zone. Tapping a day lists what was done. */
 export function WeekProgress({ events }: { events: LearningEvent[] }) {
+  const { m, fmt } = useI18n(studentHome);
+  const t = m.week;
   // The server does not know the student's time zone, so days are placed after loading.
   const today = useSyncExternalStore(never, () => new Date().toDateString(), () => "");
   const [picked, setPicked] = useState(6);
@@ -22,8 +26,8 @@ export function WeekProgress({ events }: { events: LearningEvent[] }) {
     const key = date.toDateString();
     return {
       key,
-      name: date.toLocaleDateString("en-GB", { weekday: "short" }),
-      long: index === 6 ? "Today" : date.toLocaleDateString("en-GB", { weekday: "long" }),
+      name: fmt.date(date, { weekday: "short" }),
+      long: index === 6 ? t.today : fmt.date(date, { weekday: "long" }),
       events: events.filter((event) => new Date(event.at).toDateString() === key),
     };
   });
@@ -36,16 +40,16 @@ export function WeekProgress({ events }: { events: LearningEvent[] }) {
   return (
     <section aria-labelledby="week-title" className="rounded-2xl border border-line bg-surface p-5 text-ink">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="text-lg font-semibold" id="week-title">Your week</h2>
+        <h2 className="text-lg font-semibold" id="week-title">{t.title}</h2>
         <p className="text-sm">
-          {lessons} lesson{lessons === 1 ? "" : "s"}, {challenges} challenge{challenges === 1 ? "" : "s"}
+          {fmt.fill(t.summary, { lessons: fmt.plural(t.lessons, lessons), challenges: fmt.plural(t.challenges, challenges) })}
         </p>
       </div>
 
       <div className="mt-3 grid grid-cols-7">
         {days.map((item, index) => (
           <button
-            aria-label={`${item.long}: ${item.events.length} done`}
+            aria-label={fmt.plural(t.dayDone, item.events.length, { day: item.long })}
             aria-pressed={picked === index}
             className="group flex flex-col items-center justify-end gap-2 rounded-md pb-1 text-xs aria-pressed:font-semibold"
             key={item.key}
@@ -67,7 +71,7 @@ export function WeekProgress({ events }: { events: LearningEvent[] }) {
       <div aria-live="polite" className="mt-3 min-h-20 rounded-xl bg-surface-muted px-4 py-3 text-sm">
         <p className="font-semibold">{day.long}</p>
         {day.events.length === 0 ? (
-          <p className="mt-1">{day.long === "Today" ? "Nothing yet. One lesson is enough to start." : "A rest day."}</p>
+          <p className="mt-1">{day.long === t.today ? t.emptyToday : t.rest}</p>
         ) : (
           <ul className="mt-1 space-y-1">
             {day.events.map((event) => (

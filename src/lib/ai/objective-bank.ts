@@ -4,6 +4,7 @@ import { z } from "zod";
 import { promptContextBlock, type EducationContext } from "../education/context";
 import { completeJson, type ChatConfig, type ChatMessage } from "./chat";
 import { resolveProviderSelection } from "./config";
+import { ARABIC_ORDER_DEPENDENT_OPTION, DEFAULT_OUTPUT_LOCALE, outputLanguageInstruction, type Locale } from "./language";
 import { AiAnalysisError } from "./types";
 
 /**
@@ -24,6 +25,8 @@ export type BankInput = {
   misconceptions: string[];
   /** Prompts students have already seen in the diagnostic. */
   avoidPrompts: string[];
+  /** Interface language of the teacher who asked; the bank is written in it. Defaults to English. */
+  locale?: Locale;
 };
 
 const CONTACT = /https?:\/\/|www\.|[\w.-]+@[\w-]+\.\w|\b[a-z0-9-]{2,}\.(com|net|org|info|app|site|online|link|xyz|ae|sa|example)\b/i;
@@ -121,7 +124,7 @@ export function parseBank(raw: unknown, input: Pick<BankInput, "misconceptions" 
 
 /** The correct option's place is decided here, not by the model. */
 function shuffle(question: BankQuestion): BankQuestion {
-  if (question.kind === "true_false" || question.options.some((option) => /\b(above|below|both|all of|none of)\b/i.test(option))) return question;
+  if (question.kind === "true_false" || question.options.some((option) => /\b(above|below|both|all of|none of)\b/i.test(option) || ARABIC_ORDER_DEPENDENT_OPTION.test(option))) return question;
   const order = question.options.map((_, index) => index);
   for (let i = order.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);
@@ -135,7 +138,7 @@ function shuffle(question: BankQuestion): BankQuestion {
   };
 }
 
-export function bankSystemPrompt(context?: EducationContext | null): string {
+export function bankSystemPrompt(context?: EducationContext | null, locale: Locale = DEFAULT_OUTPUT_LOCALE): string {
   return [
     "You write a practice bank that helps a student who has not yet mastered one objective of a school lesson.",
     promptContextBlock(context),
@@ -153,6 +156,9 @@ export function bankSystemPrompt(context?: EducationContext | null): string {
     "- `hint` nudges the student toward the method without stating the answer.",
     "- Wrong options come from real mistakes about this objective. `misconceptions` has one entry per option: for each wrong option a short sentence naming the mistake behind it; \"\" for the correct option.",
     'Return JSON only: {"explanation": string, "workedExample": {"problem": string, "steps": string[], "answer": string}, "remedies": [{"misconception": string, "hint": string}], "questions": [{"purpose": "practice"|"check", "difficulty": "easy"|"medium"|"hard", "kind": "multiple_choice"|"true_false", "prompt": string, "explanation": string, "options": string[], "correctIndex": number, "hint": string, "misconceptions": string[]}]}',
+    outputLanguageInstruction(locale, { lessonQuotes: true }),
+    // The listed mistakes are matched exactly, so they are copied as given, whatever their language.
+    "- `remedies[].misconception` is copied exactly as listed, in its own language; do not translate it.",
   ].filter(Boolean).join("\n");
 }
 
@@ -192,7 +198,7 @@ export function createBankGenerator(config: ChatConfig & {
       let reason: string | undefined;
       for (let attempt = 0; attempt < 2; attempt++) {
         const raw = await request([
-          { role: "system", content: bankSystemPrompt(input.context) },
+          { role: "system", content: bankSystemPrompt(input.context, input.locale) },
           { role: "user", content: bankUserPrompt(input, reason) },
         ]);
         const parsed = parseBank(raw, input);
@@ -205,9 +211,9 @@ export function createBankGenerator(config: ChatConfig & {
 }
 
 /** Banks need a live OpenAI-compatible model: there is no rule-based stand-in for explaining a topic. */
-export function resolveBankGenerator(env: Record<string, string | undefined> = process.env): { generator: BankGenerator } | { generator: null; reason: string } {
+export function resolveBankGenerator(env: Record<string, string | undefined> = process.env): { generator: BankGenerator } | { generator: null; reason: string; code: "no-live-model" | "needs-openai" } {
   const selection = resolveProviderSelection(env);
-  if (selection.provider === "mock") return { generator: null, reason: "Practice banks are written by the live AI model, and this server runs without one." };
-  if (selection.provider === "gemini") return { generator: null, reason: "Practice banks need the OpenAI-compatible provider." };
+  if (selection.provider === "mock") return { generator: null, code: "no-live-model", reason: "Practice banks are written by the live AI model, and this server runs without one." };
+  if (selection.provider === "gemini") return { generator: null, code: "needs-openai", reason: "Practice banks need the OpenAI-compatible provider." };
   return { generator: createBankGenerator({ baseUrl: selection.baseUrl, apiKey: selection.apiKey, model: selection.model }) };
 }

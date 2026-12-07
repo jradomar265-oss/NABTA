@@ -1,5 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+
+import { useMessages } from "@/i18n/client";
+import { common } from "@/i18n/messages/common";
+import { siteUi } from "@/i18n/messages/site-ui";
 
 type BrandMarkProps = {
   size?: number;
@@ -37,7 +43,7 @@ type BrandLockupProps = {
   subtitle?: string;
 };
 
-/** Central NABTA lockup: approved symbol + the existing NABTA wordmark. */
+/** Central NABTA lockup: approved symbol + the wordmark (NABTA in English, نَبْتَة in Arabic). */
 export function BrandLockup({
   size = 40,
   href = "/",
@@ -45,12 +51,14 @@ export function BrandLockup({
   wordmarkClassName = "",
   subtitle,
 }: BrandLockupProps) {
+  const { brandHome } = useMessages(siteUi);
+  const { brandName } = useMessages(common);
   return (
-    <Link aria-label="NABTA home" className={`inline-flex min-h-11 items-center gap-2.5 ${className}`} href={href}>
+    <Link aria-label={brandHome} className={`inline-flex min-h-11 items-center gap-2.5 ${className}`} href={href}>
       <BrandMark size={size} />
       <span className="min-w-0">
         <span className={`block text-lg font-semibold leading-tight text-ink ${wordmarkClassName}`}>
-          NABTA
+          {brandName}
         </span>
         {subtitle ? <span className="mt-0.5 block truncate text-xs font-semibold text-ink-muted">{subtitle}</span> : null}
       </span>

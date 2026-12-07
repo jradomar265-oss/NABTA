@@ -8,190 +8,6 @@ do $$ begin
   end if;
 end $$;
 
--- 202611010034_phase8_economy_auth_grant.sql
--- Phase 8 schema-only follow-up: allow the controlled economy owner to call auth.uid()
--- from its SECURITY DEFINER RPCs and triggers. No application role gains this privilege.
-grant usage on schema auth to nabta_economy_controls;
-
-
--- 202611010035_phase8_economy_actor.sql
--- Phase 8 schema-only follow-up: avoid requiring USAGE on the auth schema for the
--- controlled economy owner. Actor identity is read from the Supabase JWT claims GUC.
-create or replace function public.economy_actor_id()
-returns uuid
-language sql
-stable
-set search_path = ''
-as $$
-  select (
-    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
-  )::uuid;
-$$;
-
-revoke all on function public.economy_actor_id() from public, anon, authenticated, service_role;
-grant execute on function public.economy_actor_id() to nabta_economy_controls;
-
--- Re-create the three functions that previously called auth.uid() directly.
-create or replace function public.validate_event_credit()
-returns trigger
-language plpgsql security definer set search_path='' as $$
-declare e record; x record;
-begin
-  if new.source_type='assessment_award_event' then
-    select * into e from public.assessment_award_events where id=new.assessment_event_id;
-    select * into x from public.xp_transactions where id=e.xp_transaction_id;
-    if e.id is null or e.student_id<>new.student_id or e.eligibility_status<>'eligible'
-      or x.id is null or x.amount<>new.amount or x.source_id<>e.assessment_id
-      or x.assessment_submission_id<>e.submission_id or x.entry_type<>'credit'
-      or x.reversal_of is not null or x.competition_award_id is not null then
-      raise exception 'event credit linkage/amount is invalid';
-    end if;
-  elsif new.source_type='shop_purchase' then
-    if new.purchase_id is null or new.source_id<>new.purchase_id
-      or not exists (select 1 from public.shop_purchases p
-        where p.id=new.purchase_id and p.student_id=new.student_id) then
-      raise exception 'purchase debit linkage is invalid';
-    end if;
-  elsif new.source_type='admin_adjustment' then
-    if not exists (
-      select 1 from public.economy_admin_users a
-      where a.user_id = public.economy_actor_id()
-    ) then
-      raise exception 'admin adjustment is not authorized';
-    end if;
-  end if;
-  return new;
-end; $$;
-alter function public.validate_event_credit() owner to nabta_economy_controls;
-revoke all on function public.validate_event_credit() from public, anon, authenticated, service_role;
-
-create or replace function public.set_classroom_shop_enabled(
-  p_classroom_id uuid, p_enabled boolean
-) returns void
-language plpgsql security definer set search_path='' as $$
-declare v_teacher uuid := public.economy_actor_id();
-begin
-  if v_teacher is null then raise exception 'not authenticated'; end if;
-  perform 1 from public.profiles where id=v_teacher for key share;
-  perform 1 from public.classrooms c
-  where c.id=p_classroom_id and c.teacher_id=v_teacher for share;
-  if not found then raise exception 'classroom not owned'; end if;
-  insert into public.classroom_shop_settings(classroom_id,shop_enabled,updated_by)
-  values(p_classroom_id,p_enabled,v_teacher)
-  on conflict(classroom_id) do update
-  set shop_enabled=excluded.shop_enabled, updated_by=excluded.updated_by, updated_at=now();
-end; $$;
-alter function public.set_classroom_shop_enabled(uuid,boolean) owner to nabta_economy_controls;
-revoke all on function public.set_classroom_shop_enabled(uuid,boolean) from public, anon, service_role;
-grant execute on function public.set_classroom_shop_enabled(uuid,boolean) to authenticated;
-
-create or replace function public.purchase_shop_item(p_item_id uuid, p_idempotency_key text)
-returns jsonb
-language plpgsql security definer set search_path='' as $$
-declare
-  v_student uuid := public.economy_actor_id();
-  v_role text;
-  v_existing public.shop_purchases%rowtype;
-  v_item public.shop_items%rowtype;
-  v_purchase uuid;
-  v_wallet integer;
-  v_debit uuid;
-  v_inventory public.student_inventory%rowtype;
-begin
-  if v_student is null then raise exception 'not authenticated'; end if;
-  if p_idempotency_key is null
-     or char_length(p_idempotency_key) not between 8 and 128
-     or p_idempotency_key !~ '^[A-Za-z0-9._:-]+$' then
-    raise exception 'invalid idempotency key';
-  end if;
-  select role into v_role from public.profiles where id=v_student;
-  if v_role is distinct from 'student' then raise exception 'only students can purchase'; end if;
-  perform pg_advisory_xact_lock(hashtextextended(v_student::text || ':' || p_idempotency_key, 0));
-  select * into v_existing from public.shop_purchases
-  where student_id=v_student and idempotency_key=p_idempotency_key;
-  if found then
-    if v_existing.item_id<>p_item_id then raise exception 'idempotency conflict'; end if;
-    select id into v_debit from public.wallet_transactions
-    where purchase_id=v_existing.id and source_type='shop_purchase' and entry_type='debit';
-    select * into v_inventory from public.student_inventory where purchase_id=v_existing.id;
-    select wallet_xp into v_wallet from public.student_wallets where student_id=v_student;
-    if v_debit is null or v_inventory.purchase_id is null or v_wallet is null then
-      raise exception 'existing purchase is incomplete';
-    end if;
-    return jsonb_build_object('purchase_id',v_existing.id,'wallet_transaction_id',v_debit,
-      'item_id',v_existing.item_id,'inventory',v_inventory.purchase_id,'wallet_xp',v_wallet);
-  end if;
-  perform 1 from public.profiles where id=v_student for key share;
-  perform 1 from public.classroom_shop_settings s
-  where exists (select 1 from public.classroom_memberships m
-    where m.student_id=v_student and m.classroom_id=s.classroom_id)
-  order by s.classroom_id for share;
-  if not exists (
-    select 1 from public.classroom_memberships m
-    join public.classroom_shop_settings s on s.classroom_id=m.classroom_id
-    where m.student_id=v_student and s.shop_enabled
-  ) then raise exception 'shop is disabled'; end if;
-  select * into v_item from public.shop_items where id=p_item_id for share;
-  if not found or not v_item.active then raise exception 'item unavailable'; end if;
-  select * into v_existing from public.shop_purchases
-  where student_id=v_student and idempotency_key=p_idempotency_key;
-  if found then
-    if v_existing.item_id<>p_item_id then raise exception 'idempotency conflict'; end if;
-    select id into v_debit from public.wallet_transactions
-    where purchase_id=v_existing.id and source_type='shop_purchase' and entry_type='debit';
-    select * into v_inventory from public.student_inventory where purchase_id=v_existing.id;
-    select wallet_xp into v_wallet from public.student_wallets where student_id=v_student;
-    if v_debit is null or v_inventory.purchase_id is null or v_wallet is null then
-      raise exception 'existing purchase is incomplete';
-    end if;
-    return jsonb_build_object('purchase_id',v_existing.id,'wallet_transaction_id',v_debit,
-      'item_id',v_existing.item_id,'inventory',v_inventory.purchase_id,'wallet_xp',v_wallet);
-  end if;
-  if exists (select 1 from public.student_inventory
-             where student_id=v_student and item_id=p_item_id) then
-    raise exception 'item already owned';
-  end if;
-  select wallet_xp into v_wallet from public.student_wallets
-  where student_id=v_student for update;
-  if v_wallet is null or v_wallet<v_item.price_wallet_xp then
-    raise exception 'insufficient wallet XP';
-  end if;
-  insert into public.shop_purchases(student_id,item_id,price_wallet_xp,idempotency_key)
-  values(v_student,p_item_id,v_item.price_wallet_xp,p_idempotency_key)
-  on conflict (student_id,idempotency_key) do nothing returning id into v_purchase;
-  if v_purchase is null then
-    select * into v_existing from public.shop_purchases
-    where student_id=v_student and idempotency_key=p_idempotency_key;
-    if v_existing.item_id<>p_item_id then raise exception 'idempotency conflict'; end if;
-    select id into v_debit from public.wallet_transactions
-    where purchase_id=v_existing.id and source_type='shop_purchase' and entry_type='debit';
-    select * into v_inventory from public.student_inventory where purchase_id=v_existing.id;
-    select wallet_xp into v_wallet from public.student_wallets where student_id=v_student;
-    if v_debit is null or v_inventory.purchase_id is null or v_wallet is null then
-      raise exception 'existing purchase is incomplete';
-    end if;
-    return jsonb_build_object('purchase_id',v_existing.id,'wallet_transaction_id',v_debit,
-      'item_id',v_existing.item_id,'inventory',v_inventory.purchase_id,'wallet_xp',v_wallet);
-  end if;
-  insert into public.wallet_transactions
-    (student_id,amount,entry_type,source_type,source_id,purchase_id)
-  values(v_student,v_item.price_wallet_xp,'debit','shop_purchase',v_purchase,v_purchase)
-  returning id into v_debit;
-  update public.student_wallets
-  set wallet_xp=wallet_xp-v_item.price_wallet_xp, updated_at=now()
-  where student_id=v_student and wallet_xp>=v_item.price_wallet_xp;
-  if not found then raise exception 'wallet debit failed'; end if;
-  insert into public.student_inventory(student_id,item_id,purchase_id)
-  values(v_student,p_item_id,v_purchase);
-  return jsonb_build_object('purchase_id',v_purchase,'wallet_transaction_id',v_debit,
-    'item_id',p_item_id,'inventory',v_purchase,
-    'wallet_xp',v_wallet-v_item.price_wallet_xp);
-end; $$;
-alter function public.purchase_shop_item(uuid,text) owner to nabta_economy_controls;
-revoke all on function public.purchase_shop_item(uuid,text) from public, anon, service_role;
-grant execute on function public.purchase_shop_item(uuid,text) to authenticated;
-
-
 -- 202611010036_phase8_economy_internal_reads.sql
 -- Phase 8 schema-only follow-up: internal read access for the controlled economy owner.
 -- These policies apply only to the NOLOGIN economy role; client roles are unchanged.
@@ -3267,6 +3083,844 @@ create policy "Teachers can manage their lessons"
     and public.is_teacher()
     and (school_id is null or public.has_active_school_role(school_id, array['owner', 'admin', 'teacher']))
   );
+
+
+-- 202611010048_phase11_3_academic_access_hardening.sql
+-- Phase 11.3 academic access hardening: suspended or ended school staff must
+-- not retain academic-record access through classroom-teacher policies.
+
+drop policy if exists "Teachers read study progress for their classes" on public.lesson_study_progress;
+create policy "Teachers read study progress for their classes"
+  on public.lesson_study_progress for select to authenticated
+  using (exists (
+    select 1
+    from public.lesson_assignments la
+    join public.classrooms c on c.id = la.classroom_id
+    where la.id = assignment_id
+      and c.teacher_id = (select auth.uid())
+      and (c.school_id is null or public.has_active_school_role(c.school_id, array['owner', 'admin', 'teacher']))
+  ));
+
+drop policy if exists "Teachers read submissions for their classes" on public.submissions;
+create policy "Teachers read submissions for their classes"
+  on public.submissions for select to authenticated
+  using (exists (
+    select 1
+    from public.assessments a
+    join public.lesson_assignments la on la.lesson_id = a.lesson_id
+    join public.classrooms c on c.id = la.classroom_id
+    where a.id = assessment_id
+      and c.teacher_id = (select auth.uid())
+      and (c.school_id is null or public.has_active_school_role(c.school_id, array['owner', 'admin', 'teacher']))
+  ));
+
+drop policy if exists "Teachers read answers for their classes" on public.student_answers;
+create policy "Teachers read answers for their classes"
+  on public.student_answers for select to authenticated
+  using (exists (
+    select 1
+    from public.submissions s
+    join public.assessments a on a.id = s.assessment_id
+    join public.lesson_assignments la on la.lesson_id = a.lesson_id
+    join public.classrooms c on c.id = la.classroom_id
+    where s.id = submission_id
+      and c.teacher_id = (select auth.uid())
+      and (c.school_id is null or public.has_active_school_role(c.school_id, array['owner', 'admin', 'teacher']))
+  ));
+
+
+-- 202611010049_phase11_3_definer_read_hardening.sql
+-- Phase 11.3 hardening: SECURITY DEFINER reads bypass RLS, so the policies
+-- replaced by 047/048 do not protect them. These functions checked only
+-- classrooms.teacher_id, which let a suspended or ended school teacher keep
+-- reading student names and XP. They now use teaches_classroom(), which also
+-- requires an active school role for school-scoped classrooms (047).
+-- Standalone classrooms are unaffected. Signatures and grants are unchanged.
+
+create or replace function public.class_students(p_classroom_id uuid)
+returns table (student_id uuid, display_name text)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_caller uuid := auth.uid();
+begin
+  if v_caller is null then
+    raise exception 'not authenticated';
+  end if;
+
+  if not public.teaches_classroom(p_classroom_id) then
+    raise exception 'not authorized for this classroom';
+  end if;
+
+  return query
+    select m.student_id, p.display_name
+      from public.classroom_memberships m
+      join public.profiles p on p.id = m.student_id
+     where m.classroom_id = p_classroom_id
+       and p.role = 'student'
+     order by p.display_name asc, m.student_id asc;
+end;
+$$;
+
+-- Only the teacher branch of "allowed" differs from migration 016.
+create or replace function public.class_top10(p_classroom_id uuid)
+returns table (rank bigint, display_name text, class_xp bigint)
+language sql stable security definer set search_path = public, pg_temp
+as $$
+  with me as (select auth.uid() as uid),
+  allowed as (
+    select 1 from public.classroom_memberships m, me
+     where m.classroom_id = p_classroom_id and m.student_id = me.uid
+    union all
+    select 1 where public.teaches_classroom(p_classroom_id)
+  ),
+  eligible as (
+    select t.student_id, t.amount
+      from public.xp_transactions t
+      join public.assessments a on a.id = t.source_id and t.source_type = 'assessment'
+      join public.lesson_assignments la
+        on la.lesson_id = a.lesson_id and la.classroom_id = p_classroom_id
+      join public.classroom_memberships m
+        on m.classroom_id = p_classroom_id and m.student_id = t.student_id
+     where t.created_at >= m.joined_at
+       and t.created_at >= la.assigned_at
+       and (select count(*) from public.lesson_assignments la2
+             where la2.lesson_id = a.lesson_id) = 1
+  ),
+  per_student as (select student_id, sum(amount)::bigint xp from eligible group by student_id),
+  members as (select student_id from public.classroom_memberships where classroom_id = p_classroom_id)
+  select row_number() over (order by coalesce(ps.xp,0) desc, p.display_name asc, p.id asc)::bigint,
+         p.display_name,
+         coalesce(ps.xp,0)::bigint
+    from members mm
+    join public.profiles p on p.id = mm.student_id
+    left join per_student ps on ps.student_id = mm.student_id
+   where exists (select 1 from allowed)
+   order by 3 desc, 2 asc, mm.student_id asc
+   limit 10;
+$$;
+
+-- Only the v_is_teacher check differs from migration 029.
+create or replace function public.competition_award_settlement_state(
+  p_competition_id uuid
+) returns table (award_id uuid, settled boolean, reversed boolean)
+language plpgsql stable security definer set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_is_teacher boolean := false;
+  v_is_member boolean := false;
+begin
+  if v_uid is null then return; end if;
+
+  select exists (
+    select 1 from public.competitions c
+     where c.id = p_competition_id and public.teaches_classroom(c.classroom_id)
+  ) into v_is_teacher;
+
+  select exists (
+    select 1 from public.classroom_memberships m
+     join public.competitions c on c.classroom_id = m.classroom_id
+     where c.id = p_competition_id and m.student_id = v_uid
+  ) into v_is_member;
+
+  if not (v_is_teacher or v_is_member) then return; end if;
+
+  return query
+  select a.id,
+         exists (
+           select 1 from public.xp_transactions t
+            where t.competition_award_id = a.id and t.entry_type = 'credit'
+         ),
+         exists (
+           select 1 from public.xp_transactions t
+            where t.competition_award_id = a.id and t.entry_type = 'debit'
+         )
+    from public.competition_awards a
+   where a.competition_id = p_competition_id
+     and (v_is_teacher or a.student_id = v_uid);
+end $$;
+
+
+-- 202611010050_phase11_staff_write_guard.sql
+-- Phase 11 hardening: several SECURITY DEFINER write functions (competitions,
+-- awards, settlement, shop toggle, interventions) authorize on
+-- classrooms.teacher_id only. Rather than rewriting each one, guard the tables
+-- they write. The guard fires only when the caller IS the classroom teacher of a
+-- school classroom and no longer holds an active staff role in that school.
+-- Students, service jobs, other callers and standalone classrooms are unaffected.
+
+create or replace function public.guard_inactive_school_teacher_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_classroom uuid;
+begin
+  if (select auth.uid()) is null then
+    return new;
+  end if;
+
+  if tg_table_name = 'competition_awards' then
+    select c.classroom_id into v_classroom
+      from public.competitions c where c.id = new.competition_id;
+  elsif tg_table_name = 'xp_transactions' then
+    if new.competition_award_id is null then
+      return new;
+    end if;
+    select c.classroom_id into v_classroom
+      from public.competition_awards a
+      join public.competitions c on c.id = a.competition_id
+     where a.id = new.competition_award_id;
+  else
+    v_classroom := new.classroom_id;
+  end if;
+
+  if exists (
+    select 1 from public.classrooms c
+     where c.id = v_classroom
+       and c.school_id is not null
+       and c.teacher_id = (select auth.uid())
+       and not public.has_active_school_role(c.school_id, array['owner', 'admin', 'teacher'])
+  ) then
+    raise exception 'active school membership required';
+  end if;
+
+  return new;
+end;
+$$;
+alter function public.guard_inactive_school_teacher_write() owner to postgres;
+revoke all on function public.guard_inactive_school_teacher_write()
+  from public, anon, authenticated, service_role;
+
+create trigger competitions_guard_inactive_teacher
+before insert or update on public.competitions
+for each row execute function public.guard_inactive_school_teacher_write();
+
+create trigger competition_awards_guard_inactive_teacher
+before insert or update on public.competition_awards
+for each row execute function public.guard_inactive_school_teacher_write();
+
+create trigger xp_transactions_guard_inactive_teacher
+before insert on public.xp_transactions
+for each row execute function public.guard_inactive_school_teacher_write();
+
+create trigger classroom_shop_settings_guard_inactive_teacher
+before insert or update on public.classroom_shop_settings
+for each row execute function public.guard_inactive_school_teacher_write();
+
+create trigger interventions_guard_inactive_teacher
+before insert or update on public.interventions
+for each row execute function public.guard_inactive_school_teacher_write();
+
+
+-- 202611010051_phase11_4_school_analytics.sql
+-- Phase 11.4: read-only school analytics and the scoped student academic record.
+-- No new learning data is stored. Both functions are limited to school
+-- classrooms, and to work done while the student was enrolled, so a school never
+-- sees a student's standalone learning or activity from before they joined.
+-- Owner/Admin see the whole school; a teacher sees only their own classes.
+
+create or replace function public.school_class_analytics(p_school_id uuid)
+returns table (
+  classroom_id uuid,
+  class_name text,
+  teacher_name text,
+  student_count bigint,
+  active_students bigint,
+  assignment_count bigint,
+  study_rate numeric,
+  average_score numeric,
+  last_activity timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_role text := public.current_school_role(p_school_id);
+begin
+  if v_role is null or v_role not in ('owner', 'admin', 'teacher') then
+    raise exception 'active school staff membership required';
+  end if;
+
+  return query
+  with scoped as (
+    select c.id, c.name, p.display_name as teacher
+      from public.classrooms c
+      join public.profiles p on p.id = c.teacher_id
+     where c.school_id = p_school_id
+       and c.archived_at is null
+       and (v_role in ('owner', 'admin') or c.teacher_id = (select auth.uid()))
+  ),
+  enrolled as (
+    select e.classroom_id, e.student_id, e.started_at
+      from public.school_enrollments e
+      join scoped s on s.id = e.classroom_id
+     where e.status = 'active'
+  ),
+  assigned as (
+    select la.id, la.classroom_id, la.lesson_id
+      from public.lesson_assignments la
+      join scoped s on s.id = la.classroom_id
+     where la.archived_at is null
+  ),
+  studied as (
+    select a.classroom_id, sp.student_id, sp.studied_at
+      from assigned a
+      join public.lesson_study_progress sp on sp.assignment_id = a.id
+      join enrolled e on e.classroom_id = a.classroom_id and e.student_id = sp.student_id
+     where sp.studied_at >= e.started_at
+  ),
+  attempts as (
+    select a.classroom_id, sb.student_id, sb.assessment_id, sb.submitted_at,
+           sb.score::numeric / nullif(sb.total, 0) * 100 as percent
+      from assigned a
+      join public.assessments q on q.lesson_id = a.lesson_id and q.kind = 'challenge'
+      join public.submissions sb on sb.assessment_id = q.id
+      join enrolled e on e.classroom_id = a.classroom_id and e.student_id = sb.student_id
+     where sb.submitted_at >= e.started_at
+  ),
+  best as (
+    select t.classroom_id, t.student_id, t.assessment_id, max(t.percent) as percent
+      from attempts t group by 1, 2, 3
+  ),
+  activity as (
+    select d.classroom_id, d.student_id, d.studied_at as at from studied d
+    union all
+    select t.classroom_id, t.student_id, t.submitted_at from attempts t
+  )
+  select s.id, s.name, s.teacher,
+         (select count(*) from enrolled e where e.classroom_id = s.id),
+         (select count(distinct v.student_id) from activity v
+           where v.classroom_id = s.id and v.at >= now() - interval '7 days'),
+         (select count(*) from assigned a where a.classroom_id = s.id),
+         (select round(count(*)::numeric * 100 / nullif(
+             (select count(*) from enrolled e where e.classroom_id = s.id)
+             * (select count(*) from assigned a where a.classroom_id = s.id), 0), 0)
+            from studied d where d.classroom_id = s.id),
+         (select round(avg(b.percent), 0) from best b where b.classroom_id = s.id),
+         (select max(v.at) from activity v where v.classroom_id = s.id)
+    from scoped s
+   order by s.name;
+end;
+$$;
+alter function public.school_class_analytics(uuid) owner to postgres;
+revoke all on function public.school_class_analytics(uuid) from public, anon, service_role;
+grant execute on function public.school_class_analytics(uuid) to authenticated;
+
+create or replace function public.school_student_record(p_school_id uuid, p_student_id uuid)
+returns table (
+  classroom_id uuid,
+  class_name text,
+  lesson_title text,
+  assigned_at timestamptz,
+  due_at timestamptz,
+  studied_at timestamptz,
+  attempts bigint,
+  best_percent numeric,
+  last_submitted timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_role text := public.current_school_role(p_school_id);
+begin
+  if v_role is null or v_role not in ('owner', 'admin', 'teacher') then
+    raise exception 'active school staff membership required';
+  end if;
+
+  return query
+  select c.id, c.name, l.title, la.assigned_at, la.due_at,
+         sp.studied_at, work.attempts, work.best_percent, work.last_submitted
+    from public.school_enrollments e
+    join public.classrooms c on c.id = e.classroom_id
+    join public.lesson_assignments la on la.classroom_id = c.id and la.archived_at is null
+    join public.lessons l on l.id = la.lesson_id
+    left join public.lesson_study_progress sp
+      on sp.assignment_id = la.id and sp.student_id = e.student_id
+     and sp.studied_at between e.started_at and coalesce(e.ended_at, now())
+    left join lateral (
+      select count(*) as attempts,
+             round(max(sb.score::numeric / nullif(sb.total, 0) * 100), 0) as best_percent,
+             max(sb.submitted_at) as last_submitted
+        from public.assessments q
+        join public.submissions sb on sb.assessment_id = q.id
+       where q.lesson_id = la.lesson_id
+         and q.kind = 'challenge'
+         and sb.student_id = e.student_id
+         and sb.submitted_at between e.started_at and coalesce(e.ended_at, now())
+    ) work on true
+   where e.school_id = p_school_id
+     and e.student_id = p_student_id
+     and (v_role in ('owner', 'admin') or c.teacher_id = (select auth.uid()))
+   order by c.name, la.assigned_at desc;
+end;
+$$;
+alter function public.school_student_record(uuid, uuid) owner to postgres;
+revoke all on function public.school_student_record(uuid, uuid) from public, anon, service_role;
+grant execute on function public.school_student_record(uuid, uuid) to authenticated;
+
+-- Assignment list for school staff. Owner/Admin see titles and dates, never the
+-- content of a teacher's own lesson, so this does not widen the lessons policy.
+create or replace function public.school_assignments(p_school_id uuid)
+returns table (
+  assignment_id uuid,
+  lesson_title text,
+  class_name text,
+  instructions text,
+  available_from timestamptz,
+  due_at timestamptz,
+  archived_at timestamptz,
+  can_archive boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_role text := public.current_school_role(p_school_id);
+begin
+  if v_role is null or v_role not in ('owner', 'admin', 'teacher') then
+    raise exception 'active school staff membership required';
+  end if;
+
+  return query
+  select la.id, l.title, c.name, la.instructions, la.available_from, la.due_at, la.archived_at,
+         c.teacher_id = (select auth.uid())
+    from public.lesson_assignments la
+    join public.classrooms c on c.id = la.classroom_id
+    join public.lessons l on l.id = la.lesson_id
+   where c.school_id = p_school_id
+     and c.archived_at is null
+     and (v_role in ('owner', 'admin') or c.teacher_id = (select auth.uid()))
+   order by la.assigned_at desc;
+end;
+$$;
+alter function public.school_assignments(uuid) owner to postgres;
+revoke all on function public.school_assignments(uuid) from public, anon, service_role;
+grant execute on function public.school_assignments(uuid) to authenticated;
+
+-- 045 added archiving and a start date, but students could still read both
+-- archived assignments and ones that had not opened yet.
+alter policy "Teachers and members can read assignments"
+  on public.lesson_assignments
+  using (
+    public.teaches_classroom(classroom_id)
+    or (
+      archived_at is null
+      and (available_from is null or available_from <= now())
+      and public.is_classroom_member(classroom_id)
+    )
+  );
+
+
+-- 202611010052_phase11_5_school_plans.sql
+-- Phase 11.5: school plans and seat entitlements. No payment is processed:
+-- a provisioning operator records the plan agreed with the school.
+-- A school without a plan row is not limited, so existing schools keep working.
+
+create table public.school_plans (
+  school_id uuid primary key references public.schools(id) on delete restrict,
+  plan text not null check (plan in ('pilot', 'standard', 'premium')),
+  student_seats integer not null check (student_seats between 0 and 100000),
+  staff_seats integer not null check (staff_seats between 1 and 10000),
+  valid_until timestamptz,
+  updated_by uuid not null references public.profiles(id) on delete restrict,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.school_plans enable row level security;
+revoke all on public.school_plans from public, anon, authenticated, service_role;
+grant select on public.school_plans to authenticated;
+
+create policy school_plans_select_manager
+  on public.school_plans for select to authenticated
+  using (public.has_active_school_role(school_id, array['owner', 'admin']));
+
+create or replace function public.is_school_operator()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.school_provisioning_operators o
+     where o.user_id = (select auth.uid()) and o.is_active
+  );
+$$;
+alter function public.is_school_operator() owner to postgres;
+revoke all on function public.is_school_operator() from public, anon, service_role;
+grant execute on function public.is_school_operator() to authenticated;
+
+create or replace function public.set_school_plan(
+  p_school_id uuid,
+  p_plan text,
+  p_student_seats integer,
+  p_staff_seats integer,
+  p_valid_until timestamptz default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_school_operator() then
+    raise exception 'active provisioning operator required';
+  end if;
+
+  -- Same lock order as membership creation, so a seat check never races a change.
+  perform 1 from public.schools s where s.id = p_school_id for update;
+  if not found then
+    raise exception 'school not found';
+  end if;
+
+  insert into public.school_plans as sp
+    (school_id, plan, student_seats, staff_seats, valid_until, updated_by)
+  values
+    (p_school_id, p_plan, p_student_seats, p_staff_seats, p_valid_until, (select auth.uid()))
+  on conflict (school_id) do update
+    set plan = excluded.plan,
+        student_seats = excluded.student_seats,
+        staff_seats = excluded.staff_seats,
+        valid_until = excluded.valid_until,
+        updated_by = excluded.updated_by,
+        updated_at = now();
+end;
+$$;
+alter function public.set_school_plan(uuid, text, integer, integer, timestamptz) owner to postgres;
+revoke all on function public.set_school_plan(uuid, text, integer, integer, timestamptz)
+  from public, anon, service_role;
+grant execute on function public.set_school_plan(uuid, text, integer, integer, timestamptz)
+  to authenticated;
+
+-- Suspended members keep their seat. Lowering a plan or letting it expire never
+-- removes anyone; it only stops new members from being added.
+create or replace function public.enforce_school_seats()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_plan public.school_plans%rowtype;
+  v_used bigint;
+begin
+  select * into v_plan from public.school_plans where school_id = new.school_id;
+  if not found then
+    return new;
+  end if;
+
+  if v_plan.valid_until is not null and v_plan.valid_until <= now() then
+    raise exception 'school plan has expired';
+  end if;
+
+  select count(*) into v_used
+    from public.school_memberships m
+   where m.school_id = new.school_id
+     and m.status in ('active', 'suspended')
+     and (m.school_role = 'student') = (new.school_role = 'student');
+
+  if v_used >= (case when new.school_role = 'student' then v_plan.student_seats else v_plan.staff_seats end) then
+    raise exception 'school seat limit reached';
+  end if;
+
+  return new;
+end;
+$$;
+alter function public.enforce_school_seats() owner to postgres;
+revoke all on function public.enforce_school_seats()
+  from public, anon, authenticated, service_role;
+
+create trigger school_memberships_enforce_seats
+before insert on public.school_memberships
+for each row execute function public.enforce_school_seats();
+
+
+-- 202611010053_phase11_6_invitations_audit.sql
+-- Phase 11.6: bulk invitations (import), in-app notification of an invitation,
+-- and a readable audit log. No email is sent.
+--
+-- Importing creates invitations, not memberships. The invited person accepts
+-- after signing in with that confirmed address. This keeps a school from learning
+-- which addresses have accounts, and from attaching a student without consent.
+
+create table public.school_invitations (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools(id) on delete restrict,
+  email text not null check (email = lower(trim(email)) and char_length(email) between 3 and 254),
+  school_role text not null check (school_role in ('teacher', 'student')),
+  classroom_id uuid references public.classrooms(id) on delete set null,
+  status text not null default 'pending'
+    check (status in ('pending', 'accepted', 'declined', 'cancelled')),
+  invited_by uuid not null references public.profiles(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '30 days'),
+  responded_at timestamptz,
+  check (classroom_id is null or school_role = 'student')
+);
+
+create unique index school_invitations_one_pending
+  on public.school_invitations(school_id, email) where status = 'pending';
+create index school_invitations_email_idx
+  on public.school_invitations(email) where status = 'pending';
+
+alter table public.school_invitations enable row level security;
+revoke all on public.school_invitations from public, anon, authenticated, service_role;
+grant select on public.school_invitations to authenticated;
+
+create policy school_invitations_select_manager
+  on public.school_invitations for select to authenticated
+  using (public.has_active_school_role(school_id, array['owner', 'admin']));
+
+create or replace function public.create_school_invitations(
+  p_school_id uuid,
+  p_emails text[],
+  p_school_role text,
+  p_classroom_id uuid default null
+)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_created integer;
+begin
+  if not public.has_active_school_role(p_school_id, array['owner', 'admin']) then
+    raise exception 'active school Owner or Admin required';
+  end if;
+  if coalesce(array_length(p_emails, 1), 0) not between 1 and 500 then
+    raise exception 'between 1 and 500 addresses are required';
+  end if;
+  if p_classroom_id is not null and not exists (
+    select 1 from public.classrooms c
+     where c.id = p_classroom_id and c.school_id = p_school_id and c.archived_at is null
+  ) then
+    raise exception 'classroom does not belong to the school';
+  end if;
+
+  -- An expired invitation must not block a new one.
+  update public.school_invitations
+     set status = 'cancelled', responded_at = now()
+   where school_id = p_school_id and status = 'pending' and expires_at <= now();
+
+  insert into public.school_invitations (school_id, email, school_role, classroom_id, invited_by)
+  select distinct p_school_id, lower(trim(e)), p_school_role, p_classroom_id, (select auth.uid())
+    from unnest(p_emails) e
+   where lower(trim(e)) ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+  on conflict (school_id, email) where status = 'pending' do nothing;
+
+  get diagnostics v_created = row_count;
+  return v_created;
+end;
+$$;
+alter function public.create_school_invitations(uuid, text[], text, uuid) owner to postgres;
+revoke all on function public.create_school_invitations(uuid, text[], text, uuid)
+  from public, anon, service_role;
+grant execute on function public.create_school_invitations(uuid, text[], text, uuid)
+  to authenticated;
+
+create or replace function public.cancel_school_invitation(p_invitation_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.school_invitations i
+     set status = 'cancelled', responded_at = now()
+   where i.id = p_invitation_id
+     and i.status = 'pending'
+     and public.has_active_school_role(i.school_id, array['owner', 'admin']);
+  if not found then
+    raise exception 'pending invitation not found';
+  end if;
+end;
+$$;
+alter function public.cancel_school_invitation(uuid) owner to postgres;
+revoke all on function public.cancel_school_invitation(uuid) from public, anon, service_role;
+grant execute on function public.cancel_school_invitation(uuid) to authenticated;
+
+-- Only a confirmed address counts: otherwise anyone could register with someone
+-- else's email and accept their invitation.
+create or replace function public.my_school_invitations()
+returns table (
+  invitation_id uuid,
+  school_name text,
+  school_role text,
+  class_name text,
+  expires_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select i.id, s.name, i.school_role, c.name, i.expires_at
+    from auth.users u
+    join public.profiles p on p.id = u.id
+    join public.school_invitations i on i.email = lower(u.email)
+    join public.schools s on s.id = i.school_id and s.status = 'active'
+    left join public.classrooms c on c.id = i.classroom_id
+   where u.id = (select auth.uid())
+     and u.email_confirmed_at is not null
+     and i.status = 'pending'
+     and i.expires_at > now()
+     and i.school_role = p.role::text
+   order by i.created_at;
+$$;
+alter function public.my_school_invitations() owner to postgres;
+revoke all on function public.my_school_invitations() from public, anon, service_role;
+grant execute on function public.my_school_invitations() to authenticated;
+
+create or replace function public.respond_school_invitation(p_invitation_id uuid, p_accept boolean)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_invite public.school_invitations%rowtype;
+  v_school uuid;
+  v_enrollment uuid;
+begin
+  select i.school_id into v_school
+    from public.school_invitations i where i.id = p_invitation_id;
+
+  -- School row first, like every other membership change.
+  perform 1 from public.schools s where s.id = v_school and s.status = 'active' for update;
+
+  -- Reuses the caller's own list, so address, role, expiry and status are all checked.
+  if v_uid is null or p_accept is null or not exists (
+    select 1 from public.my_school_invitations() m where m.invitation_id = p_invitation_id
+  ) then
+    raise exception 'invitation is not available';
+  end if;
+
+  select * into v_invite
+    from public.school_invitations where id = p_invitation_id for update;
+
+  update public.school_invitations
+     set status = case when p_accept then 'accepted' else 'declined' end,
+         responded_at = now()
+   where id = p_invitation_id;
+
+  if not p_accept then
+    return;
+  end if;
+
+  -- The inviter must still be allowed to add members.
+  if not exists (
+    select 1 from public.school_memberships m
+     where m.school_id = v_invite.school_id and m.user_id = v_invite.invited_by
+       and m.status = 'active' and m.school_role in ('owner', 'admin')
+  ) then
+    raise exception 'invitation is not available';
+  end if;
+
+  if exists (
+    select 1 from public.school_memberships m
+     where m.school_id = v_invite.school_id and m.user_id = v_uid and m.status = 'suspended'
+  ) then
+    raise exception 'school membership is suspended';
+  end if;
+
+  if not exists (
+    select 1 from public.school_memberships m
+     where m.school_id = v_invite.school_id and m.user_id = v_uid and m.status = 'active'
+  ) then
+    insert into public.school_memberships (school_id, user_id, school_role, created_by)
+    values (v_invite.school_id, v_uid, v_invite.school_role, v_invite.invited_by);
+  end if;
+
+  if v_invite.classroom_id is null or not exists (
+    select 1 from public.classrooms c
+     where c.id = v_invite.classroom_id and c.school_id = v_invite.school_id and c.archived_at is null
+  ) then
+    return;
+  end if;
+
+  insert into public.school_enrollments (school_id, classroom_id, student_id, created_by)
+  values (v_invite.school_id, v_invite.classroom_id, v_uid, v_invite.invited_by)
+  on conflict (school_id, classroom_id, student_id) where status = 'active' do nothing
+  returning id into v_enrollment;
+
+  if v_enrollment is not null then
+    insert into public.school_enrollment_events
+      (enrollment_id, school_id, classroom_id, student_id, actor_user_id, event_type)
+    values
+      (v_enrollment, v_invite.school_id, v_invite.classroom_id, v_uid, v_uid, 'enrolled');
+  end if;
+
+  perform set_config('nabta.school_enrollment', 'allowed', true);
+  insert into public.classroom_memberships (classroom_id, student_id)
+  values (v_invite.classroom_id, v_uid)
+  on conflict (classroom_id, student_id) do nothing;
+  perform set_config('nabta.school_enrollment', '', true);
+end;
+$$;
+alter function public.respond_school_invitation(uuid, boolean) owner to postgres;
+revoke all on function public.respond_school_invitation(uuid, boolean) from public, anon, service_role;
+grant execute on function public.respond_school_invitation(uuid, boolean) to authenticated;
+
+create or replace function public.school_audit_log(p_school_id uuid, p_limit integer default 100)
+returns table (
+  happened_at timestamptz,
+  actor_name text,
+  subject_name text,
+  event text,
+  detail text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.has_active_school_role(p_school_id, array['owner', 'admin']) then
+    raise exception 'active school Owner or Admin required';
+  end if;
+
+  return query
+  select x.at, a.display_name, s.display_name, x.event, x.detail
+    from (
+      select e.created_at as at, e.actor_user_id as actor, e.subject_user_id as subject,
+             'membership ' || replace(e.event_type, '_', ' ') as event,
+             case when e.event_type = 'role_changed'
+                  then e.previous_role || ' to ' || e.new_role
+                  else e.new_role end as detail
+        from public.school_membership_events e
+       where e.school_id = p_school_id
+      union all
+      select e.created_at, e.actor_user_id, e.student_id,
+             'enrollment ' || e.event_type, c.name
+        from public.school_enrollment_events e
+        join public.classrooms c on c.id = e.classroom_id
+       where e.school_id = p_school_id
+    ) x
+    join public.profiles a on a.id = x.actor
+    join public.profiles s on s.id = x.subject
+   order by x.at desc
+   limit least(greatest(coalesce(p_limit, 100), 1), 500);
+end;
+$$;
+alter function public.school_audit_log(uuid, integer) owner to postgres;
+revoke all on function public.school_audit_log(uuid, integer) from public, anon, service_role;
+grant execute on function public.school_audit_log(uuid, integer) to authenticated;
 
 insert into nabta_setup.done values (3);
 commit;

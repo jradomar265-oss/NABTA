@@ -1,4 +1,5 @@
 import { completeJson } from "./chat";
+import { outputLanguageInstruction } from "./language";
 import { parseAnalysis } from "./schema";
 import { AiAnalysisError, type AnalyzerRun, type LessonAnalysisInput, type LessonAnalyzer } from "./types";
 
@@ -46,7 +47,7 @@ export function createHttpAnalyzer(config: Config): LessonAnalyzer {
 
   const ask = (input: LessonAnalysisInput, repairReason?: string) =>
     completeJson(config, [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: `${SYSTEM_PROMPT}\n${outputLanguageInstruction(input.locale, { lessonQuotes: true })}` },
       { role: "user", content: userPrompt(input, repairReason) },
     ]);
 

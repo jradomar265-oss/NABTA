@@ -6,7 +6,12 @@ import { useEffect, useState } from "react";
 
 import { signOut } from "@/app/actions/auth";
 import { BrandLockup } from "@/components/brand/nabta-logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Icon } from "@/components/ui/icon";
+import { useI18n, useMessages } from "@/i18n/client";
+import type { Messages } from "@/i18n/define";
+import { common } from "@/i18n/messages/common";
+import { shell } from "@/i18n/messages/shell";
 import type { AppRole } from "@/lib/auth/require-role";
 
 type NavItem = {
@@ -25,12 +30,12 @@ type NavItem = {
  * per-classroom detail page, so Classes and Library are in-page sections rather
  * than invented routes — the same pattern the student shell uses.
  */
-const TEACHER_NAV: NavItem[] = [
-  { key: "studio", href: "/teacher", label: "Overview", icon: "home" },
-  { key: "agent", href: "/teacher/agent", label: "NABTA Axis", short: "Axis", icon: "spark" },
-  { key: "analytics", href: "/teacher/analytics", label: "Learning analytics", short: "Analytics", icon: "progress" },
-  { key: "classes", href: "/teacher#classes", label: "My classrooms", short: "Classes", icon: "profile", section: "classes" },
-  { key: "library", href: "/teacher#library", label: "Lessons", icon: "book", section: "library" },
+const teacherNav = (t: Messages<typeof shell.en>["teacher"]): NavItem[] => [
+  { key: "studio", href: "/teacher", label: t.overview, icon: "home" },
+  { key: "agent", href: "/teacher/agent", label: t.axis, short: t.axisShort, icon: "spark" },
+  { key: "analytics", href: "/teacher/analytics", label: t.analytics, short: t.analyticsShort, icon: "progress" },
+  { key: "classes", href: "/teacher#classes", label: t.classes, short: t.classesShort, icon: "profile", section: "classes" },
+  { key: "library", href: "/teacher#library", label: t.lessons, icon: "book", section: "library" },
 ];
 
 const SECTION_IDS = ["classes", "library"] as const;
@@ -46,11 +51,13 @@ export function WorkspaceShell({
   displayName: string;
   children: React.ReactNode;
 }) {
+  const { m } = useI18n(shell);
+  const c = useMessages(common);
   const isTeacher = role === "teacher";
-  const title = isTeacher ? "Teacher workspace" : "My learning world";
+  const title = isTeacher ? m.teacher.title : m.student.home;
   const items: NavItem[] = isTeacher
-    ? TEACHER_NAV
-    : [{ key: "world", href: "/student", label: "My world", icon: "home" }];
+    ? teacherNav(m.teacher)
+    : [{ key: "world", href: "/student", label: m.student.home, icon: "home" }];
 
   // Same scroll-measure approach as the student shell: Home while at the top, then
   // whichever section has passed the 35% probe line.
@@ -111,7 +118,7 @@ export function WorkspaceShell({
           <BrandLockup size={40} subtitle={title} />
         </div>
 
-        <nav aria-label="Teacher" className="flex-1 space-y-1 px-3">
+        <nav aria-label={m.teacher.navLabel} className="flex-1 space-y-1 px-3">
           {items.map((item) => {
             const active = isActive(item);
             return (
@@ -134,12 +141,13 @@ export function WorkspaceShell({
 
         <div className="border-t border-white/15 px-3 py-4">
           <p className="px-4 text-sm font-medium text-white">{displayName}</p>
+          <LanguageSwitcher className="w-full px-4 font-normal" tone="dark" />
           <form action={signOut}>
             <button
               className="press min-h-11 w-full rounded-lg px-4 text-start text-sm text-white/75 hover:bg-white/8 hover:text-white"
               type="submit"
             >
-              Sign out
+              {c.actions.signOut}
             </button>
           </form>
         </div>
@@ -151,12 +159,13 @@ export function WorkspaceShell({
           <BrandLockup size={30} wordmarkClassName="text-base" />
           <div className="flex items-center gap-2">
             <span className="max-w-[8rem] truncate text-xs font-semibold text-ink-muted">{displayName}</span>
+            <LanguageSwitcher compact />
             <form action={signOut}>
               <button
                 className="press grid size-11 place-items-center rounded-lg border border-line-strong text-ink-soft hover:bg-mint-50"
                 type="submit"
               >
-                <span className="sr-only">Sign out</span>
+                <span className="sr-only">{c.actions.signOut}</span>
                 <Icon name="arrow-right" size={20} />
               </button>
             </form>
@@ -173,7 +182,7 @@ export function WorkspaceShell({
         )}
       </main>
 
-      <nav aria-label="Teacher" className="s-nav">
+      <nav aria-label={m.teacher.navLabel} className="s-nav">
         {items.map((item) => (
           <Link aria-current={isActive(item) ? "location" : undefined} href={item.href} key={item.key}>
             <Icon name={item.icon} size={20} />

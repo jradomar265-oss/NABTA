@@ -2,6 +2,11 @@ import Link from "next/link";
 
 import { Badge, Card, EmptyState, ProgressBar, cx } from "@/components/ui";
 import type { QuestStatus, WorldQuest } from "@/features/student-world/types";
+import type { Messages } from "@/i18n/define";
+import { getI18n } from "@/i18n/server";
+import { studentPath } from "@/i18n/messages/student-path";
+
+type PathText = Messages<typeof studentPath.en>;
 
 /**
  * Assignment-driven learning path.
@@ -26,21 +31,20 @@ const STATE_OF: Record<QuestStatus, State> = {
   locked: "locked",
 };
 
-const STATE_META: Record<
-  State,
-  { label: string; cta: string; hint: string; tone: "brand" | "fresh" | "neutral" | "turquoise"; glyph: string }
-> = {
-  completed: { label: "Completed", cta: "Review lesson", hint: "", tone: "fresh", glyph: "✓" },
-  active: { label: "In progress", cta: "Continue", hint: "", tone: "brand", glyph: "▶" },
-  available: { label: "Ready", cta: "Start lesson", hint: "", tone: "turquoise", glyph: "◆" },
-  locked: {
-    label: "Locked",
-    cta: "",
-    hint: "Finish the earlier lesson in this class to unlock.",
-    tone: "neutral",
-    glyph: "·",
-  },
+const STATE_META: Record<State, { tone: "brand" | "fresh" | "neutral" | "turquoise"; glyph: string }> = {
+  completed: { tone: "fresh", glyph: "✓" },
+  active: { tone: "brand", glyph: "▶" },
+  available: { tone: "turquoise", glyph: "◆" },
+  locked: { tone: "neutral", glyph: "·" },
 };
+
+/** Words for each state: badge label, call to action, and the hint shown under a locked lesson. */
+function stateText(t: PathText, state: State) {
+  if (state === "completed") return { label: t.states.completed, cta: t.cta.review, hint: "" };
+  if (state === "active") return { label: t.states.active, cta: t.cta.continue, hint: "" };
+  if (state === "available") return { label: t.states.available, cta: t.cta.start, hint: "" };
+  return { label: t.states.locked, cta: "", hint: t.lockedHint };
+}
 
 function Medallion({ state }: { state: State }) {
   const base =
@@ -65,12 +69,13 @@ function Medallion({ state }: { state: State }) {
   return <span className={cx(base, "border-line-strong bg-surface-muted text-ink-muted")}>{STATE_META.locked.glyph}</span>;
 }
 
-export function LearningPath({ quests }: { quests: WorldQuest[] }) {
+export async function LearningPath({ quests }: { quests: WorldQuest[] }) {
+  const { m: t, fmt } = await getI18n(studentPath);
   if (quests.length === 0) {
     return (
       <EmptyState
-        description="When your teacher assigns a lesson it appears here as your next step on the path."
-        title="Your path is waiting"
+        description={t.emptyBody}
+        title={t.emptyTitle}
       />
     );
   }
@@ -81,15 +86,15 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
   const allDone = completed === quests.length;
 
   return (
-    <section aria-label="Learning path">
+    <section aria-label={t.pathLabel}>
       <div className="mb-5 flex min-w-0 flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-4 shadow-soft">
         <div className="min-w-0">
-          <p className="t-micro text-plant-500">Your path</p>
+          <p className="t-micro text-plant-500">{t.yourPath}</p>
           <h2 className="t-section mt-1">
-            {next ? `Next: ${next.title}` : allDone ? "Every assigned lesson is complete" : "Your path"}
+            {next ? fmt.fill(t.next, { title: next.title }) : allDone ? t.allDone : t.yourPath}
           </h2>
           <p className="t-meta mt-1 text-ink-soft">
-            {started} of {quests.length} lessons started · {completed} completed
+            {fmt.fill(t.summary, { started: fmt.plural(t.started, quests.length, { started: fmt.number(started) }), completed: fmt.number(completed) })}
           </p>
         </div>
         {next ? (
@@ -97,7 +102,7 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
             className="press inline-flex min-h-11 shrink-0 items-center rounded-md bg-plant-600 px-5 text-sm font-semibold text-white shadow-soft hover:bg-plant-700"
             href={`/student/quest/${next.id}`}
           >
-            {STATE_META[STATE_OF[next.status]].cta}
+            {stateText(t, STATE_OF[next.status]).cta}
           </Link>
         ) : null}
       </div>
@@ -105,7 +110,7 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
       <ol className="min-w-0">
         {quests.map((quest, index) => {
           const state = STATE_OF[quest.status];
-          const meta = STATE_META[state];
+          const meta = { ...STATE_META[state], ...stateText(t, state) };
           const clickable = state !== "locked";
           const isLast = index === quests.length - 1;
 
@@ -127,14 +132,14 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
               {quest.objective ? <p className="t-body mt-2 line-clamp-2">{quest.objective}</p> : null}
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="t-meta">Step {index + 1}</span>
-                {quest.challengeQuestions > 0 ? <span className="t-meta">{quest.challengeQuestions} questions</span> : null}
-                {quest.challengeMaxXp > 0 ? <span className="t-meta text-gold-700">up to {quest.challengeMaxXp} XP</span> : null}
+                <span className="t-meta">{fmt.fill(t.step, { n: fmt.number(index + 1) })}</span>
+                {quest.challengeQuestions > 0 ? <span className="t-meta">{fmt.plural(t.questions, quest.challengeQuestions)}</span> : null}
+                {quest.challengeMaxXp > 0 ? <span className="t-meta text-gold-700">{fmt.fill(t.upToXp, { xp: fmt.number(quest.challengeMaxXp) })}</span> : null}
               </div>
 
               {meta.hint ? <p className="t-meta mt-2">{meta.hint}</p> : null}
 
-              {clickable ? <p className="t-meta mt-3 font-semibold text-plant-700">{meta.cta} →</p> : null}
+              {clickable ? <p className="t-meta mt-3 font-semibold text-plant-700">{fmt.fill(t.ctaArrow, { cta: meta.cta })}</p> : null}
             </Card>
           );
 
@@ -160,22 +165,23 @@ export function LearningPath({ quests }: { quests: WorldQuest[] }) {
 
       {allDone ? (
         <p className="t-meta mt-4 rounded-md bg-leaf-50 px-3 py-2 text-plant-700">
-          You have finished every lesson your teacher assigned. New lessons will appear here.
+          {t.allDoneNote}
         </p>
       ) : null}
     </section>
   );
 }
 
-export function PathProgress({ quests }: { quests: WorldQuest[] }) {
+export async function PathProgress({ quests }: { quests: WorldQuest[] }) {
+  const { m: t, fmt } = await getI18n(studentPath);
   const completed = quests.filter((quest) => quest.status === "completed").length;
   const pct = quests.length ? (completed / quests.length) * 100 : 0;
   return (
     <ProgressBar
-      label="Path progress"
+      label={t.progressLabel}
       tone="fresh"
       value={pct}
-      valueLabel={`${completed}/${quests.length} lessons`}
+      valueLabel={fmt.plural(t.progressValue, quests.length, { done: fmt.number(completed) })}
     />
   );
 }

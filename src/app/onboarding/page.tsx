@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 
 import { BrandLockup } from "@/components/brand/nabta-logo";
 import { SchoolInvitations } from "@/features/schools/school-invitations";
+import { authOnboarding } from "@/i18n/messages/auth-onboarding";
+import { getMessages } from "@/i18n/server";
 import { homeFor } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { OnboardingFlow } from "./onboarding-flow";
@@ -10,6 +12,7 @@ type Step = "welcome" | "profile" | "class";
 
 export default async function StudentOnboardingPage({ searchParams }: { searchParams: Promise<{ step?: string; error?: string; notice?: string }> }) {
   const params = await searchParams;
+  const m = await getMessages(authOnboarding);
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login");
   const { data: { user } } = await supabase.auth.getUser();
@@ -34,7 +37,7 @@ export default async function StudentOnboardingPage({ searchParams }: { searchPa
         <BrandLockup size={38} />
         {params.notice === "school-joined" ? (
           <p className="mt-5 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink" role="status">
-            You joined the school. Your lessons will open when the school adds you to a class.
+            {m.schoolJoined}
           </p>
         ) : null}
         <SchoolInvitations supabase={supabase} />

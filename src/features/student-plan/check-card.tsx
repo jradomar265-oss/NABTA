@@ -6,11 +6,15 @@ import { useActionState } from "react";
 import { submitMasteryCheck, type CheckResult } from "@/app/actions/student-plan";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import type { CheckQuestion } from "@/lib/learning/my-plan";
-
-const KEYS = ["A", "B", "C", "D", "E", "F"];
+import { displayOption } from "@/i18n/answers";
+import { useI18n } from "@/i18n/client";
+import { studentPlan } from "@/i18n/messages/student-plan";
 
 /** The mastery check: 3 new questions, sent together, graded on the server. */
 export function CheckCard({ stepId, round, questions }: { stepId: string; round: number; questions: CheckQuestion[] }) {
+  const { m, fmt, locale } = useI18n(studentPlan);
+  const t = m.check;
+  const keys = m.practice.answerKeys.split(" ");
   const [result, action] = useActionState<CheckResult, FormData>(submitMasteryCheck, null);
   const done = result?.ok ? result : null;
 
@@ -18,11 +22,11 @@ export function CheckCard({ stepId, round, questions }: { stepId: string; round:
     <form action={action} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <input name="stepId" type="hidden" value={stepId} />
       <p className="flex items-center gap-2 text-sm">
-        <span className="font-semibold text-ink">Mastery check</span>
-        <span className="rounded-md bg-surface-muted px-2 py-0.5 font-medium text-ink-soft">Round {round} of 2</span>
+        <span className="font-semibold text-ink">{t.label}</span>
+        <span className="rounded-md bg-surface-muted px-2 py-0.5 font-medium text-ink-soft">{fmt.fill(t.round, { round: fmt.number(round) })}</span>
       </p>
       <p className="mt-2 max-w-[60ch] text-sm leading-6 text-ink-soft">
-        3 questions you have not seen. Get all 3 right and this objective is mastered. No hints here: show what you can do.
+        {t.intro}
       </p>
 
       <ol className="mt-6 grid gap-8">
@@ -41,13 +45,13 @@ export function CheckCard({ stepId, round, questions }: { stepId: string; round:
                     return (
                       <label className="answer" data-graded={state} key={index}>
                         <input className="sr-only" name={`choice-${question.questionId}`} required type="radio" value={index} />
-                        <span aria-hidden className="answer-key">{KEYS[index]}</span>
-                        <span>{option}</span>
+                        <span aria-hidden className="answer-key">{keys[index]}</span>
+                        <span>{displayOption(option, locale)}</span>
                       </label>
                     );
                   })}
                 </div>
-                {graded ? <p className="mt-3 text-sm leading-6 text-ink-soft">{graded.correct ? "Right. " : "Not this one. "}{graded.explanation}</p> : null}
+                {graded ? <p className="mt-3 text-sm leading-6 text-ink-soft">{graded.correct ? t.right : t.notThisOne}{graded.explanation}</p> : null}
               </fieldset>
             </li>
           );
@@ -55,20 +59,18 @@ export function CheckCard({ stepId, round, questions }: { stepId: string; round:
       </ol>
 
       {!done ? (
-        <PendingSubmitButton className="pop mt-8" pendingLabel="Checking…">
-          Send my answers
+        <PendingSubmitButton className="pop mt-8" pendingLabel={t.checking}>
+          {t.send}
         </PendingSubmitButton>
       ) : (
         <div aria-live="polite" className={`mt-8 rounded-xl px-4 py-4 ${done.passed ? "bg-plant-50 text-plant-700" : "bg-gold-50 text-gold-700"}`}>
           <p className="text-base font-semibold">
             {done.passed
-              ? "Mastered. Well done."
-              : done.status === "needs_teacher"
-                ? `${done.right} of 3. Your teacher will go through this with you.`
-                : `${done.right} of 3. Not yet: practise a little more, then try round 2.`}
+              ? t.passed
+              : fmt.fill(done.status === "needs_teacher" ? t.needsTeacher : t.tryAgain, { right: fmt.number(done.right) })}
           </p>
           <Link className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" href={done.passed || done.status === "needs_teacher" ? "/student/plan" : `/student/plan/${stepId}`}>
-            {done.passed || done.status === "needs_teacher" ? "Back to my plan" : "Back to practice"}
+            {done.passed || done.status === "needs_teacher" ? t.backToPlan : t.backToPractice}
           </Link>
         </div>
       )}

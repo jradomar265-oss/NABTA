@@ -1,4 +1,4 @@
-﻿import { createHash } from "node:crypto";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -20,12 +20,39 @@ export type ExtractedMaterial = {
   checksum: string;
 };
 
+/**
+ * Why a file was rejected. The teacher sees the matching sentence from the
+ * teacher-studio-materials catalogue; `message` stays English for logs and checks.
+ */
+export type MaterialErrorCode =
+  | "noText"
+  | "tooLong"
+  | "binary"
+  | "notUtf8"
+  | "pdfPassword"
+  | "pdfUnreadable"
+  | "pdfTooManyPages"
+  | "pdfTimeout"
+  | "ocrLanguage"
+  | "pdfPage"
+  | "empty"
+  | "tooLarge"
+  | "unsupported"
+  | "typeMismatch"
+  | "notPdf"
+  | "notDocx";
+
 export class MaterialValidationError extends Error {
   readonly stage: string;
-  constructor(message: string, stage = "validation") {
+  readonly code: MaterialErrorCode;
+  /** The limit named in the message, for "tooLong" (characters) and "tooLarge" (MB). */
+  readonly limit?: number;
+  constructor(code: MaterialErrorCode, message: string, options: { stage?: string; limit?: number } = {}) {
     super(message);
     this.name = "MaterialValidationError";
-    this.stage = stage;
+    this.code = code;
+    this.stage = options.stage ?? "validation";
+    this.limit = options.limit;
   }
 }
 
@@ -41,19 +68,19 @@ function normalizeText(value: string): string {
 
 function assertText(text: string): string {
   const normalized = normalizeText(text);
-  if (!normalized) throw new MaterialValidationError("No readable text was found in the file.");
+  if (!normalized) throw new MaterialValidationError("noText", "No readable text was found in the file."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   if (normalized.length > MAX_EXTRACTED_CHARS) {
-    throw new MaterialValidationError(`Extracted text exceeds the ${MAX_EXTRACTED_CHARS.toLocaleString()} character limit.`);
+    throw new MaterialValidationError("tooLong", `Extracted text exceeds the ${MAX_EXTRACTED_CHARS.toLocaleString()} character limit.`, { limit: MAX_EXTRACTED_CHARS }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
   return normalized;
 }
 
 function decodeUtf8(buffer: Buffer): string {
-  if (buffer.includes(0)) throw new MaterialValidationError("The text file contains binary data.");
+  if (buffer.includes(0)) throw new MaterialValidationError("binary", "The text file contains binary data."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
   } catch {
-    throw new MaterialValidationError("The text file is not valid UTF-8.");
+    throw new MaterialValidationError("notUtf8", "The text file is not valid UTF-8."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
 }
 
@@ -74,12 +101,12 @@ async function extractPdf(buffer: Buffer): Promise<string> {
     doc = await loadingTask.promise;
   } catch (error) {
     if (error instanceof Error && error.name === "PasswordException") {
-      throw new MaterialValidationError("Password-protected PDFs are not supported.", "pdf_load");
+      throw new MaterialValidationError("pdfPassword", "Password-protected PDFs are not supported.", { stage: "pdf_load" }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
     }
-    throw new MaterialValidationError("The PDF could not be read.", "pdf_load");
+    throw new MaterialValidationError("pdfUnreadable", "The PDF could not be read.", { stage: "pdf_load" }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
 
-  if (doc.numPages > 100) throw new MaterialValidationError("PDF has too many pages.");
+  if (doc.numPages > 100) throw new MaterialValidationError("pdfTooManyPages", "PDF has too many pages."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   const imageOps = new Set([
     pdfjs.OPS.paintImageXObject,
     pdfjs.OPS.paintInlineImageXObject,
@@ -91,7 +118,7 @@ async function extractPdf(buffer: Buffer): Promise<string> {
   const started = Date.now();
 
   for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
-    if (Date.now() - started > 150_000) throw new MaterialValidationError("PDF processing exceeded the time limit.");
+    if (Date.now() - started > 150_000) throw new MaterialValidationError("pdfTimeout", "PDF processing exceeded the time limit."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
     const page = await doc.getPage(pageNumber);
     let nativeText = "";
     let hasImage = false;
@@ -130,9 +157,9 @@ async function extractPdf(buffer: Buffer): Promise<string> {
       } catch (error) {
         if (!nativeText) {
           if (error instanceof Error && error.message.includes("OCR language")) {
-            throw new MaterialValidationError("Arabic and English OCR language data are unavailable.", "ocr_language");
+            throw new MaterialValidationError("ocrLanguage", "Arabic and English OCR language data are unavailable.", { stage: "ocr_language" }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
           }
-          throw new MaterialValidationError("The PDF page could not be read safely.", "pdf_page");
+          throw new MaterialValidationError("pdfPage", "The PDF page could not be read safely.", { stage: "pdf_page" }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
         }
       }
     }
@@ -171,9 +198,9 @@ export async function extractLessonMaterial(
   declaredMime: string,
   buffer: Buffer,
 ): Promise<ExtractedMaterial> {
-  if (buffer.length === 0) throw new MaterialValidationError("The file is empty.");
+  if (buffer.length === 0) throw new MaterialValidationError("empty", "The file is empty."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   if (buffer.length > MAX_MATERIAL_BYTES) {
-    throw new MaterialValidationError(`The file exceeds the ${MAX_MATERIAL_BYTES / 1024 / 1024} MB limit.`);
+    throw new MaterialValidationError("tooLarge", `The file exceeds the ${MAX_MATERIAL_BYTES / 1024 / 1024} MB limit.`, { limit: MAX_MATERIAL_BYTES / 1024 / 1024 }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
 
   const extension = safeExtension(filename);
@@ -183,9 +210,9 @@ export async function extractLessonMaterial(
     docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   };
   const expectedMime = permitted[extension];
-  if (!expectedMime) throw new MaterialValidationError("Only TXT, PDF and DOCX files are supported.");
+  if (!expectedMime) throw new MaterialValidationError("unsupported", "Only TXT, PDF and DOCX files are supported."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   if (declaredMime && declaredMime !== expectedMime) {
-    throw new MaterialValidationError("The file type does not match its extension.");
+    throw new MaterialValidationError("typeMismatch", "The file type does not match its extension."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
 
   let text: string;
@@ -193,12 +220,12 @@ export async function extractLessonMaterial(
     text = decodeUtf8(buffer);
   } else if (expectedMime === "application/pdf") {
     if (!buffer.subarray(0, 5).equals(Buffer.from("%PDF-"))) {
-      throw new MaterialValidationError("The file is not a valid PDF.");
+      throw new MaterialValidationError("notPdf", "The file is not a valid PDF."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
     }
     text = await extractPdf(buffer);
   } else {
     if (buffer[0] !== 0x50 || buffer[1] !== 0x4b || buffer[2] !== 0x03 || buffer[3] !== 0x04) {
-      throw new MaterialValidationError("The file is not a valid DOCX archive.");
+      throw new MaterialValidationError("notDocx", "The file is not a valid DOCX archive."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
     }
     text = await extractDocx(buffer);
   }

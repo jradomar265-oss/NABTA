@@ -1,7 +1,10 @@
 import { Skeleton } from "@/components/ui";
+import { teacherStudioHome } from "@/i18n/messages/teacher-studio-home";
+import { getI18n } from "@/i18n/server";
 
 /** Route-level loading state for the Teacher Studio. */
-export default function TeacherLoading() {
+export default async function TeacherLoading() {
+  const { m } = await getI18n(teacherStudioHome);
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-8">
       <div className="space-y-3">
@@ -22,7 +25,7 @@ export default function TeacherLoading() {
           {[0, 1].map((row) => <Skeleton className="h-40 w-full rounded-xl" key={row} />)}
         </div>
       </div>
-      <span className="sr-only">Loading the teacher studio</span>
+      <span className="sr-only">{m.loading}</span>
     </div>
   );
 }

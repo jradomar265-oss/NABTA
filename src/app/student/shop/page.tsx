@@ -10,6 +10,7 @@ import { TransactionHistoryPanel, type WalletTransactionRow } from "@/features/e
 import { WalletBalanceCard } from "@/features/economy/components/wallet-balance-card";
 import { formatEconomyNumber, getEconomyCopy } from "@/features/economy/economy-copy";
 import { isRetryableLoadError, shopAvailabilityState } from "@/features/economy/economy-state";
+import { getLocale } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +35,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
   const params = await searchParams;
   const requestedPage = Number(params.page ?? "1");
   const historyPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const copy = getEconomyCopy("en");
-  const locale = "en" as const;
+  const locale = await getLocale();
+  const copy = getEconomyCopy(locale);
   const supabase = await createSupabaseServerClient();
 
   if (!supabase) {

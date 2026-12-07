@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/i18n/client";
+import { teacherClassroom } from "@/i18n/messages/teacher-classroom";
+
 /** Copies the join code and announces the result to assistive technology. */
 export function CopyJoinCode({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
+  const { m } = useI18n(teacherClassroom);
+  const t = m.snapshot;
 
   async function copy() {
     try {
@@ -23,10 +28,10 @@ export function CopyJoinCode({ value }: { value: string }) {
         onClick={copy}
         type="button"
       >
-        {copied ? "Copied" : "Copy"}
+        {copied ? t.copied : t.copy}
       </button>
       <span aria-live="polite" className="sr-only">
-        {copied ? "Join code copied to clipboard" : ""}
+        {copied ? t.codeCopied : ""}
       </span>
     </span>
   );

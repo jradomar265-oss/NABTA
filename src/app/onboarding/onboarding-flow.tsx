@@ -5,13 +5,16 @@ import { useRef, useState } from "react";
 import { completeStudentRegistration, saveOnboardingProfile } from "@/app/actions/learning";
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { useI18n } from "@/i18n/client";
+import { authOnboarding } from "@/i18n/messages/auth-onboarding";
+import { common } from "@/i18n/messages/common";
 
 type Step = "welcome" | "profile" | "class";
 
-const markers: { key: "sprout" | "sun" | "leaf"; icon: IconName; label: string }[] = [
-  { key: "sprout", icon: "sprout", label: "Sprout" },
-  { key: "sun", icon: "sun", label: "Sun" },
-  { key: "leaf", icon: "leaf", label: "Leaf" },
+const markers: { key: "sprout" | "sun" | "leaf"; icon: IconName }[] = [
+  { key: "sprout", icon: "sprout" },
+  { key: "sun", icon: "sun" },
+  { key: "leaf", icon: "leaf" },
 ];
 
 const steps: { key: Step; icon: IconName }[] = [
@@ -40,6 +43,8 @@ export function OnboardingFlow({
     initialAvatar === "sun" || initialAvatar === "leaf" ? initialAvatar : "sprout",
   );
   const heading = useRef<HTMLHeadingElement>(null);
+  const { m, fmt } = useI18n(authOnboarding);
+  const c = useI18n(common).m;
   const stepIndex = steps.findIndex((item) => item.key === step);
   const current = markers.find((item) => item.key === marker) ?? markers[0];
   const leafTone = (index: number) => (index < stepIndex ? "fill-lime-500" : index === stepIndex ? "fill-gold-300" : "fill-plant-700");
@@ -78,39 +83,39 @@ export function OnboardingFlow({
       </div>
 
       <section className="p-5 sm:p-8 lg:min-h-112">
-        <p className="text-sm text-ink-muted">Step {stepIndex + 1} of 3</p>
+        <p className="text-sm text-ink-muted">{fmt.fill(m.stepOf, { n: stepIndex + 1, total: steps.length })}</p>
         {error ? <p className="mt-3 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{error}</p> : null}
 
         {step === "welcome" ? (
           <div>
-            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>Let&apos;s make this space yours</h1>
-            <p className="mt-3 max-w-prose text-base leading-7 text-ink-soft">Choose your name, then join your class with the code from your teacher. You can stop and come back at any time.</p>
-            <button className="pop mt-7" onClick={() => go("profile")} type="button">Get started</button>
+            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>{m.welcome.title}</h1>
+            <p className="mt-3 max-w-prose text-base leading-7 text-ink-soft">{m.welcome.body}</p>
+            <button className="pop mt-7" onClick={() => go("profile")} type="button">{m.welcome.start}</button>
           </div>
         ) : null}
 
         {step === "profile" ? (
           <form action={saveOnboardingProfile}>
-            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>What should we call you?</h1>
-            <label className="mt-6 block text-sm font-semibold text-ink">Display name
+            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>{m.profile.title}</h1>
+            <label className="mt-6 block text-sm font-semibold text-ink">{m.profile.displayName}
               <input autoComplete="name" className="nb-input mt-2 font-normal" defaultValue={initialName} maxLength={80} name="displayName" required />
             </label>
-            <p className="mt-2 text-sm text-ink-muted">Your teacher sees this name.</p>
+            <p className="mt-2 text-sm text-ink-muted">{m.profile.teacherSees}</p>
             <fieldset className="mt-5">
-              <legend className="text-sm font-semibold text-ink">Pick your marker</legend>
+              <legend className="text-sm font-semibold text-ink">{m.profile.marker}</legend>
               <div className="mt-2 grid grid-cols-3 gap-3">
                 {markers.map((item) => (
                   <label className="answer flex-col justify-center text-center" key={item.key}>
                     <input checked={marker === item.key} className="sr-only" name="avatarKey" onChange={() => setMarker(item.key)} type="radio" value={item.key} />
                     <Icon name={item.icon} size={28} />
-                    {item.label}
+                    {m.markers[item.key]}
                   </label>
                 ))}
               </div>
             </fieldset>
             <div className="mt-7 flex items-center justify-between gap-3">
-              <button className={BACK} onClick={() => go("welcome")} type="button">Back</button>
-              <PendingSubmitButton className="pop" pendingLabel="Saving…">Continue</PendingSubmitButton>
+              <button className={BACK} onClick={() => go("welcome")} type="button">{c.actions.back}</button>
+              <PendingSubmitButton className="pop" pendingLabel={c.states.saving}>{c.actions.continue}</PendingSubmitButton>
             </div>
           </form>
         ) : null}
@@ -119,15 +124,15 @@ export function OnboardingFlow({
           <form action={completeStudentRegistration}>
             <input name="avatarKey" type="hidden" value={marker} />
             <input name="displayName" type="hidden" value={initialName} />
-            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>Join your class</h1>
-            <p className="mt-3 text-base leading-7 text-ink-soft">Your lessons open as soon as you join.</p>
-            <label className="mt-6 block text-sm font-semibold text-ink">Class code
-              <input autoCapitalize="characters" autoComplete="off" className="nb-input mt-2 uppercase" maxLength={6} minLength={6} name="code" required />
+            <h1 className="s-title mt-2 outline-none" ref={heading} tabIndex={-1}>{m.joinClass.title}</h1>
+            <p className="mt-3 text-base leading-7 text-ink-soft">{m.joinClass.body}</p>
+            <label className="mt-6 block text-sm font-semibold text-ink">{m.joinClass.code}
+              <input autoCapitalize="characters" autoComplete="off" className="nb-input mt-2 uppercase" dir="ltr" maxLength={6} minLength={6} name="code" required />
             </label>
-            <p className="mt-2 text-sm text-ink-muted">Six letters and numbers. Ask your teacher if you do not have it.</p>
+            <p className="mt-2 text-sm text-ink-muted">{m.joinClass.codeHint}</p>
             <div className="mt-7 flex items-center justify-between gap-3">
-              <button className={BACK} onClick={() => go("profile")} type="button">Back</button>
-              <PendingSubmitButton className="pop" pendingLabel="Joining…">Join class</PendingSubmitButton>
+              <button className={BACK} onClick={() => go("profile")} type="button">{c.actions.back}</button>
+              <PendingSubmitButton className="pop" pendingLabel={m.joinClass.joining}>{m.joinClass.join}</PendingSubmitButton>
             </div>
           </form>
         ) : null}

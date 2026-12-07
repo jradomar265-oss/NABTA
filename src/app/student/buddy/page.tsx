@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/auth/require-role";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/icons";
 import { StudyBuddyComposer } from "@/features/learning-path/components/study-buddy-composer";
+import { getI18n } from "@/i18n/server";
+import { studentBuddy } from "@/i18n/messages/student-buddy";
 
 type AssignmentRow = {
   id: string;
@@ -30,6 +32,7 @@ function first<T>(value: T | T[] | null): T | null {
 export default async function StudyBuddyPage({ searchParams }: { searchParams: SearchParams }) {
   await requireRole("student");
   const query = await searchParams;
+  const { m, fmt } = await getI18n(studentBuddy);
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
   const { data: student } = user && supabase
@@ -46,8 +49,8 @@ export default async function StudyBuddyPage({ searchParams }: { searchParams: S
 
   const lessons = ((assignmentRows ?? []) as AssignmentRow[]).map((row) => ({
     id: row.id,
-    title: first(row.lessons)?.title ?? "Lesson",
-    classroom: first(row.classrooms)?.name ?? "Class lesson",
+    title: first(row.lessons)?.title ?? m.fallbackLesson,
+    classroom: first(row.classrooms)?.name ?? m.fallbackClass,
   }));
   const titleByAssignment = new Map(lessons.map((lesson) => [lesson.id, lesson.title]));
 
@@ -66,8 +69,8 @@ export default async function StudyBuddyPage({ searchParams }: { searchParams: S
       <div className="flex items-center gap-4">
         <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-lime-500 text-forest-700"><Icon name="bot" size={28} /></span>
         <div>
-          <h1 className="s-title">What shall we figure out?</h1>
-          <p className="mt-1 text-sm text-ink-muted">I explain and give hints, never challenge answers. Your teacher can see what you ask.</p>
+          <h1 className="s-title">{m.title}</h1>
+          <p className="mt-1 text-sm text-ink-muted">{m.intro}</p>
         </div>
       </div>
 
@@ -79,7 +82,7 @@ export default async function StudyBuddyPage({ searchParams }: { searchParams: S
             <li className="space-y-2" key={`${message.created_at}-${message.question}`}>
               <p className="ms-auto w-fit max-w-[85%] rounded-xl rounded-ee-sm bg-forest-700 px-4 py-3 text-base text-white">{message.question}</p>
               <div className="w-fit max-w-[85%] rounded-xl rounded-es-sm border border-line bg-surface px-4 py-3">
-                <p className="text-xs text-ink-muted">{titleByAssignment.get(message.assignment_id) ?? "Lesson"}{message.refused ? ", outside this lesson" : ""}</p>
+                <p className="text-xs text-ink-muted">{message.refused ? fmt.fill(m.outsideLesson, { lesson: titleByAssignment.get(message.assignment_id) ?? m.fallbackLesson }) : titleByAssignment.get(message.assignment_id) ?? m.fallbackLesson}</p>
                 <p className="mt-1 whitespace-pre-wrap text-base leading-7 text-ink">{message.answer}</p>
               </div>
             </li>
@@ -91,13 +94,13 @@ export default async function StudyBuddyPage({ searchParams }: { searchParams: S
         {lessons.length > 0 ? (
           <StudyBuddyComposer action={askCompanion} defaultAssignmentId={lessons[0].id} lessons={lessons} />
         ) : (
-          <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">You have no lessons yet. Once your teacher assigns one, you can ask about it here.</p>
+          <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">{m.noLessons}</p>
         )}
       </div>
 
       {lessons.length > 0 ? (
         <>
-          <h2 className="mt-6 text-sm font-medium text-ink-soft">Or ask inside a lesson</h2>
+          <h2 className="mt-6 text-sm font-medium text-ink-soft">{m.askInside}</h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {lessons.slice(0, 6).map((lesson) => (
               <Link className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-sm text-ink" href={`/student/quest/${lesson.id}#ask`} key={lesson.id}>{lesson.title}</Link>
