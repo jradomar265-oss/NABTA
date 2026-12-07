@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { resolvePostAuthDestination } from "@/lib/auth/post-auth";
+import { authFlows } from "@/i18n/messages/auth-flows";
+import { getMessages } from "@/i18n/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const passwordSchema = z.object({
@@ -13,19 +15,21 @@ const passwordSchema = z.object({
 
 /** Sets the password of the signed-in account, then opens its workspace. */
 export async function setPassword(formData: FormData) {
+  const { errors } = await getMessages(authFlows);
+  const mode = formData.get("mode") === "recovery" ? "&mode=recovery" : "";
   const parsed = passwordSchema.safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
   if (!parsed.success) {
-    redirect(`/auth/set-password?error=${encodeURIComponent("Use at least 8 characters, and type the same password twice.")}`);
+    redirect(`/auth/set-password?error=${encodeURIComponent(errors.passwordRules)}${mode}`);
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login?setup=required");
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/login?error=${encodeURIComponent("Open the link in your email again to choose a password.")}`);
+  if (!user) redirect(`/login?error=${encodeURIComponent(errors.reopenLink)}`);
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    redirect(`/auth/set-password?error=${encodeURIComponent("That password could not be saved. Try a longer one.")}`);
+    redirect(`/auth/set-password?error=${encodeURIComponent(errors.passwordFailed)}${mode}`);
   }
   redirect(await resolvePostAuthDestination({ supabase, user }));
 }

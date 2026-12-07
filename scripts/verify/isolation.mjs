@@ -101,6 +101,15 @@ check("owner A cannot invite into school B", await refused(P.owner[0], "select p
 check("owner A cannot put a teacher on B's class", await refused(P.owner[0], "select public.add_class_teacher($1,$2)", [B.cls, P.teacher[0]]));
 check("owner A cannot cancel B's invitation", await refused(P.owner[0], "select public.cancel_school_invitation($1)", [B.invite]));
 check("owner A cannot rename school B", await refused(P.owner[0], "select public.rename_school($1,'Hacked')", [B.school]));
+// Migration 070: invitation audit rows, only by a manager of the same school, about a member of it.
+const auditSql = "select public.log_teacher_invitation_event($1,$2,$3)";
+check("owner A cannot log an invitation event in school B", await refused(P.owner[0], auditSql, [B.school, B.teacher, "invitation_resent"]));
+check("owner A cannot log an event about a non-member", await refused(P.owner[0], auditSql, [A, B.teacher, "invitation_resent"]));
+check("a teacher cannot log invitation events", await refused(P.teacher[0], auditSql, [A, P.teacher2[0], "invitation_resent"]));
+check("a student cannot log invitation events", await refused(P.s1[0], auditSql, [A, P.teacher[0], "invitation_resent"]));
+check("free-text event names are refused", await refused(P.owner[0], auditSql, [A, P.teacher[0], "anything I like"]));
+check("anon cannot call the invitation audit", Boolean((await as(db, null, auditSql, [A, P.teacher[0], "invitation_resent"], { role: "anon" })).error));
+check("control: owner A logs an event about own teacher", !(await refused(P.owner[0], auditSql, [A, P.teacher[0], "invitation_resent"])), refusedWhy.last);
 const upd = await as(db, P.owner[0], "update public.classrooms set name='Hacked' where id=$1 returning 1", [B.cls]).then((r) => r.rows.length).catch(() => 0);
 check("owner A cannot edit B's classroom directly", upd === 0, String(upd));
 check("owner A cannot change B's plan", await refused(P.owner[0], "select public.set_school_plan($1,'scale','annual',null)", [B.school]));

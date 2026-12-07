@@ -4,12 +4,16 @@ import { redirect } from "next/navigation";
 import { signInWithOAuth } from "@/app/actions/auth";
 import { BrandLockup } from "@/components/brand/nabta-logo";
 import { Icon } from "@/components/icons";
+import { authFlows } from "@/i18n/messages/auth-flows";
+import { common } from "@/i18n/messages/common";
+import { getMessages } from "@/i18n/server";
 import { resolvePostAuthDestination } from "@/lib/auth/post-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export default async function OAuthContinuePage({ searchParams }: { searchParams: Promise<{ provider?: string }> }) {
   const params = await searchParams;
-  if (params.provider !== "google") redirect("/login?error=" + encodeURIComponent("Choose Google to continue."));
+  const m = await getMessages(authFlows);
+  if (params.provider !== "google") redirect("/login?error=" + encodeURIComponent(m.errors.chooseGoogle));
 
   const supabase = await createSupabaseServerClient();
   if (supabase) {
@@ -23,24 +27,23 @@ export default async function OAuthContinuePage({ searchParams }: { searchParams
         <div className="mx-auto w-fit"><BrandLockup size={40} /></div>
         <div className="nb-card mt-6 p-6">
           <span className="grid size-12 place-items-center rounded-full bg-lime-100 text-forest-800"><Icon name="lock" size={24} /></span>
-          <h1 className="mt-4 text-2xl font-semibold">Continue with Google</h1>
+          <h1 className="mt-4 text-2xl font-semibold">{m.continue.title}</h1>
           <p className="mt-2 text-sm leading-6 text-ink-muted">
-            NABTA will use your Google account to sign you in. Google will show its own consent
-            screen before sharing any account information.
+            {m.continue.body}
           </p>
           <ul className="mt-4 space-y-2 text-xs leading-5 text-ink-soft">
-            <li>• We receive your account identifier and the name/email Google shares.</li>
-            <li>• We never receive your Google password.</li>
-            <li>• A new account is a student account until an authorized classroom join is completed.</li>
-            <li>• Selecting Google does not grant teacher access.</li>
+            <li>• {m.continue.receive}</li>
+            <li>• {m.continue.noPassword}</li>
+            <li>• {m.continue.student}</li>
+            <li>• {m.continue.noTeacher}</li>
           </ul>
           <form action={signInWithOAuth} className="mt-5">
             <input name="provider" type="hidden" value="google" />
             <button className="min-h-12 w-full rounded-full bg-forest-800 px-5 text-sm font-semibold text-white" type="submit">
-              Continue to Google
+              {m.continue.submit}
             </button>
           </form>
-          <Link className="mt-3 flex min-h-11 items-center justify-center text-sm font-semibold text-ink-muted" href="/login">Cancel</Link>
+          <Link className="mt-3 flex min-h-11 items-center justify-center text-sm font-semibold text-ink-muted" href="/login">{(await getMessages(common)).actions.cancel}</Link>
         </div>
       </div>
     </main>

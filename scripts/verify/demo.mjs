@@ -47,6 +47,8 @@ const app = spawn(process.execPath, [REPO + "\\node_modules\\next\\dist\\bin\\ne
       }
       : { AI_PROVIDER: "mock", AI_API_KEY: "disabled", AI_BASE_URL: "http://127.0.0.1:9" }),
     NEXT_TELEMETRY_DISABLED: "1",
+    // This production build runs on 127.0.0.1 on purpose; allow email links to it (src/lib/server/site-url.ts).
+    NABTA_ALLOW_LOCAL_LINKS: "1",
     // Invented Paddle values: the webhook test signs with this secret; no request can reach Paddle.
     ...(process.env.DEMO_PADDLE === "1" ? {
       PADDLE_ENV: "sandbox", PADDLE_API_KEY: "pdl_sdbx_apikey_invented", PADDLE_WEBHOOK_SECRET: "pdl_ntfset_testsecret",

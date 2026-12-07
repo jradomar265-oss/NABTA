@@ -1,8 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn, type SignInState } from "@/app/actions/auth";
+import { useI18n } from "@/i18n/client";
+import { authLogin } from "@/i18n/messages/auth-login";
+import { common } from "@/i18n/messages/common";
 
 const initialState: SignInState = {};
 
@@ -10,6 +14,8 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
   const [state, formAction, pending] = useActionState(signIn, initialState);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const router = useRouter();
+  const t = useI18n(authLogin).m.form;
+  const c = useI18n(common).m;
 
   useEffect(() => {
     if (!state.next) return;
@@ -20,19 +26,23 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
   return (
     <form action={formAction} className="mt-7 space-y-5">
       <label className="block text-sm font-semibold text-ink">
-        {teacherMode ? "School email address" : "Email address"}
+        {teacherMode ? t.schoolEmail : t.email}
         <input
           autoComplete="username"
           aria-invalid={Boolean(state.error)}
           className="nb-input mt-2 font-normal"
+          dir="ltr"
           name="email"
           required
           type="email"
         />
       </label>
       <div className="block text-sm font-semibold text-ink">
-        <label htmlFor="sign-in-password">Password</label>
-        <span className="relative mt-2 block">
+        <span className="flex items-center justify-between gap-3">
+          <label htmlFor="sign-in-password">{t.password}</label>
+          <Link className="inline-flex min-h-11 items-center text-xs font-semibold text-forest-800 underline underline-offset-2" href="/forgot-password">{t.forgot}</Link>
+        </span>
+        <span className="relative mt-1 block">
           <input
             autoComplete="current-password"
             aria-invalid={Boolean(state.error)}
@@ -43,13 +53,13 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
             type={passwordVisible ? "text" : "password"}
           />
           <button
-            aria-label={passwordVisible ? "Hide password" : "Show password"}
+            aria-label={passwordVisible ? t.hidePassword : t.showPassword}
             aria-pressed={passwordVisible}
             className="absolute inset-y-0 end-2 my-auto min-h-11 rounded-lg px-3 text-xs font-semibold text-forest-700 hover:bg-mint-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-forest-700"
             onClick={() => setPasswordVisible((visible) => !visible)}
             type="button"
           >
-            {passwordVisible ? "Hide" : "Show"}
+            {passwordVisible ? t.hide : t.show}
           </button>
         </span>
       </div>
@@ -65,7 +75,7 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
       )}
       {!configured && (
         <p className="rounded-lg bg-leaf-50 px-4 py-3 text-sm leading-6 text-leaf-700">
-          Sign-in is not connected yet. Add the Supabase values from your project settings to the local environment file.
+          {t.notConfigured}
         </p>
       )}
       <button
@@ -73,7 +83,7 @@ export function SignInForm({ configured, teacherMode = false }: { configured: bo
         disabled={!configured || pending || Boolean(state.next)}
         type="submit"
       >
-        {pending || state.next ? "Opening your workspace..." : teacherMode ? "Sign in to NABTA" : "Sign in"}
+        {pending || state.next ? t.opening : teacherMode ? t.teacherSubmit : c.actions.signIn}
       </button>
     </form>
   );

@@ -1,5 +1,20 @@
-<h2>Your NABTA teacher account</h2>
-<p>Your school created a NABTA teacher account for {{ .Email }}.</p>
-<p>Choose your password to open your workspace. Only you will know it.</p>
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite">Choose my password</a></p>
-<p>If you did not expect this email, you can ignore it.</p>
+<!-- NABTA teacher invitation (Supabase Auth "Invite user" template). Arabic first, then English.
+     The link goes to /auth/confirm, which opens a page with a Continue button: an email scanner that
+     follows the link does not use it up. Subject: دعوة إلى NABTA | Your NABTA invitation -->
+<div style="font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1f2a24;line-height:1.7">
+  <div dir="rtl" lang="ar" style="text-align:right">
+    <h2 style="margin:0 0 12px">حسابك معلمًا في NABTA</h2>
+    <p>أنشأت مدرستك حساب معلم في NABTA للعنوان <span dir="ltr">{{ .Email }}</span>.</p>
+    <p>اختر كلمة مرورك لتفتح مساحة عملك، ولن يعرفها أحد غيرك.</p>
+    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite" style="display:inline-block;background:#2f7d4f;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">اختيار كلمة المرور</a></p>
+    <p style="font-size:13px;color:#5b6660">يعمل الرابط مرة واحدة، وتنتهي صلاحيته بعد ساعة. فإن انتهت، فاطلب من مدرستك إرسال دعوة جديدة. وإن لم تكن تنتظر هذه الرسالة، فتجاهلها.</p>
+  </div>
+  <hr style="border:none;border-top:1px solid #dfe5e1;margin:24px 0">
+  <div dir="ltr" lang="en" style="text-align:left">
+    <h2 style="margin:0 0 12px">Your NABTA teacher account</h2>
+    <p>Your school created a NABTA teacher account for {{ .Email }}.</p>
+    <p>Choose your password to open your workspace. Only you will know it.</p>
+    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite" style="display:inline-block;background:#2f7d4f;color:#ffffff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Choose my password</a></p>
+    <p style="font-size:13px;color:#5b6660">The link works once and expires after one hour. If it has expired, ask your school to send a new invitation. If you did not expect this email, you can ignore it.</p>
+  </div>
+</div>

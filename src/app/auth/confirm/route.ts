@@ -1,30 +1,25 @@
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { resolvePostAuthDestination } from "@/lib/auth/post-auth";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-/** Link types that end on the page where the person chooses a password. */
-const PASSWORD_TYPES: EmailOtpType[] = ["invite", "recovery"];
-const TYPES: EmailOtpType[] = ["invite", "recovery", "signup", "email", "email_change", "magiclink"];
+import { LINK_TYPES } from "@/lib/auth/email-link";
 
 /**
  * Email links that carry a `token_hash` (the Supabase email templates point here).
- * The hash is verified on the server, so the session never passes through the URL fragment.
+ *
+ * A GET never uses the token. Mail security programs (Microsoft Safe Links, Mimecast, and others)
+ * open every link in an email before the person does; if this GET verified the token, the scanner
+ * would use the one-time link up and the teacher would see "expired". Instead the link moves to
+ * /auth/link, which verifies only when the person presses Continue (a POST).
  */
-export async function GET(request: NextRequest) {
-  const tokenHash = request.nextUrl.searchParams.get("token_hash");
-  const type = request.nextUrl.searchParams.get("type") as EmailOtpType | null;
-  const fail = (message: string) => NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(message)}`, request.url));
-
-  if (!tokenHash || !type || !TYPES.includes(type)) return fail("That link is incomplete. Ask your school to send a new one.");
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return NextResponse.redirect(new URL("/login?setup=required", request.url));
-
-  const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-  if (error || !data.user) return fail("That link has expired or was already used. Ask your school to send a new one.");
-
-  if (PASSWORD_TYPES.includes(type)) return NextResponse.redirect(new URL("/auth/set-password", request.url));
-  return NextResponse.redirect(new URL(await resolvePostAuthDestination({ supabase, user: data.user }), request.url));
+export function GET(request: NextRequest) {
+  const tokenHash = request.nextUrl.searchParams.get("token_hash") ?? "";
+  const type = request.nextUrl.searchParams.get("type") ?? "";
+  const target = new URL("/auth/link", request.url);
+  if (tokenHash && (LINK_TYPES as readonly string[]).includes(type)) {
+    target.searchParams.set("token_hash", tokenHash);
+    target.searchParams.set("type", type);
+  }
+  const response = NextResponse.redirect(target, 303);
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }

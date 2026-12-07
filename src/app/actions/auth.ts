@@ -1,10 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { resolvePostAuthDestination } from "@/lib/auth/post-auth";
+import { authLogin } from "@/i18n/messages/auth-login";
+import { getMessages } from "@/i18n/server";
+import { siteOrigin } from "@/lib/server/site-url";
 
 export type SignInState = {
   error?: string;
@@ -23,8 +25,8 @@ const signUpSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
-function configuredSupabaseError() {
-  return { error: "Authentication is unavailable until Supabase is configured." };
+async function configuredSupabaseError() {
+  return { error: (await getMessages(authLogin)).errors.notConfigured };
 }
 
 function logAuthFailure(operation: "sign_in" | "sign_up" | "oauth", error: { code?: string; status?: number } | null) {
@@ -35,9 +37,10 @@ function logAuthFailure(operation: "sign_in" | "sign_up" | "oauth", error: { cod
   });
 }
 
-function signInErrorMessage(error: { code?: string }) {
-  if (error.code === "invalid_credentials") return "The email or password is incorrect.";
-  return "Those sign-in details could not be verified.";
+async function signInErrorMessage(error: { code?: string }) {
+  const { errors } = await getMessages(authLogin);
+  if (error.code === "invalid_credentials") return errors.invalidCredentials;
+  return errors.unverified;
 }
 
 export async function signIn(
@@ -50,27 +53,27 @@ export async function signIn(
   });
 
   if (!parsed.success) {
-    return { error: "Enter a valid email address and password." };
+    return { error: (await getMessages(authLogin)).errors.invalidSignIn };
   }
 
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return configuredSupabaseError();
+  if (!supabase) return await configuredSupabaseError();
 
   const { error: signInError } = await supabase.auth.signInWithPassword(parsed.data);
   if (signInError) {
     logAuthFailure("sign_in", signInError);
-    return { error: signInErrorMessage(signInError) };
+    return { error: await signInErrorMessage(signInError) };
   }
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: "Your session could not be confirmed. Please try again." };
+    return { error: (await getMessages(authLogin)).errors.sessionUnconfirmed };
   }
 
   return {
-    message: "Signed in successfully. Opening your workspace…",
+    message: (await getMessages(authLogin)).notices.signedIn,
     next: await resolvePostAuthDestination({ supabase, user }),
   };
 }
@@ -85,11 +88,12 @@ export async function signUp(
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    return { error: "Use a name, a valid email address, and a password of at least 8 characters." };
+    // The zod issues are not shown: one message in the reader's language names every rule.
+    return { error: (await getMessages(authLogin)).errors.invalidSignUp };
   }
 
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return configuredSupabaseError();
+  if (!supabase) return await configuredSupabaseError();
 
   const origin = await requestOrigin();
   const { data, error } = await supabase.auth.signUp({
@@ -109,16 +113,16 @@ export async function signUp(
       password: parsed.data.password,
     });
     if (retryError || !retryData.session) {
-      return { error: "That account could not be created. Check the details and try again." };
+      return { error: (await getMessages(authLogin)).errors.createFailed };
     }
     return {
-      message: "Your account is ready. Continuing to your onboarding…",
+      message: (await getMessages(authLogin)).notices.accountReady,
       next: await resolvePostAuthDestination(),
     };
   }
 
   if (!data.session) {
-    return { message: "Check your email to confirm your account, then sign in." };
+    return { message: (await getMessages(authLogin)).notices.confirmEmail };
   }
 
   // A redirect from a form action using useActionState is not reliably followed
@@ -126,17 +130,18 @@ export async function signUp(
   // destination and let the client perform the navigation after the session
   // cookies have been set.
   return {
-    message: "Your account is ready. Continuing to your onboarding…",
+    message: (await getMessages(authLogin)).notices.accountReady,
     next: await resolvePostAuthDestination(),
   };
 }
 
 export async function signInWithOAuth(formData: FormData) {
+  const { errors } = await getMessages(authLogin);
   const provider = z.enum(["google"]).safeParse(formData.get("provider"));
-  if (!provider.success) redirect("/login?error=" + encodeURIComponent("Choose a supported sign-in provider."));
+  if (!provider.success) redirect("/login?error=" + encodeURIComponent(errors.unsupportedProvider));
 
   const supabase = await createSupabaseServerClient();
-  if (!supabase) redirect("/login?error=" + encodeURIComponent("Authentication is unavailable until Supabase is configured."));
+  if (!supabase) redirect("/login?error=" + encodeURIComponent(errors.notConfigured));
 
   const origin = await requestOrigin();
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -145,18 +150,13 @@ export async function signInWithOAuth(formData: FormData) {
   });
   if (error || !data.url) {
     logAuthFailure("oauth", error);
-    redirect("/login?error=" + encodeURIComponent("That sign-in provider is not available yet."));
+    redirect("/login?error=" + encodeURIComponent(errors.providerUnavailable));
   }
   redirect(data.url);
 }
 
 async function requestOrigin(): Promise<string> {
-  const configured = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/$/, "");
-  if (configured) return configured;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
+  return siteOrigin();
 }
 
 export async function signOut() {

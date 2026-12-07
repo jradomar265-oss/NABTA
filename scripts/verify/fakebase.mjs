@@ -10,6 +10,11 @@ const db = await freshDb();
 await seedDemo(db);
 // DEMO_PLANS=1: start with individual plans already in use (banks approved, one step mastered, one flagged).
 if (process.env.DEMO_PLANS === "1") await (await import("./plan-fixture.mjs")).seedPlanDemo(db);
+// DEMO_AXIS_RESULT=1: an Axis run with a before/after result waiting to be saved (axis-result-fixture.mjs).
+if (process.env.DEMO_AXIS_RESULT === "1") await (await import("./axis-result-fixture.mjs")).seedAxisResult(db);
+// DEMO_JUDGE=1: also load the judge accounts and classes from pitch/judge-link/5-demo-data.sql, to rehearse the
+// recording path locally. judge6 gets a fixed id, so the cdp.mjs login "judge6" works.
+if (process.env.DEMO_JUDGE === "1") await (await import("./judge-fixture.mjs")).seedJudgeDemo(db);
 
 let chain = Promise.resolve();
 const lock = (fn) => (chain = chain.then(fn, fn)); // one connection, one request at a time
@@ -165,36 +170,122 @@ async function rest(req, url, body, who) {
   return { body: rows, headers, status: req.method === "POST" && !name.startsWith("rpc/") ? 201 : 200 };
 }
 
+// Auth columns the GoTrue stand-in needs (real Supabase has them all).
+await db.exec(`alter table auth.users add column if not exists invited_at timestamptz;
+  alter table auth.users add column if not exists last_sign_in_at timestamptz;`);
+
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
-const user = (u) => ({ id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: new Date().toISOString(), app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() });
+const iso = (v) => (v ? new Date(v).toISOString() : null);
+const user = (u) => ({
+  id: u.id, aud: "authenticated", role: "authenticated", email: u.email,
+  email_confirmed_at: iso(u.email_confirmed_at), confirmed_at: iso(u.email_confirmed_at), invited_at: iso(u.invited_at),
+  last_sign_in_at: iso(u.last_sign_in_at), app_metadata: {}, user_metadata: u.raw_user_meta_data ?? {}, created_at: iso(u.created_at),
+});
+
+// Email links, as GoTrue makes them: one live token per user and purpose, replaced by the next one,
+// single use, and short-lived. Logged (local only) instead of mailed, so tests can open them.
+const LINK_TTL_MS = Number(process.env.DEMO_LINK_TTL_MS ?? 3600_000);
+const links = new Map(); // token_hash -> { userId, type, expires }
+function issueLink(userId, type, redirectTo) {
+  for (const [hash, l] of links) if (l.userId === userId && l.type === type) links.delete(hash);
+  const hash = Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString("hex");
+  links.set(hash, { userId, type, expires: Date.now() + LINK_TTL_MS });
+  return { hash, redirectTo };
+}
 function session(u) {
   const exp = Math.floor(Date.now() / 1000) + 86400;
   return { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: u.id, role: "authenticated", email: u.email, exp, aud: "authenticated" })}.demo`, token_type: "bearer", expires_in: 86400, expires_at: exp, refresh_token: "demo-" + u.id, user: user(u) };
 }
-const find = async (col, v) => (await db.query(`select id, email from auth.users where ${col}::text = $1`, [v])).rows[0];
+const find = async (col, v) => (await db.query(`select * from auth.users where ${col}::text = $1`, [v])).rows[0];
 const claims = (req) => { try { return JSON.parse(Buffer.from((req.headers.authorization ?? "").split(".")[1], "base64url")); } catch { return null; } };
 
 async function handle(req, url, body) {
   if (url.pathname === "/auth/v1/token") {
-    const u = url.searchParams.get("grant_type") === "password" ? await find("email", body.email) : await find("id", String(body.refresh_token).replace("demo-", ""));
+    const password = url.searchParams.get("grant_type") === "password";
+    let u = password ? await find("email", String(body.email ?? "").toLowerCase()) : await find("id", String(body.refresh_token).replace("demo-", ""));
+    // A password sign-in needs a confirmed account, as in Supabase with confirmations on.
+    if (u && password && !u.email_confirmed_at) return { status: 400, body: { code: "email_not_confirmed", error_code: "email_not_confirmed", msg: "Email not confirmed" } };
+    if (u && password) u = (await db.query("update auth.users set last_sign_in_at = now() where id = $1 returning *", [u.id])).rows[0];
     return u ? { body: session(u) } : { status: 400, body: { code: "invalid_credentials", error_code: "invalid_credentials", msg: "Invalid login credentials" } };
   }
   if (url.pathname === "/auth/v1/user") { const c = claims(req), u = c && await find("id", c.sub); return u ? { body: user(u) } : { status: 401, body: { msg: "no session" } }; }
   if (url.pathname === "/auth/v1/logout") return { status: 204 };
-  // Admin invite and delete (service key only). The "email" is only logged, never sent.
+  // Email links (token_hash), as /auth/confirm uses them: single use, expiring, invite confirms the address.
+  if (url.pathname === "/auth/v1/verify" && req.method === "POST") {
+    const l = links.get(body.token_hash);
+    const expected = { invite: "invite", recovery: "recovery", signup: "signup", email: "signup", magiclink: "magiclink" }[body.type];
+    if (!l || l.type !== expected || l.expires < Date.now()) {
+      if (l && l.expires < Date.now()) links.delete(body.token_hash);
+      return { status: 403, body: { code: "otp_expired", error_code: "otp_expired", msg: "Email link is invalid or has expired" } };
+    }
+    links.delete(body.token_hash);
+    const u = (await db.query("update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()), last_sign_in_at = now() where id = $1 returning *", [l.userId])).rows[0];
+    if (!u) return { status: 403, body: { code: "otp_expired", error_code: "otp_expired", msg: "Email link is invalid or has expired" } };
+    console.log(`VERIFY ok type=${l.type} user=${u.id}`);
+    return { body: { ...session(u), user: user(u) } };
+  }
+  // Password recovery: the same empty 200 for every address, so the reply never says whether an account exists.
+  if (url.pathname === "/auth/v1/recover" && req.method === "POST") {
+    const u = await find("email", String(body.email ?? "").toLowerCase());
+    if (u) {
+      const { hash, redirectTo } = issueLink(u.id, "recovery", url.searchParams.get("redirect_to"));
+      console.log(`RECOVERY-EMAIL to=${u.email} token_hash=${hash} redirect_to=${redirectTo}`);
+    } else console.log("RECOVERY-EMAIL none (unknown address, same reply)");
+    return { body: {} };
+  }
+  // Admin invite, read and delete (service key only). The "email" is only logged, never sent.
+  // Invite follows GoTrue's invite.go: a confirmed address is refused (422 email_exists); an existing
+  // UNCONFIRMED address gets a new invitation and the SAME user back (invited_at moves, created_at does not).
   const isService = (req.headers.authorization ?? "").endsWith(SERVICE);
   if (url.pathname === "/auth/v1/invite" && req.method === "POST") {
     if (!isService) return { status: 401, body: { msg: "service key required" } };
-    if (await find("email", body.email)) return { status: 422, body: { code: "email_exists", error_code: "email_exists", msg: "A user with this email address has already been registered" } };
-    const u = (await db.query("insert into auth.users(email, raw_user_meta_data) values ($1,$2) returning id, email", [body.email, JSON.stringify(body.data ?? {})])).rows[0];
-    console.log(`INVITE-EMAIL to=${u.email} redirect_to=${url.searchParams.get("redirect_to")}`);
+    const email = String(body.email ?? "").toLowerCase();
+    let u = await find("email", email);
+    if (u?.email_confirmed_at) return { status: 422, body: { code: "email_exists", error_code: "email_exists", msg: "A user with this email address has already been registered" } };
+    u = u
+      ? (await db.query("update auth.users set invited_at = now() where id = $1 returning *", [u.id])).rows[0]
+      : (await db.query("insert into auth.users(email, raw_user_meta_data, email_confirmed_at, invited_at) values ($1,$2,null,now()) returning *", [email, JSON.stringify(body.data ?? {})])).rows[0];
+    const { hash, redirectTo } = issueLink(u.id, "invite", url.searchParams.get("redirect_to"));
+    console.log(`INVITE-EMAIL to=${u.email} token_hash=${hash} redirect_to=${redirectTo}`);
     return { body: user(u) };
   }
   const adminUser = url.pathname.match(/^\/auth\/v1\/admin\/users\/([\w-]+)$/);
+  if (adminUser && req.method === "GET") {
+    if (!isService) return { status: 401, body: { msg: "service key required" } };
+    const u = await find("id", adminUser[1]);
+    return u ? { body: user(u) } : { status: 404, body: { code: "user_not_found", msg: "User not found" } };
+  }
   if (adminUser && req.method === "DELETE") {
     if (!isService) return { status: 401, body: { msg: "service key required" } };
     await db.query("delete from auth.users where id = $1", [adminUser[1]]);
     console.log(`ADMIN-DELETE ${adminUser[1]}`);
+    return { body: {} };
+  }
+  // Tests only: how many Auth users have this address, and whether one is still there.
+  if (url.pathname === "/__verify/auth-user" && isService && req.method === "POST") {
+    const rows = (await db.query("select id, email_confirmed_at, invited_at, created_at from auth.users where email = $1", [String(body.email).toLowerCase()])).rows;
+    return { body: { count: rows.length, users: rows.map(user) } };
+  }
+  // Tests only: make a pending account the way self sign-up with confirmations on would (unconfirmed, no invite).
+  if (url.pathname === "/__verify/unconfirmed-signup" && isService && req.method === "POST") {
+    const u = (await db.query("insert into auth.users(email, raw_user_meta_data, email_confirmed_at, created_at) values ($1,$2,null, now() - interval '2 days') returning *",
+      [String(body.email).toLowerCase(), JSON.stringify({ display_name: body.name ?? "Pending student" })])).rows[0];
+    return { body: user(u) };
+  }
+  // Tests only: age every live email link of a user, to check expired-link handling.
+  if (url.pathname === "/__verify/expire-links" && isService && req.method === "POST") {
+    let n = 0;
+    for (const l of links.values()) if (l.userId === body.user_id) { l.expires = Date.now() - 1; n++; }
+    return { body: { expired: n } };
+  }
+  // Tests only: move a user's last invitation time back, as if a minute had passed.
+  if (url.pathname === "/__verify/age-invite" && isService && req.method === "POST") {
+    await db.query("update auth.users set invited_at = invited_at - interval '2 minutes' where id = $1", [body.user_id]);
+    return { body: {} };
+  }
+  // DEMO_CLOCK=1, tests only: move a school's over-limit date 15 days back, as if the grace period had passed.
+  if (url.pathname === "/__verify/age-overage" && process.env.DEMO_CLOCK === "1" && isService && req.method === "POST") {
+    await db.query("update public.school_plans set over_limit_since = over_limit_since - interval '15 days' where school_id = $1 and over_limit_since is not null", [body.school_id]);
     return { body: {} };
   }
   if (!url.pathname.startsWith("/rest/v1/")) return { status: 404, body: { message: "not supported in demo" } };
