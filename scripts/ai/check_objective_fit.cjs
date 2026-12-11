@@ -52,6 +52,15 @@ check(off("add-ar", "أيهما أكبر: 5/8 أم 3/4؟") !== null, "Arabic: a 
 check(off("add-ar", "ما ناتج جمع 1/4 و1/6؟") === null, "Arabic: an addition question under an addition objective is on its objective");
 check(off("add-ar", "ما ناتج 1/2 + 1/3؟") === null, "Arabic: the plus sign counts as addition");
 
+// Word problems: "in total" and "more than" name no operation (both refused live, Dec 2026).
+const MULTIPLY = objective("mul", "Multiply whole numbers to solve problems.");
+const SUBTRACT = objective("sub", "Subtract whole numbers.");
+const offWord = (objectiveId, prompt) => offObjective(q(objectiveId, prompt), [MULTIPLY, SUBTRACT]);
+check(offWord("mul", "If there are 4 baskets and each basket contains 5 apples, how many apples are there in total?") === null, "a multiplication word problem asking for the total is on a multiplication objective");
+check(offWord("mul", "If you have 5 baskets and each basket contains 2 oranges, how many oranges do you have in total?") === null, "the second live case is on its objective too");
+check(offWord("sub", "Sara has 12 pens. Ali has 5. How many more pens than Ali does Sara have?") === null, "'how many more than' is not a comparison question");
+check(offWord("mul", "Subtract 7 from 15.") !== null, "a subtraction question under a multiplication objective is still caught");
+
 // Where the rule cannot know, it says nothing.
 check(off("plants", "Which gas do leaves take from the air?") === null, "an objective with no operation is never judged by the rule");
 check(off("plants", "Which is larger, a leaf or a root?") === null, "words like 'larger' do not matter when the objective names no operation");

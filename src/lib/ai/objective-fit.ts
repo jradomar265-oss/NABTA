@@ -9,13 +9,18 @@ import type { ChallengeObjective, GeneratedQuestion } from "./challenge";
  * objective when it names an operation and none of the operations its objective names.
  * Anything else (science, reading, an objective with no operation, a question that names
  * no operation) is left to the reviewer: the rule never guesses.
+ *
+ * Words that every word problem uses whatever its operation are not counted:
+ * "in total" ("4 baskets of 5 apples: how many in total?" is multiplication; it was
+ * refused live as addition, Dec 2026) and "more than" / "less than" ("how many more
+ * than" is subtraction).
  */
 const SKILLS: Record<string, RegExp> = {
-  add: /\b(add|adds|adding|addition|sum|plus|total)\b|\+|(?:^|[\s(])(?:اجمع|جمع|يجمع|نجمع|الجمع|مجموع|زائد)/i,
+  add: /\b(add|adds|adding|addition|sum|plus)\b|\+|(?:^|[\s(])(?:اجمع|جمع|يجمع|نجمع|الجمع|مجموع|زائد)/i,
   subtract: /\b(subtract|subtracts|subtracting|subtraction|minus|difference|take away)\b|−|(?:^|[\s(])(?:اطرح|طرح|يطرح|نطرح|الطرح|الفرق|ناقص)/i,
   multiply: /\b(multiply|multiplies|multiplying|multiplication|product|times)\b|×|(?:^|[\s(])(?:اضرب|ضرب|يضرب|نضرب|الضرب|حاصل ضرب)/i,
   divide: /\b(divide|divides|dividing|division|quotient)\b|÷|(?:^|[\s(])(?:اقسم|قسمة|يقسم|نقسم|القسمة|خارج قسمة)/i,
-  compare: /\b(compare|compares|comparing|comparison|greater|greatest|larger|largest|bigger|biggest|smaller|smallest|less than|more than|order from|in order)\b|[<>]|(?:^|[\s(])(?:قارن|يقارن|نقارن|المقارنة|أكبر|أصغر|رتّب|رتب|ترتيب)/i,
+  compare: /\b(compare|compares|comparing|comparison|greater|greatest|larger|largest|bigger|biggest|smaller|smallest|order from|in order)\b|[<>]|(?:^|[\s(])(?:قارن|يقارن|نقارن|المقارنة|أكبر|أصغر|رتّب|رتب|ترتيب)/i,
 };
 
 function skillsIn(text: string): Set<string> {
