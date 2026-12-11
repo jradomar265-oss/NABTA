@@ -1,6 +1,6 @@
 // Minimal Edge driver over the DevTools protocol (Node's built-in WebSocket).
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -16,7 +16,20 @@ export function cookie(user) {
   return "base64-" + b64(JSON.stringify({ access_token: token, token_type: "bearer", expires_in: 86400, expires_at: exp, refresh_token: "demo-" + id, user: { id, aud: "authenticated", role: "authenticated", email } }));
 }
 
+// Each run uses a throwaway Edge profile (about 0.4 GB). Edge can still hold files when close() runs,
+// and a crashed test never reaches close(), so profiles piled up in %TEMP% (229 of them, 56 GB, Dec 2026).
+// Remove leftovers from earlier runs at start (older than 10 minutes, so a parallel run is not touched),
+// and retry the removal of this run's profile after Edge has exited.
+function removeOldProfiles() {
+  for (const name of readdirSync(tmpdir())) {
+    if (!name.startsWith("nabta-edge-")) continue;
+    const full = join(tmpdir(), name);
+    try { if (Date.now() - statSync(full).mtimeMs > 10 * 60_000) rmSync(full, { recursive: true, force: true, maxRetries: 3 }); } catch {}
+  }
+}
+
 export async function browser() {
+  removeOldProfiles();
   const dir = mkdtempSync(join(tmpdir(), "nabta-edge-")), port = 9333;
   const proc = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, "--no-first-run", "--disable-gpu", "--hide-scrollbars", "--lang=en-US",
     // Headless Edge can stop painting frames; React reveals streamed content on a frame, so keep it painting.
@@ -88,7 +101,8 @@ export async function browser() {
       }
       mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, Buffer.from(data, "base64"));
     },
-    async close() { try { await send("Browser.close"); } catch {} proc.kill(); await wait(800); try { rmSync(dir, { recursive: true, force: true }); } catch {} },
+    async close() { try { await send("Browser.close"); } catch {} proc.kill();
+      for (let i = 0; i < 10; i++) { await wait(500); try { rmSync(dir, { recursive: true, force: true }); break; } catch {} } },
   };
   return api;
 }

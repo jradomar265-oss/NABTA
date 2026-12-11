@@ -7,7 +7,7 @@ import { z } from "zod";
 import { getI18n } from "@/i18n/server";
 import { aiActions } from "@/i18n/messages/ai-actions";
 import { requireActionRole } from "@/lib/auth/action-role";
-import { resolveCompanion } from "@/lib/ai";
+import { AiAnalysisError, resolveCompanion, type Companion } from "@/lib/ai";
 import { aiErrorMessage } from "@/lib/ai/error-text";
 import { contentLanguage } from "@/lib/ai/language";
 import { contextFromClassroom } from "@/lib/education/context";
@@ -181,10 +181,11 @@ export async function askCompanion(formData: FormData) {
     if (objective.lesson_id === targetLessonId) focus = { objective: objective.statement, mistake: stepRow.misconception };
   }
 
-  const { companion } = resolveCompanion();
-
-  let outcome: { ok: true; run: Awaited<ReturnType<typeof companion.answer>> } | { ok: false; message: string };
+  let outcome: { ok: true; run: Awaited<ReturnType<Companion["answer"]>> } | { ok: false; message: string };
   try {
+    // Inside the try: a missing or conflicting AI setting must give the student a message,
+    // not an error page.
+    const { companion } = resolveCompanion();
     outcome = {
       ok: true,
       run: await companion.answer({
@@ -201,6 +202,13 @@ export async function askCompanion(formData: FormData) {
       }),
     };
   } catch (error) {
+    // The server log is the only place an operator can see why the buddy failed in
+    // production. Codes and provider wording only: the key never reaches these messages.
+    console.error("[study-buddy] AI call failed", {
+      provider: (process.env.AI_PROVIDER ?? "").trim() || "(unset)",
+      error: error instanceof AiAnalysisError ? error.message : error instanceof Error ? error.name : "unknown",
+      detail: error instanceof AiAnalysisError ? error.detail : undefined,
+    });
     outcome = {
       ok: false,
       message: aiErrorMessage(error, locale, m.companion.failed),

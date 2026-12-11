@@ -56,6 +56,8 @@ function words(text: string): string[] {
     .replace(/[ً-ٰٟـ]/g, "")
     .replace(/[^a-z0-9/\s.ء-ي]/g, " ")
     .split(/\s+/)
+    // Dots stay inside words ("3.5") but not at their edges, so "numerator." matches "numerator".
+    .map((word) => word.replace(/^\.+|\.+$/g, ""))
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 }
 
@@ -91,7 +93,11 @@ export const mockCompanion: Companion = {
       return { result: parsed.value, provider: "mock", model: "deterministic-rules", durationMs: Date.now() - started, repaired: false, contextMissing: true };
     }
 
-    const questionWords = new Set(words(input.question));
+    // An @lesson reference appends "(Referenced lesson: <title>)". The title always shares
+    // words with the lesson, so matching on it made an off-topic question ("are you going
+    // to the mall? @fractions") look like a lesson question. Match the student's own words.
+    const asked = input.question.replace(/\s*\(Referenced lesson: [^)]*\)\s*$/, "");
+    const questionWords = new Set(words(asked));
     const candidates = sentences(lesson)
       .map((sentence) => {
         const overlap = words(sentence).filter((word) => questionWords.has(word));
@@ -102,7 +108,7 @@ export const mockCompanion: Companion = {
     const best = candidates[0];
 
     // The sort is stable, so with no overlap `best` is the lesson's opening sentence.
-    if (!best || (best.score === 0 && !ABOUT_THE_LESSON.test(input.question) && !ABOUT_THE_LESSON_AR.test(input.question))) {
+    if (!best || (best.score === 0 && !ABOUT_THE_LESSON.test(asked) && !ABOUT_THE_LESSON_AR.test(asked))) {
       const refusal: CompanionAnswer = {
         answer: t.notCovered,
         refused: true,
