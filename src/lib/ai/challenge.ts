@@ -3,6 +3,8 @@ import type { Locale } from "./language";
 
 import { z } from "zod";
 
+import { alignMisconceptions } from "./misconceptions";
+
 /** A question as it will be stored. Note: no correctness flag — that is answer_keys only. */
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -81,7 +83,7 @@ export interface ChallengeGenerator {
   generate(input: ChallengeInput): Promise<ChallengeRun>;
 }
 
-const questionSchema = z
+const questionSchema = z.preprocess(alignMisconceptions, z
   .object({
     prompt: z.string().trim().min(10).max(600),
     kind: z.enum(["multiple_choice", "true_false"]),
@@ -121,7 +123,7 @@ const questionSchema = z
         });
       }
     }
-  });
+  }));
 
 /**
  * Normalises a prompt for duplicate detection without destroying mathematical

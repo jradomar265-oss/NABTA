@@ -5,6 +5,7 @@ import { promptContextBlock, type EducationContext } from "../education/context"
 import { completeJson, type ChatConfig, type ChatMessage } from "./chat";
 import { resolveProviderSelection } from "./config";
 import { ARABIC_ORDER_DEPENDENT_OPTION, DEFAULT_OUTPUT_LOCALE, outputLanguageInstruction, type Locale } from "./language";
+import { alignMisconceptions } from "./misconceptions";
 import { AiAnalysisError } from "./types";
 
 /**
@@ -31,7 +32,7 @@ export type BankInput = {
 
 const CONTACT = /https?:\/\/|www\.|[\w.-]+@[\w-]+\.\w|\b[a-z0-9-]{2,}\.(com|net|org|info|app|site|online|link|xyz|ae|sa|example)\b/i;
 
-const questionSchema = z
+const questionSchema = z.preprocess(alignMisconceptions, z
   .object({
     purpose: z.enum(["practice", "check"]),
     difficulty: z.enum(["easy", "medium", "hard"]),
@@ -54,7 +55,7 @@ const questionSchema = z
       if (question.misconceptions.length !== question.options.length) ctx.addIssue({ code: "custom", message: "misconceptions must have one entry per option" });
       else if (question.misconceptions[question.correctIndex] !== "") ctx.addIssue({ code: "custom", message: "the correct option's misconception must be an empty string" });
     }
-  });
+  }));
 
 const bankSchema = z.object({
   explanation: z.string().trim().min(40).max(1500),
