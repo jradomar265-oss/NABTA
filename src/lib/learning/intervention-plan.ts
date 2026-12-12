@@ -85,7 +85,15 @@ export function buildInterventionPlan(input: {
 /** Parse a stored plan without trusting database JSON. */
 export function parseInterventionPlan(value: unknown): InterventionPlanV1 | null {
   const parsed = interventionPlanSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) {
+    // Which fields failed, and why, for the server log: paths and rule codes only, never the values.
+    console.error("[intervention-plan] stored plan rejected", {
+      type: value === null ? "null" : Array.isArray(value) ? "array" : typeof value,
+      issues: parsed.error.issues.slice(0, 5).map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.code}`),
+    });
+    return null;
+  }
+  return parsed.data;
 }
 
 /** Human-readable review revision: v1 plan + generated activity shape. */

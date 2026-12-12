@@ -86,6 +86,11 @@ function decodeUtf8(buffer: Buffer): string {
 
 async function extractPdf(buffer: Buffer): Promise<string> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // pdf.js loads its worker by a computed path, which the Vercel build does not copy, so every
+  // PDF failed to load there (Dec 2026). Importing it by name ships it and hands it to pdf.js.
+  const scope = globalThis as { pdfjsWorker?: unknown };
+  // @ts-expect-error -- pdfjs-dist ships no type declarations for its worker module.
+  scope.pdfjsWorker ??= await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
   const pdfRoot = path.join(process.cwd(), "node_modules", "pdfjs-dist");
   const assetUrl = (name: string) => pathToFileURL(path.join(pdfRoot, name) + path.sep).href;
   const loadingTask = pdfjs.getDocument({
@@ -103,6 +108,8 @@ async function extractPdf(buffer: Buffer): Promise<string> {
     if (error instanceof Error && error.name === "PasswordException") {
       throw new MaterialValidationError("pdfPassword", "Password-protected PDFs are not supported.", { stage: "pdf_load" }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
     }
+    // The error name and pdf.js message only: never the file's text.
+    console.error("[lesson-materials] PDF load failed", { error: error instanceof Error ? `${error.name}: ${error.message.slice(0, 200)}` : "unknown" });
     throw new MaterialValidationError("pdfUnreadable", "The PDF could not be read.", { stage: "pdf_load" }); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
 
