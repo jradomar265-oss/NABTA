@@ -16,6 +16,8 @@ import { defineMessages } from "../define";
 export const teacherEvidence = defineMessages({
   en: {
     templates: {
+      // src/lib/learning/intervention-plan.ts (REBUILT_PLAN_LIMITATION)
+      planRebuilt: "This plan was rebuilt from the saved practice. The evidence behind the original proposal was not stored, so treat it as a hypothesis.",
       // src/lib/learning/compare.ts
       compareSameKind: "Both sides come from a {kind} assessment, so there is no change to measure.",
       compareIncompatible: "A {before} assessment cannot be compared with a {after} assessment; only an initial challenge can be compared with a follow-up.",
@@ -151,6 +153,7 @@ export const teacherEvidence = defineMessages({
   },
   ar: {
     templates: {
+      planRebuilt: "أُعيد بناء هذه الخطة من التدريب المحفوظ. لم تُحفظ الأدلة التي بُني عليها الاقتراح الأصلي، فتعامل معها على أنها فرضية.",
       compareSameKind: "الجانبان كلاهما من تقييم {kind}، فلا يوجد تغيّر يمكن قياسه.",
       compareIncompatible: "لا يمكن مقارنة تقييم {before} بتقييم {after}؛ لا يُقارَن إلا التحدي الأول بتحقق المتابعة.",
       compareRefused: "لا يمكن مقارنة هاتين المجموعتين من الأدلة، لذلك لا يُعرض أي تغيّر.",

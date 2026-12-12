@@ -7,7 +7,7 @@ import { z } from "zod";
 import { getI18n } from "@/i18n/server";
 import { aiActions } from "@/i18n/messages/ai-actions";
 import { requireActionRole } from "@/lib/auth/action-role";
-import { parseInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
+import { parseInterventionPlan, planRevision, rebuildInterventionPlan } from "@/lib/learning/intervention-plan";
 import { runInterventionCreation } from "@/lib/server/ai-actions/interventions-core";
 import { isCoreActionSignal } from "@/lib/server/ai-actions/signals";
 import { evaluateInterventionComparable } from "@/lib/server/interventions/evaluate";
@@ -95,6 +95,71 @@ export async function reviewIntervention(formData: FormData) {
   revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
   revalidatePath(`/teacher/interventions/${intervention.id}`);
   redirect(`/teacher/interventions/${intervention.id}?notice=${encodeURIComponent(m.interventions.reviewSaved)}`);
+}
+
+/**
+ * Older drafts were saved with an empty plan, which blocks review and approval. Rebuild it
+ * from the intervention's own target and saved questions; evidence stays marked insufficient.
+ * Only for the owning teacher's draft whose stored plan does not parse.
+ */
+export async function rebuildPlan(formData: FormData) {
+  const { m } = await getI18n(aiActions);
+  const interventionId = z.string().uuid().safeParse(formData.get("interventionId"));
+  if (!interventionId.success) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
+  const id = interventionId.data;
+  const fail = (): never => redirect(`/teacher/interventions/${id}?error=${encodeURIComponent(m.interventions.planNotRebuilt)}`);
+  const { supabase, user } = await requireActionRole("teacher");
+  const { data: intervention } = await supabase
+    .from("interventions")
+    .select("id, classroom_id, lesson_id, objective_id, title, rationale, status, scope, student_id, plan, practice_assessment_id, follow_up_assessment_id")
+    .eq("id", id)
+    .eq("teacher_id", user.id)
+    .maybeSingle();
+  if (!intervention) redirect("/teacher?error=" + encodeURIComponent(m.interventions.notFound));
+  if (intervention.status !== "draft") {
+    redirect(`/teacher/interventions/${id}?error=${encodeURIComponent(m.interventions.onlyDraftReview)}`);
+  }
+  if (parseInterventionPlan(intervention.plan)) redirect(`/teacher/interventions/${id}`);
+  if (!intervention.objective_id || !intervention.practice_assessment_id || !intervention.follow_up_assessment_id) fail();
+
+  const [{ data: objective }, { data: questions, error: questionsError }] = await Promise.all([
+    supabase.from("lesson_objectives").select("statement").eq("id", intervention.objective_id).eq("lesson_id", intervention.lesson_id).maybeSingle(),
+    supabase.from("questions").select("assessment_id, difficulty").in("assessment_id", [intervention.practice_assessment_id, intervention.follow_up_assessment_id]),
+  ]);
+  if (!objective?.statement || questionsError || !questions) fail();
+  const rows = questions as { assessment_id: string; difficulty: string | null }[];
+  const practice = rows.filter((q) => q.assessment_id === intervention.practice_assessment_id).map((q) => q.difficulty);
+  const followUp = rows.filter((q) => q.assessment_id === intervention.follow_up_assessment_id).map((q) => q.difficulty);
+  if (practice.length === 0 || followUp.length === 0) fail();
+
+  let plan;
+  try {
+    plan = rebuildInterventionPlan({
+      classroomId: intervention.classroom_id as string,
+      lessonId: intervention.lesson_id as string,
+      objectiveId: intervention.objective_id as string,
+      objectiveStatement: objective!.statement as string,
+      scope: intervention.scope === "student" ? "student" : "class",
+      studentId: (intervention.student_id as string | null) ?? null,
+      rationale: ((intervention.rationale as string | null)?.trim() || (intervention.title as string)),
+      practiceDifficulties: practice,
+      followUpDifficulties: followUp,
+    });
+  } catch {
+    fail();
+  }
+
+  // A rebuilt plan is a change: any earlier review no longer counts.
+  const { error } = await supabase
+    .from("interventions")
+    .update({ plan, reviewed_at: null, reviewed_by: null, reviewed_revision: null })
+    .eq("id", id)
+    .eq("status", "draft");
+  if (error) fail();
+
+  revalidatePath(`/teacher/classrooms/${intervention.classroom_id}`);
+  revalidatePath(`/teacher/interventions/${id}`);
+  redirect(`/teacher/interventions/${id}?notice=${encodeURIComponent(m.interventions.planRebuilt)}`);
 }
 
 /** Save teacher-edited intervention questions. The RPC invalidates review/approval. */

@@ -96,6 +96,53 @@ export function parseInterventionPlan(value: unknown): InterventionPlanV1 | null
   return parsed.data;
 }
 
+/** Stored with a rebuilt plan: the evidence behind the original proposal was never saved. */
+export const REBUILT_PLAN_LIMITATION =
+  "This plan was rebuilt from the saved practice. The evidence behind the original proposal was not stored, so treat it as a hypothesis.";
+
+/**
+ * Rebuild a v1 plan for an older draft whose stored plan is empty, from what the database
+ * still holds: the intervention's own target and the questions of its two activities.
+ * Evidence counts are not invented: they are zero and the plan is marked insufficient.
+ */
+export function rebuildInterventionPlan(input: {
+  classroomId: string;
+  lessonId: string;
+  objectiveId: string;
+  objectiveStatement: string;
+  scope: "class" | "student";
+  studentId: string | null;
+  rationale: string;
+  practiceDifficulties: (string | null)[];
+  followUpDifficulties: (string | null)[];
+}): InterventionPlanV1 {
+  const mix = (list: (string | null)[]) =>
+    list.reduce<Record<string, number>>((acc, d) => {
+      const key = d ?? "unrated";
+      acc[key] = (acc[key] ?? 0) + 1;
+      return acc;
+    }, {});
+  return buildInterventionPlan({
+    classroomId: input.classroomId,
+    lessonId: input.lessonId,
+    objectiveId: input.objectiveId,
+    objectiveStatement: input.objectiveStatement.slice(0, 500),
+    scope: input.scope,
+    studentId: input.scope === "student" ? input.studentId : null,
+    analysisId: null,
+    classStudentsWithAnswers: 0,
+    objectiveAttempts: 0,
+    objectiveStudentsAttempted: 0,
+    insufficientEvidence: true,
+    limitations: [REBUILT_PLAN_LIMITATION],
+    practiceQuestionCount: input.practiceDifficulties.length,
+    practiceDifficultyMix: mix(input.practiceDifficulties),
+    followUpQuestionCount: input.followUpDifficulties.length,
+    followUpDifficultyMix: mix(input.followUpDifficulties),
+    rationale: input.rationale.slice(0, 1000),
+  });
+}
+
 /** Human-readable review revision: v1 plan + generated activity shape. */
 export function planRevision(plan: InterventionPlanV1): string {
   return `v1:${plan.practice.questionCount}:${plan.followUp.questionCount}`;

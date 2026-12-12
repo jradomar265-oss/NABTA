@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { approveIntervention, assignIntervention, evaluateIntervention, reviewIntervention, saveInterventionQuestions } from "@/app/actions/interventions";
+import { approveIntervention, assignIntervention, evaluateIntervention, rebuildPlan, reviewIntervention, saveInterventionQuestions } from "@/app/actions/interventions";
 import { Icon } from "@/components/ui/icon";
 import { localizeEvidence } from "@/features/teacher-analytics/evidence-text";
 import { teacherInterventions } from "@/i18n/messages/teacher-interventions";
@@ -123,7 +123,15 @@ export default async function InterventionReviewPage({ params, searchParams }: {
             <p><span className="font-semibold text-ink">{m.plan.activities}</span> {fmt.fill(m.plan.activityCounts, { practice: fmt.number(plan.practice.questionCount), followUp: fmt.number(plan.followUp.questionCount) })}</p>
           </div>
         ) : (
-          <p className="mt-2 rounded-lg bg-danger-50 p-3 text-sm text-danger-700">{m.plan.invalid}</p>
+          <div className="mt-2 space-y-3">
+            <p className="rounded-lg bg-danger-50 p-3 text-sm text-danger-700">{intervention.status === "draft" ? m.plan.invalidDraft : m.plan.invalid}</p>
+            {intervention.status === "draft" && (
+              <form action={rebuildPlan}>
+                <input name="interventionId" type="hidden" value={intervention.id} />
+                <button className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50" type="submit">{m.plan.rebuild}</button>
+              </form>
+            )}
+          </div>
         )}
 
         {intervention.status === "draft" && plan && (
