@@ -250,12 +250,14 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
       input_chars: JSON.stringify(computed).length,
       objective_count: outcome.ok ? outcome.run.observations.observations.length : 0,
       repaired: outcome.ok ? outcome.run.repaired : false,
-      error_message: outcome.ok ? null : outcome.audit.slice(0, 400),
+      error_message: outcome.ok ? null : `${outcome.audit}${outcome.detail ? ` (${outcome.detail})` : ""}`.slice(0, 400),
     })
     .select("id")
     .single();
 
   if (!outcome.ok) {
+    // Which rule the reply broke (field path and rule only): without it a failure cannot be diagnosed.
+    console.error("[analysis] AI reply rejected", { classroomId, detail: outcome.detail ?? null });
     revalidatePath(page);
     redirect(`${page}?error=${encodeURIComponent(outcome.message)}`);
   }

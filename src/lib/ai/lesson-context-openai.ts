@@ -6,6 +6,7 @@ import {
   OPENAI_LESSON_CONTEXT_PROMPT_VERSION,
   lessonContextSchema,
   lessonContextSourceSchema,
+  fitLessonContextLists,
   parseLessonContext,
   type LessonContextGeneration,
   type LessonContextGenerator,
@@ -59,6 +60,11 @@ const SYSTEM_PROMPT = [
   "- Every fact must come from the supplied lesson content or an approved objective, tagged lesson or objective.",
   "- Write in plain, teacher-facing language. No student names or student data are present and none may be added.",
   "- Return exactly one JSON object that matches the required schema. Do not add extra keys.",
+  "Limits (counts are maximums; lengths are in characters):",
+  "- overview 20-1200; expectedLevel 3-200.",
+  "- concepts 1-12 items of 2-120; skills 1-10 items of 2-80; assessableConcepts up to 15 items of 2-120.",
+  "- objectives up to 8, misconceptions up to 10, uncertainties up to 8: each item 5-300.",
+  "- facts up to 12 (term 2-80, definition 5-400); outcomeMappings up to 20 (objective 5-300, concept 2-120).",
 ].join("\n");
 
 /** The rules above plus the output language of the teacher who asked. */
@@ -932,7 +938,7 @@ export function createOpenAILessonContextGenerator(
             if (raw.text.trim().length === 0) {
               return { ok: false, reason: "the response contained no JSON text" };
             }
-            const parsed = parseLessonContext(raw.text);
+            const parsed = parseLessonContext(fitLessonContextLists(raw.text));
             if (!parsed.ok) return { ok: false, reason: parsed.reason };
             return {
               ok: true,

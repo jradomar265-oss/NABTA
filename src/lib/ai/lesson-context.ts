@@ -14,7 +14,7 @@ import type { Locale } from "./language";
 export const LESSON_CONTEXT_PROMPT_VERSION = "lesson-context.v1";
 export const LESSON_CONTEXT_SCHEMA_VERSION = "1";
 /** Prompt version used only by the OpenAI adapter (live generation). */
-export const OPENAI_LESSON_CONTEXT_PROMPT_VERSION = "lesson-context.openai.v1";
+export const OPENAI_LESSON_CONTEXT_PROMPT_VERSION = "lesson-context.openai.v2";
 
 /** Everything the context generator is allowed to read. No student data. */
 export type LessonContextSource = {
@@ -137,6 +137,47 @@ export const lessonContextSchema: z.ZodType<LessonContextV1> = z.object({
   outcomeMappings: z.array(outcomeMappingSchema).max(20),
   uncertainties: z.array(z.string().trim().min(5).max(300)).max(8),
 });
+
+/** Item bounds of every list in the contract, kept beside it so the prompt and the fitter cannot drift. */
+export const LESSON_CONTEXT_LIST_BOUNDS = {
+  concepts: { max: 12, min: 2, maxLength: 120 },
+  facts: { max: 12 },
+  skills: { max: 10, min: 2, maxLength: 80 },
+  objectives: { max: 8, min: 5, maxLength: 300 },
+  misconceptions: { max: 10, min: 5, maxLength: 300 },
+  assessableConcepts: { max: 15, min: 2, maxLength: 120 },
+  outcomeMappings: { max: 20 },
+  uncertainties: { max: 8, min: 5, maxLength: 300 },
+} as const;
+
+/**
+ * Brings a model's lists within the contract before it is validated: items that are too short
+ * or too long are dropped and each list is cut to its maximum count. Nothing is added or
+ * rewritten, and the single fields (overview, expectedLevel) are left to the strict check.
+ * Strict structured output cannot carry these bounds, so a model often writes one item too many.
+ */
+export function fitLessonContextLists(raw: unknown): unknown {
+  let candidate: unknown = raw;
+  if (typeof raw === "string") {
+    const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+    try { candidate = JSON.parse(text); } catch { return raw; }
+  }
+  if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) return raw;
+  const record = candidate as Record<string, unknown>;
+  const inner = record.context;
+  const shape = { ...(inner !== null && typeof inner === "object" && !Array.isArray(inner) ? inner as Record<string, unknown> : record) };
+  const fits = (value: unknown, min: number, max: number) => typeof value === "string" && value.trim().length >= min && value.trim().length <= max;
+  for (const [key, bound] of Object.entries(LESSON_CONTEXT_LIST_BOUNDS)) {
+    const list = shape[key];
+    if (!Array.isArray(list)) continue;
+    let kept = list;
+    if ("maxLength" in bound) kept = list.filter((item) => fits(item, bound.min, bound.maxLength));
+    if (key === "facts") kept = list.filter((item) => item && typeof item === "object" && fits((item as Record<string, unknown>).term, 2, 80) && fits((item as Record<string, unknown>).definition, 5, 400));
+    if (key === "outcomeMappings") kept = list.filter((item) => item && typeof item === "object" && fits((item as Record<string, unknown>).objective, 5, 300) && fits((item as Record<string, unknown>).concept, 2, 120));
+    shape[key] = kept.slice(0, bound.max);
+  }
+  return shape;
+}
 
 export type LessonContextParseResult =
   | { ok: true; value: LessonContextV1; repairedNeeded: false }

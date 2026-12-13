@@ -136,6 +136,43 @@ export function parseObservations(
   return { ok: true, value: parsed.data };
 }
 
+const BLANK_ID = new Set(["", "null", "none", "unassigned", "n/a", "general"]);
+
+/**
+ * Brings a model's observations within the contract before validation, without changing what it
+ * says: a blank-like objective id ("", "null", "unassigned") becomes null, an objective given by
+ * its list number ("2") becomes that objective's id, lists are cut to their maximum and empty
+ * limitation lines are dropped. An id that names nothing in the fact sheet is still rejected.
+ */
+export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "objectives">): unknown {
+  let candidate: unknown = raw;
+  if (typeof raw === "string") {
+    const text = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    try { candidate = JSON.parse(text); } catch { return raw; }
+  }
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return raw;
+  const value = { ...(candidate as Record<string, unknown>) };
+  const ids = facts.objectives.map((objective) => objective.objectiveId);
+  if (Array.isArray(value.observations)) {
+    value.observations = value.observations.slice(0, 8).map((item) => {
+      if (!item || typeof item !== "object") return item;
+      const observation = { ...(item as Record<string, unknown>) };
+      const id = observation.objectiveId;
+      if (id === undefined || (typeof id === "string" && BLANK_ID.has(id.trim().toLowerCase()))) observation.objectiveId = null;
+      else if (typeof id === "string" && /^\d{1,2}$/.test(id.trim()) && ids[Number(id) - 1]) observation.objectiveId = ids[Number(id) - 1];
+      else if (typeof id === "number" && ids[id - 1]) observation.objectiveId = ids[id - 1];
+      else if (typeof id === "string") observation.objectiveId = id.trim();
+      return observation;
+    });
+  }
+  if (Array.isArray(value.challengeItems)) value.challengeItems = value.challengeItems.slice(0, 8);
+  if (Array.isArray(value.limitations)) {
+    value.limitations = value.limitations.filter((line) => typeof line === "string" && line.trim().length >= 5).slice(0, 6);
+  }
+  if (value.difficultyRecommendation === undefined) value.difficultyRecommendation = null;
+  return value;
+}
+
 export class AnalysisSanitisationError extends Error {
   constructor(message: string) {
     super(message);
@@ -299,7 +336,8 @@ export function analysisUserPrompt(facts: AnalysisFacts, objectiveIds: string[],
     facts.questions.map((question, index) => `Q${index + 1}. ${question.questionId}`).join("\n") || "none",
     "Fact sheet:",
     factsForPrompt(facts),
-    "Write at most 6 observations, at most 5 challenge-item comments, and at most one difficulty recommendation.",
+    "Write at most 6 observations, at most 5 challenge-item comments, at most 6 limitations, and at most one difficulty recommendation.",
+    "Use objectiveId null for an observation about the whole class, never a word such as \"unassigned\".",
     "Prefer fewer, well-evidenced statements.",
   ];
   if (repairReason) {

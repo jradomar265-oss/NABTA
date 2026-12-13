@@ -396,6 +396,8 @@ export async function runLessonContextGeneration(args: { supabase: CoreSupabase;
     // The context is lesson material: it is written in the lesson's own language.
     generated = await generator.generate(source, contentLanguage(source.title, source.learningObjectiveHint, source.lessonContent));
   } catch (error) {
+    // Which rule the reply broke (field path and rule only, never lesson text).
+    console.error("[lesson-context] generation failed", { lessonId: lesson.id, detail: error instanceof AiAnalysisError ? error.detail ?? null : "unexpected" });
     await recordFailedSignedAttempt({
       supabase,
       secret: provenanceSecret,

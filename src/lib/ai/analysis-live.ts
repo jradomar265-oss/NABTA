@@ -1,6 +1,7 @@
 import {
   analysisSystemPrompt,
   analysisUserPrompt,
+  fitObservations,
   parseObservations,
   type LearningAnalysisRun,
   type LearningAnalyst,
@@ -41,12 +42,12 @@ export function createLiveLearningAnalyst(options: {
       const ask = (repairReason?: string) =>
         options.chat(analysisSystemPrompt(context, locale), analysisUserPrompt(facts, objectiveIds, repairReason));
 
-      const first = parseObservations(await ask(), facts);
+      const first = parseObservations(fitObservations(await ask(), facts), facts);
       if (first.ok) {
         return { observations: first.value, provider: options.id, model: options.model, durationMs: Date.now() - started, repaired: false };
       }
 
-      const second = parseObservations(await ask(first.reason), facts);
+      const second = parseObservations(fitObservations(await ask(first.reason), facts), facts);
       if (second.ok) {
         return { observations: second.value, provider: options.id, model: options.model, durationMs: Date.now() - started, repaired: true };
       }
