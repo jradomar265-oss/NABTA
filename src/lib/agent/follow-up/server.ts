@@ -202,7 +202,10 @@ export async function executeFollowUpRun({ supabase, teacherId, classroomId, goa
 
     const outcome = await runFollowUp({ goal, canPractise, locale, world, log, model, signal: AbortSignal.timeout(RUN_TIMEOUT_MS) });
     await event("result", outcome);
-    const waiting = outcome.decision === "practice_ready";
+    // Only a practice this run drafted has an approval waiting on it. Pointing at an older
+    // practice (made by hand, or by an earlier run that is itself waiting) leaves nothing
+    // for this run to wait for, and the run would otherwise stay open for good.
+    const waiting = outcome.decision === "practice_ready" && outcome.drafted === true;
     await finishRun({ status: waiting ? "awaiting_approval" : outcome.decision === "cannot_continue" ? "blocked" : "completed", finished_at: new Date().toISOString() });
   } catch (error) {
     console.error("[follow-up agent] run failed", { runId, error, providerError });

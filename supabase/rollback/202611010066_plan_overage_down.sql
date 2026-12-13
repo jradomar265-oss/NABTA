@@ -2,6 +2,7 @@
 begin;
 
 drop trigger if exists lesson_assignments_within_plan on public.lesson_assignments;
+drop trigger if exists lesson_assignments_within_plan_reopen on public.lesson_assignments; -- added by 071
 drop trigger if exists learning_analyses_within_plan on public.learning_analyses;
 drop trigger if exists interventions_within_plan on public.interventions;
 drop trigger if exists main_agent_runs_within_plan on public.main_agent_runs;

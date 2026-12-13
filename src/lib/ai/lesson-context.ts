@@ -248,6 +248,11 @@ function canonicalSource(input: LessonContextSource): string {
       statement: typeof objective?.statement === "string" ? objective.statement : "",
       skills: Array.isArray(objective?.skills) ? objective.skills.map((skill) => String(skill)) : [],
     })),
+    // Uploaded material is part of the source. Added only when present, so the hash of a
+    // lesson without material is unchanged.
+    ...(Array.isArray(source.materials) && source.materials.length > 0
+      ? { materials: source.materials.map((material) => ({ filename: String(material?.filename ?? ""), text: String(material?.text ?? "") })) }
+      : {}),
   });
 }
 

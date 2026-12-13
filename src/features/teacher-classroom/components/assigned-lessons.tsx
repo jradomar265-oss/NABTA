@@ -1,3 +1,4 @@
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import Link from "next/link";
 
 import { generateChallenges } from "@/app/actions/assessments";
@@ -39,6 +40,8 @@ export async function AssignedLessons({
     <ul className="mt-2 divide-y divide-line">
       {lessons.map((lesson) => {
         const needsObjectives = lesson.approvedObjectives === 0;
+        // Drafted objectives wait for the teacher's review; analysing again would delete them.
+        const draftsWaiting = needsObjectives && lesson.totalObjectives > 0;
         const returnTo = "/teacher/classrooms/" + classroomId;
         const objectives = lesson.totalObjectives === 0
           ? t.noObjectives
@@ -54,7 +57,14 @@ export async function AssignedLessons({
                 </p>
               </div>
 
-              {lesson.challenge === "draft" || lesson.challenge === "approved" || lesson.challenge === "published" ? (
+              {draftsWaiting ? (
+                <Link
+                  className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50"
+                  href="/teacher#library"
+                >
+                  {t.reviewDraft}
+                </Link>
+              ) : lesson.challenge === "draft" || lesson.challenge === "approved" || lesson.challenge === "published" ? (
                 <Link
                   className="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink hover:bg-mint-50"
                   href="/teacher#library"
@@ -65,23 +75,17 @@ export async function AssignedLessons({
                 <form action={analyzeLesson}>
                   <input name="lessonId" type="hidden" value={lesson.id} />
                   <input name="returnTo" type="hidden" value={returnTo} />
-                  <button
-                    className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700"
-                    type="submit"
-                  >
+                  <PendingSubmitButton className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700">
                     {t.draftObjectives}
-                  </button>
+                  </PendingSubmitButton>
                 </form>
               ) : (
                 <form action={generateChallenges}>
                   <input name="lessonId" type="hidden" value={lesson.id} />
                   <input name="returnTo" type="hidden" value={returnTo} />
-                  <button
-                    className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700"
-                    type="submit"
-                  >
+                  <PendingSubmitButton className="press inline-flex min-h-11 items-center rounded-full bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700">
                     {t.draftChallenges}
-                  </button>
+                  </PendingSubmitButton>
                 </form>
               )}
             </div>

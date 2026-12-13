@@ -63,6 +63,8 @@ function arabicFor(error: AiAnalysisError): string {
   if (detail === "openai:incomplete-content-filter") return AR.contentFilter;
   if (detail === "openai:incomplete") return AR.incomplete;
   if (detail === "lesson-context:invalid-source") return AR.invalidSource;
+  if (detail === "openai:response-interrupted" || detail === "openai:network") return AR.network;
+  if (detail === "openai:response-too-large") return AR.invalidOutput;
   if (/^(config|provider|openai):/.test(detail)) return AR.configuration;
   if (message === "The follow-up agent needs an OpenAI-compatible provider.") return AR.agentProvider;
   return AR.generic;

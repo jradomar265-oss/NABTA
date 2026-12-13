@@ -5,7 +5,7 @@ import { common } from "@/i18n/messages/common";
 import { teacherStudioHome } from "@/i18n/messages/teacher-studio-home";
 
 /** Route-level error boundary for the Teacher Studio. */
-export default function TeacherError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function TeacherError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const { m, fmt } = useI18n(teacherStudioHome);
   const c = useMessages(common);
   return (
@@ -17,7 +17,7 @@ export default function TeacherError({ error, reset }: { error: Error & { digest
       {error.digest ? <p className="mt-2 text-xs text-ink-muted">{fmt.rich(m.error.reference, { id: (chunk) => <span className="ltr-value">{chunk}</span> }, { digest: error.digest })}</p> : null}
       <button
         className="press mt-5 inline-flex min-h-11 items-center rounded-xl bg-plant-600 px-5 text-sm font-semibold text-white hover:bg-plant-700"
-        onClick={reset}
+        onClick={() => retry()}
         type="button"
       >
         {c.actions.retry}

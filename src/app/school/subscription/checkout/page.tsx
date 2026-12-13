@@ -42,7 +42,7 @@ export default async function SchoolCheckoutPage({ searchParams }: { searchParam
       context={context}
       title={t.title}
     >
-      <PaddleCheckout clientToken={billing.config.clientToken} period={period} plan={plan.id as PlanId} schoolId={schoolId} />
+      <PaddleCheckout key={`${plan.id}-${period}`} clientToken={billing.config.clientToken} period={period} plan={plan.id as PlanId} schoolId={schoolId} />
     </SchoolFrame>
   );
 }

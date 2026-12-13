@@ -9,6 +9,7 @@ import {
   type ObjectiveRow,
   type StudentRow,
 } from "@/lib/teacher/analytics";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 type Client = Parameters<typeof loadClassroomStudentNames>[0];
 
@@ -37,20 +38,16 @@ export async function loadTeacherSnapshot(
     .map((row) => ({ classroomId: row.classroom_id, studentId: row.student_id }));
   const studentIds = [...new Set(members.map((member) => member.studentId))];
 
-  const { data: submissionRows } = studentIds.length > 0
-    ? await supabase
-      .from("submissions")
-      .select("id, student_id, submitted_at")
-      .in("student_id", studentIds)
-      .gte("submitted_at", rangeStart("30", new Date())!.toISOString())
-    : { data: [] };
+  const since = rangeStart("30", new Date())!.toISOString();
+  const { data: submissionRows } = await readAllIn<{ id: string; student_id: string; submitted_at: string }>(studentIds, (batch, from, to) =>
+    supabase.from("submissions").select("id, student_id, submitted_at").in("student_id", batch).gte("submitted_at", since).order("id").range(from, to));
   const submissions = new Map(
     ((submissionRows ?? []) as { id: string; student_id: string; submitted_at: string }[]).map((row) => [row.id, row]),
   );
-  const { data: answerRows } = submissions.size > 0
-    ? await supabase.from("student_answers").select("submission_id, question_id, is_correct").in("submission_id", [...submissions.keys()])
-    : { data: [] };
+  const { data: answerRows, error: answerError } = await readAllIn<{ submission_id: string; question_id: string; is_correct: boolean }>([...submissions.keys()], (batch, from, to) =>
+    supabase.from("student_answers").select("submission_id, question_id, is_correct").in("submission_id", batch).order("id").range(from, to));
 
+  if (answerError) throw new Error("Class answers could not be loaded.");
   const byObjective = new Map<string, { answers: number; correct: number }>();
   const byStudent = new Map<string, { answers: number; correct: number; lastActivity: string | null }>();
   for (const answer of (answerRows ?? []) as { submission_id: string; question_id: string; is_correct: boolean }[]) {

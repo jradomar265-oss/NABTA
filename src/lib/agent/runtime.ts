@@ -4,9 +4,7 @@ import {
   AGENT_MAX_RUN_COST_USD,
   AGENT_MAX_TOOL_CALLS,
   AGENT_MAX_TURNS,
-  OPENAI_INPUT_USD_PER_MILLION,
   OPENAI_MAX_OUTPUT_TOKENS,
-  OPENAI_OUTPUT_USD_PER_MILLION,
   parseAgentPlan,
   persistedPlan,
   planRationaleInstruction,
@@ -14,7 +12,8 @@ import {
   toolDefinitionsForOpenAI,
 } from "./contracts";
 import { attemptKey, BudgetService, estimateRequestCost } from "./budget-service";
-import { executeBudgetedProvider } from "./budget-lifecycle";
+import { executeBudgetedProvider, providerUsageCost } from "./budget-lifecycle";
+import { planHash } from "./approvals";
 import { createServiceRoleBudgetRuntime } from "./budget-rpc";
 import { openAIReason, type OpenAIMessage, type ProviderTurn } from "./openai-provider";
 import { executeReadTool } from "./tools";
@@ -154,6 +153,9 @@ export async function runMainAgent(input: RunAgentInput): Promise<RunAgentResult
   ];
 
   let costUsd = 0;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  const model = process.env.AI_MODEL ?? process.env.OPENAI_MODEL ?? "unknown";
   let toolCalls = 0;
   let turnCount = 0;
   let mockIndex = 0;
@@ -170,10 +172,11 @@ export async function runMainAgent(input: RunAgentInput): Promise<RunAgentResult
             attemptKey: attemptKey(runId, turnCount),
             runId,
             teacherId,
-            model: process.env.AI_MODEL ?? process.env.OPENAI_MODEL ?? "unknown",
+            model,
             amountUsd: estimateRequestCost({
               inputChars: JSON.stringify(currentMessages).length,
               maxOutputTokens: OPENAI_MAX_OUTPUT_TOKENS,
+              model,
             }),
           },
           provider: async () => {
@@ -189,10 +192,14 @@ export async function runMainAgent(input: RunAgentInput): Promise<RunAgentResult
       turnCount += 1;
 
       if (mode === "openai") {
-        const requestCost = (providerTurn.inputTokens / 1_000_000) * OPENAI_INPUT_USD_PER_MILLION
-          + (providerTurn.outputTokens / 1_000_000) * OPENAI_OUTPUT_USD_PER_MILLION;
+        // Priced at the configured model's rate, and totals kept across turns (not the last turn only).
+        const requestCost = providerTurn.inputTokens + providerTurn.outputTokens > 0
+          ? providerUsageCost({ inputTokens: providerTurn.inputTokens, outputTokens: providerTurn.outputTokens }, model)
+          : 0;
         costUsd += requestCost;
-        await supabase.from("main_agent_runs").update({ input_tokens: providerTurn.inputTokens, output_tokens: providerTurn.outputTokens, cost_usd: costUsd, updated_at: new Date().toISOString() }).eq("id", runId);
+        inputTokens += providerTurn.inputTokens;
+        outputTokens += providerTurn.outputTokens;
+        await supabase.from("main_agent_runs").update({ input_tokens: inputTokens, output_tokens: outputTokens, cost_usd: costUsd, updated_at: new Date().toISOString() }).eq("id", runId);
       }
 
       currentMessages.push(providerTurn.assistant);
@@ -216,7 +223,7 @@ export async function runMainAgent(input: RunAgentInput): Promise<RunAgentResult
         const { data: lastPlan } = await supabase.from("main_agent_plan_revisions").select("revision").eq("run_id", runId).order("revision", { ascending: false }).limit(1).maybeSingle();
         const revision = ((lastPlan?.revision as number | undefined) ?? 0) + 1;
         const plan = persistedPlan(parseAgentPlan({ summary: providerTurn.decision.summary, steps: providerTurn.decision.steps }));
-        await supabase.from("main_agent_plan_revisions").insert({ run_id: runId, revision, plan, plan_hash: Buffer.from(JSON.stringify(plan)).toString("base64url").slice(0, 64) });
+        await supabase.from("main_agent_plan_revisions").insert({ run_id: runId, revision, plan, plan_hash: planHash(plan) });
         if (providerTurn.toolCallId) currentMessages.push({ role: "tool", tool_call_id: providerTurn.toolCallId, content: JSON.stringify({ ok: true, message: "Plan recorded. Continue with the next decision." }) });
         continue;
       }

@@ -1,3 +1,4 @@
+import { LocalDateTimeInput } from "@/components/ui/local-datetime-input";
 import Link from "next/link";
 
 import {
@@ -47,13 +48,6 @@ function formatWhen(fmt: Formatter, iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
-}
-
-/** datetime-local needs `YYYY-MM-DDTHH:mm` in the teacher's local zone. */
-function toLocalInput(iso: string): string {
-  const date = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function RewardFields({ item, t }: { item?: TeacherCompetitionItem; t: T["fields"] }) {
@@ -170,11 +164,11 @@ export default async function TeacherCompetitionsPage({
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm text-ink-soft">
                   {m.fields.opens}
-                  <input className="nb-input mt-1 !min-h-11 !text-sm" name="opensAt" required type="datetime-local" />
+                  <LocalDateTimeInput className="nb-input mt-1 !min-h-11 !text-sm" name="opensAt" required />
                 </label>
                 <label className="block text-sm text-ink-soft">
                   {m.fields.closes}
-                  <input className="nb-input mt-1 !min-h-11 !text-sm" name="closesAt" required type="datetime-local" />
+                  <LocalDateTimeInput className="nb-input mt-1 !min-h-11 !text-sm" name="closesAt" required />
                 </label>
               </div>
               <RewardFields t={m.fields} />
@@ -255,11 +249,11 @@ export default async function TeacherCompetitionsPage({
                         <div className="grid gap-3 sm:grid-cols-2">
                           <label className="block text-sm text-ink-soft">
                             {m.fields.opens}
-                            <input className="nb-input mt-1 !min-h-11 !text-sm" defaultValue={toLocalInput(competition.opens_at)} name="opensAt" required type="datetime-local" />
+                            <LocalDateTimeInput className="nb-input mt-1 !min-h-11 !text-sm" defaultIso={competition.opens_at} name="opensAt" required />
                           </label>
                           <label className="block text-sm text-ink-soft">
                             {m.fields.closes}
-                            <input className="nb-input mt-1 !min-h-11 !text-sm" defaultValue={toLocalInput(competition.closes_at)} name="closesAt" required type="datetime-local" />
+                            <LocalDateTimeInput className="nb-input mt-1 !min-h-11 !text-sm" defaultIso={competition.closes_at} name="closesAt" required />
                           </label>
                         </div>
                         <RewardFields item={item} t={m.fields} />

@@ -64,7 +64,7 @@ export function CsvPreview() {
             <ul className="mt-1 text-ink-muted">
               {preview.unique.filter((email) => LOOKS_VALID.test(email)).slice(0, SHOWN).map((email) => <li className="truncate" key={email}><span className="ltr-value">{email}</span></li>)}
             </ul>
-            {preview.unique.length > SHOWN ? <p className="text-ink-muted">{fmt.fill(t.andMore, { n: fmt.number(preview.unique.length - SHOWN) })}</p> : null}
+            {preview.unique.filter((email) => LOOKS_VALID.test(email)).length > SHOWN ? <p className="text-ink-muted">{fmt.fill(t.andMore, { n: fmt.number(preview.unique.filter((email) => LOOKS_VALID.test(email)).length - SHOWN) })}</p> : null}
             <p className="mt-1 text-ink-muted">{t.notImported}</p>
           </>
         ) : null}

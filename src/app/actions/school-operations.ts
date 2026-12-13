@@ -1,3 +1,4 @@
+import { LocalDateTimeInput } from "@/components/ui/local-datetime-input";
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -186,10 +187,18 @@ export async function createSchoolAssignment(formData: FormData) {
   const { data: classroom } = await supabase.from("classrooms").select("id, school_id, archived_at").eq("id", parsed.data.classroomId).maybeSingle();
   if (!classroom || classroom.school_id !== parsed.data.schoolId || classroom.archived_at) return back("assignments", parsed.data.schoolId, t.classroomUnavailable, "error");
 
+  const instant = (value: string | undefined) => {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+  };
+  const availableFrom = instant(parsed.data.availableFrom);
+  const dueAt = instant(parsed.data.dueAt);
+  if (availableFrom === undefined || dueAt === undefined) return back("assignments", parsed.data.schoolId, t.chooseClassLesson, "error");
   const details = {
     instructions: parsed.data.instructions ?? null,
-    available_from: parsed.data.availableFrom ? new Date(parsed.data.availableFrom).toISOString() : null,
-    due_at: parsed.data.dueAt ? new Date(parsed.data.dueAt).toISOString() : null,
+    available_from: availableFrom,
+    due_at: dueAt,
   };
   const { error } = await supabase.from("lesson_assignments").insert({
     lesson_id: parsed.data.lessonId,

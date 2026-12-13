@@ -90,6 +90,15 @@ export function parseCompanionAnswer(raw: unknown, lessonContent: string): Parse
     return { ok: false, reason: "the response was not a JSON object" };
   }
 
+  // A quote may come wrapped in quotation marks or cut with an ellipsis, and may be longer than the
+  // limit: only its opening words are checked against the lesson, so it is trimmed, not refused.
+  if (Array.isArray((candidate as Record<string, unknown>).groundedIn)) {
+    candidate = {
+      ...(candidate as Record<string, unknown>),
+      groundedIn: ((candidate as Record<string, unknown>).groundedIn as unknown[]).map((quote) =>
+        typeof quote === "string" ? quote.trim().replace(/^["'“”«»…\.\s]+|["'“”«»…\.\s]+$/g, "").slice(0, 200) : quote),
+    };
+  }
   const parsed = answerSchema.safeParse(candidate);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
@@ -104,9 +113,11 @@ export function parseCompanionAnswer(raw: unknown, lessonContent: string): Parse
     return { ok: false, reason: "a refusal must not cite lesson quotes" };
   }
 
-  const normalisedLesson = lessonContent.toLowerCase().replace(/\s+/g, " ");
+  // Diacritics, tatweel and markdown marks are not part of the words.
+  const plain = (text: string) => text.toLowerCase().replace(/[\u064B-\u0652\u0670\u0640*_]/g, "").replace(/\s+/g, " ");
+  const normalisedLesson = plain(lessonContent);
   const invented = parsed.data.groundedIn.find(
-    (quote) => !normalisedLesson.includes(quote.toLowerCase().replace(/\s+/g, " ").slice(0, 40)),
+    (quote) => !normalisedLesson.includes(plain(quote).slice(0, 40)),
   );
   if (invented) {
     return { ok: false, reason: `the quote "${invented.slice(0, 40)}..." does not appear in the lesson` };
@@ -127,7 +138,7 @@ export function companionSystemPrompt(context?: EducationContext | null, locale:
   "- Be warm but brief: at most 120 words.",
   "- Never ask for personal information.",
   'Return JSON only: {"answer": string, "refused": boolean, "groundedIn": string[], "nextStep": string}',
-  "`groundedIn` must contain 1-3 short quotes copied exactly from the lesson, and must be empty when refused.",
+  "`groundedIn` must contain 1-3 short quotes (each under 200 characters) copied exactly from the lesson, and must be empty when refused.",
   outputLanguageInstruction(locale, { lessonQuotes: true }),
 ].join("\n"); }
 

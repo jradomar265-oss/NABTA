@@ -44,7 +44,7 @@ export default async function StudentProfilePage({ searchParams }: { searchParam
     ? await supabase.from("lesson_study_progress").select("assignment_id").eq("student_id", user.id)
     : { data: [] };
   const { data: submissionRows } = user && supabase
-    ? await supabase.from("submissions").select("id")
+    ? await supabase.from("submissions").select("id, assessments!inner(kind)").eq("student_id", user.id).eq("assessments.kind", "challenge")
     : { data: [] };
 
   const displayName = (student?.display_name as string | undefined) ?? profile.display_name;

@@ -156,7 +156,7 @@ export function buildAnalysisFacts(input: {
   const questionById = new Map(input.questions.map((question) => [question.id, question]));
   const objectiveById = new Map(input.objectives.map((objective) => [objective.id, objective]));
 
-  const perObjective = new Map<string, { attempts: number; correct: number; students: Set<string>; wrongChoices: Map<number, number>; questions: Set<string> }>();
+  const perObjective = new Map<string, { attempts: number; correct: number; students: Set<string>; wrongChoices: Map<string, number>; questions: Set<string> }>();
   for (const objective of input.objectives) {
     perObjective.set(objective.id, { attempts: 0, correct: 0, students: new Set(), wrongChoices: new Map(), questions: new Set() });
   }
@@ -187,7 +187,11 @@ export function buildAnalysisFacts(input: {
       bucket.attempts += 1;
       bucket.questions.add(answer.questionId);
       if (answer.isCorrect) bucket.correct += 1;
-      else bucket.wrongChoices.set(answer.choiceIndex, (bucket.wrongChoices.get(answer.choiceIndex) ?? 0) + 1);
+      else {
+        // Keyed by question as well: index 2 on one question is a different answer from index 2 on another.
+        const key = `${answer.questionId}:${answer.choiceIndex}`;
+        bucket.wrongChoices.set(key, (bucket.wrongChoices.get(key) ?? 0) + 1);
+      }
       bucket.students.add(answer.studentId);
     }
 
@@ -215,10 +219,12 @@ export function buildAnalysisFacts(input: {
 
     let topDistractor: ObjectiveFact["topDistractor"] = null;
     let best = 0;
-    for (const [index, count] of bucket.wrongChoices.entries()) {
+    for (const [key, count] of bucket.wrongChoices.entries()) {
       if (count > best) {
         best = count;
-        const options = input.questions.find((question) => question.objectiveId === objective.id)?.options ?? [];
+        const split = key.lastIndexOf(":");
+        const index = Number(key.slice(split + 1));
+        const options = questionById.get(key.slice(0, split))?.options ?? [];
         topDistractor = { index, text: options[index] ?? "", count };
       }
     }

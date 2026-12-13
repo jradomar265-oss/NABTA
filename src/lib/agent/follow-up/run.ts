@@ -42,6 +42,8 @@ export type FollowUpOutcome = {
   comparison: Comparison | null;
   /** The class's individual plans as counted, shown beside the decision. Older runs have none. */
   plans?: PlanSummary | null;
+  /** Whether this run drafted the practice (and so opened an approval). Older runs have none. */
+  drafted?: boolean;
 };
 
 /** A refusal whose text is safe and useful to show the teacher. */
@@ -305,5 +307,6 @@ export async function runFollowUp(input: {
       : decided.decision === "result_ready" ? state.comparison?.practiceId ?? null : null,
     comparison: decided.decision === "result_ready" ? state.comparison : null,
     plans: state.results?.plans ?? null,
+    drafted: Boolean(state.draftedId),
   };
 }

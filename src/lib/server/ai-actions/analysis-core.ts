@@ -9,6 +9,7 @@ import { scopeEvidenceToClassroom } from "@/lib/learning/classroom-evidence";
 import { contextFromClassroom } from "@/lib/education/context";
 import { classHasFeature, notInPlanMessage } from "@/lib/schools/features";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 /**
  * Computes the facts for one class, then asks the configured analyst to interpret
@@ -148,10 +149,8 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
       questions.push({ id: row.id, objectiveId: row.objective_id, options: row.options ?? [], prompt: row.prompt });
     }
 
-    const { data: submissionRows } = await supabase
-      .from("submissions")
-      .select("id, student_id, assessment_id")
-      .in("assessment_id", assessmentIds);
+    const { data: submissionRows } = await readAllIn<{ id: string; student_id: string; assessment_id: string }>(assessmentIds, (batch, from, to) =>
+      supabase.from("submissions").select("id, student_id, assessment_id").in("assessment_id", batch).order("id").range(from, to));
     const rawSubmissions = ((submissionRows ?? []) as { id: string; student_id: string; assessment_id: string }[]).map((row) => ({
       id: row.id,
       studentId: row.student_id,
@@ -174,10 +173,10 @@ export async function runLearningAnalysis(args: { supabase: CoreSupabase; user: 
     submissions = scopedEvidence.submissions.map((submission) => ({ id: submission.id, student_id: submission.studentId }));
 
     if (submissions.length > 0) {
-      const { data: answerRows } = await supabase
-        .from("student_answers")
-        .select("submission_id, question_id, choice_index, is_correct, correct_index")
-        .in("submission_id", submissions.map((submission) => submission.id));
+      const { data: answerRows } = await readAllIn<{ submission_id: string; question_id: string; choice_index: number; is_correct: boolean; correct_index: number }>(
+        submissions.map((submission) => submission.id),
+        (batch, from, to) => supabase.from("student_answers").select("submission_id, question_id, choice_index, is_correct, correct_index").in("submission_id", batch).order("id").range(from, to),
+      );
 
       const studentBySubmission = new Map(submissions.map((submission) => [submission.id, submission.student_id]));
       const questionById = new Map(questions.map((question) => [question.id, question]));

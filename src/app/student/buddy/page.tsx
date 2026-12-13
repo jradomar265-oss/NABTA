@@ -92,7 +92,7 @@ export default async function StudyBuddyPage({ searchParams }: { searchParams: S
 
       <div className="mt-6">
         {lessons.length > 0 ? (
-          <StudyBuddyComposer action={askCompanion} defaultAssignmentId={lessons[0].id} lessons={lessons} />
+          <StudyBuddyComposer key={messages.at(-1)?.created_at ?? "none"} action={askCompanion} defaultAssignmentId={lessons[0].id} lessons={lessons} />
         ) : (
           <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">{m.noLessons}</p>
         )}

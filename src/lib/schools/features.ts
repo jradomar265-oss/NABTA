@@ -23,6 +23,9 @@ export const NOT_IN_PLAN = NOT_IN_PLAN_TEXT.en;
  * rule on insert; this check runs first so no AI request is made for nothing.
  */
 export async function classHasFeature(supabase: Pick<SupabaseClient, "rpc">, classroomId: string, feature: ClassFeature) {
-  const { data } = await supabase.rpc("classroom_has_feature", { p_classroom_id: classroomId, p_feature: feature });
+  const { data, error } = await supabase.rpc("classroom_has_feature", { p_classroom_id: classroomId, p_feature: feature });
+  // Before migration 054 the function does not exist (PGRST202): every feature. Any other
+  // failure is not a yes, so no paid request is made that the database would then refuse.
+  if (error) return error.code === "PGRST202";
   return data !== false;
 }

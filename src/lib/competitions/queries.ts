@@ -1,3 +1,4 @@
+import { readAllIn } from "@/lib/supabase/read-all";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   RPC,
@@ -123,13 +124,13 @@ export async function loadTeacherCompetitionsView(
   const competitions = (competitionRes.data ?? []) as CompetitionRow[];
   const competitionIds = competitions.map((row) => row.id);
 
+  // Every closed competition adds a row per participant, so a class passes the 1000-row cap.
   const [resultsRes, awardsRes] = await Promise.all([
-    competitionIds.length
-      ? supabase.from("competition_results").select(RESULT_COLUMNS).in("competition_id", competitionIds)
-      : Promise.resolve({ data: [] as CompetitionResultRow[] }),
-    competitionIds.length
-      ? supabase.from("competition_awards").select(AWARD_COLUMNS).in("competition_id", competitionIds)
-      : Promise.resolve({ data: [] as CompetitionAwardRow[] }),
+    readAllIn<CompetitionResultRow>(competitionIds, (batch, from, to) =>
+      supabase.from("competition_results").select(RESULT_COLUMNS).in("competition_id", batch)
+        .order("competition_id").order("revision").order("student_id").range(from, to)),
+    readAllIn<CompetitionAwardRow>(competitionIds, (batch, from, to) =>
+      supabase.from("competition_awards").select(AWARD_COLUMNS).in("competition_id", batch).order("id").range(from, to)),
   ]);
 
   const allResults = (resultsRes.data ?? []) as CompetitionResultRow[];

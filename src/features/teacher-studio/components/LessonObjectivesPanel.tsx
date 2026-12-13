@@ -1,3 +1,4 @@
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { addObjective, analyzeLesson, approveLessonObjectives, deleteObjective, updateObjective } from "@/app/actions/lesson-objectives";
 import type { AiSetup } from "@/lib/ai/types";
 import { common } from "@/i18n/messages/common";
@@ -57,9 +58,9 @@ export async function LessonObjectivesPanel({
         </div>
         <form action={analyzeLesson}>
           <input name="lessonId" type="hidden" value={lessonId} />
-          <button className="min-h-11 press rounded-full bg-plant-600 px-4 text-sm font-semibold text-white hover:bg-plant-700" type="submit">
+          <PendingSubmitButton className="min-h-11 press rounded-full bg-plant-600 px-4 text-sm font-semibold text-white hover:bg-plant-700">
             {objectives.length === 0 ? m.analyse : m.reanalyse}
-          </button>
+          </PendingSubmitButton>
         </form>
       </div>
 

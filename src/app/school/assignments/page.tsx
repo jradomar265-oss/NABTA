@@ -1,3 +1,4 @@
+import { LocalDateTimeInput } from "@/components/ui/local-datetime-input";
 import { archiveSchoolAssignment, createSchoolAssignment } from "@/app/actions/school-operations";
 import { NoSchool, SchoolFrame } from "@/features/schools/school-frame";
 import { schoolPeople } from "@/i18n/messages/school-people";
@@ -87,10 +88,10 @@ export default async function SchoolAssignmentsPage({ searchParams }: { searchPa
               </select>
             </label>
             <label className="grid gap-1.5 text-sm font-medium text-ink-soft">{t.availableFrom}
-              <input type="datetime-local" name="availableFrom" className="nb-input font-normal" />
+              <LocalDateTimeInput name="availableFrom" className="nb-input font-normal" />
             </label>
             <label className="grid gap-1.5 text-sm font-medium text-ink-soft">{t.dueLabel}
-              <input type="datetime-local" name="dueAt" className="nb-input font-normal" />
+              <LocalDateTimeInput name="dueAt" className="nb-input font-normal" />
             </label>
             <label className="grid gap-1.5 text-sm font-medium text-ink-soft sm:col-span-2">{t.instructions}
               <textarea name="instructions" rows={3} maxLength={2000} className="rounded-xl border border-line-strong bg-surface px-3 py-2" />

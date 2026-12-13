@@ -1,3 +1,4 @@
+import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { approveLessonContext, generateLessonContext } from "@/app/actions/lesson-context";
 import type { Messages } from "@/i18n/define";
 import type { Formatter } from "@/i18n/format";
@@ -290,16 +291,15 @@ function GenerateForm({
     <form action={generateLessonContext}>
       <input name="lessonId" type="hidden" value={lessonId} />
       <input name="returnTo" type="hidden" value={returnTo} />
-      <button
+      <PendingSubmitButton
         className={
           primary
             ? "nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto"
             : "nb-btn nb-btn-light press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto"
         }
-        type="submit"
       >
         {label}
-      </button>
+      </PendingSubmitButton>
     </form>
   );
 }
@@ -320,12 +320,9 @@ function ApproveForm({
       <input name="lessonId" type="hidden" value={lessonId} />
       <input name="contextId" type="hidden" value={contextId} />
       <input name="returnTo" type="hidden" value={returnTo} />
-      <button
-        className="nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto"
-        type="submit"
-      >
+      <PendingSubmitButton className="nb-btn nb-btn-lime press mt-3 min-h-11 w-full px-4 text-xs font-semibold sm:w-auto">
         {label}
-      </button>
+      </PendingSubmitButton>
     </form>
   );
 }

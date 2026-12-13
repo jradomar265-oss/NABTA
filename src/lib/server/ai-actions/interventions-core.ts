@@ -134,6 +134,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .from("lesson_objectives")
     .select("id, statement, skills")
     .eq("id", objectiveId)
+    .eq("lesson_id", lessonId)
     .eq("teacher_id", user.id)
     .eq("approved", true)
     .maybeSingle();
@@ -153,8 +154,8 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
   const { data: analysis } = await supabase
     .from("learning_analyses")
     .select("id, insufficient_evidence, observations")
+    // One analysis covers the whole class, so it is found by class, not by the lesson it was stamped with.
     .eq("classroom_id", classroomId)
-    .eq("lesson_id", lessonId)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -247,7 +248,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     classStudentsWithAnswers: args.evidence?.studentsWithAnswers ?? 0,
     objectiveAttempts: args.evidence?.attempts ?? 0,
     objectiveStudentsAttempted: args.evidence?.studentsAttempted ?? 0,
-    insufficientEvidence: args.evidence ? false : Boolean(analysis?.insufficient_evidence),
+    insufficientEvidence: args.evidence ? false : analysis ? Boolean(analysis.insufficient_evidence) : true,
     limitations,
     practiceQuestionCount: practice.questions.length,
     practiceDifficultyMix: practiceMix,

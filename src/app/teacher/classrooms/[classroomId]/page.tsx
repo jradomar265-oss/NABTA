@@ -25,6 +25,7 @@ import type { AssessmentKind } from "@/lib/learning/compare";
 import { localizeEvidence } from "@/features/teacher-analytics/evidence-text";
 import { getI18n } from "@/i18n/server";
 import { teacherClassroom } from "@/i18n/messages/teacher-classroom";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 type Params = Promise<{ classroomId: string }>;
 type SearchParams = Promise<{ error?: string; notice?: string }>;
@@ -114,15 +115,16 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
     const { data: classMembers } = await supabase.from("classroom_memberships").select("student_id").eq("classroom_id", classroomId);
     const memberIds = ((classMembers ?? []) as { student_id: string }[]).map((row) => row.student_id);
     const { data: submissionRows } = memberIds.length
-      ? await supabase.from("submissions").select("id, student_id, assessment_id").in("assessment_id", assessmentIds).in("student_id", memberIds)
+      ? await readAllIn<{ id: string; student_id: string; assessment_id: string }>(assessmentIds, (batch, from, to) =>
+        supabase.from("submissions").select("id, student_id, assessment_id").in("assessment_id", batch).in("student_id", memberIds).order("id").range(from, to))
       : { data: [] };
     submissions.push(...((submissionRows ?? []) as { id: string; student_id: string; assessment_id: string }[]));
 
     if (submissions.length > 0) {
-      const { data: answerRows } = await supabase
-        .from("student_answers")
-        .select("submission_id, question_id, choice_index, is_correct, correct_index")
-        .in("submission_id", submissions.map((submission) => submission.id));
+      const { data: answerRows } = await readAllIn<{ submission_id: string; question_id: string; choice_index: number; is_correct: boolean; correct_index: number }>(
+        submissions.map((submission) => submission.id),
+        (batch, from, to) => supabase.from("student_answers").select("submission_id, question_id, choice_index, is_correct, correct_index").in("submission_id", batch).order("id").range(from, to),
+      );
 
       const studentBySubmission = new Map(submissions.map((submission) => [submission.id, submission.student_id]));
       const questionById = new Map(questions.map((question) => [question.id, question]));
@@ -246,10 +248,18 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       />
 
       {query.error && <p className="mt-4 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">{query.error}</p>}
-      {query.notice === "analysis-saved" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{m.notices.analysisSaved}</p>}
-      {query.notice === "challenges-generated" && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{m.notices.challengesGenerated}</p>}
-      {/* The economy action sends this exact English sentence as the notice value. */}
-      {query.notice === "Classroom shop setting saved." /* i18n-ignore */ && <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">{m.notices.shopSaved}</p>}
+      {/* Known keys are translated here; other actions (shop, practice) send a sentence already in the teacher's language. */}
+      {query.notice ? (
+        <p className="mt-4 rounded-lg bg-mint-50 px-4 py-3 text-sm font-semibold text-leaf-700" role="status">
+          {query.notice === "analysis-saved"
+            ? m.notices.analysisSaved
+            : query.notice === "challenges-generated"
+              ? m.notices.challengesGenerated
+              : query.notice === "Classroom shop setting saved." /* i18n-ignore */
+                ? m.notices.shopSaved
+                : query.notice.slice(0, 300)}
+        </p>
+      ) : null}
 
       <div className="scroll-mt-32" id="overview">
       <ClassroomSnapshot

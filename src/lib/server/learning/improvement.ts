@@ -10,6 +10,7 @@ import {
   type RecommendationActivity,
 } from "@/lib/learning/improvement";
 import { createRecommendationAuthorization } from "@/lib/server/learning/recommendation-authorization";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 type Supabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
 
@@ -47,6 +48,7 @@ type RecommendationRow = {
   status: "active" | "shown" | "started" | "completed" | "dismissed" | "superseded";
   completed_at: string | null;
   dismissed_at: string | null;
+  created_at: string;
 };
 
 type Phase5Signal = {
@@ -262,6 +264,7 @@ export async function refreshStudentLearningRecommendations(args: {
     .eq("student_id", user.id);
   if (submissionError) throw new Error("Learning evidence could not be loaded.");
   const submissions = (submissionRows ?? []) as SubmissionRow[];
+  const submittedAssessmentIds = new Set(submissions.map((submission) => submission.assessment_id));
 
   const evidenceAssessmentIds = [...new Set(submissions.map((submission) => submission.assessment_id))];
   const { data: evidenceAssessmentRows, error: evidenceAssessmentError } = evidenceAssessmentIds.length > 0
@@ -276,9 +279,8 @@ export async function refreshStudentLearningRecommendations(args: {
   const visibleSubmissions = submissions.filter((submission) => evidenceAssessments.has(submission.assessment_id));
   const submissionIds = visibleSubmissions.map((submission) => submission.id);
 
-  const { data: answerRows, error: answerError } = submissionIds.length > 0
-    ? await supabase.from("student_answers").select("submission_id, question_id, is_correct").in("submission_id", submissionIds)
-    : { data: [], error: null };
+  const { data: answerRows, error: answerError } = await readAllIn<AnswerRow>(submissionIds, (batch, from, to) =>
+    supabase.from("student_answers").select("submission_id, question_id, is_correct").in("submission_id", batch).order("id").range(from, to));
   if (answerError) throw new Error("Learning evidence could not be loaded.");
   const answers = (answerRows ?? []) as AnswerRow[];
   const answerQuestionIds = [...new Set(answers.map((answer) => answer.question_id))];
@@ -343,11 +345,13 @@ export async function refreshStudentLearningRecommendations(args: {
       status: assessment.status,
       objectiveIds: activityQuestionByAssessment.get(assessment.id) ?? [],
     }))
-    .filter((activity) => activity.objectiveIds.length > 0);
+    .filter((activity) => activity.objectiveIds.length > 0)
+    // A student submits an activity once, so one already submitted cannot be the next step.
+    .filter((activity) => !submittedAssessmentIds.has(activity.assessmentId));
 
   const { data: recommendationRows, error: recommendationError } = await supabase
     .from("learning_recommendations")
-    .select("id, objective_id, classroom_id, assessment_id, status, completed_at, dismissed_at")
+    .select("id, objective_id, classroom_id, assessment_id, status, completed_at, dismissed_at, created_at")
     .eq("student_id", user.id);
   if (recommendationError) throw recommendationError;
   const dismissableRows = (recommendationRows ?? []) as RecommendationRow[];
@@ -372,15 +376,17 @@ export async function refreshStudentLearningRecommendations(args: {
 
   // Completion is recorded only when a genuine submission already exists for the
   // recommendation's linked assessment. Opening an activity never marks completion.
-  const latestSubmissionByAssessment = new Map<string, string>();
+  const latestSubmissionByAssessment = new Map<string, { id: string; at: number }>();
   for (const submission of [...visibleSubmissions].sort((left, right) => left.submitted_at.localeCompare(right.submitted_at))) {
-    latestSubmissionByAssessment.set(submission.assessment_id, submission.id);
+    latestSubmissionByAssessment.set(submission.assessment_id, { id: submission.id, at: Date.parse(submission.submitted_at) });
   }
   for (const recommendation of startedRecommendations) {
-    const submissionId = recommendation.assessment_id
+    const latest = recommendation.assessment_id
       ? latestSubmissionByAssessment.get(recommendation.assessment_id)
       : undefined;
-    if (!submissionId) continue;
+    // Work done before the recommendation existed does not complete it.
+    if (!latest || !(latest.at >= Date.parse(recommendation.created_at))) continue;
+    const submissionId = latest.id;
     const { error: completionError } = await supabase.rpc("record_learning_recommendation_completion", {
       p_recommendation_id: recommendation.id,
       p_submission_id: submissionId,

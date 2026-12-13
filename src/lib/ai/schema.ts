@@ -27,6 +27,35 @@ export type SafeParseResult =
  * Accepts either an object or the raw JSON text a model returned.
  * Strips a fenced code block if the model wrapped its JSON.
  */
+const within = (value: unknown, min: number, max: number) =>
+  typeof value === "string" && value.trim().length >= min && value.trim().length <= max;
+
+/**
+ * Brings a model's lists within the contract: out-of-bounds items are dropped, lists are cut to
+ * their maximum and a null evidence quote becomes "". Nothing is added or reworded; the summary
+ * and every kept item still pass the strict check below.
+ */
+function fitAnalysis(shape: unknown): unknown {
+  if (shape === null || typeof shape !== "object" || Array.isArray(shape)) return shape;
+  const value = { ...(shape as Record<string, unknown>) };
+  if (Array.isArray(value.concepts)) value.concepts = value.concepts.filter((item) => within(item, 2, 80)).slice(0, 12);
+  if (Array.isArray(value.uncertainties)) value.uncertainties = value.uncertainties.filter((item) => within(item, 1, 300)).slice(0, 6);
+  if (value.uncertainties === null) value.uncertainties = [];
+  if (Array.isArray(value.objectives)) {
+    value.objectives = value.objectives
+      .filter((item) => item && typeof item === "object" && within((item as Record<string, unknown>).statement, 5, 500))
+      .slice(0, 8)
+      .map((item) => {
+        const objective = { ...(item as Record<string, unknown>) };
+        if (Array.isArray(objective.skills)) objective.skills = objective.skills.filter((skill) => within(skill, 1, 60)).slice(0, 6);
+        if (objective.evidence === null || objective.evidence === undefined) objective.evidence = "";
+        else if (typeof objective.evidence === "string" && objective.evidence.trim().length > 300) objective.evidence = objective.evidence.trim().slice(0, 300);
+        return objective;
+      });
+  }
+  return value;
+}
+
 export function parseAnalysis(raw: unknown): SafeParseResult {
   let candidate: unknown = raw;
 
@@ -47,7 +76,7 @@ export function parseAnalysis(raw: unknown): SafeParseResult {
   const record = candidate as Record<string, unknown>;
   const shape = record.analysis && typeof record.analysis === "object" ? record.analysis : record;
 
-  const parsed = analysisSchema.safeParse(shape);
+  const parsed = analysisSchema.safeParse(fitAnalysis(shape));
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     const where = first?.path.join(".") || "response";

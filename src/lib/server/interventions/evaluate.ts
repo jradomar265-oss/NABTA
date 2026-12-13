@@ -3,6 +3,7 @@ import { buildAnalysisFacts, type AnswerRow, type QuestionRow } from "@/lib/lear
 import { checkComparability } from "@/lib/learning/comparability";
 import { compareEvidence } from "@/lib/learning/compare";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 type Supabase = Awaited<ReturnType<typeof requireActionRole>>["supabase"];
 
@@ -165,11 +166,8 @@ export async function compareIntervention(args: Args) {
   const nameById = names.ok ? names.byStudentId : new Map<string, string>();
   const students = studentIds.map((id) => ({ id, displayName: nameById.get(id) ?? "Student" }));
 
-  const { data: submissionRows, error: submissionError } = await supabase
-    .from("submissions")
-    .select("id, student_id, assessment_id, submitted_at, attempt_no")
-    .in("assessment_id", assessmentIds)
-    .in("student_id", studentIds);
+  const { data: submissionRows, error: submissionError } = await readAllIn<SubmissionRow>(studentIds, (batch, from, to) =>
+    supabase.from("submissions").select("id, student_id, assessment_id, submitted_at, attempt_no").in("assessment_id", assessmentIds).in("student_id", batch).order("id").range(from, to));
   if (submissionError) throw new Error("Submissions could not be loaded.");
   const firstAttempts = ((submissionRows ?? []) as SubmissionRow[]).filter((row) => row.attempt_no === 1);
   // Before and after must be the same students, or a change in who answered looks like a change in learning.
@@ -179,12 +177,8 @@ export async function compareIntervention(args: Args) {
   const submissions = firstAttempts.filter((row) => before.has(row.student_id) && after.has(row.student_id));
   const submissionIds = submissions.map((submission) => submission.id);
 
-  const { data: answerRows, error: answerError } = submissionIds.length > 0
-    ? await supabase
-      .from("student_answers")
-      .select("submission_id, question_id, is_correct, correct_index")
-      .in("submission_id", submissionIds)
-    : { data: [], error: null };
+  const { data: answerRows, error: answerError } = await readAllIn<AnswerRowDb>(submissionIds, (batch, from, to) =>
+    supabase.from("student_answers").select("submission_id, question_id, is_correct, correct_index").in("submission_id", batch).order("id").range(from, to));
   if (answerError) throw new Error("Answers could not be loaded.");
   const answers = (answerRows ?? []) as AnswerRowDb[];
 

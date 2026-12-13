@@ -15,6 +15,7 @@ import {
   planRationaleInstruction,
   type AgentToolDefinition,
 } from "./contracts";
+import { planHash } from "./approvals";
 import { attemptKey, BudgetService, estimateRequestCost } from "./budget-service";
 import { executeBudgetedProvider, providerUsageCost } from "./budget-lifecycle";
 import { createServiceRoleBudgetRuntime } from "./budget-rpc";
@@ -107,6 +108,7 @@ export class BudgetedModel implements Model {
     const amountUsd = estimateRequestCost({
       inputChars,
       maxOutputTokens: OPENAI_MAX_OUTPUT_TOKENS,
+      model: this.modelName,
     });
 
     return executeBudgetedProvider<ModelResponse>({
@@ -134,7 +136,7 @@ export class BudgetedModel implements Model {
       this.onUsage(providerUsageCost({
         inputTokens: response.usage.inputTokens,
         outputTokens: response.usage.outputTokens,
-      }));
+      }, this.modelName));
       return response;
     });
   }
@@ -478,7 +480,7 @@ function createSupabaseSdkStore(supabase: RunAgentInput["supabase"]): SdkAgentSt
         run_id: runId,
         revision,
         plan,
-        plan_hash: Buffer.from(JSON.stringify(plan)).toString("base64url").slice(0, 64),
+        plan_hash: planHash(plan),
       });
       if (error) throw new Error("Agent plan could not be persisted.");
     },

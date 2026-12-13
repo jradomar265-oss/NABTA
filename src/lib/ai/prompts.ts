@@ -49,6 +49,7 @@ const ANALYSIS_RULES = [
   "- `skills` holds 1-6 short skill labels.",
   "- `evidence` is a short quote (max 160 characters) copied from the lesson that supports the objective.",
   "- If something needed for an objective is missing from the lesson, list it in `uncertainties` instead of inventing it.",
+  "- Limits: at most 8 objectives (merge close skills), 2-12 concepts of under 80 characters, at most 6 uncertainties, summary under 1200 characters. Use \"\" for evidence when no quote fits.",
   'Return JSON only: {"summary": string, "concepts": string[], "objectives": [{"statement": string, "skills": string[], "evidence": string}], "uncertainties": string[]}',
 ];
 
@@ -86,7 +87,7 @@ export function challengeSystemPrompt(context?: EducationContext | null, locale:
   "- Never include web addresses or contact details.",
   "- Every question must reference one of the supplied objective ids exactly as given in `objectiveId`.",
   "- Include at least one question for every approved objective.",
-  '- `multiple_choice` needs 3-4 distinct options; `true_false` needs exactly ["True", "False"].',
+  '- `multiple_choice` needs 3-4 distinct options, each under 120 characters; `true_false` needs exactly ["True", "False"] in English, whatever the language of the question.',
   "- Exactly one option is correct and `correctIndex` is its zero-based position.",
   "- Write the short `explanation` first: it works out the answer. Then write the options, with that answer once among them.",
   "- Only one option may be defensible. If several values would work, name the one you want in the question, such as the smallest.",
@@ -120,7 +121,8 @@ export function challengeUserPrompt(
   if (requirements.perObjective && requirements.perObjective > 1) {
     asks.push(
       `This is a diagnostic check: write exactly ${requirements.perObjective} questions for every approved objective, ` +
-        "rising in difficulty (easy, then medium, then hard), each testing the objective in a different way, so one lucky or unlucky answer does not decide a student's result.",
+        (requirements.difficultyMix ? "" : "rising in difficulty (easy, then medium, then hard), ") +
+        "each testing the objective in a different way, so one lucky or unlucky answer does not decide a student's result.",
     );
   }
   if (requirements.difficultyMix) {

@@ -183,7 +183,7 @@ async function loadState(
         .from("learning_analyses")
         .select("id")
         .eq("teacher_id", userId)
-        .eq("lesson_id", lessonId)
+        // One analysis covers the whole class (all its lessons), so it is found by class.
         .eq("classroom_id", classroomId)
         .order("created_at", { ascending: false })
         .limit(1)
@@ -261,7 +261,6 @@ async function artifactIdFor(
       .from("learning_analyses")
       .select("id")
       .eq("teacher_id", userId)
-      .eq("lesson_id", lessonId)
       .eq("classroom_id", classroomId)
       .order("created_at", { ascending: false })
       .limit(1)

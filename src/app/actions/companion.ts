@@ -234,7 +234,7 @@ export async function askCompanion(formData: FormData) {
 
   if (insertError) fail("askError", m.companion.notSaved);
 
-  revalidatePath(page);
+  revalidatePath(page.replace(/#.*$/, ""));
   revalidatePath("/student/buddy");
   if (planStep) redirect(`/student/plan/${planStep}#buddy`);
   if (returnToBuddy) redirect("/student/buddy#study-buddy");

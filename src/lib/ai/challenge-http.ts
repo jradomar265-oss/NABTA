@@ -59,7 +59,11 @@ export function createHttpChallengeGenerator(config: {
     throw new Error("The HTTP challenge generator must run on the server only.");
   }
 
-  const request = (messages: ChatMessage[]) => (config.complete ?? completeJson)(config, messages);
+  // A diagnostic of up to 24 questions with explanations and per-option notes takes far longer
+  // than the 25 s chat default to write, so the wait grows with the questions asked for.
+  let timeoutMs = 60_000;
+  const request = (messages: ChatMessage[]) =>
+    config.complete ? config.complete(config, messages) : completeJson(config, messages, timeoutMs);
   const ask = (input: ChallengeInput, repairReason?: string) =>
     request([
       { role: "system", content: challengeSystemPrompt(input.context, input.locale) },
@@ -79,14 +83,15 @@ export function createHttpChallengeGenerator(config: {
       const started = Date.now();
       const allowed = input.objectives.map((objective) => objective.id);
 
-      const attempts = config.review ? 3 : 2;
+      const attempts = config.review ? 4 : 2;
+      timeoutMs = Math.min(120_000, 30_000 + 4_000 * (input.requirements?.questionCount ?? 10));
       if (config.review && scanned?.lesson !== input.content) scanned = { lesson: input.content, clean: await withoutPlantedText(request, input.content) };
       const content = config.review ? scanned!.clean : input.content;
       const { requirements } = input;
       const kept: GeneratedQuestion[] = [];
       let reason: string | undefined;
 
-      for (let attempt = 0; attempt < (config.review ? 4 : 2); attempt++) {
+      for (let attempt = 0; attempt < attempts; attempt++) {
         // Questions that passed the review stay. Only the missing ones are written again.
         const wanted = kept.length ? withoutKept(requirements, kept) : requirements;
         // In a diagnostic, replacements go to the objectives that are still short.

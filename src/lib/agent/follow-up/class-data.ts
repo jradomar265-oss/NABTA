@@ -4,6 +4,7 @@ import { THRESHOLDS } from "@/lib/learning/analysis";
 import { loadClassPlans, summarisePlans } from "@/lib/learning/plans";
 
 import { objectiveResult, type AnswerFact, type ClassResults, type Practice, type QuestionFact } from "./policy";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 type AssessmentRow = { id: string; lesson_id: string; kind: "challenge" | "practice" | "follow_up"; intervention_id: string | null; created_at: string };
 type QuestionRow = QuestionFact & { assessment_id: string; objective_id: string | null };
@@ -49,11 +50,11 @@ export async function loadClassData(
   const ids = assessments.map((row) => row.id);
   const questions = ids.length ? rows<QuestionRow>(await supabase.from("questions").select("id, assessment_id, objective_id, prompt, options").in("assessment_id", ids)) : [];
   const submissions = ids.length && students.length
-    ? rows<{ id: string; student_id: string }>(await supabase.from("submissions").select("id, student_id").in("assessment_id", ids).in("student_id", students).eq("attempt_no", 1)) : [];
-  const answerRows = submissions.length
-    ? rows<{ submission_id: string; question_id: string; choice_index: number; is_correct: boolean }>(
-      await supabase.from("student_answers").select("submission_id, question_id, choice_index, is_correct").in("submission_id", submissions.map((row) => row.id)))
-    : [];
+    ? rows<{ id: string; student_id: string }>(await readAllIn(students, (batch, from, to) =>
+      supabase.from("submissions").select("id, student_id").in("assessment_id", ids).in("student_id", batch).eq("attempt_no", 1).order("id").range(from, to))) : [];
+  const answerRows = rows<{ submission_id: string; question_id: string; choice_index: number; is_correct: boolean }>(
+    await readAllIn(submissions.map((row) => row.id), (batch, from, to) =>
+      supabase.from("student_answers").select("submission_id, question_id, choice_index, is_correct").in("submission_id", batch).order("id").range(from, to)));
 
   const studentOf = new Map(submissions.map((row) => [row.id, row.student_id]));
   const questionById = new Map(questions.map((question) => [question.id, question]));

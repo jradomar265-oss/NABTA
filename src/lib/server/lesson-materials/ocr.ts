@@ -78,7 +78,7 @@ export async function ocrPng(buffer: Buffer, pageNumber: number): Promise<OcrPag
       logger: () => {},
     });
     try {
-      await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO });
       let text = (await withTimeout(
         worker.recognize(tempPath).then(({ data }) => data.text),
         OCR_PAGE_TIMEOUT_MS,

@@ -31,6 +31,7 @@ import {
 import { withQuietDays, AnalyticsDashboard, type InterventionView } from "@/features/teacher-analytics/components/dashboard";
 import { taughtClasses } from "@/lib/teacher/taught-classes";
 import { loadClassroomStudentNames } from "@/lib/teacher/classroom-students";
+import { readAllIn } from "@/lib/supabase/read-all";
 
 type SearchParams = Promise<{ classroom?: string; range?: string }>;
 
@@ -128,11 +129,10 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
 
   /* ------------------------------------------------------------- submissions */
 
-  const { data: submissionRows } = supabase
-    ? await supabase
-      .from("submissions")
-      .select("id, student_id, assessment_id, score, total, submitted_at")
-      .in("student_id", studentIds.length > 0 ? studentIds : ["00000000-0000-0000-0000-000000000000"])
+  const db = supabase;
+  const { data: submissionRows } = db
+    ? await readAllIn(studentIds, (batch, from, to) =>
+      db.from("submissions").select("id, student_id, assessment_id, score, total, submitted_at").in("student_id", batch).order("id").range(from, to))
     : { data: [] };
   type SubmissionRow = {
     id: string;
@@ -154,8 +154,9 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
   const submissionById = new Map(submissionData.map((row) => [row.id, row]));
   const submissionIds = submissionData.map((row) => row.id);
 
-  const { data: answerRows } = submissionIds.length > 0 && supabase
-    ? await supabase.from("student_answers").select("submission_id, question_id, is_correct").in("submission_id", submissionIds)
+  const { data: answerRows } = submissionIds.length > 0 && db
+    ? await readAllIn(submissionIds, (batch, from, to) =>
+      db.from("student_answers").select("submission_id, question_id, is_correct").in("submission_id", batch).order("id").range(from, to))
     : { data: [] };
   const answers = (answerRows ?? []) as { submission_id: string; question_id: string; is_correct: boolean }[];
 

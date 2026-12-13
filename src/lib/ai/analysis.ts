@@ -158,14 +158,22 @@ export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "object
       if (!item || typeof item !== "object") return item;
       const observation = { ...(item as Record<string, unknown>) };
       const id = observation.objectiveId;
-      if (id === undefined || (typeof id === "string" && BLANK_ID.has(id.trim().toLowerCase()))) observation.objectiveId = null;
-      else if (typeof id === "string" && /^\d{1,2}$/.test(id.trim()) && ids[Number(id) - 1]) observation.objectiveId = ids[Number(id) - 1];
-      else if (typeof id === "number" && ids[id - 1]) observation.objectiveId = ids[id - 1];
-      else if (typeof id === "string") observation.objectiveId = id.trim();
+      const text = typeof id === "string" ? id.trim() : "";
+      // "2", "2.", "Objective 2" or a number name the objective by its place in the list;
+      // a place that holds an unassigned objective means the whole class (null).
+      const place = typeof id === "number" ? id : Number(text.match(/^(?:objective\s*)?#?(\d{1,2})\.?$/i)?.[1] ?? NaN);
+      const inside = text ? ids.find((known) => known && text.includes(known)) : undefined;
+      if (id === undefined || id === null || BLANK_ID.has(text.toLowerCase())) observation.objectiveId = null;
+      else if (inside) observation.objectiveId = inside;
+      else if (Number.isInteger(place) && place >= 1 && place <= ids.length) observation.objectiveId = ids[place - 1] ?? null;
+      else if (typeof id === "string") observation.objectiveId = text;
+      if (observation.confidence === "medium") observation.confidence = "moderate";
       return observation;
     });
   }
   if (Array.isArray(value.challengeItems)) {
+    value.challengeItems = (value.challengeItems as unknown[]).map((item) =>
+      item && typeof item === "object" && (item as Record<string, unknown>).confidence === "medium" ? { ...(item as Record<string, unknown>), confidence: "moderate" } : item);
     // The sheet labels questions "Q1 (id)": a model often answers with the label, the bare number,
     // the id wrapped in the label, or the prompt text. Each is matched to its id; a comment that
     // still names no question in the sheet is left out (it is an optional note, never stored alone).
@@ -183,7 +191,7 @@ export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "object
       if (label) return questions[Number(label[1]) - 1]?.questionId ?? null;
       return byPrompt.get(text.replace(/^"|"$/g, "")) ?? null;
     };
-    value.challengeItems = value.challengeItems
+    value.challengeItems = (value.challengeItems as unknown[])
       .map((item) => {
         if (!item || typeof item !== "object") return null;
         const questionId = resolve((item as Record<string, unknown>).questionId);
@@ -193,9 +201,16 @@ export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "object
       .slice(0, 8);
   }
   if (Array.isArray(value.limitations)) {
-    value.limitations = value.limitations.filter((line) => typeof line === "string" && line.trim().length >= 5).slice(0, 6);
+    value.limitations = value.limitations.filter((line) => typeof line === "string" && line.trim().length >= 5 && line.trim().length <= 300).slice(0, 6);
   }
-  if (value.difficultyRecommendation === undefined) value.difficultyRecommendation = null;
+  // A recommendation with no usable direction or reason is "nothing to change".
+  const recommendation = value.difficultyRecommendation as Record<string, unknown> | null | undefined;
+  if (
+    recommendation === undefined ||
+    (recommendation !== null && (typeof recommendation !== "object" ||
+      !["easier", "harder", "keep"].includes(String(recommendation.direction)) ||
+      typeof recommendation.reason !== "string" || recommendation.reason.trim().length < 5))
+  ) value.difficultyRecommendation = null;
   return value;
 }
 
@@ -364,6 +379,7 @@ export function analysisUserPrompt(facts: AnalysisFacts, objectiveIds: string[],
     factsForPrompt(facts),
     "Write at most 6 observations, at most 5 challenge-item comments, at most 6 limitations, and at most one difficulty recommendation.",
     "Use objectiveId null for an observation about the whole class, never a word such as \"unassigned\".",
+    "Lengths: statement 10-400 characters, evidence 5-400, each limitation 5-300, summary under 1200. Confidence is high, moderate or low.",
     "In challengeItems, questionId is the long id after the label (for Q1 it is the value shown after \"Q1.\"), never the label itself.",
     "Prefer fewer, well-evidenced statements.",
   ];

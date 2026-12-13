@@ -16,14 +16,16 @@ import type { ChallengeObjective, GeneratedQuestion } from "./challenge";
  * than" is subtraction).
  */
 const SKILLS: Record<string, RegExp> = {
-  add: /\b(add|adds|adding|addition|sum|plus)\b|\+|(?:^|[\s(])(?:اجمع|جمع|يجمع|نجمع|الجمع|مجموع|زائد)/i,
-  subtract: /\b(subtract|subtracts|subtracting|subtraction|minus|difference|take away)\b|−|(?:^|[\s(])(?:اطرح|طرح|يطرح|نطرح|الطرح|الفرق|ناقص)/i,
-  multiply: /\b(multiply|multiplies|multiplying|multiplication|product|times)\b|×|(?:^|[\s(])(?:اضرب|ضرب|يضرب|نضرب|الضرب|حاصل ضرب)/i,
-  divide: /\b(divide|divides|dividing|division|quotient)\b|÷|(?:^|[\s(])(?:اقسم|قسمة|يقسم|نقسم|القسمة|خارج قسمة)/i,
-  compare: /\b(compare|compares|comparing|comparison|greater|greatest|larger|largest|bigger|biggest|smaller|smallest|order from|in order)\b|[<>]|(?:^|[\s(])(?:قارن|يقارن|نقارن|المقارنة|أكبر|أصغر|رتّب|رتب|ترتيب)/i,
+  add: /\b(add|adds|adding|addition|sum|plus)\b|\+|(?:^|[\s(])(?:اجمع|جمع|يجمع|نجمع|الجمع|مجموع|زائد)(?=$|[\s.,،؟?!:;)])/i,
+  subtract: /\b(subtract|subtracts|subtracting|subtraction|minus|difference|take away)\b|−|(?:^|[\s(])(?:اطرح|طرح|يطرح|نطرح|الطرح|ناقص)(?=$|[\s.,،؟?!:;)])/i,
+  multiply: /\b(multiply|multiplies|multiplying|multiplication|product|times)\b|×|(?:^|[\s(])(?:اضرب|ضرب|يضرب|نضرب|الضرب|حاصل ضرب)(?=$|[\s.,،؟?!:;)])/i,
+  divide: /\b(divide|divides|dividing|division|quotient)\b|÷|(?:^|[\s(])(?:اقسم|قسمة|يقسم|نقسم|القسمة|خارج قسمة)(?=$|[\s.,،؟?!:;)])/i,
+  compare: /\b(compare|compares|comparing|comparison|greater|greatest|larger|largest|bigger|biggest|smaller|smallest|order from|in order)\b|[<>]|(?:^|[\s(])(?:قارن|يقارن|نقارن|المقارنة|أكبر|أصغر|رتّب|رتب|ترتيب)(?=$|[\s.,،؟?!:;)])/i,
 };
 
-function skillsIn(text: string): Set<string> {
+function skillsIn(raw: string): Set<string> {
+  // "How much larger is 3/4 than 1/2?" asks for a difference, as "how many more than" does.
+  const text = raw.replace(/\bhow much (larger|greater|bigger|smaller|less)\b[^?]*\bthan\b/gi, "difference");
   return new Set(Object.entries(SKILLS).filter(([, pattern]) => pattern.test(text)).map(([skill]) => skill));
 }
 

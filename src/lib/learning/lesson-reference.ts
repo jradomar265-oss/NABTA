@@ -30,7 +30,7 @@ export function questionWithReferencedLesson(question: string, lessonTitle: stri
 }
 
 function isBoundary(value: string | undefined): boolean {
-  return value === undefined || !/[a-z0-9]/i.test(value);
+  return value === undefined || !/[\p{L}\p{N}]/u.test(value);
 }
 
 /**

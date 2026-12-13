@@ -83,7 +83,22 @@ export interface ChallengeGenerator {
   generate(input: ChallengeInput): Promise<ChallengeRun>;
 }
 
-const questionSchema = z.preprocess(alignMisconceptions, z
+const TRUE_WORDS = new Set(["true", "صح", "صحيح", "صواب"]);
+const FALSE_WORDS = new Set(["false", "خطأ", "خطا", "غلط"]);
+
+/** "1" for 1, and the usual spellings of true/false, are read as meant; nothing else changes. */
+function normaliseQuestion(value: unknown): unknown {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+  const question = { ...(value as Record<string, unknown>) };
+  if (typeof question.correctIndex === "string" && /^\d$/.test(question.correctIndex.trim())) question.correctIndex = Number(question.correctIndex.trim());
+  if (question.kind === "true_false" && Array.isArray(question.options) && question.options.length === 2) {
+    const [first, second] = question.options.map((option) => (typeof option === "string" ? option.trim().toLowerCase() : ""));
+    if (TRUE_WORDS.has(first) && FALSE_WORDS.has(second)) question.options = ["True", "False"];
+  }
+  return alignMisconceptions(question);
+}
+
+const questionSchema = z.preprocess(normaliseQuestion, z
   .object({
     prompt: z.string().trim().min(10).max(600),
     kind: z.enum(["multiple_choice", "true_false"]),
@@ -135,7 +150,8 @@ function normalisePromptForComparison(prompt: string): string {
   return prompt
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/["'“”‘’`?!;]/g, "")
+    .replace(/["'“”‘’`?!;؟؛]/g, "")
+    .replace(/،/g, " ")
     // Remove sentence period/comma/colon only when it is not part of a number or
     // ratio (e.g. 0.5, 1,000 and 2:1 keep their meaningful symbols).
     .replace(/(?<!\d)[.,:]|[.,:](?!\d)/g, "")
@@ -256,8 +272,11 @@ export function parseChallenge(
     };
     const expectedTotal = expected.easy + expected.medium + expected.hard;
     const invalidCount = Object.values(expected).some((count) => !Number.isInteger(count) || count < 0);
-    if (invalidCount || expectedTotal !== parsed.data.questions.length) {
+    if (invalidCount) {
       return { ok: false, reason: "the requested difficulty mix is invalid for this question count" };
+    }
+    if (expectedTotal !== parsed.data.questions.length) {
+      return { ok: false, reason: `expected exactly ${expectedTotal} questions, got ${parsed.data.questions.length}` };
     }
     const actual = { easy: 0, medium: 0, hard: 0 };
     for (const question of parsed.data.questions) actual[question.difficulty] += 1;

@@ -62,7 +62,7 @@ function Shell({
   const { m } = useI18n(shell);
   const c = useMessages(common);
   const t = m.school;
-  const roleLabel = (role: string) => (role === "owner" ? c.roles.owner : role === "admin" ? c.roles.admin : role);
+  const roleLabel = (role: string) => (role === "owner" || role === "admin" || role === "teacher" ? c.roles[role] : role);
   // Same rule as resolveSchoolContext on the server: the requested school, else the first one.
   const selected = memberships.find((membership) => membership.school_id === selectedId) ?? memberships[0];
   const canManage = selected?.school_role === "owner" || selected?.school_role === "admin";

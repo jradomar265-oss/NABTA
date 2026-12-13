@@ -201,7 +201,7 @@ export const mockLessonAnalyzer: LessonAnalyzer = {
 
     const concepts = Array.from(new Set([
       ...rules.map((rule) => (arabic ? rule.ar.concept : rule.concept)),
-      ...(input.learningObjectiveHint ? [input.learningObjectiveHint] : []),
+      ...(input.learningObjectiveHint && input.learningObjectiveHint.trim().length >= 2 && input.learningObjectiveHint.trim().length <= 80 ? [input.learningObjectiveHint.trim()] : []),
     ]));
 
     const uncertainties = CORE_UNCERTAINTIES.filter((item) => !item.match.test(content)).map((item) => (arabic ? item.ar : item.note));
