@@ -82,11 +82,21 @@ export function buildInterventionPlan(input: {
   });
 }
 
+/**
+ * A row saved without a plan: the column default `{}`. Rows older than the plan column, and
+ * rows inserted by SQL, hold it. It is a known state, not a damaged plan.
+ */
+export function isMissingPlan(value: unknown): boolean {
+  return value === null || value === undefined
+    || (typeof value === "object" && !Array.isArray(value) && Object.keys(value as object).length === 0);
+}
+
 /** Parse a stored plan without trusting database JSON. */
 export function parseInterventionPlan(value: unknown): InterventionPlanV1 | null {
   const parsed = interventionPlanSchema.safeParse(value);
   if (!parsed.success) {
-    // Which fields failed, and why, for the server log: paths and rule codes only, never the values.
+    if (isMissingPlan(value)) return null;
+    // A plan that is there but wrong. Which fields failed, and why: paths and rule codes only, never the values.
     console.error("[intervention-plan] stored plan rejected", {
       type: value === null ? "null" : Array.isArray(value) ? "array" : typeof value,
       issues: parsed.error.issues.slice(0, 5).map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.code}`),
@@ -101,7 +111,7 @@ export const REBUILT_PLAN_LIMITATION =
   "This plan was rebuilt from the saved practice. The evidence behind the original proposal was not stored, so treat it as a hypothesis.";
 
 /**
- * Rebuild a v1 plan for an older draft whose stored plan is empty, from what the database
+ * Rebuild a v1 plan for a row saved without one, from what the database
  * still holds: the intervention's own target and the questions of its two activities.
  * Evidence counts are not invented: they are zero and the plan is marked insufficient.
  */

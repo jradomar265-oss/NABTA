@@ -11,8 +11,9 @@ import { aiActions } from "@/i18n/messages/ai-actions";
 import { contentLanguage } from "@/lib/ai/language";
 import { createFollowUpRun, executeFollowUpRun, practiceHash, STALE_AFTER_MS } from "@/lib/agent/follow-up/server";
 import { requireActionRole } from "@/lib/auth/action-role";
-import { parseInterventionPlan, planRevision } from "@/lib/learning/intervention-plan";
+import { planRevision } from "@/lib/learning/intervention-plan";
 import { evaluateInterventionComparable } from "@/lib/server/interventions/evaluate";
+import { readInterventionPlan } from "@/lib/server/interventions/stored-plan";
 import { canPractise, classAxisLevel, noAxisMessage } from "@/lib/schools/axis";
 
 const PAGE = "/teacher/agent";
@@ -85,8 +86,11 @@ export async function decideOnPractice(formData: FormData) {
   const approve = formData.get("decision") === "approve";
 
   const { supabase, user } = await requireActionRole("teacher");
-  const { data: practice } = await supabase.from("interventions").select("id, classroom_id, status, plan").eq("id", practiceId).eq("teacher_id", user.id).maybeSingle();
-  const plan = parseInterventionPlan(practice?.plan);
+  const { data: practice } = await supabase.from("interventions")
+    .select("id, classroom_id, lesson_id, objective_id, title, rationale, status, scope, student_id, plan, practice_assessment_id, follow_up_assessment_id")
+    .eq("id", practiceId).eq("teacher_id", user.id).maybeSingle();
+  // A practice saved without its plan: the rebuilt one is stored with the review below.
+  const { plan, rebuilt } = practice ? await readInterventionPlan(supabase, practice) : { plan: null, rebuilt: false };
   if (!practice || !plan) stop(page, m.agent.practiceNotFound);
   if (practice.status !== "draft") stop(page, m.agent.alreadyDecided);
   if (approve && await practiceHash(supabase, practiceId) !== seen) stop(page, m.agent.questionsChanged);
@@ -107,7 +111,7 @@ export async function decideOnPractice(formData: FormData) {
   }
 
   const review = await supabase.from("interventions")
-    .update({ reviewed_at: now, reviewed_by: user.id, reviewed_revision: planRevision(plan) }).eq("id", practiceId).eq("status", "draft");
+    .update({ reviewed_at: now, reviewed_by: user.id, reviewed_revision: planRevision(plan), ...(rebuilt ? { plan } : {}) }).eq("id", practiceId).eq("status", "draft");
   const approval = review.error ? review : await supabase.from("interventions").update({ status: "approved", approved_at: now }).eq("id", practiceId).eq("status", "draft");
   const assigned = approval.error ? approval : await supabase.rpc("assign_intervention", { p_intervention: practiceId });
   if (assigned.error) {
