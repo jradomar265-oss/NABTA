@@ -144,7 +144,7 @@ const BLANK_ID = new Set(["", "null", "none", "unassigned", "n/a", "general"]);
  * its list number ("2") becomes that objective's id, lists are cut to their maximum and empty
  * limitation lines are dropped. An id that names nothing in the fact sheet is still rejected.
  */
-export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "objectives">): unknown {
+export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "objectives"> & Partial<Pick<AnalysisFacts, "questions">>): unknown {
   let candidate: unknown = raw;
   if (typeof raw === "string") {
     const text = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
@@ -165,7 +165,33 @@ export function fitObservations(raw: unknown, facts: Pick<AnalysisFacts, "object
       return observation;
     });
   }
-  if (Array.isArray(value.challengeItems)) value.challengeItems = value.challengeItems.slice(0, 8);
+  if (Array.isArray(value.challengeItems)) {
+    // The sheet labels questions "Q1 (id)": a model often answers with the label, the bare number,
+    // the id wrapped in the label, or the prompt text. Each is matched to its id; a comment that
+    // still names no question in the sheet is left out (it is an optional note, never stored alone).
+    const questions = facts.questions ?? [];
+    const byPrompt = new Map(questions.map((question) => [question.prompt.trim(), question.questionId]));
+    const known = new Set(questions.map((question) => question.questionId));
+    const resolve = (id: unknown): string | null => {
+      if (typeof id === "number") return questions[id - 1]?.questionId ?? null;
+      if (typeof id !== "string") return null;
+      const text = id.trim();
+      if (known.has(text)) return text;
+      const inside = questions.find((question) => text.includes(question.questionId));
+      if (inside) return inside.questionId;
+      const label = text.match(/^(?:q(?:uestion)?\s*)?#?(\d{1,2})\.?$/i);
+      if (label) return questions[Number(label[1]) - 1]?.questionId ?? null;
+      return byPrompt.get(text.replace(/^"|"$/g, "")) ?? null;
+    };
+    value.challengeItems = value.challengeItems
+      .map((item) => {
+        if (!item || typeof item !== "object") return null;
+        const questionId = resolve((item as Record<string, unknown>).questionId);
+        return questionId ? { ...(item as Record<string, unknown>), questionId } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 8);
+  }
   if (Array.isArray(value.limitations)) {
     value.limitations = value.limitations.filter((line) => typeof line === "string" && line.trim().length >= 5).slice(0, 6);
   }
@@ -338,6 +364,7 @@ export function analysisUserPrompt(facts: AnalysisFacts, objectiveIds: string[],
     factsForPrompt(facts),
     "Write at most 6 observations, at most 5 challenge-item comments, at most 6 limitations, and at most one difficulty recommendation.",
     "Use objectiveId null for an observation about the whole class, never a word such as \"unassigned\".",
+    "In challengeItems, questionId is the long id after the label (for Q1 it is the value shown after \"Q1.\"), never the label itself.",
     "Prefer fewer, well-evidenced statements.",
   ];
   if (repairReason) {
