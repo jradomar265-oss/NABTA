@@ -110,7 +110,12 @@ export default async function ClassroomAnalyticsPage({ params, searchParams }: {
       questionProfiles.push({ assessmentId: row.assessment_id, id: row.id, objectiveId: row.objective_id, kind: row.kind, prompt: row.prompt, difficulty: row.difficulty });
     }
 
-    const { data: submissionRows } = await supabase.from("submissions").select("id, student_id, assessment_id").in("assessment_id", assessmentIds);
+    // A lesson can be assigned to several classes: only this class's students count here, as in the saved analysis.
+    const { data: classMembers } = await supabase.from("classroom_memberships").select("student_id").eq("classroom_id", classroomId);
+    const memberIds = ((classMembers ?? []) as { student_id: string }[]).map((row) => row.student_id);
+    const { data: submissionRows } = memberIds.length
+      ? await supabase.from("submissions").select("id, student_id, assessment_id").in("assessment_id", assessmentIds).in("student_id", memberIds)
+      : { data: [] };
     submissions.push(...((submissionRows ?? []) as { id: string; student_id: string; assessment_id: string }[]));
 
     if (submissions.length > 0) {

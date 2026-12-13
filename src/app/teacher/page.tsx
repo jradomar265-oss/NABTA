@@ -138,7 +138,7 @@ export default async function TeacherHomePage({ searchParams }: { searchParams: 
       .limit(40)
     : { data: [] };
   const { data: assessmentRows } = user && supabase
-    ? await supabase.from("assessments").select("id, lesson_id, title, status").eq("teacher_id", user.id)
+    ? await supabase.from("assessments").select("id, lesson_id, title, status").eq("teacher_id", user.id).eq("kind", "challenge")
     : { data: [] };
   const { data: questionRows } = user && supabase
     ? await supabase.from("questions").select("id, assessment_id, position, kind, prompt, options, objective_id, difficulty").order("position", { ascending: true })

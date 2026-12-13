@@ -60,6 +60,11 @@ export function planHash(plan: unknown): string {
   return createHash("sha256").update(canonicalJson(plan)).digest("base64url");
 }
 
+/** Whether an approval can still be decided: pending and not past its expiry. */
+export function approvalOpen(approval: { status?: string | null; expires_at?: string | null } | null | undefined, now = Date.now()): boolean {
+  return approval?.status === "pending" && Boolean(approval.expires_at) && Date.parse(approval.expires_at as string) > now;
+}
+
 export function inputHash(toolId: string, input: unknown): string {
   return createHash("sha256").update(canonicalJson({ toolId, input })).digest("base64url");
 }

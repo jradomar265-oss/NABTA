@@ -83,12 +83,12 @@ export default async function TeacherAnalyticsPage({ searchParams }: { searchPar
       .select("lesson_id, classroom_id, lessons (id, title)")
       .in("classroom_id", classroomIds.length > 0 ? classroomIds : ["00000000-0000-0000-0000-000000000000"])
     : { data: [] };
-  type AssignmentRow = { lesson_id: string; classroom_id: string; lessons: { id: string; title: string }[] | null };
+  type AssignmentRow = { lesson_id: string; classroom_id: string; lessons: { id: string; title: string } | { id: string; title: string }[] | null };
   const assignmentData = (assignmentRows ?? []) as unknown as AssignmentRow[];
   const assignments: Assignment[] = assignmentData.map((row) => ({ classroomId: row.classroom_id, lessonId: row.lesson_id }));
   const lessonsById = new Map<string, string>();
   for (const row of assignmentData) {
-    const lesson = row.lessons?.[0];
+    const lesson = Array.isArray(row.lessons) ? row.lessons[0] : row.lessons;
     if (lesson) lessonsById.set(lesson.id, lesson.title);
   }
 

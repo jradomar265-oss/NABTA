@@ -6,6 +6,7 @@ import {
 } from "./challenge";
 import { parseAnalysis } from "./schema";
 import { offObjective } from "./objective-fit";
+import { shuffleOptions } from "./challenge-http";
 import { lessonAnalysisSystemPrompt, challengeSystemPrompt, analysisUserPrompt, challengeUserPrompt } from "./prompts";
 import { AiAnalysisError, type AnalyzerRun, type LessonAnalysisInput, type LessonAnalyzer } from "./types";
 
@@ -240,14 +241,15 @@ export function createGeminiChallengeGenerator(config: GeminiConfig): ChallengeG
         return off.length ? { ok: false, reason: off.join("; ") } : parsed;
       };
 
-      const first = fitted(parseChallenge(await ask(), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix }));
+      const rules = { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix, minPerObjective: input.requirements?.perObjective };
+      const first = fitted(parseChallenge(await ask(), allowed, rules));
       if (first.ok) {
-        return { challenge: first.value, provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: false };
+        return { challenge: shuffleOptions(first.value), provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: false };
       }
 
-      const second = fitted(parseChallenge(await ask(first.reason), allowed, { requireAllObjectives: true, requiredDifficultyMix: input.requirements?.difficultyMix }));
+      const second = fitted(parseChallenge(await ask(first.reason), allowed, rules));
       if (second.ok) {
-        return { challenge: second.value, provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: true };
+        return { challenge: shuffleOptions(second.value), provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: true };
       }
 
       throw new AiAnalysisError(

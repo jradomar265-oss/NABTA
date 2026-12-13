@@ -74,7 +74,8 @@ export default async function QuestPage({ params, searchParams }: { params: Para
     const { data: publishedRows } = await supabase
       .from("assessments")
       .select("id, lesson_id")
-      .eq("status", "published");
+      .eq("status", "published")
+      .eq("kind", "challenge");
 
     const completedLessons = new Set(
       ((publishedRows ?? []) as { id: string; lesson_id: string }[])

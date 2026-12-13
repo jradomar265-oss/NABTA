@@ -41,6 +41,7 @@ const TEXT = {
       `Target objective: ${statement}. This intervention was proposed from available class evidence; it is teacher-reviewed before students can see it.`, // i18n-ignore
     title: (statement: string) => `Practice: ${statement}`,
     notCreated: "The intervention could not be created. Nothing was assigned.", // i18n-ignore
+    overLimits: "Your school is above its plan, so new work in school classes is paused. A school owner or admin can fix this on the school overview.", // i18n-ignore
     activityNotCreated: (kind: "practice" | "follow_up") => `The ${kind.replace("_", "-")} activity could not be created. Nothing was assigned.`,
     questionsNotSaved: "The practice questions could not be saved. Nothing was assigned.", // i18n-ignore
     keysNotSaved: "The answer keys could not be saved. Nothing was assigned.", // i18n-ignore
@@ -61,6 +62,7 @@ const TEXT = {
       `الهدف المستهدف: ${statement}. اقتُرح هذا التدخّل العلاجي بناءً على أدلة الفصل المتاحة، ويراجعه المعلم قبل أن يراه الطلاب.`,
     title: (statement: string) => `تدريب: ${statement}`,
     notCreated: "تعذّر إنشاء التدخّل العلاجي، ولم يُسنَد شيء.",
+    overLimits: "تجاوزت مدرستك حدود باقتها، لذا أُوقف بدء أي عمل جديد في فصول المدرسة. يستطيع مالك المدرسة أو مديرها معالجة ذلك من صفحة النظرة العامة للمدرسة.",
     activityNotCreated: (kind: "practice" | "follow_up") =>
       kind === "practice" ? "تعذّر إنشاء نشاط التدريب، ولم يُسنَد شيء." : "تعذّر إنشاء نشاط تحقق المتابعة، ولم يُسنَد شيء.",
     questionsNotSaved: "تعذّر حفظ أسئلة التدريب، ولم يُسنَد شيء.",
@@ -112,6 +114,13 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .maybeSingle();
   if (!classroom) back(classroomId, "error", t.classNotFound);
   if (!await classHasFeature(supabase, classroomId, "interventions")) back(classroomId, "error", notInPlanMessage(locale));
+  const { data: schoolOf } = await supabase.from("classrooms").select("school_id").eq("id", classroomId).maybeSingle();
+  if (schoolOf?.school_id) {
+    const { data: restricted } = await supabase.rpc("my_school_restrictions");
+    if (((restricted ?? []) as { school_id: string }[]).some((row) => row.school_id === schoolOf.school_id)) {
+      back(classroomId, "error", t.overLimits);
+    }
+  }
 
   const { data: lesson } = await supabase
     .from("lessons")
@@ -266,6 +275,13 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
     .single();
   if (interventionError || !intervention) back(classroomId, "error", t.notCreated);
   const interventionId = intervention.id as string;
+  // Removes the half-written practice: its activities (questions and keys go with them), then the row.
+  // Without this a failed write left a draft that blocked the objective and could not be assigned.
+  async function undo(message: string): Promise<never> {
+    await supabase.from("assessments").delete().eq("intervention_id", interventionId);
+    await supabase.from("interventions").delete().eq("id", interventionId).eq("status", "draft");
+    back(classroomId, "error", message);
+  }
 
   async function writeAssessment(kind: "practice" | "follow_up", title: string, items: typeof practice.questions): Promise<string> {
     const { data: assessment, error } = await supabase
@@ -284,7 +300,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
       })
       .select("id")
       .single();
-    if (error || !assessment) back(classroomId, "error", t.activityNotCreated(kind));
+    if (error || !assessment) return undo(t.activityNotCreated(kind));
 
     for (const [index, question] of items.entries()) {
       const { data: inserted, error: questionError } = await supabase
@@ -300,14 +316,14 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
         })
         .select("id")
         .single();
-      if (questionError || !inserted) back(classroomId, "error", t.questionsNotSaved);
+      if (questionError || !inserted) return undo(t.questionsNotSaved);
 
       const { error: keyError } = await supabase.from("answer_keys").insert({
         question_id: inserted.id,
         correct_index: question.correctIndex,
         explanation: question.explanation,
       });
-      if (keyError) back(classroomId, "error", t.keysNotSaved);
+      if (keyError) return undo(t.keysNotSaved);
     }
 
     return assessment.id as string;
@@ -324,7 +340,7 @@ export async function createInterventionDraft(args: DraftArgs): Promise<string> 
       reviewed_revision: planRevision(plan),
     })
     .eq("id", intervention.id);
-  if (linkError) back(classroomId, "error", t.notLinked);
+  if (linkError) await undo(t.notLinked);
 
   return interventionId;
 }

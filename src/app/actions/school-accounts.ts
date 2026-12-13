@@ -120,7 +120,8 @@ export async function createSchoolTeacherAccount(formData: FormData) {
 
   const overview = await loadSchoolOverview(supabase, input.schoolId);
   if (!overview?.plan_active) return back(input.schoolId, t.needsPlan, "error");
-  if (overview.max_teachers !== null && overview.teachers >= overview.max_teachers) {
+  // Admins have school accounts, which never teach, so they do not use a teacher place.
+  if (input.schoolRole === "teacher" && overview.max_teachers !== null && overview.teachers >= overview.max_teachers) {
     return back(input.schoolId, fmt.fill(t.placesUsed, { max: fmt.number(overview.max_teachers) }), "error");
   }
 

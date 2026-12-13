@@ -39,7 +39,7 @@ export async function loadClassData(
   const [objectiveRows, assessmentRows, declinedRows] = await Promise.all([
     lessonIds.length ? supabase.from("lesson_objectives").select("id, lesson_id, statement").in("lesson_id", lessonIds).eq("approved", true).order("position") : { data: [], error: null },
     lessonIds.length ? supabase.from("assessments").select("id, lesson_id, kind, intervention_id, created_at").in("lesson_id", lessonIds).order("created_at", { ascending: false }) : { data: [], error: null },
-    interventions.length ? supabase.from("main_agent_approvals").select("step_id").eq("status", "rejected").in("step_id", interventions.map((row) => row.id)) : { data: [], error: null },
+    interventions.length ? supabase.from("main_agent_approvals").select("step_id").or(`status.eq.rejected,and(status.eq.pending,expires_at.lt.${new Date().toISOString()})`).in("step_id", interventions.map((row) => row.id)) : { data: [], error: null },
   ]);
   const objectives = rows<{ id: string; lesson_id: string; statement: string }>(objectiveRows);
   const own = new Set(interventions.map((row) => row.id));

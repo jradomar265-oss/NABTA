@@ -111,11 +111,16 @@ export async function decideOnPractice(formData: FormData) {
   }
 
   const review = await supabase.from("interventions")
-    .update({ reviewed_at: now, reviewed_by: user.id, reviewed_revision: planRevision(plan), ...(rebuilt ? { plan } : {}) }).eq("id", practiceId).eq("status", "draft");
+    .update({ reviewed_at: now, reviewed_by: user.id, reviewed_revision: planRevision(plan), ...(rebuilt ? { plan } : {}) }).eq("id", practiceId).eq("status", "draft").select("id");
+  if (!review.error && !review.data?.length) {
+    // Decided on the practice page meanwhile: give the approval back and say so.
+    await supabase.from("main_agent_approvals").update({ status: "pending", approved_by: null }).eq("id", approvalId);
+    stop(page, m.agent.alreadyDecided);
+  }
   const approval = review.error ? review : await supabase.from("interventions").update({ status: "approved", approved_at: now }).eq("id", practiceId).eq("status", "draft");
   const assigned = approval.error ? approval : await supabase.rpc("assign_intervention", { p_intervention: practiceId });
   if (assigned.error) {
-    await supabase.from("interventions").update({ status: "draft", approved_at: null }).eq("id", practiceId).eq("status", "approved");
+    await supabase.from("interventions").update({ status: "draft", approved_at: null, reviewed_at: null, reviewed_by: null, reviewed_revision: null }).eq("id", practiceId).in("status", ["draft", "approved"]);
     await supabase.from("main_agent_approvals").update({ status: "pending", approved_by: null }).eq("id", approvalId);
     stop(page, m.agent.notAssigned);
   }

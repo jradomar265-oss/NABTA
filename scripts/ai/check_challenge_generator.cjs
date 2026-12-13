@@ -171,7 +171,12 @@ check(
     /minPerObjective: kept\.length === 0 \? requirements\?\.perObjective/.test(httpSource),
   "HTTP challenge adapter must enforce coverage on initial and repair attempts",
 );
-check((geminiSource.match(/requireAllObjectives: true/g) || []).length === 2, "Gemini challenge adapter must enforce coverage on initial and repair attempts");
+// Both attempts share one rule set: full coverage, the difficulty mix and the per-objective count.
+check(
+  /const rules = \{ requireAllObjectives: true, requiredDifficultyMix: input\.requirements\?\.difficultyMix, minPerObjective: input\.requirements\?\.perObjective \}/.test(geminiSource) &&
+    (geminiSource.match(/parseChallenge\([^)]*\), allowed, rules\)/g) || []).length === 2,
+  "Gemini challenge adapter must enforce coverage on initial and repair attempts",
+);
 
 // Static contract: action rejects >8 objectives and checks coverage before writes.
 const actionSource = fs.readFileSync(path.join(__dirname, "..", "..", "src", "lib", "server", "ai-actions", "assessments-core.ts"), "utf8");

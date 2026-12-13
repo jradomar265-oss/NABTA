@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { approvalOpen } from "@/lib/agent/approvals";
 import { notFound } from "next/navigation";
 
 import { decideOnPractice, saveAgentResult } from "@/app/actions/follow-up-agent";
@@ -62,7 +63,7 @@ export default async function FollowUpRunPage({ params, searchParams }: { params
       : { data: null },
   ]);
   const activities = ((activityRows ?? []) as Activity[]).sort((a) => (a.kind === "practice" ? -1 : 1));
-  const canDecide = practice?.status === "draft" && approval?.status === "pending" && hash;
+  const canDecide = practice?.status === "draft" && approvalOpen(approval) && hash;
   const seconds = run.finished_at ? Math.max(1, Math.round((Date.parse(run.finished_at) - Date.parse(run.started_at)) / 1000)) : null;
   const live = run.provider === "openai";
 

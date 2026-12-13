@@ -84,7 +84,7 @@ export async function reviewIntervention(formData: FormData) {
     redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent(m.interventions.planInvalid)}`);
   }
 
-  const { error } = await supabase
+  const { data: reviewed, error } = await supabase
     .from("interventions")
     .update({
       title: parsed.data.title,
@@ -94,7 +94,10 @@ export async function reviewIntervention(formData: FormData) {
       reviewed_revision: planRevision(plan),
       ...(rebuilt ? { plan } : {}),
     })
-    .eq("id", intervention.id);
+    .eq("id", intervention.id)
+    .eq("status", "draft")
+    .select("id");
+  if (!error && !reviewed?.length) redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent(m.interventions.onlyDraftReview)}`);
   if (error) redirect(`/teacher/interventions/${intervention.id}?error=${encodeURIComponent(m.interventions.reviewNotSaved)}`);
 
   revalidatePath(`/teacher/classrooms/${parsed.data.classroomId}`);
@@ -121,6 +124,7 @@ export async function saveInterventionQuestions(formData: FormData) {
 
   const questions = questionIds.map((id) => {
     const options = String(formData.get(`options_${id}`) ?? "")
+      .replace(/\s+$/, "")
       .split(/\r?\n/)
       .map((option) => option.trim());
     return {

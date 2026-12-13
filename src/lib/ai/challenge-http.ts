@@ -24,7 +24,7 @@ function withoutKept(requirements: ChallengeRequirements | undefined, kept: Gene
 }
 
 /** Models favour some positions, and lesson text could ask for one. The order is decided here instead. */
-function shuffleOptions(challenge: GeneratedChallenge): GeneratedChallenge {
+export function shuffleOptions(challenge: GeneratedChallenge): GeneratedChallenge {
   return {
     questions: challenge.questions.map((question) => {
       // Options such as "Both of these" or "All of the above" depend on their place.
@@ -113,6 +113,13 @@ export function createHttpChallengeGenerator(config: {
         }
         if (kept.length > 0 && (found.length === 0 || kept.length >= (requirements?.questionCount ?? 1))) {
           const questions = kept.slice(0, requirements?.questionCount ?? kept.length);
+          const cut = requirements?.perObjective ? thinObjectiveIds(questions, allowed, requirements.perObjective) : [];
+          if (cut.length > 0) {
+            // Trimming to the requested count left an objective short: ask for a better spread.
+            kept.length = 0;
+            reason = `every objective needs ${requirements!.perObjective} questions within ${requirements!.questionCount} in total; spread them evenly`;
+            continue;
+          }
           return { challenge: shuffleOptions({ questions }), provider: providerId, model: config.model, durationMs: Date.now() - started, repaired: attempt > 0 };
         }
         reason = found.join("; ");

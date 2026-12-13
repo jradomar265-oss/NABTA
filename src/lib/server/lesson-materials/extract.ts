@@ -218,7 +218,8 @@ export async function extractLessonMaterial(
   };
   const expectedMime = permitted[extension];
   if (!expectedMime) throw new MaterialValidationError("unsupported", "Only TXT, PDF and DOCX files are supported."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
-  if (declaredMime && declaredMime !== expectedMime) {
+  const generic = ["application/octet-stream", "application/x-pdf", "application/zip", "application/x-zip-compressed", "binary/octet-stream"];
+  if (declaredMime && declaredMime !== expectedMime && !generic.includes(declaredMime.toLowerCase())) {
     throw new MaterialValidationError("typeMismatch", "The file type does not match its extension."); // i18n-ignore: log text; the teacher sees the catalogue sentence for the code
   }
 

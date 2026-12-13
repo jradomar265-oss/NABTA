@@ -198,6 +198,11 @@ export async function createSchoolAssignment(formData: FormData) {
   });
   // A lesson has one assignment per class. Assigning it again restores an archived one, with its progress.
   if (error?.code === "23505") {
+    // The database stops new assignments for a school past its grace period, but only on insert.
+    const { data: restricted } = await supabase.rpc("my_school_restrictions");
+    if (((restricted ?? []) as { school_id: string }[]).some((row) => row.school_id === parsed.data.schoolId)) {
+      return back("assignments", parsed.data.schoolId, schoolError({ message: "school is over its plan limits" }, t.assignmentNotCreated, locale), "error");
+    }
     const { data: restored } = await supabase
       .from("lesson_assignments")
       .update({ ...details, archived_at: null, archived_by: null })
