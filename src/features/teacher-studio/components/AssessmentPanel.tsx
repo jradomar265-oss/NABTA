@@ -11,6 +11,7 @@ import type { AiSetup } from "@/lib/ai/types";
 import { teacherStudioChallenges } from "@/i18n/messages/teacher-studio-challenges";
 import { getI18n } from "@/i18n/server";
 import { displayOption } from "@/i18n/answers";
+import { optionDir, textDir } from "@/i18n/text-dir";
 
 export type QuestionView = {
   id: string;
@@ -147,7 +148,7 @@ export async function AssessmentPanel({
                       {question.options.map((option, optionIndex) =>
                         question.misconceptions?.[optionIndex] ? (
                           <li key={`${question.id}-${optionIndex}`}>
-                            <span className="font-medium text-ink">{displayOption(option, fmt.locale)}:</span> {question.misconceptions[optionIndex]}
+                            <span className="font-medium text-ink"><span dir={optionDir(displayOption(option, fmt.locale), question.prompt)}>{displayOption(option, fmt.locale)}</span>:</span> <span dir={textDir(question.misconceptions[optionIndex])}>{question.misconceptions[optionIndex]}</span>
                           </li>
                         ) : null,
                       )}

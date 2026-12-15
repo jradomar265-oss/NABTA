@@ -11,6 +11,7 @@ import { requireRole } from "@/lib/auth/require-role";
 import { loadCheckQuestions, loadMyPlan, loadPracticeQuestion } from "@/lib/learning/my-plan";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getI18n } from "@/i18n/server";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import { studentPlan } from "@/i18n/messages/student-plan";
 
 export const dynamic = "force-dynamic";
@@ -142,23 +143,23 @@ export default async function PlanStepPage({ params, searchParams }: { params: P
             {step.explanation ? (
               <article className="rounded-2xl border border-line bg-surface p-5">
                 <h2 className="text-lg font-semibold text-ink">{t.anotherWay}</h2>
-                <p className="mt-2 text-sm leading-7 text-ink-soft">{step.explanation}</p>
+                <p className="mt-2 text-sm leading-7 text-ink-soft" dir={textDir(step.explanation)}>{step.explanation}</p>
               </article>
             ) : null}
             {step.hint ? (
               <article className="rounded-2xl border border-gold-300 bg-gold-50 p-5">
                 <h2 className="text-lg font-semibold text-ink">{t.tip}</h2>
-                <p className="mt-2 text-sm leading-7 text-ink-soft">{step.hint}</p>
+                <p className="mt-2 text-sm leading-7 text-ink-soft" dir={textDir(step.hint)}>{step.hint}</p>
               </article>
             ) : null}
             {step.workedExample ? (
               <details className="rounded-2xl border border-line bg-surface p-5">
                 <summary className="cursor-pointer text-lg font-semibold text-ink">{t.workedExample}</summary>
-                <p className="mt-2 text-sm font-medium leading-7 text-ink">{step.workedExample.problem}</p>
+                <p className="mt-2 text-sm font-medium leading-7 text-ink" dir={textDir(step.workedExample.problem)}>{step.workedExample.problem}</p>
                 <ol className="mt-2 list-decimal space-y-1 ps-5 text-sm leading-6 text-ink-soft">
-                  {step.workedExample.steps.map((line, index) => <li key={index}>{line}</li>)}
+                  {step.workedExample.steps.map((line, index) => <li dir={textDir(line, textDir(step.workedExample?.problem))} key={index}>{line}</li>)}
                 </ol>
-                <p className="mt-2 text-sm leading-6 text-ink"><span className="font-semibold">{t.answer}</span> {step.workedExample.answer}</p>
+                <p className="mt-2 text-sm leading-6 text-ink"><span className="font-semibold">{t.answer}</span> <span dir={optionDir(step.workedExample.answer, step.workedExample.problem)}>{step.workedExample.answer}</span></p>
               </details>
             ) : null}
             {step.teacherNote || step.teacherLink ? (

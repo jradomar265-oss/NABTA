@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { textDir } from "@/i18n/text-dir";
+
 /**
  * LessonText — a deliberately small Markdown subset renderer.
  *
@@ -104,25 +106,25 @@ export function LessonText({ content, className }: { content: string; className?
         const key = `b${i}`;
         switch (block.kind) {
           case "h":
-            if (block.level <= 1) return <h3 className="t-section mt-6 first:mt-0" key={key}>{inline(block.text, key)}</h3>;
-            if (block.level === 2) return <h4 className="mt-6 text-base font-semibold text-ink first:mt-0" key={key}>{inline(block.text, key)}</h4>;
-            return <h5 className="mt-5 text-sm font-semibold text-plant-600 first:mt-0" key={key}>{inline(block.text, key)}</h5>;
+            if (block.level <= 1) return <h3 className="t-section mt-6 first:mt-0" dir={textDir(block.text)} key={key}>{inline(block.text, key)}</h3>;
+            if (block.level === 2) return <h4 className="mt-6 text-base font-semibold text-ink first:mt-0" dir={textDir(block.text)} key={key}>{inline(block.text, key)}</h4>;
+            return <h5 className="mt-5 text-sm font-semibold text-plant-600 first:mt-0" dir={textDir(block.text)} key={key}>{inline(block.text, key)}</h5>;
           case "hr":
             return <hr className="my-6 border-0 border-t border-line" key={key} />;
           case "ul":
             return (
-              <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-7 text-ink-soft" key={key}>
+              <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-7 text-ink-soft" dir={textDir(block.items.join(" "))} key={key}>
                 {block.items.map((item, j) => <li key={`${key}-${j}`}>{inline(item, `${key}-${j}`)}</li>)}
               </ul>
             );
           case "ol":
             return (
-              <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-sm leading-7 text-ink-soft" key={key}>
+              <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-sm leading-7 text-ink-soft" dir={textDir(block.items.join(" "))} key={key}>
                 {block.items.map((item, j) => <li key={`${key}-${j}`}>{inline(item, `${key}-${j}`)}</li>)}
               </ol>
             );
           default:
-            return <p className="mt-3 text-sm leading-7 text-ink-soft first:mt-0" key={key}>{inline(block.text, key)}</p>;
+            return <p className="mt-3 text-sm leading-7 text-ink-soft first:mt-0" dir={textDir(block.text)} key={key}>{inline(block.text, key)}</p>;
         }
       })}
     </div>

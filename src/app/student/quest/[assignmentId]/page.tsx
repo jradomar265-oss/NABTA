@@ -15,6 +15,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { xpForQuestions } from "@/lib/learning/xp";
 import { getI18n } from "@/i18n/server";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import { studentLesson } from "@/i18n/messages/student-lesson";
 
 type Params = Promise<{ assignmentId: string }>;
@@ -285,18 +286,18 @@ export default async function QuestPage({ params, searchParams }: { params: Para
                 const answer = answers?.get(question.id);
                 return <li className="rounded-xl border border-line p-4" key={question.id}>
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-ink">
+                    <p className="text-sm font-semibold text-ink" dir={textDir(question.prompt)}>
                       {index + 1}. {question.prompt}
                     </p>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${answer?.is_correct ? "bg-lime-100 text-forest-700" : "bg-gold-100 text-ink"}`}>
                       {answer?.is_correct ? m.correct : m.notYet}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-ink-soft">{m.yourAnswer} <span className="font-semibold">{answer ? question.options[answer.choice_index] : "—"}</span></p>
+                  <p className="mt-2 text-sm text-ink-soft">{m.yourAnswer} <span className="font-semibold" dir={optionDir(answer ? question.options[answer.choice_index] : null, question.prompt)}>{answer ? question.options[answer.choice_index] : "—"}</span></p>
                   {answer && !answer.is_correct && (
-                    <p className="mt-1 text-sm text-ink-soft">{m.correctAnswer} <span className="font-semibold">{question.options[answer.correct_index] ?? "—"}</span></p>
+                    <p className="mt-1 text-sm text-ink-soft">{m.correctAnswer} <span className="font-semibold" dir={optionDir(question.options[answer.correct_index], question.prompt)}>{question.options[answer.correct_index] ?? "—"}</span></p>
                   )}
-                  {answer?.explanation && <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-sm leading-6 text-ink-muted">{answer.explanation}</p>}
+                  {answer?.explanation && <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-sm leading-6 text-ink-muted" dir={textDir(answer.explanation)}>{answer.explanation}</p>}
                 </li>;
               })}
             </ol>

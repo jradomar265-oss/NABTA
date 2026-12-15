@@ -12,6 +12,7 @@ import type { Messages } from "@/i18n/define";
 import type { Formatter } from "@/i18n/format";
 import { teacherAxis } from "@/i18n/messages/teacher-axis";
 import { displayOption } from "@/i18n/answers";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import { getI18n } from "@/i18n/server";
 import type { AgentStep, FollowUpOutcome } from "@/lib/agent/follow-up/run";
 import { practiceHash, STALE_AFTER_MS } from "@/lib/agent/follow-up/server";
@@ -122,12 +123,12 @@ export default async function FollowUpRunPage({ params, searchParams }: { params
                     {[...activity.questions].sort((a, b) => a.position - b.position).map((question, index) => {
                       const key = Array.isArray(question.answer_keys) ? question.answer_keys[0] : question.answer_keys;
                       return (
-                        <li dir="auto" key={question.id}>
+                        <li dir={textDir(question.prompt)} key={question.id}>
                           <p className="text-ink">{index + 1}. {question.prompt}</p>
                           <ul className="mt-1 space-y-1 text-sm text-ink-soft">
                             {question.options.map((option, place) => (
                               <li className={place === key?.correct_index ? "flex items-center gap-2 font-medium text-plant-700" : "ps-6"} key={option}>
-                                {place === key?.correct_index ? <Icon name="check" size={16} /> : null}{displayOption(option, fmt.locale)}
+                                {place === key?.correct_index ? <Icon name="check" size={16} /> : null}<span dir={optionDir(displayOption(option, fmt.locale), question.prompt)}>{displayOption(option, fmt.locale)}</span>
                                 {place === key?.correct_index ? <span className="sr-only">{t.correctAnswer}</span> : null}
                               </li>
                             ))}

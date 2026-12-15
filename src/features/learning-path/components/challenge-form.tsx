@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import { displayOption } from "@/i18n/answers";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import { useI18n } from "@/i18n/client";
 import { studentLesson } from "@/i18n/messages/student-lesson";
 
@@ -68,7 +69,7 @@ export function ChallengeForm({
         <fieldset className="mt-3" hidden={index !== step} key={question.id}>
           <legend className="text-balance text-xl font-semibold leading-snug text-ink outline-none" ref={(node) => { headings.current[index] = node; }} tabIndex={-1}>
             <span className="mb-1 block text-sm font-normal text-ink-muted">{fmt.fill(t.questionOf, { n: fmt.number(index + 1), total: fmt.number(questions.length) })}</span>
-            {question.prompt}
+            <span className="block" dir={textDir(question.prompt)}>{question.prompt}</span>
           </legend>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {question.options.map((option, optionIndex) => (
@@ -82,7 +83,7 @@ export function ChallengeForm({
                   value={optionIndex}
                 />
                 <span aria-hidden="true" className="answer-key">{keys[optionIndex] ?? String.fromCharCode(65 + optionIndex)}</span>
-                <span className="min-w-0">{displayOption(option, locale)}</span>
+                <span className="min-w-0" dir={optionDir(displayOption(option, locale), question.prompt)}>{displayOption(option, locale)}</span>
               </label>
             ))}
           </div>

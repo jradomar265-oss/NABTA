@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { updateQuestion } from "@/app/actions/assessments";
 import { useI18n } from "@/i18n/client";
 import { teacherStudioChallenges } from "@/i18n/messages/teacher-studio-challenges";
+import { isolate, optionDir, textDir } from "@/i18n/text-dir";
 
 /**
  * Question editor.
@@ -65,6 +66,7 @@ export function QuestionEditor({
         <textarea
           className="mt-1 min-h-14 w-full rounded-lg border border-line px-2 py-1.5 text-sm font-normal"
           defaultValue={prompt}
+          dir={textDir(prompt)}
           maxLength={600}
           name="prompt"
           required
@@ -76,6 +78,7 @@ export function QuestionEditor({
           {m.options} <span className="font-normal text-ink-soft">{m.optionsHint}</span>
           <textarea
             className="mt-1 min-h-24 w-full rounded-lg border border-line px-2 py-1.5 font-mono text-sm font-normal"
+            dir={optionDir(optionText, prompt)}
             name="options"
             onChange={(event) => setOptionText(event.target.value)}
             required
@@ -109,7 +112,7 @@ export function QuestionEditor({
                 ? <option value="0">{m.addOptionFirst}</option>
                 : lines.map((line, index) => (
                   <option key={`${index}-${line}`} value={index}>
-                    {fmt.fill(m.optionItem, { n: fmt.number(index + 1), text: line.slice(0, 28) })}
+                    {fmt.fill(m.optionItem, { n: fmt.number(index + 1), text: isolate(line.slice(0, 28), optionDir(line, prompt)) })}
                   </option>
                 ))}
             </select>
@@ -138,6 +141,7 @@ export function QuestionEditor({
         <textarea
           className="mt-1 min-h-12 w-full rounded-lg border border-line px-2 py-1.5 text-sm font-normal"
           defaultValue={explanation}
+          dir={textDir(explanation)}
           maxLength={600}
           name="explanation"
           required

@@ -16,6 +16,7 @@ mkdir scripts/verify/vendor/pglite; tar -xzf scripts/verify/vendor/pglite.tgz -C
 | `entitlements.mjs` | Core, Growth, Scale and an expired plan: every limit and feature, enforced by the database | nothing |
 | `billing-test.mjs` | Paddle webhook: signature, replay, order, grace period, cancellation, who reads billing data | `demo.mjs` running with `DEMO_PADDLE=1` |
 | `portal.mjs` | School portal in a real browser (Edge): roles, account creation, set-password link, phone layout | `demo.mjs` running on a fresh database |
+| `text-direction.mjs` | Question text keeps its own direction in the Arabic interface, so `<` and `>` are not swapped | `demo.mjs` running on a fresh database (run with `--experimental-strip-types`) |
 | `cloud-readonly.sql` | Real Supabase project, read-only: RLS, privileged functions, anon grants, policy mistakes, plan catalog | `supabase db query --remote --read-only -f ...` |
 
 ```powershell

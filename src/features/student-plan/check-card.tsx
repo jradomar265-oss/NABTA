@@ -7,6 +7,7 @@ import { submitMasteryCheck, type CheckResult } from "@/app/actions/student-plan
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import type { CheckQuestion } from "@/lib/learning/my-plan";
 import { displayOption } from "@/i18n/answers";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import { useI18n } from "@/i18n/client";
 import { studentPlan } from "@/i18n/messages/student-plan";
 
@@ -36,7 +37,7 @@ export function CheckCard({ stepId, round, questions }: { stepId: string; round:
             <li key={question.questionId}>
               <input name="questionId" type="hidden" value={question.questionId} />
               <fieldset disabled={Boolean(done)}>
-                <legend className="text-lg font-medium leading-8 text-ink">{number + 1}. {question.prompt}</legend>
+                <legend className="w-full text-lg font-medium leading-8 text-ink" dir={textDir(question.prompt)}>{number + 1}. {question.prompt}</legend>
                 <div className="mt-3 grid gap-3">
                   {question.options.map((option, index) => {
                     const state = graded
@@ -46,12 +47,12 @@ export function CheckCard({ stepId, round, questions }: { stepId: string; round:
                       <label className="answer" data-graded={state} key={index}>
                         <input className="sr-only" name={`choice-${question.questionId}`} required type="radio" value={index} />
                         <span aria-hidden className="answer-key">{keys[index]}</span>
-                        <span>{displayOption(option, locale)}</span>
+                        <span dir={optionDir(displayOption(option, locale), question.prompt)}>{displayOption(option, locale)}</span>
                       </label>
                     );
                   })}
                 </div>
-                {graded ? <p className="mt-3 text-sm leading-6 text-ink-soft">{graded.correct ? t.right : t.notThisOne}{graded.explanation}</p> : null}
+                {graded ? <p className="mt-3 text-sm leading-6 text-ink-soft">{graded.correct ? t.right : t.notThisOne}<span dir={textDir(graded.explanation)}>{graded.explanation}</span></p> : null}
               </fieldset>
             </li>
           );

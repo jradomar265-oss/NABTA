@@ -8,6 +8,7 @@ import { answerPracticeQuestion, type PracticeFeedback } from "@/app/actions/stu
 import { PendingSubmitButton } from "@/components/ui/pending-submit-button";
 import type { PracticeQuestion } from "@/lib/learning/my-plan";
 import { displayOption } from "@/i18n/answers";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import { useI18n } from "@/i18n/client";
 import { studentPlan } from "@/i18n/messages/student-plan";
 
@@ -28,7 +29,7 @@ export function PracticeCard({ stepId, question }: { stepId: string; question: P
         <span className="font-semibold text-ink">{t.label}</span>
         <span className="rounded-md bg-surface-muted px-2 py-0.5 font-medium text-ink-soft">{t.level[question.difficulty]}</span>
       </p>
-      <p className="mt-3 text-lg font-medium leading-8 text-ink [text-wrap:pretty]" id="practice-prompt">{question.prompt}</p>
+      <p className="mt-3 text-lg font-medium leading-8 text-ink [text-wrap:pretty]" dir={textDir(question.prompt)} id="practice-prompt">{question.prompt}</p>
 
       <fieldset className="mt-5 grid gap-3" disabled={Boolean(answered)}>
         <legend className="sr-only">{t.chooseOne}</legend>
@@ -40,7 +41,7 @@ export function PracticeCard({ stepId, question }: { stepId: string; question: P
             <label className="answer" data-graded={graded} key={index}>
               <input className="sr-only" name="choice" required type="radio" value={index} />
               <span aria-hidden className="answer-key">{keys[index]}</span>
-              <span>{displayOption(option, locale)}</span>
+              <span dir={optionDir(displayOption(option, locale), question.prompt)}>{displayOption(option, locale)}</span>
               {graded === "right" ? <span className="ms-auto text-sm font-semibold text-plant-700">{t.rightAnswer}</span> : null}
               {graded === "wrong" && !answered?.correct ? <span className="ms-auto text-sm font-semibold text-danger-700">{t.yourAnswer}</span> : null}
             </label>
@@ -55,7 +56,7 @@ export function PracticeCard({ stepId, question }: { stepId: string; question: P
           </PendingSubmitButton>
           <details className="text-sm text-ink-soft">
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-plant-700">{t.needHint}</summary>
-            <p className="mt-1 max-w-[56ch] leading-6">{question.hint}</p>
+            <p className="mt-1 max-w-[56ch] leading-6" dir={textDir(question.hint)}>{question.hint}</p>
           </details>
         </div>
       ) : (
@@ -63,7 +64,7 @@ export function PracticeCard({ stepId, question }: { stepId: string; question: P
           <p className={`text-base font-semibold ${answered.correct ? "text-plant-700" : "text-danger-700"}`}>
             {answered.correct ? t.right : t.notThisTime}
           </p>
-          <p className="mt-1 max-w-[64ch] text-sm leading-6 text-ink-soft">{answered.explanation}</p>
+          <p className="mt-1 max-w-[64ch] text-sm leading-6 text-ink-soft" dir={textDir(answered.explanation)}>{answered.explanation}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button className="pop" onClick={() => router.refresh()} type="button">
               {t.next}

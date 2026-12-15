@@ -10,6 +10,7 @@ import type { Messages } from "@/i18n/define";
 import { teacherStudioBanks } from "@/i18n/messages/teacher-studio-banks";
 import { common } from "@/i18n/messages/common";
 import { displayOption } from "@/i18n/answers";
+import { optionDir, textDir } from "@/i18n/text-dir";
 import type { Locale } from "@/i18n/config";
 import { getI18n, getMessages } from "@/i18n/server";
 import { requireRole } from "@/lib/auth/require-role";
@@ -228,20 +229,20 @@ function QuestionGroup({ m, locale, title, note, questions }: { m: BankMessages;
         {questions.map((question) => (
           <li className="rounded-xl border border-line bg-surface p-4" key={question.id}>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{m.level[question.difficulty]}</p>
-            <p className="mt-1 text-sm font-medium leading-6 text-ink">{question.prompt}</p>
+            <p className="mt-1 text-sm font-medium leading-6 text-ink" dir={textDir(question.prompt)}>{question.prompt}</p>
             <ul className="mt-2 grid gap-1 text-sm">
               {question.options.map((option, index) => (
                 <li className={`rounded-md px-3 py-1.5 ${index === question.correct_index ? "bg-plant-100 font-medium text-plant-700" : "bg-surface-muted text-ink-soft"}`} key={index}>
                   {index === question.correct_index ? <span className="sr-only">{m.correctAnswer}</span> : null}
-                  {displayOption(option, locale)}
+                  <span dir={optionDir(displayOption(option, locale), question.prompt)}>{displayOption(option, locale)}</span>
                   {index !== question.correct_index && question.option_misconceptions?.[index] ? (
                     <span className="block text-xs text-ink-muted">{question.option_misconceptions[index]}</span>
                   ) : null}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">{m.hint}</span> {question.hint}</p>
-            <p className="text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">{m.why}</span> {question.explanation}</p>
+            <p className="mt-2 text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">{m.hint}</span> <span dir={textDir(question.hint)}>{question.hint}</span></p>
+            <p className="text-xs leading-5 text-ink-muted"><span className="font-semibold text-ink-soft">{m.why}</span> <span dir={textDir(question.explanation)}>{question.explanation}</span></p>
           </li>
         ))}
       </ol>

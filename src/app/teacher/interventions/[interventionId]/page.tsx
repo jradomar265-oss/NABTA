@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { localizeEvidence } from "@/features/teacher-analytics/evidence-text";
 import { teacherInterventions } from "@/i18n/messages/teacher-interventions";
 import { getI18n } from "@/i18n/server";
+import { optionDir } from "@/i18n/text-dir";
 import { requireRole } from "@/lib/auth/require-role";
 import { readInterventionPlan } from "@/lib/server/interventions/stored-plan";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -170,7 +171,7 @@ export default async function InterventionReviewPage({ params, searchParams }: {
                         <textarea className="nb-input mt-1 font-normal" rows={2} defaultValue={question.prompt} dir="auto" disabled={!editable} maxLength={600} name={`prompt_${question.id}`} />
                       </label>
                       <label className="mt-2 block text-sm text-ink-soft">{m.questions.options}
-                        <textarea className="nb-input mt-1 font-normal" rows={5} defaultValue={question.options.join("\n")} dir="auto" disabled={!editable} name={`options_${question.id}`} />
+                        <textarea className="nb-input mt-1 font-normal" rows={5} defaultValue={question.options.join("\n")} dir={optionDir(question.options.join("\n"), question.prompt)} disabled={!editable} name={`options_${question.id}`} />
                       </label>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         <label className="block text-sm text-ink-soft">{m.questions.correct}
