@@ -1,3 +1,4 @@
+import { chatReasoningFields } from "./model-params";
 import { AiAnalysisError } from "./types";
 
 /**
@@ -90,6 +91,7 @@ export async function completeChat(
       body: JSON.stringify({
         model: config.model,
         temperature: 0,
+        ...chatReasoningFields(config.model),
         response_format: { type: "json_object" },
         ...(maxTokens ? { max_tokens: maxTokens } : {}),
         messages,

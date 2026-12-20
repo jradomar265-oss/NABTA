@@ -1,3 +1,4 @@
+import { chatReasoningFields } from "@/lib/ai/model-params";
 import { canonicalToolName, OPENAI_MAX_OUTPUT_TOKENS, type AgentDecision } from "./contracts";
 
 export type OpenAIMessage =
@@ -59,6 +60,7 @@ export async function openAIReason(
         tools,
         tool_choice: "auto",
         temperature: 0.2,
+        ...chatReasoningFields(model),
         max_tokens: OPENAI_MAX_OUTPUT_TOKENS,
       }),
       signal: controller.signal,

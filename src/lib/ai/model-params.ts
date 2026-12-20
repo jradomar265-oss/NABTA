@@ -1,0 +1,22 @@
+/**
+ * GPT-6 Luna, GPT-6 Sol and GPT-6.1 Terra reason by default, and while they reason OpenAI
+ * rejects `temperature`. With reasoning effort "none" they accept `temperature` and function
+ * calling in Chat Completions, which keeps the requests NABTA already sends working.
+ * Older models (gpt-4o-mini, gpt-4.1-mini) reject the reasoning field, so it is only sent
+ * to the models that take "none". Source: OpenAI "Using GPT-6" migration guide.
+ */
+const NO_REASONING_MODELS = /^(?:gpt-6-luna|gpt-6-sol|gpt-6\.1-terra)(?:$|-)/i;
+
+export function takesNoReasoning(model: string | null | undefined): boolean {
+  return NO_REASONING_MODELS.test((model ?? "").trim());
+}
+
+/** Extra Chat Completions fields for this model: `{ reasoning_effort: "none" }` or nothing. */
+export function chatReasoningFields(model: string | null | undefined): { reasoning_effort?: "none" } {
+  return takesNoReasoning(model) ? { reasoning_effort: "none" } : {};
+}
+
+/** Extra Agents SDK model settings for this model: `{ reasoning: { effort: "none" } }` or nothing. */
+export function agentReasoningSettings(model: string | null | undefined): { reasoning?: { effort: "none" } } {
+  return takesNoReasoning(model) ? { reasoning: { effort: "none" } } : {};
+}

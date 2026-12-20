@@ -552,6 +552,24 @@ function buildUserPrompt(input: LessonContextSource, repairReason?: string): str
   return parts.join("\n\n");
 }
 
+/**
+ * A model sometimes answers expectedLevel with a bare grade ("6") or nothing, which fails the
+ * 3-character minimum and loses the whole context. Such a value is replaced from the lesson's own
+ * grade, worded as the mock adapter words it, or "not specified" when no grade was supplied.
+ * Nothing is invented: the grade comes from the teacher's classroom.
+ */
+function fillShortExpectedLevel(candidate: unknown, source: LessonContextSource, locale: Locale): unknown {
+  if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) return candidate;
+  const record = candidate as Record<string, unknown>;
+  const level = typeof record.expectedLevel === "string" ? record.expectedLevel.trim() : "";
+  if (level.length >= 3) return candidate;
+  const ar = locale === "ar";
+  const expectedLevel = source.grade !== null
+    ? (ar ? `الصف ${source.grade}` : `Grade ${source.grade}`) // i18n-ignore
+    : (ar ? "غير محدد" : "not specified"); // i18n-ignore
+  return { ...record, expectedLevel };
+}
+
 function parsePayload(raw: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -945,7 +963,7 @@ export function createOpenAILessonContextGenerator(
             if (raw.text.trim().length === 0) {
               return { ok: false, reason: "the response contained no JSON text" };
             }
-            const parsed = parseLessonContext(fitLessonContextLists(raw.text));
+            const parsed = parseLessonContext(fillShortExpectedLevel(fitLessonContextLists(raw.text), source, locale));
             if (!parsed.ok) return { ok: false, reason: parsed.reason };
             return {
               ok: true,
