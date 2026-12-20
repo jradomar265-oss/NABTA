@@ -15,7 +15,7 @@ import {
   planRationaleInstruction,
   type AgentToolDefinition,
 } from "./contracts";
-import { agentReasoningSettings } from "@/lib/ai/model-params";
+import { agentReasoningSettings, agentTokenLimitSettings } from "@/lib/ai/model-params";
 import { planHash } from "./approvals";
 import { attemptKey, BudgetService, estimateRequestCost } from "./budget-service";
 import { executeBudgetedProvider, providerUsageCost } from "./budget-lifecycle";
@@ -337,7 +337,7 @@ export async function runSdkMainAgent(
     modelSettings: {
       temperature: 0.2,
       ...agentReasoningSettings(modelName),
-      maxTokens: OPENAI_MAX_OUTPUT_TOKENS,
+      ...agentTokenLimitSettings(modelName, OPENAI_MAX_OUTPUT_TOKENS),
       timeoutMs: Number(process.env.OPENAI_TIMEOUT_MS ?? 30000),
     },
     toolUseBehavior: { stopAtToolNames: ["agent__finish", "agent__ask_teacher"] },

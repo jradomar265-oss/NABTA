@@ -1,4 +1,4 @@
-import { chatReasoningFields } from "./model-params";
+import { chatReasoningFields, chatTokenLimitField } from "./model-params";
 import { AiAnalysisError } from "./types";
 
 /**
@@ -93,7 +93,7 @@ export async function completeChat(
         temperature: 0,
         ...chatReasoningFields(config.model),
         response_format: { type: "json_object" },
-        ...(maxTokens ? { max_tokens: maxTokens } : {}),
+        ...(maxTokens ? chatTokenLimitField(config.model, maxTokens) : {}),
         messages,
       }),
       signal: controller.signal,

@@ -22,7 +22,7 @@ import {
   untreatedGaps,
 } from "./policy";
 import { outputLanguageInstruction, pickLanguage, toLatinDigits, type Locale } from "@/lib/ai/language";
-import { agentReasoningSettings } from "@/lib/ai/model-params";
+import { agentReasoningSettings, agentTokenLimitSettings } from "@/lib/ai/model-params";
 import type { PlanSummary } from "@/lib/learning/plans";
 
 /** What the agent can do in one class. The class is fixed here, so the model cannot pick another one. */
@@ -285,12 +285,14 @@ export async function runFollowUp(input: {
     ),
   ];
 
+  const liveModel = input.model ? process.env.AI_MODEL || process.env.OPENAI_MODEL : null;
   const agent = new Agent({
     name: "NABTA learning follow-up agent",
     instructions: `${canPractise ? INSTRUCTIONS : READ_ONLY}\n${outputLanguageInstruction(arabic ? "ar" : "en")} This applies to the finish message.`,
     tools: canPractise ? tools : tools.filter((item) => item.name !== "draft_practice" && item.name !== "compare_result"),
     model: input.model ?? new RulesModel(state, arabic),
-    modelSettings: { temperature: 0, ...agentReasoningSettings(input.model ? process.env.AI_MODEL || process.env.OPENAI_MODEL : null), maxTokens: OPENAI_MAX_OUTPUT_TOKENS, parallelToolCalls: false, toolChoice: "required", timeoutMs: 30_000 },
+    // The rules model ignores these settings; only a live model gets the GPT-6 fields.
+    modelSettings: { temperature: 0, ...agentReasoningSettings(liveModel), ...agentTokenLimitSettings(liveModel, OPENAI_MAX_OUTPUT_TOKENS), parallelToolCalls: false, toolChoice: "required", timeoutMs: 30_000 },
     resetToolChoice: false,
     toolUseBehavior: () => final
       ? { isFinalOutput: true, isInterrupted: undefined, finalOutput: final.message }

@@ -20,3 +20,19 @@ export function chatReasoningFields(model: string | null | undefined): { reasoni
 export function agentReasoningSettings(model: string | null | undefined): { reasoning?: { effort: "none" } } {
   return takesNoReasoning(model) ? { reasoning: { effort: "none" } } : {};
 }
+
+/**
+ * The output-token cap, in the field this model accepts. GPT-6 Luna, Sol and 6.1 Terra reject
+ * `max_tokens` ("Use 'max_completion_tokens' instead"); older models keep `max_tokens`.
+ */
+export function chatTokenLimitField(model: string | null | undefined, limit: number): { max_tokens: number } | { max_completion_tokens: number } {
+  return takesNoReasoning(model) ? { max_completion_tokens: limit } : { max_tokens: limit };
+}
+
+/**
+ * The same cap as Agents SDK model settings. The SDK always writes `maxTokens` as `max_tokens`,
+ * so for the GPT-6 models the cap goes through `providerData` as `max_completion_tokens`.
+ */
+export function agentTokenLimitSettings(model: string | null | undefined, limit: number): { maxTokens: number } | { providerData: { max_completion_tokens: number } } {
+  return takesNoReasoning(model) ? { providerData: { max_completion_tokens: limit } } : { maxTokens: limit };
+}
