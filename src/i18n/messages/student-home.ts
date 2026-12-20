@@ -22,6 +22,10 @@ export const studentHome = defineMessages({
       codeLabel: "Class code",
       join: "Join",
     },
+    joinAnother: {
+      title: "Join another class",
+      body: "Got a code from another teacher? Add it here.",
+    },
     lessons: {
       title: "All your lessons",
       seeChapters: "See chapters",
@@ -118,6 +122,10 @@ export const studentHome = defineMessages({
       body: "يظهر هنا فور أن يكلّفك به معلمك. معك رمز فصل؟ أضفه الآن.",
       codeLabel: "رمز الفصل",
       join: "انضمام",
+    },
+    joinAnother: {
+      title: "انضم إلى فصل آخر",
+      body: "معك رمز من معلم آخر؟ أضفه هنا.",
     },
     lessons: {
       title: "كل دروسك",

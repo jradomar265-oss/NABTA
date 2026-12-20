@@ -251,6 +251,18 @@ export default async function StudentHomePage({ searchParams }: { searchParams: 
             error={recommendationResult.ok ? undefined : recommendationResult.error}
             recommendations={recommendationResult.ok ? recommendationResult.recommendations : []}
           />
+
+          {quests.length > 0 ? (
+            <section aria-labelledby="join-another" className="rounded-2xl border border-line bg-surface p-5 text-ink">
+              <h2 className="text-lg font-semibold" id="join-another">{m.joinAnother.title}</h2>
+              <p className="mt-1 text-sm text-ink-soft">{m.joinAnother.body}</p>
+              <form action={joinClassroom} className="mt-4 flex gap-2">
+                <label className="sr-only" htmlFor="another-class-code">{m.empty.codeLabel}</label>
+                <input className="min-h-11 flex-1 min-w-0 rounded-full border border-line-strong bg-surface px-4 uppercase text-ink" dir="ltr" id="another-class-code" maxLength={6} name="code" placeholder="ABC123" required />
+                <button className="pop pop-gold shrink-0" type="submit">{m.empty.join}</button>
+              </form>
+            </section>
+          ) : null}
         </div>
       </div>
     </section>
